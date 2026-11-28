@@ -1,0 +1,682 @@
+{
+  "course_id": "MATH304",
+  "title": "Introduction to Topology",
+  "lesson_count": 21,
+  "lessons": {
+    "Definition of a Topology": {
+      "intro": "Topology is the study of shape stripped down to its barest essentials: which sets count as open. A topology on a set X is a collection of subsets, called open sets, satisfying three axioms — the empty set and X are open, arbitrary unions of open sets are open, and finite intersections of open sets are open. Everything else in the course — continuity, connectedness, compactness — is built from these three rules, so getting fluent with them is the first job.",
+      "concepts": [
+        "The three axioms — a topology tau on a set X is a collection of subsets of X such that: (1) the empty set and X itself belong to tau; (2) the union of any collection of members of tau is in tau; (3) the intersection of any FINITE collection of members of tau is in tau. The members of tau are the open sets of the topological space (X, tau).",
+        "Discrete topology — the collection of ALL subsets of X is a topology, the discrete topology. On a 3-element set it has 2^3 = 8 open sets; on an n-element set it has 2^n. It is the finest (largest) topology: every set is open, so every function out of a discrete space is continuous.",
+        "Indiscrete topology — the collection {empty set, X} is a topology, the indiscrete (or trivial) topology. It has exactly 2 open sets, no matter how big X is. It is the coarsest (smallest) topology: almost nothing is open, so almost every function into an indiscrete space is continuous.",
+        "Particular-point topology — fix a point p in X and declare open every set containing p, plus the empty set. On a 3-element set {a, b, c} with p = a, the open sets are the empty set plus {a}, {a, b}, {a, c}, {a, b, c}: 5 open sets in total. It is a genuine topology and a useful source of counterexamples.",
+        "Cofinite topology — on an infinite set X, declare open the empty set and every set whose complement is finite. Any two nonempty open sets intersect, so this topology is very far from the usual topology on the real line, where disjoint open intervals are everywhere."
+      ],
+      "example": {
+        "q": "Let X = {a, b, c}. List all the open sets in the discrete topology, the indiscrete topology, and the particular-point topology with p = a. Count each collection.",
+        "steps": [
+          "Discrete topology: every subset of X is open. The subsets are the empty set; the 3 singletons {a}, {b}, {c}; the 3 two-element sets {a, b}, {a, c}, {b, c}; and X itself. That is 1 + 3 + 3 + 1 = 8 = 2^3 open sets.",
+          "Indiscrete topology: only the empty set and X are open. That is 2 open sets.",
+          "Particular-point topology with p = a: the open sets are the empty set plus every subset containing a. The subsets containing a are {a}, {a, b}, {a, c}, {a, b, c}: 4 of them. Adding the empty set gives 1 + 4 = 5 open sets.",
+          "Check the axioms for the particular-point case: the union of sets containing a still contains a; the intersection of two sets containing a still contains a; and the empty set is included by definition. So it is a topology."
+        ],
+        "a": "On {a, b, c}: the discrete topology has 8 open sets, the indiscrete topology has 2, and the particular-point topology at a has 5 (the empty set plus the 4 subsets containing a)."
+      },
+      "practice": [
+        {
+          "q": "Is the collection {empty set, {a}, {b}, {a, b, c}} a topology on X = {a, b, c}? Justify your answer.",
+          "a": "No. It contains {a} and {b} but not their union {a, b}, which would have to be open by the union axiom. So it fails the second axiom and is not a topology."
+        },
+        {
+          "q": "How many open sets does the discrete topology on a 5-element set have? How many does the cofinite topology on that same 5-element set have, and why do the two agree here?",
+          "a": "The discrete topology has 2^5 = 32 open sets. On a finite set, every subset has a finite complement, so the cofinite topology is also all 32 subsets — the cofinite topology coincides with the discrete topology on any finite set."
+        }
+      ],
+      "takeaway": "A topology is just a collection of subsets obeying three axioms — and on a small finite set you can list every open set by hand and count them, which makes the discrete, indiscrete, and particular-point topologies the perfect first examples.",
+      "module": "Topological Spaces"
+    },
+    "Open and Closed Sets": {
+      "intro": "A set is closed when its complement is open — that is the definition, and it is the only definition. Open and closed are not opposites: a set can be open, closed, both, or neither. Learning to tell the four cases apart, on the real line and on small finite spaces, is the basic skill of the subject.",
+      "concepts": [
+        "Definition — a subset A of a topological space X is closed if X minus A is open. Equivalently, the closed sets are exactly the complements of the open sets. The empty set and X are always both open and closed (clopen).",
+        "Finite unions and arbitrary intersections — closed sets behave dually to open sets: any finite union of closed sets is closed, and any intersection (even infinite) of closed sets is closed. But an infinite union of closed sets need not be closed, and a finite intersection of open sets is open while an infinite intersection of open sets need not be.",
+        "Clopen sets — a set that is both open and closed is called clopen. In the discrete topology every set is clopen; in the indiscrete topology only the empty set and X are clopen. A space with no nontrivial clopen sets is connected — a theme we return to later.",
+        "Neither open nor closed — in the standard topology on R, the half-open interval [0, 1) is neither open (no open interval around 0 fits inside it) nor closed (its complement (-infinity, 0) union [1, infinity) is not open, since no open interval around 1 fits inside the complement).",
+        "Closure preview — the closure of a set A is the smallest closed set containing A: the intersection of all closed sets containing A. For example, the closure of (0, 1) in R is [0, 1], and the closure of the rationals Q in R is all of R."
+      ],
+      "example": {
+        "q": "Let X = {a, b, c} with topology tau = {empty set, {a}, {a, b}, X}. List all the closed sets, and identify one set that is open but not closed, one that is closed but not open, and one that is neither.",
+        "steps": [
+          "Closed sets are complements of open sets. The complement of the empty set is X; the complement of {a} is {b, c}; the complement of {a, b} is {c}; the complement of X is the empty set. So the closed sets are {X, {b, c}, {c}, empty set}: 4 closed sets, the same count as the 4 open sets, as expected.",
+          "{a, b} is open (it is in tau) but not closed, since its complement {c} is open — wait, {c} IS open? No: tau is {empty set, {a}, {a, b}, X}, and {c} is not in tau, so {c} is not open, so {a, b} is not closed. Correct: {a, b} is open but not closed.",
+          "{b, c} is closed (it is the complement of the open set {a}) but not open, since {b, c} is not in tau. So {b, c} is closed but not open.",
+          "{b} is neither: it is not in tau, so it is not open; and its complement {a, c} is not in tau, so {b} is not closed either."
+        ],
+        "a": "The closed sets are X, {b, c}, {c}, and the empty set. {a, b} is open but not closed, {b, c} is closed but not open, and {b} is neither."
+      },
+      "practice": [
+        {
+          "q": "In the standard topology on R, classify each of (0, 1), [0, 1], [0, 1), and the set of integers Z as open, closed, both, or neither.",
+          "a": "(0, 1) is open but not closed; [0, 1] is closed but not open; [0, 1) is neither; Z is closed but not open (its complement is a union of open intervals, and no open interval around an integer fits inside Z)."
+        },
+        {
+          "q": "In the indiscrete topology on X = {a, b, c}, which sets are open? Which are closed? Which are clopen?",
+          "a": "Only the empty set and X are open. The closed sets are the complements of the open sets: the empty set and X again. So the empty set and X are the only clopen sets, and {a}, {b}, {c}, {a, b}, {a, c}, {b, c} are all neither open nor closed."
+        }
+      ],
+      "takeaway": "Closed means complement-open, nothing more — so always compute complements, and expect all four cases (open, closed, both, neither) to occur.",
+      "module": "Topological Spaces"
+    },
+    "Basis for a Topology": {
+      "intro": "Listing every open set is impractical — the standard topology on R has uncountably many. A basis is a smaller collection of simple open sets from which all the others are built by taking unions. The open intervals generate the topology on R, the open disks generate the topology on the plane, and the basis axioms tell you exactly when a collection is allowed to play that role.",
+      "concepts": [
+        "Definition — a basis B for a topology on X is a collection of subsets of X such that (1) every point of X lies in some basis element, and (2) if x lies in B1 and B2 (two basis elements), then some basis element B3 contains x and sits inside B1 intersect B2. The topology generated by B consists of all unions of basis elements.",
+        "Open intervals on R — the collection of all open intervals (a, b) is a basis for the standard topology on R: every point lies in some interval, and the intersection of two intervals is an interval (or empty). Every open set in R is a union of open intervals — in fact, a countable union.",
+        "Open disks in the plane — the collection of all open disks in R^2 is a basis for the standard topology on R^2: the intersection of two disks contains a smaller disk around each of its points. The same topology is generated by open rectangles (a, b) x (c, d).",
+        "Basis elements need not be open in advance — the basis axioms guarantee the generated collection satisfies the topology axioms, and every basis element is open in the topology it generates. A single basis element is always open.",
+        "Smaller bases — the intervals with rational endpoints form a countable basis for R, and the disks with rational centers and rational radii form a countable basis for R^2. Spaces with a countable basis are called second-countable."
+      ],
+      "example": {
+        "q": "Show that the open intervals form a basis for the standard topology on R, and write the open set (0, 2) union (1, 3) as a union of basis elements. Also find the smallest basis that generates the discrete topology on X = {a, b, c}.",
+        "steps": [
+          "Basis axiom 1: every real x lies in some open interval, e.g. (x - 1, x + 1).",
+          "Basis axiom 2: if x lies in (a, b) and (c, d), then x lies in their intersection (max(a, c), min(b, d)), which is itself an open interval (or empty) — and an interval is a basis element. So the intersection condition holds with B3 equal to the intersection itself.",
+          "(0, 2) union (1, 3) = (0, 3), which is already a single basis element. More interestingly, (0, 1) union (2, 3) is a union of two basis elements and cannot be written as one interval.",
+          "For the discrete topology on X = {a, b, c}, the singletons {a}, {b}, {c} form a basis: every subset is a union of singletons. No smaller basis works, since any basis must contain a set containing a and no other point of X — otherwise {a} could not be expressed as a union of basis elements. So the smallest basis has 3 elements."
+        ],
+        "a": "Open intervals satisfy both basis axioms on R; (0, 2) union (1, 3) = (0, 3). The discrete topology on a 3-element set has smallest basis {a}, {b}, {c} — 3 elements."
+      },
+      "practice": [
+        {
+          "q": "Show that the collection of open disks in R^2 is a basis, by checking the intersection axiom at a point x in the overlap of two disks.",
+          "a": "Let x lie in disks D1 and D2, with distances r1 and r2 from x to the boundaries of D1 and D2 respectively. Let r = min(r1, r2) > 0. The disk of radius r centered at x contains x and lies inside D1 intersect D2, so the intersection axiom holds with B3 equal to that smaller disk."
+        },
+        {
+          "q": "Is the collection {(a, infinity) : a in R} a basis for a topology on R? If so, is it the standard topology?",
+          "a": "Yes, it is a basis: every x lies in some (a, infinity), and (a, infinity) intersect (b, infinity) = (max(a, b), infinity), which is a basis element. But the topology it generates is the upper topology, not the standard one — e.g. (0, 1) is not a union of rays (a, infinity), since any such union containing 0.5 also contains all larger numbers."
+        }
+      ],
+      "takeaway": "A basis is a generating set for a topology: check the two axioms, and every open set becomes a union of basis elements — intervals for the line, disks or rectangles for the plane.",
+      "module": "Topological Spaces"
+    },
+    "Subspace Topology": {
+      "intro": "Every subset of a topological space inherits a topology from its parent: a set is open in the subspace Y if it is the intersection of Y with an open set of X. This is how [0, 1] gets its topology from R, how the circle gets its topology from the plane, and how the rationals get theirs — and it produces the first surprises, like sets that are open in the subspace but not in the whole space.",
+      "concepts": [
+        "Definition — if (X, tau) is a topological space and Y is a subset of X, the subspace topology on Y is {Y intersect U : U in tau}. A set V is open in Y exactly when V = Y intersect U for some U open in X. The inclusion map Y -> X is continuous by construction.",
+        "Open in Y, not open in X — the set [0, 1/2) is open in the subspace Y = [0, 1] of R, since [0, 1/2) = [0, 1] intersect (-1, 1/2), but [0, 1/2) is not open in R. Openness is relative to the ambient space.",
+        "Closed in Y — a set is closed in Y when it is Y intersect F for some F closed in X. Note [0, 1/2] is closed in [0, 1] (it is [0, 1] intersect the closed set [0, 1/2] of R) and also open in [0, 1]? No: [0, 1/2] = [0, 1] intersect (-1, 1/2]? That gives [0, 1/2), not [0, 1/2]. In fact [0, 1/2] is closed but not open in [0, 1].",
+        "Discrete subspaces — the integers Z with the subspace topology from R are discrete: each singleton {n} = Z intersect (n - 1/2, n + 1/2) is open in Z. So Z has 2^{aleph_0} open sets — every subset is open.",
+        "Transitivity — a subspace of a subspace is a subspace: if Z is a subspace of Y and Y is a subspace of X, then the subspace topology Z inherits from Y equals the one it inherits directly from X."
+      ],
+      "example": {
+        "q": "Let Y = [0, 1] with the subspace topology from R. Which of [0, 1/2), (1/2, 1], {0}, and {1/2} are open in Y? Which are closed in Y?",
+        "steps": [
+          "[0, 1/2) = [0, 1] intersect (-1, 1/2), and (-1, 1/2) is open in R, so [0, 1/2) is open in Y. Its complement in Y is [1/2, 1], which is Y intersect [1/2, 2] with [1/2, 2] closed in R, so [1/2, 1] is closed in Y — but that does not make [0, 1/2) closed.",
+          "(1/2, 1] = [0, 1] intersect (1/2, 2), so it is open in Y. It is also closed in Y, since it equals [0, 1] intersect [1/2, 2] with [1/2, 2] closed in R. So (1/2, 1] is clopen in Y — a first example of a nontrivial clopen set, showing [0, 1] is not connected in the subspace sense? No: (1/2, 1] is clopen in the subspace Y' = (1/2, 1] itself, but here the point is that endpoints behave specially in subspaces.",
+          "{0} is not open in Y: any open U in R containing 0 contains an interval (-epsilon, epsilon), and Y intersect U contains [0, epsilon), which is more than {0}. So {0} is not open in Y. But {0} is closed in Y, since {0} = [0, 1] intersect (-1/2, 1/2)? No — that intersection is [0, 1/2). Instead {0} = [0, 1] intersect the closed set {0} of R, so {0} is closed in Y.",
+          "{1/2} is not open in Y (same argument: any open set of R around 1/2 meets Y in an interval around 1/2), and it is closed in Y as Y intersect the closed singleton {1/2}."
+        ],
+        "a": "[0, 1/2) is open but not closed in Y; (1/2, 1] is both open and closed in Y (it is Y intersect (1/2, 2) and also Y intersect [1/2, 2]); {0} and {1/2} are closed but not open in Y."
+      },
+      "practice": [
+        {
+          "q": "Give the subspace topology on Y = {0, 1} inherited from R, listing all open sets. Is it discrete?",
+          "a": "The open sets are Y intersect U for U open in R: the empty set, {0} = Y intersect (-1/2, 1/2), {1} = Y intersect (1/2, 3/2), and {0, 1} = Y intersect R. That is all 4 subsets, so the subspace topology is discrete."
+        },
+        {
+          "q": "Let Y = (0, 1] with the subspace topology from R. Show that (0, 1] is open in Y but not open in R, and that (0, 1/2] is closed in Y.",
+          "a": "(0, 1] = Y intersect R, and R is open in R, so (0, 1] is open in Y; but (0, 1] is not open in R since no open interval around 1 fits inside it. (0, 1/2] = Y intersect (0, 1/2] and (0, 1/2] = R intersect [something]? More directly: (0, 1/2] = Y intersect [0, 1/2]? No — Y intersect [0, 1/2] = (0, 1/2]. Since [0, 1/2] is closed in R, (0, 1/2] is closed in Y."
+        }
+      ],
+      "takeaway": "A subspace inherits its open sets by intersecting with the parent's open sets — and endpoints can become open, so always ask 'open in which space?'",
+      "module": "Topological Spaces"
+    },
+    "Product Topology": {
+      "intro": "The product of two topological spaces gets a topology built from rectangles: a basis element is a product U x V of an open set from each factor. This is how R^2 gets its topology from R, and how the torus gets its topology from the circle — and the product topology is the coarsest topology making both projections continuous, which is the property that really defines it.",
+      "concepts": [
+        "Basis of rectangles — if X and Y are topological spaces, the collection {U x V : U open in X, V open in Y} is a basis for a topology on X x Y, the product topology. In R x R the basis elements are the open rectangles (a, b) x (c, d).",
+        "Projections are continuous — the maps pi_X(x, y) = x and pi_Y(x, y) = y are continuous, since the preimage of an open U in X is U x Y, which is open. In fact the product topology is the coarsest topology on X x Y with this property.",
+        "Universal property — a map f: Z -> X x Y is continuous if and only if both coordinate maps pi_X composed with f and pi_Y composed with f are continuous. This is the working definition of continuity into a product.",
+        "Finite vs infinite products — for finite products the basis-of-rectangles description is the whole story. For infinite products the product topology is generated by sets that restrict only finitely many coordinates — the box topology, which restricts all coordinates, is strictly finer and usually the wrong choice.",
+        "Closed sets in products — the diagonal {(x, x) : x in R} is closed in R^2 but not open: every open rectangle around a diagonal point contains off-diagonal points. In general, the diagonal is closed exactly when the space is Hausdorff."
+      ],
+      "example": {
+        "q": "Let X = {a, b} with the discrete topology and Y = {1, 2} with the discrete topology. Describe the product topology on X x Y: how many points, how many open sets, and is it discrete? Also show the set {(a, 1)} is open.",
+        "steps": [
+          "X x Y has 2 x 2 = 4 points: (a, 1), (a, 2), (b, 1), (b, 2).",
+          "A basis element is U x V with U open in X and V open in Y. Since both factors are discrete, every subset is open in each factor, so the basis includes all singletons: {(a, 1)} = {a} x {1}, with {a} open in X and {1} open in Y.",
+          "Every subset of X x Y is a union of singletons, and every singleton is a basis element, hence open. So every subset is open: the product topology is discrete.",
+          "A discrete space on 4 points has 2^4 = 16 open sets.",
+          "By contrast, if X and Y were both indiscrete (2 open sets each), the product basis would be {empty, X x Y} only, giving the indiscrete topology on X x Y — 2 open sets. Products preserve discreteness and indiscreteness."
+        ],
+        "a": "X x Y has 4 points and 2^4 = 16 open sets; the product of two discrete spaces is discrete, and {(a, 1)} = {a} x {1} is open."
+      },
+      "practice": [
+        {
+          "q": "Show that [0, 1) x [0, 1) is not open in R^2 with the product topology.",
+          "a": "Suppose it were open. Then around the point (0, 0) there would be a basis rectangle (a, b) x (c, d) with (0, 0) in it and (a, b) x (c, d) contained in [0, 1) x [0, 1). But a < 0 < b, so the rectangle contains points with negative first coordinate, e.g. (a/2, 0) if a < 0 — actually (max(a, 0) is not the issue; the rectangle contains points (x, 0) with a < x < 0, which are not in [0, 1) x [0, 1). Contradiction, so [0, 1) x [0, 1) is not open in R^2."
+        },
+        {
+          "q": "Let f: R -> R^2 be f(t) = (t^2, sin t). Use the universal property to show f is continuous.",
+          "a": "The coordinate maps are pi_1 composed with f: t -> t^2, and pi_2 composed with f: t -> sin t. Both are continuous real functions. By the universal property of the product topology, f is continuous."
+        }
+      ],
+      "takeaway": "The product topology is generated by rectangles U x V — and a map into a product is continuous exactly when each coordinate map is, which is how you check continuity in practice.",
+      "module": "Topological Spaces"
+    },
+    "Continuous Functions": {
+      "intro": "Continuity in topology has a beautifully simple definition: f: X -> Y is continuous if the preimage of every open set is open. No epsilons, no deltas — just open sets pulling back to open sets. For maps between metric spaces this is exactly the familiar epsilon-delta definition, but the open-set version works in spaces where distance does not exist at all.",
+      "concepts": [
+        "Definition — f: X -> Y is continuous if for every open V in Y, the preimage f^{-1}(V) = {x in X : f(x) in V} is open in X. It is enough to check this on a basis of Y: if preimages of basis elements are open, f is continuous.",
+        "Epsilon-delta equivalence — for f: R -> R with the standard topologies, this definition is equivalent to the usual epsilon-delta definition. The preimage of an open interval (c, d) is open exactly when f is continuous in the calculus sense.",
+        "Easy continuous maps — any function out of a discrete space is continuous (every preimage is open, since every set is open), and any function into an indiscrete space is continuous (the only preimages to check are the empty set and X). The identity map from a finer topology to a coarser one is continuous.",
+        "Compositions and pasting — the composition of continuous maps is continuous: preimages compose, (g composed with f)^{-1}(V) = f^{-1}(g^{-1}(V)). A map defined by pieces is continuous if the pieces agree on overlaps and are continuous on closed pieces (the pasting lemma).",
+        "Detecting discontinuity — to show f is discontinuous, find one open set whose preimage is not open. The step function f(x) = 0 for x <= 0 and f(x) = 1 for x > 0 is discontinuous at 0: the preimage of the open set (-1/2, 1/2) is (-infinity, 0], which is not open in R."
+      ],
+      "example": {
+        "q": "Let f: R -> R be f(x) = x^2. Show f is continuous by computing the preimage of the open interval (1, 4), and show the step function g(x) = 0 for x <= 0, g(x) = 1 for x > 0 is not continuous.",
+        "steps": [
+          "Preimage of (1, 4) under f: solve 1 < x^2 < 4. This means 1 < |x| < 2, so x lies in (-2, -1) union (1, 2). Both intervals are open, and a union of open sets is open, so f^{-1}((1, 4)) is open.",
+          "The same reasoning works for any open interval (a, b) with 0 <= a < b: the preimage is a union of at most two open intervals. And every open set in R is a union of open intervals, whose preimage is the union of the preimages — still open. Hence f is continuous.",
+          "For the step function g: the set (-1/2, 1/2) is open in R, but g^{-1}((-1/2, 1/2)) = {x : g(x) = 0} = (-infinity, 0], which is not open in R (no open interval around 0 fits inside it). One bad preimage is enough: g is not continuous."
+        ],
+        "a": "f^{-1}((1, 4)) = (-2, -1) union (1, 2), which is open, so x^2 is continuous; the step function fails because the preimage of (-1/2, 1/2) is (-infinity, 0], not open."
+      },
+      "practice": [
+        {
+          "q": "Let X = {a, b} with the discrete topology and Y = {1, 2} with the indiscrete topology. Show that every function f: X -> Y is continuous, and that the identity map id: Y -> X (same underlying sets, topologies swapped) is not continuous.",
+          "a": "Every f: X -> Y is continuous because X is discrete: every preimage is a subset of X, hence open. The identity id: Y -> X is not continuous: {a} is open in X, but id^{-1}({a}) = {a} is not open in the indiscrete topology on Y."
+        },
+        {
+          "q": "Show that f: R -> R, f(x) = |x|, is continuous by computing f^{-1}((-1, 1)).",
+          "a": "f^{-1}((-1, 1)) = {x : |x| < 1} = (-1, 1), which is open. More generally the preimage of any open interval is open (an interval, a union of two intervals, or empty), so f is continuous."
+        }
+      ],
+      "takeaway": "Continuous means preimages of open sets are open — check it on a basis, and remember that one non-open preimage is enough to prove discontinuity.",
+      "module": "Continuous Functions and Homeomorphisms"
+    },
+    "Homeomorphisms": {
+      "intro": "A homeomorphism is a continuous bijection with a continuous inverse — the topological notion of 'same shape'. Homeomorphic spaces share every topological property: openness, connectedness, compactness, and everything built from them. The interval (0, 1) and the whole real line are homeomorphic, which is the first sign that topology sees the world very differently from geometry.",
+      "concepts": [
+        "Definition — f: X -> Y is a homeomorphism if f is a bijection, f is continuous, and f^{-1} is continuous. Then X and Y are homeomorphic, written X homeomorphic to Y, and they are topologically indistinguishable.",
+        "Topological invariants — any property defined purely in terms of open sets is preserved by homeomorphisms: number of connected components, compactness, Hausdorffness, existence of a countable basis. If X has a property and Y does not, they cannot be homeomorphic.",
+        "(0, 1) is homeomorphic to R — the map f(x) = tan(pi (x - 1/2)) sends (0, 1) onto R continuously, with continuous inverse f^{-1}(y) = (1/pi) arctan(y) + 1/2. A bounded open interval and the whole line are the same space, topologically.",
+        "Non-examples — [0, 1] is not homeomorphic to (0, 1): [0, 1] is compact and (0, 1) is not, and compactness is a topological invariant. Also [0, 1) is not homeomorphic to [0, 1] for the same reason. R is not homeomorphic to R^2 (harder: removing a point disconnects R but not R^2).",
+        "Cut-point arguments — removing a point is a standard way to distinguish spaces: [0, 1] minus an endpoint stays connected, while (0, 1) minus any point becomes disconnected. Since homeomorphisms preserve connectedness after removing corresponding points, this proves [0, 1] is not homeomorphic to (0, 1) without any compactness."
+      ],
+      "example": {
+        "q": "Show that (0, 1) and R are homeomorphic via f(x) = tan(pi (x - 1/2)), and show that [0, 1] is not homeomorphic to (0, 1).",
+        "steps": [
+          "f(x) = tan(pi (x - 1/2)): as x runs from 0 to 1, pi (x - 1/2) runs from -pi/2 to pi/2, and tan runs from -infinity to +infinity. So f is a bijection (0, 1) -> R.",
+          "f is continuous on (0, 1) as a composition of continuous functions, and its inverse g(y) = (arctan y)/pi + 1/2 is continuous on R. So f is a homeomorphism.",
+          "Suppose h: [0, 1] -> (0, 1) were a homeomorphism. Remove the point 0 from [0, 1]: the remainder (0, 1] is connected. A homeomorphism would send 0 to some point y0 in (0, 1), and removing y0 from (0, 1) leaves (0, y0) union (y0, 1), which is disconnected — two disjoint nonempty open sets in the subspace topology.",
+          "Connectedness is preserved by homeomorphisms, so the remainders would have to be both connected or both disconnected. They are not, so no such h exists: [0, 1] is not homeomorphic to (0, 1)."
+        ],
+        "a": "tan(pi (x - 1/2)) is a homeomorphism (0, 1) -> R with continuous inverse (arctan y)/pi + 1/2. But [0, 1] is not homeomorphic to (0, 1): removing an endpoint leaves [0, 1] connected, while removing any point disconnects (0, 1)."
+      },
+      "practice": [
+        {
+          "q": "Show that R is homeomorphic to (0, infinity) via the exponential map, and give its inverse.",
+          "a": "f(x) = e^x maps R bijectively onto (0, infinity): e^x > 0 always, e^x -> 0 as x -> -infinity and e^x -> infinity as x -> +infinity, and e^x is strictly increasing. f is continuous and its inverse ln: (0, infinity) -> R is continuous. So exp is a homeomorphism."
+        },
+        {
+          "q": "Is the identity map from R with the discrete topology to R with the standard topology a homeomorphism? Why or why not?",
+          "a": "No. The identity is a bijection and is continuous (every function out of a discrete space is continuous), but its inverse — the identity from the standard topology to the discrete topology — is not continuous: {0} is open in the discrete topology but its preimage {0} is not open in the standard topology."
+        }
+      ],
+      "takeaway": "A homeomorphism is a continuous bijection with continuous inverse — and to prove two spaces are NOT homeomorphic, find one topological property they do not share.",
+      "module": "Continuous Functions and Homeomorphisms"
+    },
+    "Metric Spaces and Topologies Induced by Metrics": {
+      "intro": "A metric is a distance function, and every metric induces a topology: the open sets are the unions of open balls. This is where topology meets analysis — the standard topology on R comes from the usual absolute-value distance — but different metrics can induce the same topology, and some topologies come from no metric at all.",
+      "concepts": [
+        "Metric axioms — a metric d on a set X satisfies: d(x, y) >= 0 with equality iff x = y; d(x, y) = d(y, x); and the triangle inequality d(x, z) <= d(x, y) + d(y, z). The standard metric on R is d(x, y) = |x - y|; on R^2 the Euclidean metric is d((x1, y1), (x2, y2)) = sqrt((x1 - x2)^2 + (y1 - y2)^2).",
+        "Open balls and the induced topology — the open ball B(x, r) = {y : d(x, y) < r} is the set of points within distance r of x. The open balls form a basis for a topology, the metric topology: a set is open iff it is a union of open balls.",
+        "Discrete metric — d(x, y) = 0 if x = y and d(x, y) = 1 if x != y is a metric on any set, and it induces the discrete topology: the ball B(x, 1/2) = {x} is a singleton, so every singleton is open and every subset is open.",
+        "Equivalent metrics — different metrics can induce the same topology: on R^2 the Euclidean metric, the taxicab metric d = |x1 - x2| + |y1 - y2|, and the max metric d = max(|x1 - x2|, |y1 - y2|) all induce the standard topology. The open balls look different (disk, diamond, square) but generate the same open sets.",
+        "Non-metrizable topologies — not every topology comes from a metric. The indiscrete topology on a set with more than one point is not metrizable: in a metric space, distinct points can be separated by disjoint balls (the Hausdorff property), but in the indiscrete topology the only nonempty open set is X itself."
+      ],
+      "example": {
+        "q": "In R^2 with the Euclidean metric, describe the open ball B((0, 0), 1) and compute the distance from (0, 0) to (3, 4). In R with the usual metric, what is B(2, 3)? And what topology does the discrete metric induce?",
+        "steps": [
+          "B((0, 0), 1) = {(x, y) : sqrt(x^2 + y^2) < 1} is the open unit disk: all points strictly inside the unit circle. The point (1, 0) is on the boundary and is NOT in the ball, since its distance is exactly 1, not less than 1.",
+          "The distance from (0, 0) to (3, 4) is sqrt(3^2 + 4^2) = sqrt(9 + 16) = sqrt(25) = 5 — the 3-4-5 triangle.",
+          "In R, B(2, 3) = {x : |x - 2| < 3} = (2 - 3, 2 + 3) = (-1, 5), the open interval of radius 3 centered at 2.",
+          "With the discrete metric, B(x, 1/2) = {x} for every x, since only x itself is at distance 0 < 1/2 and every other point is at distance 1. Every singleton is open, so the induced topology is the discrete topology."
+        ],
+        "a": "B((0, 0), 1) is the open unit disk; d((0, 0), (3, 4)) = 5; B(2, 3) = (-1, 5); the discrete metric induces the discrete topology."
+      },
+      "practice": [
+        {
+          "q": "With the taxicab metric d((x1, y1), (x2, y2)) = |x1 - x2| + |y1 - y2| on R^2, describe the open ball B((0, 0), 1) and compute its area.",
+          "a": "B((0, 0), 1) = {(x, y) : |x| + |y| < 1}, a diamond (a square rotated 45 degrees) with vertices (1, 0), (0, 1), (-1, 0), (0, -1). Its diagonals are both length 2, so its area is (2 x 2)/2 = 2."
+        },
+        {
+          "q": "Show that the open ball B(x, r) is open in the metric topology, and that the closed ball {y : d(x, y) <= r} is closed.",
+          "a": "B(x, r) is a basis element (a union of one ball), hence open. The closed ball is the complement of the union of all open balls B(y, s) with d(x, y) - s > r? More simply: its complement is {y : d(x, y) > r}, and if d(x, y0) > r then the ball B(y0, d(x, y0) - r) stays inside the complement by the triangle inequality, so the complement is a union of open balls, hence open — so the closed ball is closed."
+        }
+      ],
+      "takeaway": "A metric turns distances into a topology via open balls — the discrete metric gives the discrete topology, and several different-looking metrics on R^2 all give the same standard topology.",
+      "module": "Continuous Functions and Homeomorphisms"
+    },
+    "Connected Spaces": {
+      "intro": "A space is connected when it cannot be split into two disjoint nonempty open pieces — it is all one piece. The interval [0, 1] is connected, the rationals are not, and the continuous image of a connected space is connected, which is the topological engine behind the intermediate value theorem.",
+      "concepts": [
+        "Definition — a topological space X is connected if it cannot be written as X = U union V where U and V are disjoint, nonempty, and open in X. Such a pair (U, V) is called a separation. If no separation exists, X is connected; the empty set and singletons are connected by convention.",
+        "Intervals are connected — every interval in R (open, closed, half-open, infinite) is connected. The proof uses the least-upper-bound property: a separation of [a, b] would produce a supremum belonging to neither side, a contradiction.",
+        "Disconnected examples — [0, 1] union [2, 3] is disconnected: U = [0, 1] and V = [2, 3] are disjoint, nonempty, and open in the subspace topology. The rationals Q are totally disconnected in a strong sense: Q = (Q intersect (-infinity, sqrt(2))) union (Q intersect (sqrt(2), infinity)) is a separation, since sqrt(2) is irrational.",
+        "Continuous images — the continuous image of a connected space is connected. If f: X -> Y is continuous and X is connected, then f(X) is connected. This is the intermediate value theorem in disguise: a continuous f: [0, 1] -> R has connected image, i.e. an interval.",
+        "Products and unions — the product of connected spaces is connected (so R^n is connected), and the union of a family of connected sets with a common point is connected. But the union of two disjoint connected sets need not be connected."
+      ],
+      "example": {
+        "q": "Show that [0, 1] union [2, 3] is disconnected as a subspace of R, and show that Q is disconnected. Then use connectedness to prove the intermediate value theorem for f: [0, 1] -> R continuous with f(0) = -1 and f(1) = 1.",
+        "steps": [
+          "Let Y = [0, 1] union [2, 3] with the subspace topology. U = [0, 1] = Y intersect (-1, 3/2) is open in Y, and V = [2, 3] = Y intersect (3/2, 4) is open in Y. U and V are disjoint, nonempty, and U union V = Y. So (U, V) is a separation: Y is disconnected.",
+          "For Q: let U = Q intersect (-infinity, sqrt(2)) and V = Q intersect (sqrt(2), infinity). Both are open in Q (intersections with open sets of R), disjoint, nonempty (0 is in U, 2 is in V), and their union is Q since sqrt(2) is irrational and belongs to neither. So Q is disconnected.",
+          "Intermediate value theorem: [0, 1] is connected and f is continuous, so f([0, 1]) is a connected subset of R, hence an interval. It contains f(0) = -1 and f(1) = 1, so the interval contains every value between them — in particular 0. Hence some c in [0, 1] has f(c) = 0."
+        ],
+        "a": "[0, 1] union [2, 3] splits into two open pieces, and Q splits at the irrational sqrt(2), so both are disconnected; the intermediate value theorem follows because the continuous image of the connected interval [0, 1] is an interval."
+      },
+      "practice": [
+        {
+          "q": "Show that R^n is connected for every n >= 1.",
+          "a": "R is connected (it is an interval). The product of two connected spaces is connected, so by induction R^n = R x R^{n-1} is connected for every n."
+        },
+        {
+          "q": "Let X be connected and f: X -> {0, 1} continuous, where {0, 1} has the discrete topology. Show f is constant.",
+          "a": "f^{-1}({0}) and f^{-1}({1}) are open in X (preimages of open sets), disjoint, and their union is X. Since X is connected, one of them is empty, so f takes only one value — f is constant."
+        }
+      ],
+      "takeaway": "Connected means one piece with no separation — intervals and R^n are connected, Q is not, and continuity preserves connectedness, which is the intermediate value theorem.",
+      "module": "Connectedness"
+    },
+    "Path-Connected Spaces": {
+      "intro": "Path-connectedness is connectedness you can walk: any two points can be joined by a continuous path, a map from [0, 1] into the space. Every path-connected space is connected, but the converse fails — the topologist's sine curve is the famous counterexample, connected yet with no path between its two halves.",
+      "concepts": [
+        "Definition — a path in X is a continuous map p: [0, 1] -> X; it runs from p(0) to p(1). X is path-connected if for every pair of points x, y in X there is a path with p(0) = x and p(1) = y.",
+        "Path-connected implies connected — [0, 1] is connected and its continuous image under a path is connected, so the union of all paths from a fixed base point covers X with connected sets sharing that point, and is therefore connected. Hence path-connected spaces are connected.",
+        "Convex sets — any convex subset of R^n (a set containing the whole straight segment between any two of its points) is path-connected: the straight-line path p(t) = (1 - t)x + t y joins x to y. So R^n, open balls, and open rectangles are all path-connected.",
+        "The circle — S^1, the unit circle in R^2, is path-connected: any two points are joined by an arc, parametrized by p(t) = (cos(theta(t)), sin(theta(t))) for a suitable angle function. Removing one point from S^1 leaves an interval, still path-connected; removing two points disconnects it.",
+        "Topologist's sine curve — the set S = {(x, sin(1/x)) : 0 < x <= 1} union {(0, y) : -1 <= y <= 1} is connected but NOT path-connected: no path can reach the vertical segment from the oscillating graph, since sin(1/x) oscillates infinitely often as x -> 0. It is the standard example that connected does not imply path-connected."
+      ],
+      "example": {
+        "q": "Show that R^2 is path-connected by writing down a path from (0, 0) to (3, 4), and explain why the topologist's sine curve is connected but not path-connected.",
+        "steps": [
+          "Straight-line path: p(t) = (1 - t)(0, 0) + t(3, 4) = (3t, 4t) for t in [0, 1]. Then p(0) = (0, 0) and p(1) = (3, 4), and p is continuous (each coordinate is continuous). The length of this path is sqrt(3^2 + 4^2) = 5, the straight-line distance.",
+          "Since any two points of R^2 are joined by such a segment, R^2 is path-connected — and hence connected.",
+          "The topologist's sine curve S is the closure of the graph G = {(x, sin(1/x)) : 0 < x <= 1} in R^2. G itself is path-connected (it is the continuous image of (0, 1]), and the closure of a connected set is connected, so S is connected.",
+          "But S is not path-connected: suppose a path p: [0, 1] -> S ran from a point of G to a point (0, y0) of the vertical segment. As the path approaches the segment, its first coordinate tends to 0 while its second coordinate must converge to y0 — yet sin(1/x) takes every value in [-1, 1] infinitely often in every neighborhood of 0, so no continuous path can settle onto a single y0. Hence no such path exists."
+        ],
+        "a": "p(t) = (3t, 4t) joins (0, 0) to (3, 4), so R^2 is path-connected. The topologist's sine curve is connected (closure of a connected graph) but not path-connected, since sin(1/x) oscillates too wildly near x = 0 for any path to reach the vertical segment."
+      },
+      "practice": [
+        {
+          "q": "Show that the unit circle S^1 is path-connected, and that S^1 minus one point is still path-connected.",
+          "a": "Any two points of S^1 are joined by an arc: if the points are at angles a and b, p(t) = (cos((1-t)a + tb), sin((1-t)a + tb)) is a continuous path between them. Removing one point leaves a space homeomorphic to the open interval (0, 1), which is path-connected."
+        },
+        {
+          "q": "Show that the continuous image of a path-connected space is path-connected.",
+          "a": "Let f: X -> Y be continuous with X path-connected. Given y1, y2 in f(X), pick x1, x2 in X with f(x1) = y1, f(x2) = y2. A path p in X from x1 to x2 gives the path f composed with p in Y from y1 to y2, continuous as a composition of continuous maps."
+        }
+      ],
+      "takeaway": "Path-connected means joinable by a continuous path — it implies connected, convex sets and R^n qualify, and the topologist's sine curve shows the converse fails.",
+      "module": "Connectedness"
+    },
+    "Components and Path Components": {
+      "intro": "Every space splits uniquely into maximal connected pieces called components, and into maximal path-connected pieces called path components. In a nice space the two decompositions agree; in a wild space they can differ dramatically — the topologist's sine curve has one component but two path components, and the rationals have one point per component.",
+      "concepts": [
+        "Components — the component of a point x is the union of all connected subsets of X containing x. It is the largest connected subset containing x, and it is always closed. Distinct components are disjoint, and X is the disjoint union of its components.",
+        "Path components — the path component of x is the set of points reachable from x by a path. Path components partition X too, but they need not be closed: in the topologist's sine curve, the graph G = {(x, sin(1/x)) : 0 < x <= 1} is a path component that is not closed (its closure adds the vertical segment).",
+        "Components vs path components — every path component sits inside a component (a path-connected set is connected), but a component can contain several path components. They agree in locally path-connected spaces (like open subsets of R^n), where every point has a path-connected neighborhood.",
+        "Totally disconnected — a space is totally disconnected if its components are singletons. The rationals Q are totally disconnected: the component of any rational q is {q} alone, since any connected subset of Q with two points would contain an irrational gap. So Q has countably infinitely many components.",
+        "Counting components — the number of components is a topological invariant: homeomorphic spaces have the same number of components. R minus {0} has 2 components, (-infinity, 0) and (0, infinity); [0, 1] union [2, 3] has 2 components, [0, 1] and [2, 3]."
+      ],
+      "example": {
+        "q": "Find the components and the path components of (a) R minus {0}, (b) the rationals Q, and (c) the topologist's sine curve S. How many of each are there?",
+        "steps": [
+          "(a) R minus {0}: the sets (-infinity, 0) and (0, infinity) are each connected (intervals), disjoint, open in the subspace, and their union is the whole space. Each is maximal connected, so the components are (-infinity, 0) and (0, infinity): 2 components. Both are also path-connected (intervals), so the path components are the same 2 sets.",
+          "(b) Q: let q be rational and C its component. If C contained another rational r != q, then C would be a connected subset of R containing q and r, hence would contain the whole interval between them — including irrationals, which are not in Q. Contradiction. So C = {q}: every component is a singleton, and Q has countably infinitely many components (one per rational). The same argument shows every path component is a singleton too.",
+          "(c) Topologist's sine curve S: S is connected, so it has exactly 1 component — the whole space. But it has 2 path components: the graph G = {(x, sin(1/x)) : 0 < x <= 1} and the vertical segment V = {(0, y) : -1 <= y <= 1}. G is path-connected (image of (0, 1]), V is path-connected (an interval), and no path joins them. So S has 1 component but 2 path components."
+        ],
+        "a": "R minus {0} has 2 components and 2 path components; Q has countably infinitely many of each (all singletons); the topologist's sine curve has 1 component but 2 path components."
+      },
+      "practice": [
+        {
+          "q": "Find the components of [0, 1] union [2, 3] union {5} as a subspace of R, and state how many there are.",
+          "a": "The components are [0, 1], [2, 3], and {5}: 3 components. Each is connected and maximal — no connected set can straddle the gaps — and each is also a path component."
+        },
+        {
+          "q": "Show that the component of a point x is always closed, using the fact that the closure of a connected set is connected.",
+          "a": "Let C be the component of x and let C-bar be its closure. C-bar is connected (closure of a connected set), contains x, and contains C, so by maximality of C we have C-bar contained in C. Hence C-bar = C: C is closed."
+        }
+      ],
+      "takeaway": "Components are the maximal connected pieces, path components the maximal path-connected pieces — they agree in nice spaces, but the rationals and the topologist's sine curve show they can differ wildly.",
+      "module": "Connectedness"
+    },
+    "Compact Spaces": {
+      "intro": "Compactness is the topological generalization of 'closed and bounded' on the real line. A space is compact when every open cover has a finite subcover: no matter how you cover it with open sets, finitely many of them already suffice. That finiteness is what makes compactness so powerful — it lets you pass from local information (true near each point) to global conclusions (true on the whole space), which is how the extreme value theorem and uniform continuity get proved.",
+      "concepts": [
+        "Definition — a topological space X is compact if every open cover of X has a finite subcover: for every family {U_i} of open sets with X = union U_i, there are finitely many U_{i1}, ..., U_{ik} with X = U_{i1} union ... union U_{ik}.",
+        "Finite sets are compact — if X = {x1, ..., xn}, then given any open cover, pick for each xj one covering set U_j containing it; the n sets U_1, ..., U_n cover X. So every finite space is compact.",
+        "Closed subsets of compact sets are compact — if K is compact and F is closed in K, then any open cover of F extends to an open cover of K (add the open set K minus F), a finite subcover of K gives a finite subcover of F.",
+        "Continuous images of compact sets are compact — if f: X -> Y is continuous and X is compact, then f(X) is compact: an open cover of f(X) pulls back to an open cover of X, and a finite subcover pushes forward. This is the engine behind the extreme value theorem.",
+        "Heine-Borel preview — in R with the usual topology, [0, 1] is compact but (0, 1) is not. The difference is the missing endpoints: covers of (0, 1) can creep toward 0 forever without ever finishing in finitely many steps."
+      ],
+      "example": {
+        "q": "Show that the open interval (0, 1) is NOT compact, using the open cover U_n = (1/n, 1) for n = 2, 3, 4, ...",
+        "steps": [
+          "Each U_n = (1/n, 1) is open in (0, 1), and the family covers (0, 1): given any x in (0, 1), pick an integer n > 1/x; then 1/n < x < 1, so x is in U_n.",
+          "Suppose finitely many of them, U_{n1}, ..., U_{nk}, covered (0, 1). Let N be the largest of n1, ..., nk. Their union is (1/N, 1), since the U_n are nested: U_2 contains U_3 contains U_4, and so on.",
+          "But the point 1/(2N) lies in (0, 1) and satisfies 1/(2N) < 1/N, so it is in none of the U_{ni}. For example, if N = 5, the point 1/10 = 0.1 is missed, since the union is only (1/5, 1) = (0.2, 1).",
+          "Hence no finite subfamily covers (0, 1), so (0, 1) is not compact."
+        ],
+        "a": "(0, 1) is not compact: the cover by (1/n, 1) has no finite subcover, because any finite subfamily only reaches down to (1/N, 1) and misses 1/(2N)."
+      },
+      "practice": [
+        {
+          "q": "Show that every finite topological space is compact.",
+          "a": "If X = {x1, ..., xn} and {U_i} is an open cover, choose for each xj one set U_{ij} containing xj. The n sets U_{i1}, ..., U_{in} cover X, so a finite subcover exists."
+        },
+        {
+          "q": "Show that [0, 1) is not compact in R.",
+          "a": "Cover [0, 1) by V_n = [0, 1 - 1/n) for n = 2, 3, ... (each V_n is open in the subspace [0, 1)). Any finite subfamily has a largest N and union [0, 1 - 1/N), which misses the point 1 - 1/(2N), e.g. for N = 4 it misses 7/8. So no finite subcover exists."
+        }
+      ],
+      "takeaway": "Compact means every open cover has a finite subcover — finite sets always qualify, and (0, 1) fails because covers can creep toward a missing endpoint forever.",
+      "module": "Compactness"
+    },
+    "Compactness in Metric Spaces": {
+      "intro": "In a metric space, compactness becomes concrete and checkable: a set is compact exactly when it is complete and totally bounded, and in R^n the Heine-Borel theorem reduces it to two familiar words — closed and bounded. Sequential compactness (every sequence has a convergent subsequence) is also equivalent here, which is why compactness arguments in analysis so often run through sequences.",
+      "concepts": [
+        "Heine-Borel theorem — a subset of R^n is compact if and only if it is closed and bounded. So [0, 1] and the closed unit disk are compact, while (0, 1), R, and [0, infinity) are not.",
+        "Sequential compactness — X is sequentially compact if every sequence in X has a subsequence converging to a point of X. In metric spaces, compactness and sequential compactness are equivalent.",
+        "Complete and totally bounded — a metric space is compact if and only if it is complete (every Cauchy sequence converges) and totally bounded (for every epsilon > 0 it is covered by finitely many balls of radius epsilon). Total boundedness is the metric version of 'finitely coverable'.",
+        "R with the discrete metric is not compact — the balls B(x, 1/2) = {x} form an open cover by singletons, and no finite subfamily can cover the infinitely many points of R. Discreteness defeats compactness at every scale.",
+        "Compact metric spaces are bounded and separable — covering a compact metric space by finitely many balls of radius 1 shows it is bounded, and the centers of balls of radius 1/n for n = 1, 2, ... give a countable dense set."
+      ],
+      "example": {
+        "q": "Show that the closed unit disk D = {(x, y) : x^2 + y^2 <= 1} is compact in R^2, and that [0, infinity) is not compact in R.",
+        "steps": [
+          "D is closed: it is the preimage of (-infinity, 1] under the continuous norm function (x, y) -> x^2 + y^2. It is bounded: every point of D has norm at most 1. By Heine-Borel, D is compact.",
+          "[0, infinity) is closed but unbounded: for any bound M, the point M + 1 lies in [0, infinity). Heine-Borel says it cannot be compact.",
+          "Check by sequences: the sequence x_n = n in [0, infinity) has no convergent subsequence, since any subsequence is still unbounded. So [0, infinity) is not sequentially compact either, confirming it is not compact.",
+          "By contrast, every sequence in D has a convergent subsequence with limit in D (Bolzano-Weierstrass), which is the sequential picture of the same fact."
+        ],
+        "a": "D is closed and bounded, hence compact by Heine-Borel; [0, infinity) is unbounded, and the sequence 1, 2, 3, ... has no convergent subsequence, so it is not compact."
+      },
+      "practice": [
+        {
+          "q": "Show that K = {0} together with {1/n : n = 1, 2, 3, ...} is compact in R.",
+          "a": "K is bounded (all points lie in [0, 1]) and closed: its only limit point is 0, which is in K (the points 1, 1/2, 1/3, ... converge to 0). By Heine-Borel, K is compact."
+        },
+        {
+          "q": "Show that the open unit ball B = {(x, y) : x^2 + y^2 < 1} in R^2 is not compact.",
+          "a": "B is not closed: the sequence (1 - 1/n, 0) lies in B for every n >= 2 and converges to (1, 0), which is not in B. A compact set in R^2 must be closed, so B is not compact."
+        }
+      ],
+      "takeaway": "In R^n, compact is exactly closed plus bounded; in metric spaces it is also exactly sequentially compact, and the discrete metric on R shows how badly compactness can fail.",
+      "module": "Compactness"
+    },
+    "Local Compactness": {
+      "intro": "Compactness is a global property — the whole space at once. Local compactness asks for it only near each point: every point must have a compact neighborhood. R^n is locally compact (small closed balls do the job), and so is every open subset of R^n, but Q is not: no matter how small a neighborhood of a rational you take, its closure in Q is never compact, because sequences can escape toward an irrational.",
+      "concepts": [
+        "Definition — X is locally compact if every point x has a compact neighborhood: a compact set K containing an open set U with x in U. Equivalently, every point has a compact set containing it in its interior.",
+        "Compact implies locally compact — if X itself is compact, X is a compact neighborhood of every point. The converse fails: R is locally compact but not compact.",
+        "R^n is locally compact — in R, the point x has the compact neighborhood [x - 1, x + 1], which contains the open set (x - 1/2, x + 1/2). In R^n, closed balls play the same role.",
+        "Open subsets of locally compact Hausdorff spaces are locally compact — for example (0, 1) is locally compact: each x in (0, 1) has a small closed interval [x - d, x + d] inside (0, 1) as a compact neighborhood. So local compactness does not imply compactness.",
+        "Q is not locally compact — no point of Q has a compact neighborhood in Q: any neighborhood contains an interval of rationals, and a sequence of rationals converging to an irrational inside that interval has no convergent subsequence in Q.",
+        "One-point compactification — every locally compact Hausdorff space X embeds in a compact Hausdorff space Y = X union {infinity}, with Y minus X a single point. This is how R becomes the circle and R^2 becomes the sphere."
+      ],
+      "example": {
+        "q": "Show that R is locally compact but Q (with the subspace topology) is not.",
+        "steps": [
+          "For any x in R, the closed interval [x - 1, x + 1] is compact by Heine-Borel, and it contains the open set (x - 1/2, x + 1/2) around x. So [x - 1, x + 1] is a compact neighborhood of x, and R is locally compact.",
+          "Suppose Q were locally compact. Then 0 would have a compact neighborhood K in Q, and K would contain (-e, e) intersect Q for some e > 0 (any neighborhood of 0 contains such a set).",
+          "Pick a sequence of rationals q_n in (-e, e) converging to e/sqrt(2), which is irrational and lies in (-e, e) since 1/sqrt(2) is about 0.7071. For instance with e = 1, take q_n to be the decimal approximations 0.7, 0.70, 0.707, 0.7071, ... of 1/sqrt(2), about 0.70710678.",
+          "The sequence (q_n) lies in K, but it has no subsequence converging to a point of Q: any limit in R would have to be e/sqrt(2), which is irrational. So K is not sequentially compact, hence not compact — a contradiction.",
+          "Therefore 0 has no compact neighborhood in Q, and Q is not locally compact."
+        ],
+        "a": "R is locally compact since [x - 1, x + 1] is a compact neighborhood of x; Q is not, because any neighborhood of 0 contains rationals converging to the irrational e/sqrt(2), which cannot converge inside Q."
+      },
+      "practice": [
+        {
+          "q": "Show that every discrete space is locally compact.",
+          "a": "In a discrete space, the singleton {x} is open and finite, hence compact. So {x} itself is a compact neighborhood of x, for every x."
+        },
+        {
+          "q": "Show that (0, 1) is locally compact but not compact.",
+          "a": "Not compact: shown in the previous lesson, via the cover (1/n, 1). Locally compact: for x in (0, 1), choose d > 0 small enough that [x - d, x + d] is contained in (0, 1); that closed interval is compact and contains the open set (x - d/2, x + d/2) around x."
+        }
+      ],
+      "takeaway": "Local compactness means compactness near each point: R^n has it everywhere, (0, 1) has it without being compact, and Q fails it because rationals can always escape toward an irrational.",
+      "module": "Compactness"
+    },
+    "Hausdorff Spaces (T2)": {
+      "intro": "The Hausdorff axiom (T2) says distinct points can be separated by disjoint neighborhoods. It is the separation axiom that makes analysis behave: limits of sequences are unique, compact sets are closed, and continuous bijections from compact spaces are homeomorphisms. Every metric space is Hausdorff, which is why you may never have noticed the axiom failing — but cofinite and other weak topologies fail it dramatically.",
+      "concepts": [
+        "Definition (T2) — X is Hausdorff if for any two distinct points x and y there are disjoint open sets U and V with x in U and y in V.",
+        "Metric spaces are Hausdorff — if x and y are distinct, their distance d = d(x, y) is positive, and the balls B(x, d/3) and B(y, d/3) are disjoint open neighborhoods (any point in both would force d <= d/3 + d/3 = 2d/3 by the triangle inequality).",
+        "Unique limits — in a Hausdorff space, a sequence converges to at most one point. If x_n -> a and x_n -> b with a != b, disjoint neighborhoods U of a and V of b would both have to contain all but finitely many x_n, which is impossible.",
+        "Compact subsets are closed — in a Hausdorff space, every compact subset is closed. (For x outside a compact K, each point of K can be separated from x, and finitely many of those separations cover K, yielding an open neighborhood of x disjoint from K.)",
+        "Finite Hausdorff spaces are discrete — in a Hausdorff space every singleton is closed (its complement is open), so in a finite Hausdorff space every subset is a finite union of closed singletons, hence closed, hence open.",
+        "Hausdorff is hereditary and productive — subspaces and arbitrary products of Hausdorff spaces are Hausdorff."
+      ],
+      "example": {
+        "q": "Show that R with the usual topology is Hausdorff by exhibiting disjoint open neighborhoods of 0 and 1.",
+        "steps": [
+          "The distance between 0 and 1 is d = 1. Take balls of radius d/3 = 1/3 around each: U = B(0, 1/3) = (-1/3, 1/3) and V = B(1, 1/3) = (2/3, 4/3).",
+          "Both are open, 0 is in U and 1 is in V.",
+          "They are disjoint: if z were in both, then |z| < 1/3 and |z - 1| < 1/3, and the triangle inequality would give 1 = |1| = |(1 - z) + z| <= |1 - z| + |z| < 1/3 + 1/3 = 2/3, a contradiction.",
+          "In general, for any distinct x, y in R, the balls of radius |x - y|/3 around x and y are disjoint by the same argument."
+        ],
+        "a": "U = (-1/3, 1/3) and V = (2/3, 4/3) are disjoint open neighborhoods of 0 and 1, so R is Hausdorff."
+      },
+      "practice": [
+        {
+          "q": "Show that R with the cofinite topology is not Hausdorff.",
+          "a": "In the cofinite topology, every two nonempty open sets intersect: if U and V are open and nonempty, their complements are finite, so the complement of U intersect V is the union of two finite sets, hence finite — but R is infinite, so U intersect V is nonempty. Thus no two points have disjoint neighborhoods."
+        },
+        {
+          "q": "Show that the product of two Hausdorff spaces is Hausdorff.",
+          "a": "Let (x1, y1) and (x2, y2) be distinct points of X x Y; say x1 != x2. Separate x1 and x2 by disjoint open sets U1, U2 in X. Then U1 x Y and U2 x Y are disjoint open neighborhoods of the two points in the product."
+        }
+      ],
+      "takeaway": "Hausdorff means points can be separated by disjoint neighborhoods — metric spaces always qualify, and the payoff is unique limits and closed compact sets.",
+      "module": "Separation Axioms"
+    },
+    "Regular Spaces (T3)": {
+      "intro": "Regularity (T3) strengthens Hausdorff: not just points, but a point and a closed set it avoids can be separated by disjoint open sets. Every metric space is regular, and regularity has a clean equivalent form — every point has a local base of closed neighborhoods. Regularity sits between Hausdorff and normal in the separation hierarchy, and it is the axiom that makes the Urysohn machinery possible.",
+      "concepts": [
+        "Definition (T3) — X is regular if it is T1 and for every closed set F and every point x not in F there are disjoint open sets U and V with x in U and F contained in V. (T1 means singletons are closed.)",
+        "Closed-neighborhood characterization — X is regular if and only if for every open set W and every x in W there is an open set V with x in V and closure(V) contained in W. So every point has a local base of closed neighborhoods.",
+        "Metric spaces are regular — if F is closed and x is not in F, then d(x, F) = r > 0; the ball B(x, r/2) and the open set {y : d(y, F) < r/2} are disjoint open sets separating x from F.",
+        "Regular implies Hausdorff — since T1 makes singletons closed, regularity applied to the closed set {y} separates x from y by disjoint open sets.",
+        "Compact Hausdorff spaces are regular — in fact they are normal (next lesson), and normal implies regular. Regularity is hereditary: every subspace of a regular space is regular."
+      ],
+      "example": {
+        "q": "Show that R is regular by separating the point 0 from the closed set F = [1, 2] with disjoint open sets.",
+        "steps": [
+          "F = [1, 2] is closed and 0 is not in F. The distance from 0 to F is d(0, F) = 1, the distance to the nearest point 1.",
+          "Take U = B(0, 1/2) = (-1/2, 1/2), an open set containing 0.",
+          "Take V = {y : d(y, F) < 1/2}. Since F = [1, 2], d(y, F) < 1/2 exactly when y is in (1/2, 5/2): the points within 1/2 of [1, 2] are (1 - 1/2, 2 + 1/2) = (1/2, 5/2). So V = (1/2, 5/2), which is open and contains F.",
+          "U and V are disjoint: U consists of numbers less than 1/2 and V of numbers greater than 1/2. So 0 and [1, 2] are separated by disjoint open sets."
+        ],
+        "a": "U = (-1/2, 1/2) and V = (1/2, 5/2) are disjoint open sets with 0 in U and [1, 2] contained in V, so R is regular at this pair — and the same distance argument works for any point and closed set."
+      },
+      "practice": [
+        {
+          "q": "Show that a regular space is Hausdorff.",
+          "a": "A regular space is T1, so for distinct points x and y the singleton {y} is closed and x is not in {y}. Regularity gives disjoint open sets U containing x and V containing {y}, i.e. y in V — exactly the Hausdorff separation of x and y."
+        },
+        {
+          "q": "Show that a subspace of a regular space is regular.",
+          "a": "A subspace Y of a T1 space is T1. If F is closed in Y, write F = F' intersect Y with F' closed in X, and let x in Y minus F. Separate x from F' in X by disjoint open sets U, V; then U intersect Y and V intersect Y are disjoint open sets in Y separating x from F."
+        }
+      ],
+      "takeaway": "Regular means a point can be separated from any closed set avoiding it — metric spaces are regular via the distance function, and regularity implies Hausdorff.",
+      "module": "Separation Axioms"
+    },
+    "Normal Spaces (T4)": {
+      "intro": "Normality (T4) is the strongest of the basic separation axioms: any two disjoint closed sets can be separated by disjoint open sets. It is the axiom that makes Urysohn's lemma and the Tietze extension theorem true. Metric spaces are normal, compact Hausdorff spaces are normal, and normality is exactly the hypothesis those two great theorems need.",
+      "concepts": [
+        "Definition (T4) — X is normal if it is T1 and for every pair of disjoint closed sets A and B there are disjoint open sets U and V with A contained in U and B contained in V.",
+        "Metric spaces are normal — for disjoint closed A and B, the sets U = {x : d(x, A) < d(x, B)} and V = {x : d(x, B) < d(x, A)} are open (the distance functions are continuous), disjoint, and contain A and B respectively, since d(x, A) = 0 < d(x, B) for x in A.",
+        "Compact Hausdorff spaces are normal — in a compact Hausdorff space, a compact set and a closed set disjoint from it can be separated, and closed sets are compact, so any two disjoint closed sets can be separated.",
+        "Normal implies regular implies Hausdorff — normality gives regularity by separating a point x from a closed set F (using that {x} is closed, by T1), and regularity implies Hausdorff as shown in the previous lesson.",
+        "Closed subspaces inherit normality — if Y is closed in a normal space X, then disjoint closed sets in Y are closed in X, so they can be separated in X and the separating sets intersected with Y. (Arbitrary subspaces need not be normal.)"
+      ],
+      "example": {
+        "q": "Separate the disjoint closed sets A = [0, 1] and B = [2, 3] in R by disjoint open sets, using the distance functions.",
+        "steps": [
+          "Define U = {x : d(x, A) < d(x, B)} and V = {x : d(x, B) < d(x, A)}. Both are open, since x -> d(x, A) and x -> d(x, B) are continuous, and they are disjoint by definition.",
+          "For x in A, d(x, A) = 0 while d(x, B) >= 1 (the nearest point of B is 2, at distance at least 1 from any point of [0, 1]), so x is in U. Similarly B is contained in V.",
+          "Compute explicitly: d(x, A) < d(x, B) holds exactly when x < 3/2. Check: at x = 3/2, both distances equal 1/2; for x < 3/2 the distance to A is smaller, and for x > 3/2 the distance to B is smaller.",
+          "Hence U = (-infinity, 3/2) and V = (3/2, infinity) are disjoint open sets with A in U and B in V."
+        ],
+        "a": "U = (-infinity, 3/2) and V = (3/2, infinity) separate [0, 1] from [2, 3]: the midpoint 3/2 is exactly where the two distance functions are equal, at 1/2 each."
+      },
+      "practice": [
+        {
+          "q": "Show that a closed subspace of a normal space is normal.",
+          "a": "Let Y be closed in normal X, and let A, B be disjoint closed sets in Y. Then A and B are closed in X (closed in a closed subspace is closed in X), so disjoint open U, V in X separate them; U intersect Y and V intersect Y are disjoint open sets in Y separating A and B."
+        },
+        {
+          "q": "Show that R is normal.",
+          "a": "R is a metric space, and the distance-function argument works for any two disjoint closed sets A, B: U = {x : d(x, A) < d(x, B)} and V = {x : d(x, B) < d(x, A)} are disjoint open sets containing A and B."
+        }
+      ],
+      "takeaway": "Normal means disjoint closed sets can be separated by disjoint open sets — metric spaces and compact Hausdorff spaces are normal, and normality is the key to Urysohn's lemma.",
+      "module": "Separation Axioms"
+    },
+    "Urysohn's Lemma and Tietze Extension Theorem": {
+      "intro": "Urysohn's lemma turns separation into a function: in a normal space, disjoint closed sets can be separated not just by open sets but by a continuous real-valued function that is 0 on one set and 1 on the other. The Tietze extension theorem goes further: any continuous function defined on a closed subset of a normal space extends to the whole space. Together they are the reason normal spaces are the natural home of analysis in topology.",
+      "concepts": [
+        "Urysohn's lemma — if X is normal and A, B are disjoint closed sets, there is a continuous function f: X -> [0, 1] with f = 0 on A and f = 1 on B. The proof builds nested open sets indexed by the dyadic rationals and takes an infimum.",
+        "Urysohn's lemma characterizes normality — if such a separating function exists for every pair of disjoint closed sets, then X is normal: the preimages f^{-1}([0, 1/3)) and f^{-1}((2/3, 1]) are disjoint open sets separating A and B.",
+        "Tietze extension theorem — if X is normal, A is closed in X, and f: A -> R is continuous, then f extends to a continuous F: X -> R. If |f| <= M on A, the extension can be chosen with |F| <= M on all of X.",
+        "How Tietze is proved — Urysohn's lemma gives functions that correct the error of a partial extension step by step; the corrections form a uniformly convergent series whose sum is the desired extension. The bound is preserved because each correction shrinks the remaining error by a factor of 2/3.",
+        "Applications — Urysohn's lemma builds partitions of unity and proves the Urysohn metrization theorem (second countable regular spaces are metrizable); Tietze lets you extend functions off closed sets, e.g. extending a continuous function from a closed interval to all of R."
+      ],
+      "example": {
+        "q": "In R, write down explicitly the function Urysohn's lemma guarantees for the disjoint closed sets A = [0, 1] and B = [2, 3].",
+        "steps": [
+          "Define f(x) = 0 for x <= 1, f(x) = x - 1 for 1 <= x <= 2, and f(x) = 1 for x >= 2. This is a continuous ramp joining the two sets.",
+          "Check continuity at the joins: at x = 1, the left piece gives 0 and the middle piece gives 1 - 1 = 0; at x = 2, the middle piece gives 2 - 1 = 1 and the right piece gives 1. So f is continuous everywhere.",
+          "On A = [0, 1], f(x) = 0; on B = [2, 3], f(x) = 1. The values lie in [0, 1] throughout.",
+          "Sample values: f(1/2) = 0, f(3/2) = 1/2, f(5/2) = 1. The midpoint 3/2, where the two distance functions of the previous lesson were equal, is exactly where f takes the value 1/2."
+        ],
+        "a": "f(x) = 0 for x <= 1, f(x) = x - 1 for 1 <= x <= 2, f(x) = 1 for x >= 2: continuous, 0 on [0, 1], 1 on [2, 3], with f(3/2) = 1/2."
+      },
+      "practice": [
+        {
+          "q": "Use the Tietze extension theorem to extend f(x) = x^2 from the closed set [0, 1] to all of R, keeping the same bound 1.",
+          "a": "Define F(x) = 0 for x < 0, F(x) = x^2 for 0 <= x <= 1, and F(x) = 1 for x > 1. Then F is continuous (the pieces agree at 0 and at 1, where 1^2 = 1), F = f on [0, 1], and 0 <= F <= 1 everywhere, so the bound 1 is preserved."
+        },
+        {
+          "q": "In a normal space X with disjoint closed sets A and B, show there is a continuous g: X -> [0, 1] with g = 1 on A and g = 0 on B.",
+          "a": "Apply Urysohn's lemma with the roles swapped: there is continuous f: X -> [0, 1] with f = 0 on B and f = 1 on A. Take g = f. (Equivalently, apply Urysohn to get h with h = 0 on A and h = 1 on B, and take g = 1 - h.)"
+        }
+      ],
+      "takeaway": "Urysohn's lemma converts separation of closed sets into a continuous [0, 1]-valued function, and Tietze extends any continuous function off a closed set to the whole normal space.",
+      "module": "Separation Axioms"
+    },
+    "First and Second Countable Spaces": {
+      "intro": "Countability axioms measure how much local information determines a topology. First countability says every point has a countable local base — enough for sequences to detect closure and continuity. Second countability says one countable base serves the whole space — enough to force separability and the Lindelof property. R^n is second countable via the rational balls, while an uncountable discrete space is first countable but not second countable.",
+      "concepts": [
+        "First countable — X is first countable if every point x has a countable local base: a countable family of open neighborhoods of x such that every neighborhood of x contains one of them.",
+        "Second countable — X is second countable if its topology has a countable base: a countable family B of open sets such that every open set is a union of members of B. Second countable implies first countable.",
+        "Metric spaces are first countable — in a metric space, the balls B(x, 1/n) for n = 1, 2, 3, ... form a countable local base at x: any neighborhood of x contains some ball of radius 1/n.",
+        "R^n is second countable — the open balls B(q, r) with q in Q^n and r in Q, r > 0, form a countable base: Q^n is countable and Q is countable, so there are only countably many such balls, and every open set is a union of them.",
+        "Second countable implies separable and Lindelof — picking one point from each nonempty basic open set gives a countable dense set, and every open cover has a countable subcover. The converse fails: the Sorgenfrey line is separable and Lindelof but not second countable.",
+        "Uncountable discrete spaces are first countable but not second countable — at each point the singleton {x} is a local base, but any base must contain every singleton {x} (it is the only open set contained in {x} that contains x), so a base is at least as large as the space."
+      ],
+      "example": {
+        "q": "Show that R is second countable using balls with rational centers and rational radii, and verify the base property at x = sqrt(2) inside U = (1, 2).",
+        "steps": [
+          "Let B = {B(q, r) : q in Q, r in Q, r > 0}. The index set Q x {r in Q : r > 0} is a product of two countable sets, hence countable, so B is a countable family of open sets.",
+          "To show B is a base, let U be open and x in U. Choose e > 0 with (x - e, x + e) contained in U. Pick a rational q with |x - q| < e/3 and a rational r with e/3 < r < 2e/3. Then x is in B(q, r), and B(q, r) is contained in (x - e, x + e), hence in U: for y in B(q, r), |y - x| <= |y - q| + |q - x| < 2e/3 + e/3 = e.",
+          "Concrete check: x = sqrt(2), about 1.4142, and U = (1, 2). Take e = 0.4, so (x - e, x + e) = (1.0142, 1.8142) is inside U. Choose q = 1.4 (rational, |x - q| is about 0.0142, less than e/3, about 0.1333) and r = 0.2 (rational, between 0.1333 and 0.2667).",
+          "Then B(q, r) = (1.2, 1.6) contains x = 1.4142 and lies inside U = (1, 2). So the rational ball does the job at this point."
+        ],
+        "a": "The countably many balls B(q, r) with q and r rational form a base for R; e.g. at sqrt(2) in (1, 2) the ball (1.2, 1.6) = B(1.4, 0.2) works."
+      },
+      "practice": [
+        {
+          "q": "Show that Q with the subspace topology is second countable.",
+          "a": "Restrict the rational-ball base of R to Q: the sets B(q, r) intersect Q, with q and r rational, are countably many, and every open set in Q is a union of them (intersect a union of rational balls in R with Q)."
+        },
+        {
+          "q": "Show that an uncountable discrete space is first countable but not second countable.",
+          "a": "First countable: at each point x, the single set {x} is a local base. Not second countable: any base must contain {x} for every x, since {x} is open and the only basic open set contained in {x} that contains x is {x} itself; so any base has at least as many sets as X, which is uncountable."
+        }
+      ],
+      "takeaway": "First countable means a countable local base at each point; second countable means one countable base for everything — R^n has one, the rational balls, while an uncountable discrete space cannot.",
+      "module": "Countability and Separation Axioms"
+    },
+    "Separable Spaces": {
+      "intro": "A space is separable when a countable set gets everywhere: it has a countable dense subset. R is separable because Q is countable and dense, and R^n is separable because Q^n is. Separability is weaker than second countability — every second countable space is separable, but the Sorgenfrey line shows the converse fails — and in metric spaces the two notions coincide.",
+      "concepts": [
+        "Definition — X is separable if it has a countable dense subset D: a countable set whose closure is all of X, i.e. every nonempty open set meets D.",
+        "R is separable — Q is countable and dense in R: every nonempty open interval (a, b) contains a rational. Hence Q is a countable dense subset of R.",
+        "R^n is separable — Q^n is countable (a finite product of countable sets) and dense in R^n: every nonempty open ball contains a point with all rational coordinates.",
+        "Second countable implies separable — if B is a countable base, pick one point from each nonempty member of B; the resulting countable set meets every nonempty open set, hence is dense. The converse is false in general.",
+        "Separable metric spaces are second countable — if D is a countable dense subset of a metric space, the balls B(d, r) with d in D and r rational and positive form a countable base. So in metric spaces, separable and second countable are equivalent.",
+        "Discrete R is not separable — in the discrete topology every singleton {x} is open, so a dense set must contain every point; the only dense subset is R itself, which is uncountable."
+      ],
+      "example": {
+        "q": "Show that [0, 1] is separable with dense set Q intersect [0, 1], and show that R with the discrete topology is not separable.",
+        "steps": [
+          "Q intersect [0, 1] is countable, being a subset of Q. It is dense in [0, 1]: any nonempty open set in [0, 1] contains an interval (a, b) intersect [0, 1] with a < b, and every such interval contains a rational.",
+          "Concretely, the interval (0.3, 0.4) contains 1/3, about 0.3333, and the interval (sqrt(2)/2 - 0.01, sqrt(2)/2 + 0.01), about (0.6971, 0.7171), contains 0.71 = 71/100. So rationals reach into every corner of [0, 1].",
+          "Now give R the discrete topology. Every singleton {x} is open, so if D is dense it must meet {x}, meaning x is in D, for every x in R. Hence the only dense subset is R itself.",
+          "R is uncountable, so no countable dense subset exists: R with the discrete topology is not separable."
+        ],
+        "a": "[0, 1] is separable, with Q intersect [0, 1] as a countable dense set (e.g. 1/3 lies in (0.3, 0.4)); discrete R is not separable, since its only dense subset is R itself, which is uncountable."
+      },
+      "practice": [
+        {
+          "q": "Show that every countable space is separable.",
+          "a": "The whole space X is countable and dense in itself (its closure is X), so X itself is a countable dense subset."
+        },
+        {
+          "q": "Show that a continuous image of a separable space is separable.",
+          "a": "Let D be countable and dense in X, and let f: X -> Y be continuous and onto f(X). Then f(D) is countable, and its closure contains f(closure D) = f(X), so f(D) is dense in f(X)."
+        }
+      ],
+      "takeaway": "Separable means a countable set is dense: Q does it for R and [0, 1], but the discrete topology on R defeats every countable set, since density then forces containing every point.",
+      "module": "Countability and Separation Axioms"
+    },
+    "Completely Regular Spaces": {
+      "intro": "Complete regularity is separation by functions: a point and a closed set it avoids can be separated by a continuous [0, 1]-valued function. It is weaker than normality — Urysohn's lemma shows normal spaces are completely regular — but stronger than regularity, and it is exactly the axiom (together with T1) that characterizes subspaces of cubes: the Tychonoff spaces are precisely the subspaces of [0, 1]^I.",
+      "concepts": [
+        "Definition — X is completely regular if it is T1 and for every closed set F and every point x not in F there is a continuous function f: X -> [0, 1] with f(x) = 0 and f = 1 on F. A completely regular T1 space is called a Tychonoff space.",
+        "Metric spaces are completely regular — for x not in closed F, the function f(y) = d(y, x) / (d(y, x) + d(y, F)) is continuous, equals 0 at x (where d(y, x) = 0), and equals 1 on F (where d(y, F) = 0). The denominator never vanishes, since d(y, x) = 0 and d(y, F) = 0 would force y = x in F.",
+        "Normal implies completely regular — Urysohn's lemma gives, for x not in closed F, a continuous function that is 0 at x and 1 on F (apply it to the disjoint closed sets {x} and F).",
+        "Completely regular implies regular — given x not in closed F, a separating function f gives the open sets f^{-1}([0, 1/3)) around x and f^{-1}((2/3, 1]) around F, which are disjoint. So the hierarchy is: normal => completely regular => regular => Hausdorff.",
+        "Hereditary and productive — subspaces and arbitrary products of completely regular spaces are completely regular (restrict the function, or compose with a projection). Hence every subspace of a cube [0, 1]^I is Tychonoff, and conversely every Tychonoff space embeds in a cube."
+      ],
+      "example": {
+        "q": "In R, separate the point x = 0 from the closed set F = [1, 2] by a continuous function f: R -> [0, 1] with f(0) = 0 and f = 1 on F.",
+        "steps": [
+          "Use the metric formula f(y) = |y| / (|y| + d(y, [1, 2])), where d(y, [1, 2]) is the distance from y to the interval: 0 if y is in [1, 2], 1 - y if y < 1, and y - 2 if y > 2.",
+          "The denominator is never 0: |y| = 0 and d(y, [1, 2]) = 0 would mean y = 0 and y in [1, 2], which is impossible. So f is a ratio of continuous functions with nonzero denominator, hence continuous.",
+          "At y = 0: f(0) = 0 / (0 + 1) = 0, since d(0, [1, 2]) = 1. For y in [1, 2]: d(y, [1, 2]) = 0, so f(y) = |y| / |y| = 1 (and y is never 0 there).",
+          "Sample values: f(1/2) = 0.5 / (0.5 + 0.5) = 0.5; f(3/2) = 1.5 / (1.5 + 0) = 1; f(3) = 3 / (3 + 1) = 3/4 = 0.75. The function rises from 0 at 0 to 1 on [1, 2] and then falls back toward 1/2 as y grows."
+        ],
+        "a": "f(y) = |y| / (|y| + d(y, [1, 2])) is continuous, f(0) = 0, f = 1 on [1, 2], with f(1/2) = 1/2 and f(3) = 3/4."
+      },
+      "practice": [
+        {
+          "q": "Show that every metric space is completely regular.",
+          "a": "Let F be closed and x not in F. Define f(y) = d(y, x) / (d(y, x) + d(y, F)). The denominator is nonzero (it would vanish only at y = x in F, impossible since F is closed and x is not in F), so f is continuous; f(x) = 0 and f = 1 on F."
+        },
+        {
+          "q": "Show that a subspace of a completely regular space is completely regular.",
+          "a": "Let Y be a subspace of completely regular X, let F be closed in Y with F = F' intersect Y for F' closed in X, and let x in Y minus F. Separate x from F' in X by a continuous f: X -> [0, 1] with f(x) = 0 and f = 1 on F'; the restriction of f to Y separates x from F in Y."
+        }
+      ],
+      "takeaway": "Completely regular means a point can be separated from a closed set by a continuous [0, 1]-valued function — metric spaces qualify via the distance formula, and normality implies it via Urysohn's lemma.",
+      "module": "Countability and Separation Axioms"
+    }
+  }
+}
