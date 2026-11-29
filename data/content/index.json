@@ -14,7 +14,8 @@
     "MATH301",
     "MATH302",
     "MATH303",
-    "MATH304"
+    "MATH304",
+    "MATH314"
   ],
   "counts": {
     "MATH101": 24,
@@ -31,7 +32,8 @@
     "MATH301": 29,
     "MATH302": 22,
     "MATH303": 22,
-    "MATH304": 21
+    "MATH304": 21,
+    "MATH314": 16
   },
   "note": "Courses listed here have full written lesson content (intro, concepts, worked example, practice with answers, takeaway) for every lesson in their outline."
 }

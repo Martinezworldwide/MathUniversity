@@ -1,0 +1,520 @@
+{
+  "course_id": "MATH314",
+  "title": "Linear Optimization",
+  "lesson_count": 16,
+  "lessons": {
+    "Formulation and Examples": {
+      "intro": "A linear program (LP) asks for the best value of a linear objective function over a region cut out by linear inequalities. That sounds abstract, but it is the mathematics behind diet planning, factory scheduling, portfolio choice and airline crew rostering: whenever the costs and the limits are proportional, an LP is the right model. This lesson teaches the translation step — turning a word problem into variables, one objective, and a list of constraints.",
+      "concepts": [
+        "Decision variables — the unknowns you control, usually written x, y (or x1, x2, ...). Every quantity in the model must be expressible through them; a good formulation names exactly the decisions that matter and no others.",
+        "Objective function — a linear expression c1*x1 + c2*x2 + ... to maximize or minimize. The coefficients are the per-unit profit or cost; linearity means doubling a decision doubles its contribution, with no discounts or interactions.",
+        "Constraints — linear inequalities or equalities (a1*x1 + a2*x2 + ... <=, >= or = b) plus sign restrictions such as x >= 0. Together they carve out the feasible region: the set of decisions that satisfy every limit at once.",
+        "Feasible region and optimal solution — the feasible region is where you are allowed to stand; the optimal solution is the feasible point with the best objective value. A first, decisive fact: if an optimum exists, one sits at a corner (a vertex) of the feasible region.",
+        "Formulation recipe — (1) name the variables, (2) write the objective in words then in symbols, (3) list every limit as an inequality, (4) add nonnegativity unless a variable is genuinely free. Check units: every term in one constraint must measure the same thing."
+      ],
+      "example": {
+        "q": "A workshop makes chairs (x) and tables (y). Each chair earns $3 and each table $5. Carpentry allows x + 2y <= 12 hours and finishing allows 3x + 2y <= 18 hours, with x, y >= 0. Formulate the LP and find the production plan that maximizes profit.",
+        "steps": [
+          "Variables: x = chairs, y = tables. Objective: maximize 3x + 5y (dollars). Constraints: x + 2y <= 12, 3x + 2y <= 18, x >= 0, y >= 0.",
+          "An optimum sits at a corner of the feasible region, so list the corners: (0, 0) gives profit 0; (0, 6) satisfies both constraints (0 + 12 = 12, 0 + 12 = 12) and gives 5*6 = 30; (6, 0) satisfies both (6 <= 12, 18 <= 18) and gives 3*6 = 18.",
+          "Find the intersection of the two constraint lines: x + 2y = 12 and 3x + 2y = 18. Subtracting gives 2x = 6, so x = 3, and then 3 + 2y = 12 gives y = 4.5. Profit there is 3*3 + 5*4.5 = 9 + 22.5 = 31.5.",
+          "Compare: 31.5 beats 30 and 18, so the optimum is (3, 4.5) with profit $31.50. (In a real factory you would round to whole chairs; that rounding step is integer programming, the last lesson of this course.)"
+        ],
+        "a": "Maximize 3x + 5y subject to x + 2y <= 12, 3x + 2y <= 18, x, y >= 0. Optimal plan: 3 chairs and 4.5 tables, profit $31.50."
+      },
+      "practice": [
+        {
+          "q": "Maximize 2x + 3y subject to x + y <= 4, x + 2y <= 6, x, y >= 0. Find the optimal point and value.",
+          "a": "Corners: (0, 0) = 0, (0, 3) = 9, (4, 0) = 8. Intersection of x + y = 4 and x + 2y = 6 gives y = 2, x = 2, value 2*2 + 3*2 = 10. Optimum (2, 2), value 10."
+        },
+        {
+          "q": "Maximize 4x + y subject to x + y <= 5, 2x + y <= 8, x, y >= 0. Find the optimal point and value.",
+          "a": "Corners: (0, 0) = 0, (0, 5) = 5, (4, 0) = 16. Intersection of x + y = 5 and 2x + y = 8 gives x = 3, y = 2, value 4*3 + 2 = 14. Optimum (4, 0), value 16."
+        }
+      ],
+      "takeaway": "Every LP starts as a translation: name the decisions, write the linear objective, list the linear limits. Once formulated, the optimum — if it exists — waits at a corner of the feasible region.",
+      "module": "Linear Programs"
+    },
+    "Geometry of Feasible Regions": {
+      "intro": "Each linear inequality cuts the plane in half, and the feasible region is the intersection of all those half-planes (plus the first quadrant when variables are nonnegative). The result is always a convex polygon — possibly unbounded, possibly empty — and its shape already tells you most of what the LP can do. This lesson is about reading that shape.",
+      "concepts": [
+        "Half-planes — the inequality a*x + b*y <= c is satisfied by all points on one side of the line a*x + b*y = c. Test the origin (if it is not on the line) to see which side is feasible.",
+        "Convexity — the feasible region of an LP is always convex: the whole segment between any two feasible points is feasible. This is why local improvements never trap you: any better point can be reached by sliding along a segment.",
+        "Vertices (corners) — a vertex is where two (in 2D) constraint lines cross at the boundary. A bounded feasible region in 2D is a convex polygon whose vertices are exactly these crossings that satisfy all constraints.",
+        "Bounded vs unbounded — a region is bounded if it fits inside some big circle; otherwise a direction runs to infinity. An LP over an unbounded region can still have an optimum (if the objective is capped in the escape direction) or be unbounded (the objective grows forever).",
+        "Redundant constraints — a constraint that never binds (its half-plane already contains the region cut out by the others) changes nothing and can be dropped. Spotting redundancy simplifies the picture."
+      ],
+      "example": {
+        "q": "Sketch the feasible region of x + y <= 6, x + 2y <= 10, x >= 0, y >= 0. List its vertices and say whether it is bounded.",
+        "steps": [
+          "Draw the lines x + y = 6 (through (6, 0) and (0, 6)) and x + 2y = 10 (through (10, 0) and (0, 5)). The feasible side of each is the side containing the origin.",
+          "Intersect with the first quadrant. The boundary runs from (0, 0) up the y-axis to (0, 5), then along x + 2y = 10 to its meeting with x + y = 6, then along x + y = 6 down to (6, 0), then back along the x-axis.",
+          "The two lines meet where x + y = 6 and x + 2y = 10: subtracting gives y = 4, so x = 2. The vertices are (0, 0), (0, 5), (2, 4), (6, 0).",
+          "The region is a bounded quadrilateral: it is enclosed on all sides by the axes and the two constraint lines, so no direction escapes to infinity."
+        ],
+        "a": "A bounded quadrilateral with vertices (0, 0), (0, 5), (2, 4), (6, 0)."
+      },
+      "practice": [
+        {
+          "q": "List the vertices of the feasible region x <= 3, y <= 4, x + y <= 5, x, y >= 0.",
+          "a": "Vertices: (0, 0), (0, 4), (1, 4) [where x + y = 5 meets y = 4], (3, 2) [where x + y = 5 meets x = 3], (3, 0). A bounded pentagon."
+        },
+        {
+          "q": "Is the region x + y >= 2, x <= 4, y <= 3, x, y >= 0 bounded? List its vertices.",
+          "a": "Bounded: the caps x <= 4 and y <= 3 fence it in on every side, and the constraint x + y >= 2 only cuts off the corner near the origin. Vertices: (0, 2), (0, 3), (4, 3), (4, 0), (2, 0)."
+        }
+      ],
+      "takeaway": "The feasible region is a convex polygon (possibly unbounded) whose vertices are the crossings of pairs of constraint lines. Its shape — bounded or not, which constraints bind — decides what the LP can do.",
+      "module": "Linear Programs"
+    },
+    "Extreme Points and Basic Feasible Solutions": {
+      "intro": "The fundamental theorem of linear programming says: if an LP has an optimal solution, then one of them is an extreme point — a corner that cannot be written as the midpoint of two other feasible points. Algebra turns corners into arithmetic: after adding slack variables, a corner is a basic feasible solution (BFS), a point where all but m variables (m = number of constraints) are zero. Enumerating BFSs is the brute-force way to solve an LP — and the seed of the simplex method.",
+      "concepts": [
+        "Extreme point — a feasible point that is not strictly between two other feasible points. In 2D these are exactly the vertices of the feasible polygon; in higher dimensions they are the corners of the polyhedron.",
+        "Slack variables — turn each inequality a*x <= b into an equation a*x + s = b with s >= 0. The slack s measures how much room is left in that constraint; s = 0 means the constraint is tight (binding).",
+        "Basic feasible solution — with m equality constraints and n variables (after slacks), a BFS sets n - m variables to zero (the nonbasic ones) and solves for the remaining m (the basic ones). If the solution is nonnegative, it is feasible — and it is exactly an extreme point.",
+        "Counting BFSs — there are at most C(n, m) ways to choose which m variables are basic, so at most C(n, m) basic solutions, and fewer still are feasible. For small problems you can enumerate them all by hand.",
+        "Fundamental theorem — if the feasible region is nonempty and the objective is bounded above (for a max), an optimum is attained at an extreme point, i.e. at a BFS. This is why checking corners is enough."
+      ],
+      "example": {
+        "q": "Maximize x + 2y subject to x + y <= 3, x + 2y <= 4, x, y >= 0. Add slacks s1, s2, list the basic feasible solutions, and find the optimum.",
+        "steps": [
+          "Standard form: x + y + s1 = 3, x + 2y + s2 = 4, with x, y, s1, s2 >= 0. Here m = 2 constraints, n = 4 variables, so each BFS sets 2 variables to zero.",
+          "Set x = y = 0: then s1 = 3, s2 = 4, giving (0, 0, 3, 4), objective 0. Set x = s1 = 0: then y = 3 from the first equation, but the second gives 2*3 + s2 = 4, so s2 = -2: infeasible, not a BFS.",
+          "Set x = s2 = 0: then 2y = 4, so y = 2, and s1 = 3 - 2 = 1: (0, 2, 1, 0), objective 4. Set y = s1 = 0: x = 3, s2 = 4 - 3 = 1: (3, 0, 0, 1), objective 3. Set y = s2 = 0: x = 4 from the second equation, but then s1 = 3 - 4 = -1: infeasible. Set s1 = s2 = 0: x + y = 3 and x + 2y = 4 give y = 1, x = 2: (2, 1, 0, 0), objective 4.",
+          "The feasible BFSs are (0, 0), (0, 2), (3, 0), (2, 1) in (x, y) coordinates, with objectives 0, 4, 3, 4. The optimum value is 4, attained at (0, 2) and at (2, 1)."
+        ],
+        "a": "Basic feasible solutions (x, y): (0, 0), (0, 2), (3, 0), (2, 1). Optimal value 4, attained at (0, 2) and (2, 1)."
+      },
+      "practice": [
+        {
+          "q": "Maximize 3x + y subject to x + y <= 5, 2x + y <= 8, x, y >= 0. List the corner points and find the optimum.",
+          "a": "Corners: (0, 0) = 0, (0, 5) = 5, (4, 0) = 12, and the intersection of x + y = 5 and 2x + y = 8, which is x = 3, y = 2, value 3*3 + 2 = 11. Optimum (4, 0), value 12."
+        },
+        {
+          "q": "An LP in standard form has m = 3 equality constraints and n = 5 variables (after adding slacks). At most how many basic feasible solutions can it have?",
+          "a": "At most C(5, 3) = 10: choose which 3 of the 5 variables are basic; each choice gives at most one basic solution, and only the nonnegative ones are feasible."
+        }
+      ],
+      "takeaway": "Corners are basic feasible solutions: set n - m variables to zero and solve. The fundamental theorem guarantees an optimum hides among them, so enumerating BFSs solves any small LP.",
+      "module": "Linear Programs"
+    },
+    "Standard and Canonical Forms": {
+      "intro": "Algorithms want their input in one fixed shape, so linear programming has standard forms — agreed-upon layouts every LP can be rewritten into without changing its solutions. Converting fluently between forms is a basic skill: it is what lets you feed a word problem to the simplex method, to duality, or to a solver.",
+      "concepts": [
+        "Standard form — maximize c^T x subject to A x = b, x >= 0. Every constraint is an equation, every variable nonnegative, and the objective is a maximization. Any LP can be massaged into this shape.",
+        "Canonical form — maximize c^T x subject to A x <= b, x >= 0. All inequalities point the same way (<=) and all variables are nonnegative. It is the natural home of duality and the starting point of the simplex tableau.",
+        "Slack and surplus — a <= constraint becomes an equation by adding a slack variable (a*x + s = b, s >= 0); a >= constraint becomes an equation by subtracting a surplus variable (a*x - s = b, s >= 0).",
+        "Flipping senses — multiply a constraint by -1 to reverse its inequality; negate the objective to turn a minimization into a maximization (min c^T x = -max (-c)^T x). An equality a*x = b is two inequalities, a*x <= b and a*x >= b.",
+        "Free variables — a variable free in sign is split into a difference of two nonnegative variables, x = x+ - x-, with x+, x- >= 0. At an optimum at most one of the pair is positive."
+      ],
+      "example": {
+        "q": "Convert to standard form: maximize 2x1 + 3x2 subject to x1 + 2x2 <= 10, 2x1 + x2 >= 4, x1, x2 >= 0.",
+        "steps": [
+          "The first constraint is <=, so add a slack: x1 + 2x2 + s1 = 10 with s1 >= 0.",
+          "The second constraint is >=, so subtract a surplus: 2x1 + x2 - s2 = 4 with s2 >= 0.",
+          "The objective is already a maximization and both variables are already nonnegative, so nothing else changes.",
+          "Standard form: maximize 2x1 + 3x2 subject to x1 + 2x2 + s1 = 10, 2x1 + x2 - s2 = 4, x1, x2, s1, s2 >= 0."
+        ],
+        "a": "Maximize 2x1 + 3x2 s.t. x1 + 2x2 + s1 = 10, 2x1 + x2 - s2 = 4, x1, x2, s1, s2 >= 0."
+      },
+      "practice": [
+        {
+          "q": "Convert to canonical form (max, all <=, variables >= 0): minimize 5x + 2y subject to 3x + y >= 9, x + 2y <= 12, x, y >= 0.",
+          "a": "Negate the objective: maximize -5x - 2y. Multiply the >= constraint by -1: -3x - y <= -9. Canonical form: maximize -5x - 2y subject to -3x - y <= -9, x + 2y <= 12, x, y >= 0."
+        },
+        {
+          "q": "Convert to standard form: maximize 3x - y subject to x + y = 5, with x free in sign and y >= 0.",
+          "a": "Split x = x+ - x- with x+, x- >= 0. Standard form: maximize 3x+ - 3x- - y subject to x+ - x- + y = 5, x+, x-, y >= 0."
+        }
+      ],
+      "takeaway": "Every LP can be rewritten as maximize c^T x with A x = b and x >= 0: add slacks for <=, subtract surplus for >=, negate to flip min/max, and split free variables into a positive-minus-negative pair.",
+      "module": "Linear Programs"
+    },
+    "Simplex Algorithm": {
+      "intro": "Enumerating every corner works for toy problems but explodes combinatorially: an LP with 100 constraints and 200 variables has C(200, 100) corners — far more than atoms in the observable universe. The simplex method, invented by George Dantzig in 1947, walks from corner to neighboring corner, always improving the objective, and reaches the optimum after a modest number of steps. It remains one of the most used algorithms in the world.",
+      "concepts": [
+        "Dictionary / tableau — the equations solved for the basic variables, with the objective written in terms of the nonbasic variables. The tableau shows the current corner, its objective value, and exactly what would happen if you moved along each edge.",
+        "Entering variable — a nonbasic variable whose coefficient in the objective row is positive (for a max): increasing it from zero improves the objective. If no such coefficient exists, the current corner is optimal.",
+        "Leaving variable and the ratio test — as the entering variable grows, each basic variable shrinks; the ratio test (right-hand side divided by the entering variable's coefficient, over positive coefficients only) finds which basic variable hits zero first. That variable leaves the basis; the pivot moves to the adjacent corner.",
+        "Pivot — a row operation that swaps the entering variable into the basis and the leaving variable out, rewriting the whole dictionary around the new corner. One pivot is one step along an edge of the polyhedron.",
+        "Termination — the objective strictly increases at every nondegenerate pivot, so the walk cannot revisit a corner. With finitely many corners, it must stop — at the optimum, or by discovering an unbounded direction."
+      ],
+      "example": {
+        "q": "Solve by the simplex method: maximize 3x + 2y subject to x + y <= 4, 2x + y <= 6, x, y >= 0.",
+        "steps": [
+          "Add slacks: x + y + s1 = 4, 2x + y + s2 = 6. Start at the corner (x, y) = (0, 0) with s1 = 4, s2 = 6, objective z = 0. The objective is z = 3x + 2y, so x (coefficient 3) enters first.",
+          "Ratio test for x: 4/1 = 4 from the first row, 6/2 = 3 from the second. The smaller ratio 3 wins, so s2 leaves. Pivot on the second row: x = 3 - y/2 - s2/2. Substituting back gives s1 = 1 - y/2 + s2/2 and z = 9 + y/2 - 3s2/2. New corner: x = 3, y = 0, z = 9.",
+          "Now y has a positive coefficient (1/2) in the objective, so y enters. Ratio test: from the s1 row, 1/(1/2) = 2; from the x row, 3/(1/2) = 6. The smaller ratio 2 wins, so s1 leaves. Pivot: y = 2 - 2s1 + s2, x = 2 + s1 - s2, and z = 10 - s1 - s2.",
+          "Both nonbasic variables (s1, s2) now have nonpositive coefficients (-1, -1) in the objective, so no improving move exists. The corner is optimal: x = 2, y = 2, z = 10."
+        ],
+        "a": "Optimal solution x = 2, y = 2, with maximum value 10. The simplex path was (0, 0) -> (3, 0) -> (2, 2)."
+      },
+      "practice": [
+        {
+          "q": "Use the corner method to solve: maximize x + 3y subject to x + y <= 5, 2x + y <= 8, x, y >= 0.",
+          "a": "Corners: (0, 0) = 0, (0, 5) = 15, (4, 0) = 4, and the intersection of x + y = 5 and 2x + y = 8, which is (3, 2) with value 3 + 6 = 9. Optimum (0, 5), value 15."
+        },
+        {
+          "q": "Maximize 2x + y subject to x + 2y <= 6, 3x + y <= 9, x, y >= 0. Find the optimum.",
+          "a": "Corners: (0, 0) = 0, (0, 3) = 3, (3, 0) = 6. Intersection of x + 2y = 6 and 3x + y = 9: multiplying the first by 3 gives 3x + 6y = 18, so 5y = 9, y = 1.8, x = 2.4, value 2*2.4 + 1.8 = 6.6. Optimum (2.4, 1.8), value 6.6."
+        }
+      ],
+      "takeaway": "Simplex walks corner to corner: pick an improving entering variable, use the ratio test to find the leaving variable, pivot, repeat. When no coefficient in the objective row is positive, you are at the optimum.",
+      "module": "The Simplex Method"
+    },
+    "Two-Phase and Big-M Methods": {
+      "intro": "The simplex method needs a starting corner, and the obvious one — all decision variables zero, slacks equal to the right-hand sides — only works when every constraint is <= with a nonnegative right-hand side. Equalities and >= constraints have no slack to sit on. Two-phase and Big-M are the two standard ways to manufacture a starting corner for those problems.",
+      "concepts": [
+        "Artificial variables — for an equality or >= constraint, add a temporary variable a >= 0 that absorbs the mismatch: a*x - s + a = b. Artificials are scaffolding: they must be zero in the final answer, or the LP is infeasible.",
+        "Phase I — minimize the sum of the artificial variables (equivalently, drive them to zero). Starting with the artificials basic is always possible. If the Phase I optimum is 0, the artificials are gone and you hold a genuine feasible corner: proceed to Phase II. If it is positive, the original LP is infeasible.",
+        "Phase II — with the artificials removed (or pinned at zero), run the ordinary simplex method on the original objective from the corner Phase I found.",
+        "Big-M method — instead of two phases, fold the artificials into a single objective: minimize (original objective) + M*(sum of artificials), where M is a huge penalty. The optimizer is forced to drive the artificials to zero first, then optimize for real. It is one phase, but the huge M can cause numerical trouble.",
+        "Detecting infeasibility — in Phase I a positive optimum means no feasible point exists; in Big-M a positive artificial in the final solution means the same thing."
+      ],
+      "example": {
+        "q": "Solve: minimize 2x + 3y subject to x + y = 4, x + 2y >= 6, x, y >= 0. (Use the two-phase idea: first find a feasible point, then optimize.)",
+        "steps": [
+          "From x + y = 4 we get y = 4 - x. The second constraint becomes x + 2(4 - x) >= 6, i.e. 8 - x >= 6, so x <= 2. With x >= 0 and y = 4 - x >= 0, the feasible segment is 0 <= x <= 2, y = 4 - x.",
+          "Phase I would introduce artificials for the equality and the >= constraint and minimize their sum; the optimum is 0, reached for instance at (2, 2), confirming feasibility.",
+          "Phase II optimizes the real objective on the feasible segment: 2x + 3y = 2x + 3(4 - x) = 12 - x, which decreases as x grows, so take the largest feasible x = 2.",
+          "At x = 2, y = 2, the value is 2*2 + 3*2 = 10, the minimum. (In simplex terms, Phase I ends at the corner (2, 2) and Phase II confirms it is optimal.)"
+        ],
+        "a": "Minimum value 10, attained at (x, y) = (2, 2). The problem is feasible (Phase I optimum 0)."
+      },
+      "practice": [
+        {
+          "q": "Maximize 4x + 3y subject to x + y = 5, 2x + y >= 7, x, y >= 0. Find the optimum.",
+          "a": "y = 5 - x; the second constraint gives 2x + 5 - x >= 7, so x >= 2. Feasible: 2 <= x <= 5. Objective 4x + 3(5 - x) = 15 + x is increasing in x, so x = 5, y = 0, value 20."
+        },
+        {
+          "q": "Minimize x + 2y subject to x + y >= 4, x, y >= 0, using a Big-M penalty M = 100 on an artificial variable a. What is the optimum?",
+          "a": "With a >= 0 and x + y - s + a = 4, minimize x + 2y + 100a. The optimizer sets a = 0 (the penalty forbids otherwise) and then minimizes x + 2y over x + y >= 4, giving (x, y) = (4, 0) with value 4."
+        }
+      ],
+      "takeaway": "Equalities and >= constraints need artificial variables to start simplex: two-phase drives them to zero first and then optimizes, while Big-M penalizes them out of the objective in one pass.",
+      "module": "The Simplex Method"
+    },
+    "Degeneracy and Cycling": {
+      "intro": "Simplex usually improves the objective at every step, which guarantees it never revisits a corner. But at a degenerate corner — where a basic variable is zero — a pivot can move to a different basis representing the same corner, with zero improvement. In rare cases the method can then loop forever, cycling through bases at one corner. This lesson explains the trap and the classic cure.",
+      "concepts": [
+        "Degenerate basic feasible solution — a BFS in which at least one basic variable equals zero. Geometrically, more than n constraints are tight at that corner: the corner is overdetermined, so several bases describe the same point.",
+        "Zero-step pivot — when the ratio test ties at zero, the entering variable cannot grow at all: the pivot changes the basis but not the point or the objective value. Progress stalls even though the algorithm is working.",
+        "Cycling — a sequence of zero-step pivots that returns to a basis already visited, looping forever. It is rare in practice but real: Beale (1955) gave a small example that cycles under Dantzig's largest-coefficient rule.",
+        "Bland's rule — always choose the smallest-indexed eligible entering variable and, on ties, the smallest-indexed leaving variable. Bland proved this simple tie-breaking can never cycle: the method terminates in finitely many steps.",
+        "Perturbation (in practice) — solvers nudge right-hand sides by tiny amounts to break ties, which also sidesteps degeneracy. Degeneracy itself is harmless for the answer; only the cycling is dangerous."
+      ],
+      "example": {
+        "q": "Show that the corner (1, 0) of the LP maximize x + y subject to x <= 1, x + y <= 1, x, y >= 0 is degenerate, and explain why a zero-step pivot is possible there.",
+        "steps": [
+          "Add slacks: x + s1 = 1, x + y + s2 = 1. At the corner (x, y) = (1, 0) we have s1 = 0 and s2 = 0: both slacks are zero, so two basic variables vanish at once.",
+          "A nondegenerate corner in 2D has exactly 2 tight constraints; here 3 are tight (x = 1, x + y = 1, y = 0), so the corner is overdetermined — degenerate.",
+          "With basis {x, s2} (say), the ratio test for entering y can tie at 0: y cannot increase without violating x + y <= 1, so a pivot swaps the basis while staying at (1, 0) with the same objective value 1.",
+          "Chained zero-step pivots like this are exactly how cycling happens; Bland's smallest-index rule forbids the loop and guarantees termination."
+        ],
+        "a": "At (1, 0) both slacks are zero, so the BFS is degenerate: three constraints are tight at one corner. A pivot there can change the basis without moving the point, and repeated zero-step pivots can cycle — unless Bland's rule is used."
+      },
+      "practice": [
+        {
+          "q": "Maximize x1 + x2 subject to x1 + x2 <= 2, x1 <= 2, x1, x2 >= 0. Show the corner (2, 0) is degenerate.",
+          "a": "With slacks s1, s2: at (2, 0), s1 = 2 - 2 = 0 and s2 = 2 - 2 = 0. Both slacks are basic variables equal to zero, so the BFS is degenerate (three constraints tight: x1 + x2 = 2, x1 = 2, x2 = 0)."
+        },
+        {
+          "q": "Which pivot rule is guaranteed to prevent cycling in the simplex method, and how does it choose the entering variable?",
+          "a": "Bland's rule: among all variables eligible to enter, pick the one with the smallest index; on a tie in the ratio test, pick the smallest-indexed leaving variable. Bland proved this can never cycle."
+        }
+      ],
+      "takeaway": "A degenerate corner has a zero basic variable, so simplex can pivot without moving; chained zero-steps can cycle forever. Bland's smallest-index rule is the standard guarantee against cycling.",
+      "module": "The Simplex Method"
+    },
+    "Revised Simplex (Overview)": {
+      "intro": "The tableau method rewrites the whole system at every pivot — fine for textbooks, wasteful for the thousand-variable LPs industry actually solves. The revised simplex method keeps only what matters: the inverse of the current basis matrix, B^{-1}. Every price, direction and ratio-test number is computed from B^{-1} on demand, and the inverse is updated cheaply after each pivot instead of being recomputed.",
+      "concepts": [
+        "Basis matrix B — the m columns of A belonging to the current basic variables. The basic solution is x_B = B^{-1} b, and the simplex multipliers (dual prices) are y^T = c_B^T B^{-1}.",
+        "B^{-1} as the whole state — with B^{-1} you can price any column (y^T A_j), compute the entering direction (B^{-1} A_j), and run the ratio test, all without touching the full tableau.",
+        "Product form of the inverse — after a pivot, the new inverse is B_new^{-1} = E B_old^{-1}, where E is an eta matrix: the identity with one column replaced by the transformed pivot column. Updating costs O(m^2) instead of O(m^3) for a fresh inversion.",
+        "Why it wins — real LPs are sparse: most entries of A are zero, and B^{-1} stays sparse enough that revised simplex with sparse linear algebra beats the full tableau by orders of magnitude. Every commercial solver uses a revised (or dual) simplex core.",
+        "Revised vs tableau — same pivots, same path, different bookkeeping: revised simplex is the tableau method with the arithmetic factored through B^{-1}."
+      ],
+      "example": {
+        "q": "For maximize x + 2y subject to x + y <= 3, x + 2y <= 4, x, y >= 0, the optimal basis is {x, y}. Compute B, B^{-1}, the basic solution and the optimal value.",
+        "steps": [
+          "The columns of x and y in the constraint matrix are (1, 1) and (1, 2), so the basis matrix is B = [[1, 1], [1, 2]] (rows are the two constraints).",
+          "det(B) = 1*2 - 1*1 = 1, so B^{-1} = [[2, -1], [-1, 1]]. (Check: [[1,1],[1,2]] times [[2,-1],[-1,1]] is the identity.)",
+          "The basic solution is x_B = B^{-1} b = [[2, -1], [-1, 1]] times [3, 4] = [2*3 - 4, -3 + 4] = [2, 1]. So x = 2, y = 1, both nonnegative: the basis is feasible.",
+          "The objective value is 1*2 + 2*1 = 4, which matches the corner optimum (the other optimum (0, 2) also gives 4). The multipliers are c_B^T B^{-1} = [1, 2] times [[2,-1],[-1,1]] = [0, 1]."
+        ],
+        "a": "B = [[1, 1], [1, 2]], B^{-1} = [[2, -1], [-1, 1]], x_B = (x, y) = (2, 1), optimal value 4."
+      },
+      "practice": [
+        {
+          "q": "Given B = [[2, 1], [1, 1]] and b = [5, 3], compute B^{-1} and the basic solution x_B = B^{-1} b.",
+          "a": "det(B) = 2*1 - 1*1 = 1, so B^{-1} = [[1, -1], [-1, 2]]. Then x_B = [1*5 - 3, -5 + 2*3] = [2, 1]. Check: 2*2 + 1 = 5 and 2 + 1 = 3."
+        },
+        {
+          "q": "After a pivot, how is the new basis inverse obtained from the old one, and what is the cost saving versus recomputing it?",
+          "a": "B_new^{-1} = E * B_old^{-1}, where E is the eta matrix (identity with one column replaced). The update costs O(m^2) instead of O(m^3) for a fresh matrix inversion."
+        }
+      ],
+      "takeaway": "Revised simplex stores only B^{-1}: the basic solution, the prices and the pivot direction all come from it, and each pivot updates it with one cheap eta-matrix multiplication.",
+      "module": "The Simplex Method"
+    },
+    "The Dual Problem": {
+      "intro": "Every linear program has a shadow twin — the dual problem — built by a mechanical recipe: one dual variable per primal constraint, one dual constraint per primal variable, and the objective flipped from max to min (or the reverse). The dual is not a different problem; it is the same economics seen from the other side, and its variables turn out to be prices. This lesson teaches the recipe; the next two harvest its consequences.",
+      "concepts": [
+        "The recipe (max primal) — for primal maximize c^T x subject to A x <= b, x >= 0, the dual is minimize b^T y subject to A^T y >= c, y >= 0. One dual variable y_i for each primal constraint; one dual constraint for each primal variable.",
+        "Sense flips — max becomes min, <= constraints become >= constraints, and nonnegative variables stay nonnegative. For a min primal with >= constraints, the dual is a max with <= constraints.",
+        "Equality and free variables — a primal equality constraint gives a dual variable free in sign; a primal variable free in sign gives a dual equality constraint. The rule is symmetric: the dual of the dual is the primal.",
+        "Reading the dual — the dual variable y_i is the marginal value (shadow price) of one more unit of resource b_i. The dual constraint says: the value of the resources consumed by one unit of activity j must cover that activity's profit c_j.",
+        "Duality as a certificate — any feasible dual solution gives an upper bound on the primal optimum (for a max), so the dual is a machine for proving optimality: exhibit a dual solution matching your primal value and you are done."
+      ],
+      "example": {
+        "q": "Write the dual of: maximize 3x + 2y subject to x + y <= 4, 2x + y <= 6, x, y >= 0. Solve the dual and compare its value with the primal optimum 10.",
+        "steps": [
+          "Two primal constraints give two dual variables, call them u (for x + y <= 4) and v (for 2x + y <= 6). Two primal variables give two dual constraints.",
+          "The dual objective minimizes the right-hand sides weighted by the dual variables: minimize 4u + 6v.",
+          "The dual constraints come from the columns of A: for x, the column is (1, 2), so u + 2v >= 3; for y, the column is (1, 1), so u + v >= 2. And u, v >= 0.",
+          "Solve the dual: the lines u + 2v = 3 and u + v = 2 meet at v = 1, u = 1, giving 4*1 + 6*1 = 10. The other candidates (3, 0) gives 12 and (0, 2) gives 12, so the minimum is 10 at (u, v) = (1, 1) — exactly the primal optimum 10."
+        ],
+        "a": "Dual: minimize 4u + 6v subject to u + 2v >= 3, u + v >= 2, u, v >= 0. Optimal (u, v) = (1, 1), value 10 = primal optimum."
+      },
+      "practice": [
+        {
+          "q": "Write the dual of: minimize 5x + 4y subject to x + 2y >= 6, 3x + y >= 9, x, y >= 0. Solve it.",
+          "a": "Dual: maximize 6u + 9v subject to u + 3v <= 5, 2u + v <= 4, u, v >= 0. The lines u + 3v = 5 and 2u + v = 4 meet at v = 1.2, u = 1.4, giving 6*1.4 + 9*1.2 = 8.4 + 10.8 = 19.2. (The primal optimum is also 19.2, at (2.4, 1.8).)"
+        },
+        {
+          "q": "Write the dual of: minimize 2x + 3y subject to x + y >= 5, with x free in sign and y >= 0. Solve it.",
+          "a": "One dual variable u for the single constraint; x free gives an equality, y >= 0 gives <=. Dual: maximize 5u subject to u = 2 (from x) and u <= 3 (from y), u >= 0. So u = 2, value 10. (The primal optimum is also 10, at (5, 0).)"
+        }
+      ],
+      "takeaway": "The dual swaps roles: constraints become variables, variables become constraints, max becomes min. Its optimal value equals the primal's — and its variables are the shadow prices of the primal's resources.",
+      "module": "Duality Theory"
+    },
+    "Weak and Strong Duality": {
+      "intro": "Duality's power rests on two theorems. Weak duality is easy and always true: every feasible primal value is bounded by every feasible dual value, so the two problems squeeze the optimum between them. Strong duality is the deep one: if either problem has an optimum, so does the other, and their values are equal — the squeeze closes exactly. Together they turn the dual into an optimality certificate.",
+      "concepts": [
+        "Weak duality — for a max primal and its min dual, any primal-feasible x and dual-feasible y satisfy c^T x <= b^T y. Proof in one line: c^T x <= (A^T y)^T x = y^T A x <= y^T b, using the constraint senses. The primal can never overtake the dual.",
+        "Duality gap — the difference (dual value) - (primal value) at any feasible pair. Weak duality says the gap is always >= 0; it measures how far the pair is from optimal.",
+        "Strong duality — if the primal has an optimal solution, the dual has one too, and their optimal values coincide: the gap closes to zero. (And vice versa.) The simplex multipliers at a primal optimum are exactly a dual optimum.",
+        "Complementary cases — if the primal is unbounded, the dual is infeasible (no bound exists to squeeze against); if the primal is infeasible, the dual is unbounded or infeasible. The four combinations are: both optimal (equal values), one unbounded and the other infeasible, or both infeasible.",
+        "Certificates — a primal-feasible x and dual-feasible y with equal values prove both optimal, no search needed. This is the duality-based stopping rule solvers use."
+      ],
+      "example": {
+        "q": "For the primal maximize 3x + 2y subject to x + y <= 4, 2x + y <= 6, x, y >= 0, verify weak duality with the feasible pair x = (1, 1) and dual (u, v) = (3, 0), and then confirm strong duality.",
+        "steps": [
+          "The primal point (1, 1) is feasible (1 + 1 = 2 <= 4, 2 + 1 = 3 <= 6) with value 3*1 + 2*1 = 5.",
+          "The dual point (u, v) = (3, 0) is feasible: u + 2v = 3 >= 3 and u + v = 3 >= 2, with value 4*3 + 6*0 = 12.",
+          "Weak duality holds: 5 <= 12, and the gap is 12 - 5 = 7. Any primal value is at most 12, any dual value at least 5.",
+          "Strong duality: the true optima are both 10 (primal at (2, 2), dual at (1, 1)), so the gap closes to 0 exactly as the theorem promises."
+        ],
+        "a": "Weak duality: primal value 5 <= dual value 12 (gap 7). Strong duality: both optima equal 10, so the gap is 0."
+      },
+      "practice": [
+        {
+          "q": "A feasible primal solution has value 8 and a feasible dual solution has value 11. What can you conclude about the optimal value, and what is the largest the duality gap can be at optimality?",
+          "a": "The optimal value lies in [8, 11], and the current gap is 11 - 8 = 3. At optimality the gap is 0 (strong duality), so the optimum is some single number between 8 and 11."
+        },
+        {
+          "q": "The primal max x subject to x >= 0 is unbounded. What does duality imply about its dual?",
+          "a": "The dual must be infeasible. In standard form the primal is max x subject to -x <= 0, x >= 0, whose dual is minimize 0*u subject to -u >= 1, u >= 0 — impossible, since u >= 0 forces -u <= 0 < 1. An unbounded primal always has an infeasible dual."
+        }
+      ],
+      "takeaway": "Weak duality: every primal value <= every dual value. Strong duality: at optimality the two values meet. A matching feasible pair is a proof of optimality.",
+      "module": "Duality Theory"
+    },
+    "Complementary Slackness": {
+      "intro": "Strong duality says the primal and dual optima agree — but complementary slackness says how they fit together, variable by variable. At optimality, whenever a primal variable is positive its dual constraint is tight, and whenever a dual variable is positive its primal constraint is tight. Slack in one problem forces zero in the other. It is the precision tool for recovering a dual optimum from a primal one (and vice versa).",
+      "concepts": [
+        "The theorem — let x* be primal-optimal and y* dual-optimal. Then for each variable j: x*_j > 0 implies the j-th dual constraint is tight (equality holds); and for each constraint i: y*_i > 0 implies the i-th primal constraint is tight. Equivalently, (dual slack)_j * x*_j = 0 and (primal slack)_i * y*_i = 0.",
+        "Why it holds — weak duality's chain of inequalities becomes equalities at optimality, and each inequality in the chain must be tight wherever its multiplier is positive. It is bookkeeping on the proof of strong duality.",
+        "Using it — given a primal optimum, complementary slackness turns the dual optimum into a system of equations: set the dual constraints tight for every positive primal variable, and set dual variables to zero for every slack primal constraint. Solve, and check dual feasibility.",
+        "Economic reading — a resource with leftover slack (primal slack > 0) has shadow price zero: one more unit of a resource you are not using up is worthless. An activity you actually run (x_j > 0) exactly breaks even on its resource costs.",
+        "Degeneracy caveat — complementary slackness is always true at optimality, but when the optimum is degenerate the equations may not pin down the dual optimum uniquely; there can be several dual optima."
+      ],
+      "example": {
+        "q": "Maximize x + 2y subject to x + y <= 4, x <= 3, x, y >= 0. The optimum is (0, 4) with value 8. Use complementary slackness to find the dual optimum.",
+        "steps": [
+          "Dual: minimize 4u + 3v subject to u + v >= 1 (for x), u >= 2 (for y), u, v >= 0.",
+          "Primal slacks at (0, 4): first constraint x + y = 4 is tight (slack 0); second constraint x = 0 <= 3 has slack 3. Since the second primal constraint is slack, its dual variable must be zero: v* = 0.",
+          "Primal variables: x* = 0, so the first dual constraint may be slack; y* = 4 > 0, so the second dual constraint must be tight: u* = 2.",
+          "Check: (u, v) = (2, 0) satisfies u + v = 2 >= 1 and u = 2, with dual value 4*2 + 3*0 = 8, matching the primal optimum 8. Consistent."
+        ],
+        "a": "Dual optimum (u, v) = (2, 0), value 8. Slackness checks: x* = 0 allows dual slack u + v - 1 = 1; y* > 0 forces u = 2 tight; primal slack 3 in x <= 3 forces v* = 0."
+      },
+      "practice": [
+        {
+          "q": "Maximize x + y subject to x + 2y <= 6, 2x + y <= 6, x, y >= 0. Find the primal and dual optima using complementary slackness.",
+          "a": "By symmetry the optimum is (2, 2), value 4. Dual: min 6u + 6v, u + 2v >= 1, 2u + v >= 1. Both primal constraints are tight and both variables positive, so both dual constraints are tight: u + 2v = 1, 2u + v = 1 gives u = v = 1/3, value 6*(1/3) + 6*(1/3) = 4."
+        },
+        {
+          "q": "At a primal optimum, x_3 > 0. What does complementary slackness say about the third dual constraint?",
+          "a": "The third dual constraint must hold with equality (be tight): its slack is zero. A positive primal variable forces its dual constraint to bind exactly."
+        }
+      ],
+      "takeaway": "At optimality, positive primal variables force tight dual constraints, and positive dual variables force tight primal constraints. Slack in one side means zero on the other — use it to solve for the dual optimum.",
+      "module": "Duality Theory"
+    },
+    "Shadow Prices and Economic Interpretation": {
+      "intro": "The dual variables are not abstract bookkeeping: each one is the price of a resource. The shadow price of a constraint is how much the optimal value improves when that constraint's right-hand side is relaxed by one unit. A factory manager uses shadow prices to decide which resource to buy more of; an economist uses them to price goods that have no market. This lesson makes the price concrete.",
+      "concepts": [
+        "Shadow price — the dual optimum y*_i equals the rate of change of the optimal value with respect to b_i (while the optimal basis stays the same). For a max problem, relaxing constraint i by 1 unit improves the optimum by y*_i.",
+        "Why zero for slack constraints — if a constraint has slack at the optimum, its shadow price is zero (complementary slackness): relaxing a limit you are not hitting changes nothing.",
+        "Validity range — a shadow price is a local rate: it holds only while the optimal basis is unchanged. Push b_i far enough and a different corner becomes optimal, with different prices. Sensitivity analysis computes the exact range.",
+        "Economic interpretation — in a production LP, y*_i is the most you should pay for one more unit of resource i. Pay less and profit rises; pay more and it falls. In a diet LP, the dual variables are the imputed prices of nutrients.",
+        "Reduced costs as prices — the reduced cost of a nonbasic variable is the dual slack of its constraint: it says how much the objective would change per unit of that activity, and why the activity stays at zero."
+      ],
+      "example": {
+        "q": "For maximize x + 2y subject to x + y <= 4, x <= 3, x, y >= 0, the optimum is (0, 4) with value 8 and the dual optimum is (u, v) = (2, 0). Interpret the shadow prices and verify them by relaxing each right-hand side by 1.",
+        "steps": [
+          "The shadow price of the first constraint (u* = 2) says: one more unit of the x + y resource should raise the optimum by 2. The shadow price of the second (v* = 0) says: more of the x <= 3 allowance is worthless, since x = 0 at the optimum.",
+          "Relax the first constraint to x + y <= 5: the new optimum is (0, 5) with value 2*5 = 10, an increase of exactly 2. Confirmed.",
+          "Relax the second to x <= 4: the optimum stays (0, 4) with value 8, an increase of 0. Confirmed: the resource was not scarce.",
+          "So the manager should pay up to $2 per extra unit of the first resource and nothing for the second."
+        ],
+        "a": "Shadow prices (2, 0): relaxing x + y <= 4 to <= 5 raises the optimum from 8 to 10 (+2); relaxing x <= 3 to <= 4 leaves it at 8 (+0)."
+      },
+      "practice": [
+        {
+          "q": "For maximize 3x + 2y subject to x + y <= 4, 2x + y <= 6 (optimum (2, 2), value 10, dual optimum (1, 1)): if the first right-hand side rises from 4 to 5, what is the new optimum? Verify against the shadow price.",
+          "a": "Shadow price u* = 1 predicts +1. New LP: x + y <= 5, 2x + y <= 6; intersection x = 1, y = 4 gives 3 + 8 = 11, an increase of exactly 1. Confirmed."
+        },
+        {
+          "q": "A constraint has slack 5 at the optimum. What is its shadow price, and why?",
+          "a": "Zero. By complementary slackness, a slack primal constraint forces its dual variable to zero, and the dual variable is the shadow price: relaxing a limit you are not using cannot improve the optimum."
+        }
+      ],
+      "takeaway": "Dual variables are shadow prices: y*_i is what one more unit of resource i is worth at the optimum — positive only for scarce (tight) resources, and valid only while the optimal basis holds.",
+      "module": "Duality Theory"
+    },
+    "Transportation and Assignment Problems": {
+      "intro": "The transportation problem ships goods from sources with supplies to destinations with demands at minimum cost — the LP behind logistics, warehousing and supply chains. Its structure is so special that the simplex method becomes a table game: the northwest-corner rule finds a starting corner, and the stepping-stone method improves it. The assignment problem (one worker, one job) is its famous special case, solved by the Hungarian algorithm.",
+      "concepts": [
+        "Transportation tableau — a table with supplies on the right, demands at the bottom, and a cost c_ij in each cell. A shipment x_ij fills a cell; each row must sum to its supply and each column to its demand.",
+        "Balanced problem — total supply equals total demand. If they differ, add a dummy source or destination with zero costs to absorb the difference.",
+        "Northwest-corner rule — start at the top-left cell, ship as much as possible, cross out the exhausted row or column, and move right or down. It always yields a basic feasible solution with at most m + n - 1 positive shipments.",
+        "Stepping-stone / MODI improvement — for each empty cell, trace a closed loop of filled cells to compute the change in cost of shipping one unit there. A negative loop cost means the shipment improves the plan; pivot the maximum possible amount along the loop.",
+        "Assignment problem — the square case with all supplies and demands equal to 1: each worker does exactly one job. The Hungarian algorithm solves it in polynomial time by subtracting row and column minima and covering zeros with lines."
+      ],
+      "example": {
+        "q": "Two warehouses supply 30 and 20 units; two stores demand 25 and 25. Shipping costs are [[4, 6], [5, 3]] (rows = warehouses, columns = stores). Find a basic feasible solution by the northwest-corner rule and check whether it is optimal.",
+        "steps": [
+          "Northwest corner (warehouse 1, store 1): ship min(30, 25) = 25. Store 1 is satisfied; warehouse 1 has 5 left.",
+          "Move right to (1, 2): ship min(5, 25) = 5. Warehouse 1 is exhausted; store 2 still needs 20.",
+          "Move down to (2, 2): ship min(20, 20) = 20. Everything is satisfied. Shipments: x11 = 25, x12 = 5, x22 = 20.",
+          "Cost: 25*4 + 5*6 + 20*3 = 100 + 30 + 60 = 190. To check optimality, write x11 = t: then x12 = 30 - t, x21 = 25 - t, x22 = t - 5, and cost = 4t + 6(30 - t) + 5(25 - t) + 3(t - 5) = 290 - 4t. Cost falls as t rises, so take the largest feasible t = 25 — exactly the northwest-corner plan. It is optimal."
+        ],
+        "a": "Northwest-corner shipments: 25 units from warehouse 1 to store 1, 5 from warehouse 1 to store 2, 20 from warehouse 2 to store 2. Minimum cost 190."
+      },
+      "practice": [
+        {
+          "q": "Supplies 40 and 30; demands 25 and 45; costs [[2, 3], [4, 1]]. Find the minimum shipping cost.",
+          "a": "Let x11 = t: then x12 = 40 - t, x21 = 25 - t, x22 = t + 5. Cost = 2t + 3(40 - t) + 4(25 - t) + (t + 5) = 225 - 4t, minimized at the largest feasible t = 25. Shipments (25, 15, 0, 30), cost 25*2 + 15*3 + 0*4 + 30*1 = 50 + 45 + 30 = 125."
+        },
+        {
+          "q": "Three workers must take three jobs with cost matrix [[9, 2, 7], [6, 4, 3], [5, 8, 1]]. Find the minimum-cost assignment.",
+          "a": "Try the permutations: the best is worker 1 -> job 2 (2), worker 2 -> job 1 (6), worker 3 -> job 3 (1), total 9. (Runner-up: 1 -> 2, 2 -> 3, 3 -> 1 totals 10; every other assignment totals 14 or more.) Minimum cost 9."
+        }
+      ],
+      "takeaway": "Transportation LPs are solved in the tableau: northwest-corner gives a starting corner, stepping-stone loops improve it, and the assignment problem is the one-to-one case solved by the Hungarian algorithm.",
+      "module": "Applications and Sensitivity"
+    },
+    "Network Flow Formulations": {
+      "intro": "Many LPs are secretly about flow through a network: goods through pipes, data through links, traffic through streets. The max-flow problem pushes as much as possible from a source to a sink respecting capacities; the min-cost flow problem moves a required amount as cheaply as possible; the shortest path is a flow of one unit. All are LPs — and all have the magic property that their corner solutions are automatically whole numbers.",
+      "concepts": [
+        "Flow conservation — at every node except the source and sink, inflow equals outflow. A flow is an assignment of numbers to arcs satisfying conservation and 0 <= flow <= capacity on each arc.",
+        "Max-flow min-cut theorem — the maximum flow value equals the capacity of the minimum cut (a set of arcs whose removal separates source from sink). A flow is optimal exactly when some cut is saturated: every arc crossing it runs at capacity.",
+        "Augmenting paths — the Ford-Fulkerson idea: find a path from source to sink with spare capacity and push more flow along it; repeat until no such path exists. Each augmentation moves to a better feasible flow.",
+        "Min-cost flow — add a per-unit cost to each arc and a required flow value; minimize total cost. The shortest-path problem is the special case of sending 1 unit; the transportation problem is the special case on a bipartite network.",
+        "Total unimodularity — network constraint matrices have the property that every square submatrix has determinant 0, 1 or -1, so every basic solution is integral whenever supplies and capacities are. That is why network LPs never need integer programming."
+      ],
+      "example": {
+        "q": "Find the max flow from s to t in this network (arc capacities): s -> a 5, s -> b 4, a -> t 3, b -> t 6, a -> b 2. Verify with a minimum cut.",
+        "steps": [
+          "Push flow s -> a -> t: the bottleneck is a -> t with capacity 3, so send 3 units that way.",
+          "Push s -> a -> b -> t: a -> b has capacity 2 and b -> t has 6 - 0 = 6 spare, and s -> a has 5 - 3 = 2 spare, so send 2 more units.",
+          "Push s -> b -> t: s -> b has capacity 4 and b -> t has 6 - 2 = 4 spare, so send 4 units.",
+          "Total flow is 3 + 2 + 4 = 9. No augmenting path remains: s -> a is saturated (5 used) and s -> b is saturated (4 used).",
+          "The cut separating {s, a, b} from {t} has capacity a -> t (3) + b -> t (6) = 9, matching the flow. By max-flow min-cut, 9 is optimal."
+        ],
+        "a": "Maximum flow 9: 3 units s -> a -> t, 2 units s -> a -> b -> t, 4 units s -> b -> t. Minimum cut {s, a, b} | {t} has capacity 9, certifying optimality."
+      },
+      "practice": [
+        {
+          "q": "Send 10 units from s to t as cheaply as possible. Two parallel paths: path A costs 2 per unit with capacity 6, path B costs 5 per unit with capacity 8. What is the minimum cost?",
+          "a": "Fill the cheap path first: 6 units on A (cost 12), then the remaining 4 units on B (cost 20). Minimum cost 6*2 + 4*5 = 12 + 20 = 32."
+        },
+        {
+          "q": "Find the max flow from s to t with capacities s -> a 3, s -> b 2, a -> t 2, b -> t 4, a -> b 1, and give a minimum cut.",
+          "a": "Send 2 units s -> a -> t (a -> t saturated), 1 unit s -> a -> b -> t (a -> b saturated), 2 units s -> b -> t (s -> b saturated). Total 5. The cut {s, a} | {b, t} has capacity a -> b (1) + a -> t (2) + s -> b (2) = 5, certifying optimality."
+        }
+      ],
+      "takeaway": "Network flows are LPs with integral corners: max flow equals min cut, augmenting paths build the optimum, and min-cost flow covers shortest paths and transportation as special cases.",
+      "module": "Applications and Sensitivity"
+    },
+    "Sensitivity and Post-Optimal Analysis": {
+      "intro": "A solved LP is a snapshot: costs change, supplies shift, a new product appears. Sensitivity analysis (post-optimal analysis) asks how far the data can move before the optimal corner changes — without re-solving from scratch. It is what turns a single answer into a decision tool: the ranges over which your plan stays optimal, and the prices that tell you which numbers matter most.",
+      "concepts": [
+        "Objective-coefficient ranges — for a basic variable, its cost coefficient can move within an interval (the allowable increase/decrease) while the same basis stays optimal. The interval ends when some reduced cost hits zero and another corner ties.",
+        "Right-hand-side ranges — each b_i can move within an interval while the same basis stays optimal (and feasible). Inside the range the shadow prices are constant and the optimal value changes linearly with slope equal to the shadow price.",
+        "100% rule — a rough guide: if several coefficients change at once, the basis stays optimal when the sum of (change / allowable change) over the changed coefficients does not exceed 1. It is sufficient, not necessary.",
+        "Adding a variable or constraint — a new activity is worth adding only if its reduced cost is positive (for a max): price it with the current dual variables. A new constraint is redundant if the current optimum already satisfies it; otherwise re-solve from the (now infeasible) corner with dual simplex.",
+        "Shadow prices revisited — the dual variables are the sensitivity of the optimum to the right-hand sides, valid exactly on the RHS ranges. Outside the range, re-solve: a new basis means new prices."
+      ],
+      "example": {
+        "q": "For maximize 3x + 2y subject to x + y <= 4, 2x + y <= 6, the optimum is (2, 2) with value 10. Over what range can the coefficient of x (currently 3) vary while (2, 2) stays optimal?",
+        "steps": [
+          "At the optimum the dual solution is (u, v) = (1, 1): the dual constraints u + 2v >= c1 and u + v >= 2 must hold, with the basis {x, y} keeping both tight when c1 is at its current value 3.",
+          "Let the coefficient of x be c1 and keep the coefficient of y at 2. The dual optimum for the same basis solves u + 2v = c1 and u + v = 2, giving v = c1 - 2 and u = 4 - c1.",
+          "Dual feasibility needs u >= 0 and v >= 0: v >= 0 gives c1 >= 2, and u >= 0 gives c1 <= 4.",
+          "So c1 can range over [2, 4] with (2, 2) staying optimal. At the lower end c1 = 2, the corner (0, 4) ties (2, 2): both give 2*0 + 2*4 = 8 and 2*2 + 2*2 = 8, as expected at a range boundary."
+        ],
+        "a": "The coefficient of x can vary over [2, 4] while (2, 2) stays optimal; at the endpoints another corner ties."
+      },
+      "practice": [
+        {
+          "q": "In the same LP (maximize 3x + 2y, x + y <= 4, 2x + y <= 6), over what range can the coefficient of y (currently 2) vary while (2, 2) stays optimal?",
+          "a": "Let the coefficient of y be c2. The dual system u + 2v = 3, u + v = c2 gives v = 3 - c2, u = 2*c2 - 3. Feasibility v >= 0 gives c2 <= 3; u >= 0 gives c2 >= 1.5. Range [1.5, 3]."
+        },
+        {
+          "q": "In the same LP, over what range can the right-hand side of x + y <= 4 vary while the basis {x, y} stays optimal?",
+          "a": "With basis matrix inverse [[-1, 1], [2, -1]] (columns x, y), x_B = B^{-1} b. Raising b1 by D gives x = 2 - D, y = 2 + 2D. Feasibility x >= 0 needs D <= 2; y >= 0 needs D >= -1. So b1 ranges over [3, 6], with the optimal value changing at rate u* = 1 inside the range."
+        }
+      ],
+      "takeaway": "Sensitivity analysis gives the ranges where your optimal corner survives: objective coefficients move until a reduced cost hits zero, right-hand sides move until a basic variable hits zero — and shadow prices are the slopes inside those ranges.",
+      "module": "Applications and Sensitivity"
+    },
+    "Integer Programming (Introduction)": {
+      "intro": "Real decisions are often indivisible: you cannot build half a factory, hire 2.5 workers, or ship 0.7 trucks. Integer programming adds x integer to a linear program — and that small change makes the problem vastly harder: the corner theorem fails, rounding the LP answer can be wrong or infeasible, and the problem becomes NP-hard in general. This lesson shows why, and how branch and bound tames it.",
+      "concepts": [
+        "LP relaxation — drop the integrality requirement and solve the LP. Its optimum bounds the integer optimum (above, for a max) and its solution is a starting point — but not necessarily close to the integer answer.",
+        "Why rounding fails — the LP optimum can sit strictly between integers, and rounding it can land outside the feasible region or far from the integer optimum. In the worked example below, rounding loses a full unit of value.",
+        "Branch and bound — split the problem on a fractional variable (x <= floor vs x >= ceil), solve each child's LP relaxation, and prune branches whose bound cannot beat the best integer solution found. It is exhaustive in the worst case but fast in practice.",
+        "Integrality gap — the difference between the LP relaxation value and the integer optimum. Small gaps mean the relaxation is a good guide; network problems have gap zero (total unimodularity).",
+        "Cutting planes — extra inequalities that cut off the fractional LP optimum without removing any integer point. Combined with branching they form branch-and-cut, the engine inside modern solvers."
+      ],
+      "example": {
+        "q": "Maximize 3x + 2y subject to x + 2y <= 7, 2x + y <= 7, x, y >= 0 integers. Solve the LP relaxation, then find the integer optimum, and show rounding the LP answer is not optimal.",
+        "steps": [
+          "LP relaxation: the lines x + 2y = 7 and 2x + y = 7 meet at x = 7/3, y = 7/3 (add the equations: 3x + 3y = 14, so x + y = 14/3; subtract from 2x + y = 7 to get x = 7/3). Value 3*(7/3) + 2*(7/3) = 35/3, about 11.67. This bounds the integer optimum from above.",
+          "Rounding (7/3, 7/3) down gives (2, 2), feasible (2 + 4 = 6 <= 7, 4 + 2 = 6 <= 7) with value 10. But it is not the integer optimum.",
+          "Check the integer neighbors: (3, 1) satisfies 3 + 2 = 5 <= 7 and 6 + 1 = 7 <= 7, with value 9 + 2 = 11. (1, 3) gives 3 + 6 = 9. (3, 0) gives 9, (0, 3) gives 6, (2, 2) gives 10.",
+          "The integer optimum is (3, 1) with value 11 — strictly better than the rounded LP point (10) and strictly below the LP bound (11.67). Rounding lost a unit."
+        ],
+        "a": "LP relaxation optimum (7/3, 7/3), value 35/3 ≈ 11.67. Integer optimum (3, 1), value 11. Rounding the LP solution to (2, 2) gives only 10 — rounding is not optimal."
+      },
+      "practice": [
+        {
+          "q": "Maximize x + 2y subject to x + y <= 3.5, x, y >= 0 integers. Find the integer optimum and compare with the LP relaxation.",
+          "a": "LP relaxation: (0, 3.5), value 7. Integer candidates: (0, 3) = 6, (1, 2) = 5, (2, 1) = 4, (3, 0) = 3. Integer optimum (0, 3), value 6 — the integrality gap is 1."
+        },
+        {
+          "q": "In the worked example, branch and bound branches on x at the LP optimum (7/3, 7/3). What are the two child problems, and what does each give?",
+          "a": "Branch x <= 2: the LP optimum becomes (2, 2.5) with value 2*3 + 2*2.5 = 11. Branch x >= 3: with x = 3, y <= 1, giving (3, 1) with value 11 — an integer solution, so it is a candidate optimum. Both branches bound the integer optimum at 11, which (3, 1) attains."
+        }
+      ],
+      "takeaway": "Integer programming breaks the corner theorem: the LP relaxation only bounds the answer, rounding can fail, and branch and bound — splitting on fractional variables and pruning by bounds — is the systematic way to find the true integer optimum.",
+      "module": "Applications and Sensitivity"
+    }
+  }
+}
