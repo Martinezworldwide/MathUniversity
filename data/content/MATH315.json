@@ -1,0 +1,503 @@
+{
+  "course_id": "MATH315",
+  "title": "Nonlinear and Convex Optimization",
+  "lesson_count": 16,
+  "lessons": {
+    "Convex Sets and Functions": {
+      "intro": "Linear optimization works because the feasible region is a polygon and the objective is flat; nonlinear optimization needs a replacement for that luck. Convexity is that replacement: a convex set contains the whole segment between any two of its points, and a convex function always lies below its chords. Those two geometric facts are what make a local minimum automatically global, and they are the reason the algorithms in this course come with guarantees instead of hopes.",
+      "concepts": [
+        "Convex set — a set C is convex if for any x, y in C and any t in [0, 1], the point t*x + (1 - t)*y is also in C. Balls, half-spaces, polyhedra and the positive semidefinite cone are convex; a crescent moon or a ring is not, because a segment between two of its points can leave the set.",
+        "Convex function — f is convex if its epigraph {(x, t) : f(x) <= t} is a convex set, equivalently f(t*x + (1 - t)*y) <= t*f(x) + (1 - t)*f(y) for all x, y and t in [0, 1]. The graph of a convex function always lies below the chord between any two of its points, so it can have no hidden dips.",
+        "First-order condition — a differentiable f is convex exactly when it lies above every tangent plane: f(y) >= f(x) + grad f(x) dot (y - x) for all x, y. This is the workhorse test: if you can check the tangent lies below the graph, convexity is settled.",
+        "Second-order condition — a twice-differentiable f on an open convex set is convex exactly when its Hessian is positive semidefinite everywhere: v^T H(x) v >= 0 for every direction v. For one variable this is simply f''(x) >= 0; f(x) = x^2 has f'' = 2 > 0, while f(x) = x^3 fails because f''(x) = 6x is negative for x < 0.",
+        "Jensen's inequality — for convex f and any weights, f of the average is at most the average of f: f(E[X]) <= E[f(X)]. It is the chord inequality applied to probability, and it is why averaging can only reduce a convex loss."
+      ],
+      "example": {
+        "q": "Show that f(x) = x^2 is convex by checking the chord inequality at x = 1 and y = 3 with t = 1/2, and verify the first-order condition at x = 1, y = 3.",
+        "steps": [
+          "Chord check: the midpoint is (1 + 3)/2 = 2, and f(2) = 4. The chord value is (f(1) + f(3))/2 = (1 + 9)/2 = 5. Since 4 <= 5, the graph at the midpoint lies below the chord, as convexity requires.",
+          "First-order check: f'(x) = 2x, so the tangent line at x = 1 is f(1) + f'(1)(y - 1) = 1 + 2(y - 1). At y = 3 this gives 1 + 4 = 5, and f(3) = 9 >= 5, so the function lies above its tangent, confirming convexity.",
+          "Both tests agree, and in fact they must: for a differentiable function the chord inequality and the tangent-below-graph condition are equivalent characterizations of convexity."
+        ],
+        "a": "f(2) = 4 <= (1 + 9)/2 = 5, and f(3) = 9 >= 1 + 2(3 - 1) = 5: x^2 is convex."
+      },
+      "practice": [
+        {
+          "q": "Is g(x) = e^x convex? Check the second-order condition and evaluate the chord inequality at x = 0, y = 1, t = 1/2.",
+          "a": "g''(x) = e^x > 0 for all x, so g is convex. Midpoint: g(0.5) = e^0.5 ≈ 1.649; chord value: (1 + e)/2 ≈ 1.859. Since 1.649 <= 1.859, the chord inequality holds."
+        },
+        {
+          "q": "Show that h(x) = |x| is convex, and explain why it is not differentiable at 0 even though it is convex.",
+          "a": "For any x, y and t in [0,1], |t*x + (1-t)*y| <= t*|x| + (1-t)*|y| by the triangle inequality, so h is convex. At x = 0 the graph has a corner: the left slope is -1 and the right slope is +1, so no single tangent exists — convexity does not require differentiability."
+        }
+      ],
+      "takeaway": "Convexity is a geometric guarantee: chords above the graph and tangents below it. Once a problem is convex, every local minimum is global, and the rest of this course is about exploiting that fact.",
+      "module": "Convex Analysis"
+    },
+    "Subgradients": {
+      "intro": "Convex functions need not be smooth — the absolute value has a corner at zero, and the maximum of two smooth functions has a kink where they cross. The gradient does not exist at those points, but the idea behind it survives: a subgradient is any slope g such that the line through (x, f(x)) with slope g stays below the whole graph. The set of all such slopes, the subdifferential, is the right replacement for the gradient in nonsmooth convex optimization.",
+      "concepts": [
+        "Subgradient — g is a subgradient of convex f at x if f(y) >= f(x) + g dot (y - x) for every y. Geometrically, g is the slope of a supporting line that touches the graph at x and never rises above it anywhere.",
+        "Subdifferential — written ∂f(x), the set of all subgradients at x. For a differentiable convex f, ∂f(x) = {grad f(x)}; at a kink the set is an interval. For f(x) = |x|, ∂f(0) = [-1, 1]: every slope between the left slope -1 and the right slope +1 supports the graph at the corner.",
+        "Optimality via subgradients — for convex f, x* minimizes f exactly when 0 is in ∂f(x*). This is the nonsmooth version of 'set the derivative to zero', and it turns many nonsmooth problems into a check that a computable interval contains zero.",
+        "Subgradient of a max — if f(x) = max_i f_i(x) with each f_i convex, then any convex combination of the gradients of the active functions (those attaining the max) is a subgradient. At a point where only one f_i is active, the subdifferential is just that gradient.",
+        "Subgradient method — the iteration x_{k+1} = x_k - alpha_k * g_k with g_k in ∂f(x_k) and shrinking steps alpha_k (for example alpha_k = 1/k) converges to a minimizer for convex f, though slowly: the error after k steps is O(1/sqrt(k)) in general, because subgradients do not vanish near the optimum the way gradients do."
+      ],
+      "example": {
+        "q": "Find all minimizers of f(x) = |x - 3| + |x + 1| using subgradients, and compute the minimum value.",
+        "steps": [
+          "For x > 3 both terms are differentiable with slope 1 + 1 = 2; for x < -1 the slope is -1 - 1 = -2; for -1 < x < 3 the first term has slope -1 and the second +1, so the total slope is 0.",
+          "At the kinks: ∂f(3) = [-1, 1] + {1} = [0, 2] and ∂f(-1) = {-1} + [-1, 1] = [-2, 0]. The subgradient 0 belongs to ∂f(x) exactly when -1 <= x <= 3.",
+          "Therefore every x in [-1, 3] is a minimizer. The value there is constant: at x = 0, f(0) = 3 + 1 = 4; at x = 3, f(3) = 0 + 4 = 4. Outside the interval the value is larger, for example f(5) = 2 + 6 = 8."
+        ],
+        "a": "Every x in [-1, 3] minimizes f, with minimum value 4."
+      },
+      "practice": [
+        {
+          "q": "Find ∂f(0) for f(x) = max(0, x), and use it to decide whether 0 minimizes f.",
+          "a": "For x > 0, f'(x) = 1; for x < 0, f'(x) = 0. At 0 the subdifferential is the interval [0, 1]. Since 0 is in [0, 1], 0 is a minimizer (indeed the minimum value is 0, attained for all x <= 0)."
+        },
+        {
+          "q": "Let f(x) = |x - 2|. Write ∂f(2) and find the minimizer of f by the subgradient optimality condition.",
+          "a": "∂f(2) = [-1, 1]. Since 0 is in [-1, 1], x = 2 is a minimizer; f(2) = 0 is the minimum value. For x != 2 the subgradient is ±1, never 0."
+        }
+      ],
+      "takeaway": "Where the gradient fails, the subdifferential takes over: a slope interval instead of a single slope, and 0 in that interval means you are at the minimum.",
+      "module": "Convex Analysis"
+    },
+    "Separating Hyperplanes": {
+      "intro": "Two disjoint convex sets can always be pulled apart by a flat sheet — a hyperplane — with one set entirely on one side and the other on the other. This separating hyperplane theorem is the geometric engine behind duality, support vector machines, and the proof that convex problems have no duality gap. It turns the abstract fact 'these sets do not touch' into a concrete linear inequality you can compute with.",
+      "concepts": [
+        "Hyperplane — the set {x : a dot x = b} for a nonzero vector a and scalar b. It divides space into the half-spaces a dot x <= b and a dot x >= b. The vector a is the normal: it points across the sheet, and moving along a changes the value a dot x fastest.",
+        "Separating hyperplane theorem — if C and D are disjoint nonempty convex sets, there is a nonzero a and a b with a dot x <= b for all x in C and a dot y >= b for all y in D. If one set is open, the separation can be made strict: a dot x < b < a dot y.",
+        "Supporting hyperplane — if x0 is on the boundary of a convex set C, there is a hyperplane through x0 with C entirely on one side: a dot x <= a dot x0 for all x in C. A convex set is the intersection of all its supporting half-spaces.",
+        "Projection gives separation — the cleanest proof: let p be the point of C closest to a point y outside C; then the hyperplane through p with normal y - p separates y from C, because any other point of C is at least as far from y. The closest-point construction is exactly how SVMs find their margin.",
+        "Farkas' lemma — the algebraic shadow of separation: either Ax = b has a solution x >= 0, or there is a vector y with y^T A >= 0 and y^T b < 0. Exactly one of the two alternatives holds, and this 'theorem of the alternative' is what proves strong duality for linear programs."
+      ],
+      "example": {
+        "q": "Separate the point p = (2, 0) from the closed unit disk C = {(x, y) : x^2 + y^2 <= 1} with a hyperplane, and verify the separation inequalities.",
+        "steps": [
+          "The closest point of C to p is q = (1, 0), on the boundary of the disk. Take the normal a = p - q = (1, 0) and the hyperplane through q: a dot x = 1, i.e. the vertical line x = 1.",
+          "For the point: a dot p = 2 > 1, so p lies strictly on the far side of the line.",
+          "For any (x, y) in C, a dot (x, y) = x <= sqrt(x^2 + y^2) <= 1, so every point of the disk satisfies a dot x <= 1. The line x = 1 separates p from C, with the disk on the side a dot x <= 1."
+        ],
+        "a": "The hyperplane x = 1 separates them: a dot p = 2 > 1 while a dot x <= 1 for every point of the unit disk."
+      },
+      "practice": [
+        {
+          "q": "Separate the point p = (3, 4) from the unit disk with a hyperplane, using the closest-point construction.",
+          "a": "The closest point of the disk to p is p/|p| = (3/5, 4/5), since |p| = 5. Take a = (3/5, 4/5) and b = 1: a dot p = 5 > 1, while for any disk point x, a dot x <= |a||x| <= 1 by Cauchy-Schwarz. The line (3/5)x + (4/5)y = 1 separates them."
+        },
+        {
+          "q": "Find a supporting hyperplane to the set C = {(x, y) : y >= x^2} at the boundary point (1, 1).",
+          "a": "The tangent to y = x^2 at x = 1 has slope 2, so the line y = 2x - 1 touches C at (1, 1). In normal form, 2x - y = 1: every point of C satisfies y >= x^2 >= 2x - 1 (since (x-1)^2 >= 0), hence 2x - y <= 1, with equality at (1, 1)."
+        }
+      ],
+      "takeaway": "Disjoint convex sets can always be separated by a hyperplane, and the closest point gives the normal. Separation is geometry; duality and SVM margins are its consequences.",
+      "module": "Convex Analysis"
+    },
+    "Convex Conjugates (Fenchel)": {
+      "intro": "Every convex function has a dual shadow: its convex conjugate f*(y) = sup_x (y dot x - f(x)), the largest gap between a line of slope y and the graph of f. The conjugate trades the function for a description in terms of slopes, and it is involutive — the conjugate of the conjugate is the original function. Conjugates turn hard primal problems into dual problems, and they are how the norm, the exponential, and the logarithm talk to each other.",
+      "concepts": [
+        "Conjugate definition — f*(y) = sup_x {y^T x - f(x)}. For each slope y, look at the best (largest) value of the linear function y^T x minus f(x); that best value is the conjugate at y. If no finite maximum exists, f*(y) = +infinity, which simply says slope y is never attained.",
+        "Fenchel-Young inequality — for every x and y, f(x) + f*(y) >= y^T x, with equality exactly when y is a subgradient of f at x (y in ∂f(x)). This is the fundamental duality inequality, and it is the engine of the Fenchel duality theorem.",
+        "Conjugate of a quadratic — for f(x) = (1/2) x^T Q x with Q positive definite, f*(y) = (1/2) y^T Q^{-1} y. In one variable, f(x) = x^2/2 has conjugate f*(y) = y^2/2: the parabola is self-dual, with the maximizer x = y.",
+        "Conjugate of the exponential — f(x) = e^x has f*(y) = y ln y - y for y > 0 (and f*(0) = 0, f*(y) = +infinity for y < 0), because the supremum of yx - e^x is attained at x = ln y. The conjugate of e^x is the negative entropy function, up to sign.",
+        "Biconjugate — for a closed convex f, f** = f: applying the conjugate twice returns the original function. This is why the conjugate is a faithful dual encoding rather than a lossy summary, and it is the reason Fenchel duality has no gap for closed convex problems."
+      ],
+      "example": {
+        "q": "Compute the convex conjugate of f(x) = x^2/2 and evaluate it at y = 3, verifying the Fenchel-Young inequality at x = 3, y = 3.",
+        "steps": [
+          "f*(y) = sup_x (y*x - x^2/2). The expression in x is a concave quadratic with derivative y - x, which vanishes at x = y, giving the maximum y*y - y^2/2 = y^2/2. So f*(y) = y^2/2.",
+          "At y = 3: f*(3) = 9/2 = 4.5, attained at x = 3: check 3*3 - 9/2 = 9 - 4.5 = 4.5.",
+          "Fenchel-Young at x = 3, y = 3: f(3) + f*(3) = 4.5 + 4.5 = 9 = y*x = 3*3, so equality holds — as it must, since y = 3 = f'(3) is the gradient of f at x = 3."
+        ],
+        "a": "f*(y) = y^2/2; f*(3) = 4.5, and f(3) + f*(3) = 9 = 3*3, attaining equality in Fenchel-Young."
+      },
+      "practice": [
+        {
+          "q": "Compute the conjugate of f(x) = |x| and explain the domain where it is finite.",
+          "a": "f*(y) = sup_x (y*x - |x|). If |y| > 1, take x -> +infinity with the sign of y and the expression grows without bound, so f*(y) = +infinity. If |y| <= 1, then y*x - |x| <= 0 for all x with equality at x = 0, so f*(y) = 0. Hence f* is the indicator of [-1, 1]: 0 inside, +infinity outside."
+        },
+        {
+          "q": "Verify the Fenchel-Young inequality for f(x) = x^2/2 at x = 1, y = 4, and say whether equality can hold there.",
+          "a": "f(1) + f*(4) = 1/2 + 8 = 8.5, while y*x = 4. Since 8.5 >= 4 the inequality holds, strictly. Equality would require y = f'(x) = 1, but y = 4, so it cannot hold."
+        }
+      ],
+      "takeaway": "The conjugate re-encodes a convex function by its slopes; Fenchel-Young says f(x) + f*(y) >= y dot x, with equality exactly at a subgradient. Duality is built from this one inequality.",
+      "module": "Convex Analysis"
+    },
+    "Optimality Conditions": {
+      "intro": "Before choosing an algorithm you need to know what you are looking for: the conditions a point must satisfy to be a minimum. For smooth functions the first-order condition says the gradient vanishes, and the second-order condition says the Hessian is positive semidefinite (necessary) or positive definite (sufficient). For convex functions the first-order condition is also sufficient — a stationary point is automatically a global minimum — which is why convex optimization is the well-behaved corner of the field.",
+      "concepts": [
+        "Fermat's theorem — if x* is a local minimizer of a differentiable f and x* is interior to the domain, then grad f(x*) = 0. The proof is one-dimensional: along any line through x*, the function has a local minimum, so its directional derivative vanishes in every direction.",
+        "Second-order necessary condition — if x* is a local minimizer of a twice-differentiable f, then grad f(x*) = 0 and the Hessian H(x*) is positive semidefinite: d^T H(x*) d >= 0 for every direction d. A negative curvature direction would let you decrease f by moving a little along d.",
+        "Second-order sufficient condition — if grad f(x*) = 0 and H(x*) is positive definite (all eigenvalues > 0), then x* is a strict local minimizer. Positive curvature in every direction means the function rises whichever way you step.",
+        "Saddle points — a stationary point whose Hessian has both positive and negative eigenvalues is a saddle: a minimum along some directions and a maximum along others. The classic example f(x, y) = x^2 - y^2 has grad 0 at (0, 0) with Hessian diag(2, -2).",
+        "Convex case — if f is convex and grad f(x*) = 0, then x* is a global minimizer, by the first-order condition f(y) >= f(x*) + 0 dot (y - x*) = f(x*). For convex f there is no gap between 'stationary' and 'globally optimal', which is the whole point of convexity."
+      ],
+      "example": {
+        "q": "Find and classify all stationary points of f(x) = x^2 - 4x + 3, and verify the minimum value.",
+        "steps": [
+          "First-order: f'(x) = 2x - 4. Setting it to zero gives x = 2, the only stationary point.",
+          "Second-order: f''(x) = 2 > 0 everywhere, so the Hessian (a 1x1 matrix) is positive definite and x = 2 is a strict local minimizer. Since f is convex (f'' >= 0), it is in fact the global minimizer.",
+          "Value: f(2) = 4 - 8 + 3 = -1. Check nearby: f(1) = 0 and f(3) = 0, both larger than -1, confirming the minimum."
+        ],
+        "a": "Unique stationary point x = 2, a global minimum with f(2) = -1."
+      },
+      "practice": [
+        {
+          "q": "Find the stationary point of f(x, y) = x^2 + y^2 - 2x + 4y and classify it using the Hessian.",
+          "a": "grad f = (2x - 2, 2y + 4) = (0, 0) gives (x, y) = (1, -2). The Hessian is diag(2, 2), positive definite, so (1, -2) is a strict local (indeed global) minimizer. f(1, -2) = 1 + 4 - 2 - 8 = -5."
+        },
+        {
+          "q": "Show that (0, 0) is a saddle point of f(x, y) = x^2 - y^2 + 3x.",
+          "a": "grad f = (2x + 3, -2y); at (0, 0) this is (3, 0), not zero, so (0, 0) is not stationary at all. The stationary point is where 2x + 3 = 0 and y = 0, i.e. (-3/2, 0), with Hessian diag(2, -2) — one positive and one negative eigenvalue, hence a saddle. f(-3/2, 0) = 9/4 - 9/2 = -9/4."
+        }
+      ],
+      "takeaway": "Gradient zero is necessary, positive-definite Hessian is sufficient, and for convex functions stationary means globally optimal. Saddle points are the trap: stationary but not minimal.",
+      "module": "Unconstrained Optimization"
+    },
+    "Gradient Descent and Line Search": {
+      "intro": "Gradient descent is the simplest optimization algorithm and the ancestor of nearly all of modern machine learning: step downhill, in the direction of steepest decrease, again and again. The whole art is the step size — too small and you crawl, too large and you oscillate or diverge. Line search chooses the step by minimizing along the ray, and the theory says that with the right step a smooth convex function converges linearly, at a rate set by the condition number.",
+      "concepts": [
+        "Steepest descent — the update x_{k+1} = x_k - alpha_k * grad f(x_k). The negative gradient is the direction of fastest local decrease, since among unit directions d, the directional derivative grad f dot d is minimized at d = -grad f / |grad f|.",
+        "Exact line search — choose alpha_k to minimize phi(alpha) = f(x_k - alpha * grad f(x_k)) along the ray. For a quadratic f(x) = (1/2) x^T Q x, the exact step is alpha = |g|^2 / (g^T Q g), and the method converges in at most n steps only for special Q; in general it zigzags across narrow valleys.",
+        "Fixed steps and Lipschitz gradients — if grad f is L-Lipschitz (the gradient cannot change faster than L times the distance), then any fixed step alpha <= 1/L guarantees decrease at every step. For f(x) = x^2, L = 2, so alpha = 1/2 is safe and in fact lands exactly on the minimum in one step.",
+        "Armijo backtracking — start with a generous step and shrink it by a factor (say 1/2) until the sufficient-decrease condition f(x - alpha g) <= f(x) - c * alpha * |g|^2 holds (typically c = 10^-4). Backtracking adapts to the local curvature without ever computing a Hessian.",
+        "Convergence rate — for a strongly convex function with condition number kappa = L/mu, gradient descent with the best fixed step converges linearly: the error shrinks by a factor of roughly (kappa - 1)/(kappa + 1) per step. A large condition number (a long narrow valley) means slow zigzagging; this is the motivation for Newton and conjugate gradient methods."
+      ],
+      "example": {
+        "q": "Run two steps of gradient descent on f(x) = x^2 starting from x_0 = 4 with fixed step alpha = 0.1, and compare with exact line search from the same start.",
+        "steps": [
+          "Step 1: f'(x) = 2x, so f'(4) = 8. x_1 = 4 - 0.1*8 = 3.2, and f(3.2) = 10.24, down from f(4) = 16.",
+          "Step 2: f'(3.2) = 6.4. x_2 = 3.2 - 0.1*6.4 = 2.56, and f(2.56) = 6.5536. The iterates shrink by a factor of 0.8 each step, since x_{k+1} = (1 - 2*0.1) x_k.",
+          "Exact line search: minimize phi(alpha) = (4 - 8 alpha)^2 over alpha; the derivative -16(4 - 8 alpha) vanishes at alpha = 1/2, giving x_1 = 0 in a single step. The fixed step 0.1 is safe (below 1/L = 1/2) but much slower than the exact step here."
+        ],
+        "a": "Fixed step 0.1: x_1 = 3.2 (f = 10.24), x_2 = 2.56 (f = 6.5536). Exact line search: alpha = 1/2 reaches x = 0, f = 0, in one step."
+      },
+      "practice": [
+        {
+          "q": "Run two steps of gradient descent with alpha = 0.25 on f(x) = (x - 3)^2 starting from x_0 = 0.",
+          "a": "f'(x) = 2(x - 3). Step 1: f'(0) = -6, x_1 = 0 - 0.25*(-6) = 1.5, f = 2.25. Step 2: f'(1.5) = -3, x_2 = 1.5 - 0.25*(-3) = 2.25, f = 0.5625. Each step halves the distance to 3."
+        },
+        {
+          "q": "For f(x) = x^2, what is the largest fixed step alpha that still guarantees decrease, and what happens with alpha = 1.1?",
+          "a": "The gradient is 2-Lipschitz, so alpha <= 1/L = 0.5 guarantees decrease. With alpha = 1.1: x_{k+1} = (1 - 2.2) x_k = -1.2 x_k, so |x| grows by 20% each step and the iterates diverge (oscillating with growing magnitude)."
+        }
+      ],
+      "takeaway": "Step downhill, but mind the step size: alpha <= 1/L is safe for L-smooth functions, backtracking adapts it automatically, and a bad condition number is what makes plain gradient descent crawl.",
+      "module": "Unconstrained Optimization"
+    },
+    "Newton and Quasi-Newton Methods": {
+      "intro": "Newton's method replaces the function by its quadratic Taylor approximation and jumps straight to that quadratic's minimum. For a true quadratic it finishes in one step; for a general smooth function it converges quadratically near the optimum — the number of correct digits roughly doubles each iteration. Its cost is the Hessian: computing and inverting it is expensive in high dimensions, which is why quasi-Newton methods like BFGS build a cheap approximation to the Hessian from gradient differences instead.",
+      "concepts": [
+        "Newton step — x_{k+1} = x_k - H(x_k)^{-1} grad f(x_k), where H is the Hessian. It is the minimizer of the quadratic model f(x_k) + grad f dot d + (1/2) d^T H d. The method needs H positive definite; if it is not, the step may head uphill, and a line search or trust region is needed.",
+        "Quadratic convergence — near a minimizer with positive-definite Hessian, Newton's error satisfies |e_{k+1}| <= C |e_k|^2: the error squares each step. From an error of 0.1 you get roughly 0.01, then 0.0001. This is far faster than gradient descent's linear rate, but it only kicks in close to the solution.",
+        "Newton on a quadratic — for f(x) = (1/2) x^T Q x - b^T x with Q positive definite, the Newton step from any start lands exactly on x* = Q^{-1} b in one iteration, because the quadratic model is exact. This is the benchmark every quasi-Newton method tries to imitate.",
+        "Secant condition — quasi-Newton methods keep a matrix B_k approximating the Hessian and enforce B_{k+1} s_k = y_k, where s_k = x_{k+1} - x_k and y_k = grad f(x_{k+1}) - grad f(x_k). It is the multidimensional secant equation: the approximation must reproduce the observed change in gradient.",
+        "BFGS — the standard quasi-Newton update, which maintains a positive-definite Hessian approximation using only gradient differences, and converges superlinearly: faster than linear, slower than quadratic, but with no Hessian ever computed. It is the default workhorse for smooth unconstrained problems of moderate size."
+      ],
+      "example": {
+        "q": "Apply one Newton step to f(x, y) = x^2 + 4y^2 starting from (1, 1), and verify it reaches the minimum exactly.",
+        "steps": [
+          "Gradient: grad f = (2x, 8y), so at (1, 1) it is (2, 8). Hessian: H = diag(2, 8), constant because f is quadratic.",
+          "Newton step: solve H d = -grad f, i.e. 2 d_1 = -2 and 8 d_2 = -8, giving d = (-1, -1). The new point is (1, 1) + (-1, -1) = (0, 0).",
+          "Check: grad f(0, 0) = (0, 0) and f(0, 0) = 0 is the global minimum (a sum of squares). One Newton step sufficed because the quadratic model of a quadratic is exact."
+        ],
+        "a": "Newton step d = (-1, -1) from (1, 1) lands on (0, 0), the exact global minimum, in one iteration."
+      },
+      "practice": [
+        {
+          "q": "Run one Newton step on f(x) = x^3 - 3x starting from x_0 = 2, and a second step from the result. What is it converging to?",
+          "a": "f'(x) = 3x^2 - 3, f''(x) = 6x. Step 1: x_1 = 2 - 9/12 = 1.25. Step 2: f'(1.25) = 1.6875, f''(1.25) = 7.5, x_2 = 1.25 - 1.6875/7.5 = 1.025. It is converging to x = 1, the local minimum (f(1) = -2); the error 0.25 -> 0.025 shows the quadratic speed."
+        },
+        {
+          "q": "For f(x) = x^2 - 4x + 3, show Newton's method converges in one step from any starting point.",
+          "a": "f'(x) = 2x - 4, f''(x) = 2. The Newton step is x - (2x - 4)/2 = x - (x - 2) = 2, the minimizer, whatever x is. Again this is because f is exactly quadratic."
+        }
+      ],
+      "takeaway": "Newton jumps to the minimum of the local quadratic model — one step for quadratics, quadratic convergence nearby. BFGS keeps the speed without ever forming the Hessian.",
+      "module": "Unconstrained Optimization"
+    },
+    "Conjugate Gradient": {
+      "intro": "Conjugate gradient is the elegant middle ground between gradient descent and Newton: it uses only gradients and matrix-vector products, yet it solves an n-dimensional quadratic in at most n steps. The trick is conjugacy — each new search direction is chosen Q-orthogonal to all previous ones, so the method never redoes work along a direction it has already optimized. It is the method of choice for large sparse linear systems and the inspiration for nonlinear conjugate gradient in optimization.",
+      "concepts": [
+        "Conjugacy — directions p_i and p_j are Q-conjugate if p_i^T Q p_j = 0 for i != j. Minimizing a quadratic along conjugate directions is like minimizing along coordinate axes after a change of variables: each step finishes one direction for good.",
+        "The algorithm — start with r_0 = b - A x_0 and p_0 = r_0; then alpha_k = (r_k^T r_k)/(p_k^T A p_k), x_{k+1} = x_k + alpha_k p_k, r_{k+1} = r_k - alpha_k A p_k, beta_k = (r_{k+1}^T r_{k+1})/(r_k^T r_k), and p_{k+1} = r_{k+1} + beta_k p_k. Only one matrix-vector product per step, and the residual r_k stays orthogonal to all previous search directions.",
+        "Finite termination — for a symmetric positive-definite A, conjugate gradient reaches the exact solution of Ax = b in at most n steps in exact arithmetic, because the n conjugate directions span the whole space. In practice it often converges far sooner when the eigenvalues cluster.",
+        "Krylov subspace — after k steps, x_k is the best approximation to the solution inside the Krylov subspace span{b, Ab, A^2 b, ..., A^{k-1} b}. Conjugate gradient is optimal within the information it has touched, which is why it beats plain gradient descent on ill-conditioned problems.",
+        "Nonlinear conjugate gradient — for a general smooth f, replace A p with the gradient difference and use formulas like Fletcher-Reeves (beta = |g_{k+1}|^2/|g_k|^2) or Polak-Ribière. Finite termination is lost, but the conjugacy idea still cures much of gradient descent's zigzagging."
+      ],
+      "example": {
+        "q": "Solve A x = b with A = [[4, 1], [1, 3]] and b = (1, 2) by conjugate gradient from x_0 = (0, 0), and verify the two-step solution.",
+        "steps": [
+          "Step 0: r_0 = b = (1, 2), p_0 = (1, 2). A p_0 = (6, 7). alpha_0 = (r_0^T r_0)/(p_0^T A p_0) = 5/20 = 0.25. x_1 = (0.25, 0.5); r_1 = (1, 2) - 0.25*(6, 7) = (-0.5, 0.25).",
+          "Step 1: beta_0 = (r_1^T r_1)/(r_0^T r_0) = 0.3125/5 = 0.0625. p_1 = r_1 + 0.0625 p_0 = (-0.4375, 0.375). A p_1 = (-1.375, 0.6875). alpha_1 = 0.3125/0.859375 = 4/11 ≈ 0.3636. x_2 = x_1 + alpha_1 p_1 = (0.0909, 0.6364).",
+          "Verify: A x_2 = (4*0.0909 + 0.6364, 0.0909 + 3*0.6364) = (1.0000, 2.0000) = b. The exact solution is (1/11, 7/11), reached in n = 2 steps as promised."
+        ],
+        "a": "Conjugate gradient gives x = (1/11, 7/11) ≈ (0.0909, 0.6364) in exactly 2 steps; A x = (1, 2) confirms it."
+      },
+      "practice": [
+        {
+          "q": "Run one conjugate-gradient step on A = [[2, 0], [0, 1]], b = (2, 1) from x_0 = (0, 0). What is x_1?",
+          "a": "r_0 = (2, 1), p_0 = (2, 1). A p_0 = (4, 1). alpha_0 = (4 + 1)/(8 + 1) = 5/9. x_1 = (10/9, 5/9) ≈ (1.111, 0.556). The exact solution is (1, 1), so one more step will finish it."
+        },
+        {
+          "q": "Why does conjugate gradient finish a 2x2 system in at most 2 steps, while gradient descent with exact line search may take many more?",
+          "a": "The two conjugate directions span R^2, so after optimizing along both, no direction remains in which the quadratic can decrease. Gradient descent's directions are only orthogonal to each other in the ordinary sense, not Q-conjugate, so each step partially undoes the previous one and the method zigzags."
+        }
+      ],
+      "takeaway": "Conjugate directions never repeat work: a quadratic in n variables is solved in at most n gradient-only steps. It is the cheapest way to beat gradient descent's zigzag.",
+      "module": "Unconstrained Optimization"
+    },
+    "Equality Constraints and Lagrangians": {
+      "intro": "Constraints change optimization from 'find the bottom of the bowl' to 'find the bottom of the bowl while standing on a tightrope'. The Lagrangian is the device that folds a constraint into the objective: add a multiple lambda of the constraint violation, and the constrained minimum becomes a saddle point of an unconstrained function. The multiplier lambda is not a fudge factor — it is the price of the constraint, the rate at which the optimum would improve if the constraint were relaxed by one unit.",
+      "concepts": [
+        "Lagrangian — for minimize f(x) subject to h(x) = 0, define L(x, lambda) = f(x) + lambda h(x) (sign conventions vary; some use minus). A constrained minimizer x* comes with a multiplier lambda* such that grad_x L(x*, lambda*) = 0 and h(x*) = 0: the gradient of f must be parallel to the gradient of h, because any component of grad f tangent to the constraint surface could still decrease f.",
+        "Geometric picture — at the optimum, the level sets of f are tangent to the constraint surface. If grad f had a component along the surface, moving a little along the surface would lower f while staying feasible; tangency means grad f = -lambda grad h, i.e. the two gradients are parallel.",
+        "Lagrange multipliers as prices — lambda* equals the sensitivity of the optimal value to the constraint's right-hand side: d(f*)/d(b) = -lambda* (with the plus-sign convention) for the problem minimize f subject to h(x) = b. Economists call lambda a shadow price; engineers call it the cost of the constraint.",
+        "Second-order conditions — with constraints, it is not enough for the Hessian of L to be positive definite everywhere: it only needs to be positive definite on the tangent space of the constraints at x*. Curvature in directions that leave the feasible set is irrelevant.",
+        "Multiple constraints — with several equalities h_i(x) = 0, L = f + sum_i lambda_i h_i, and grad_x L = 0 gives one equation per variable plus one multiplier per constraint. The gradients of the constraints must be linearly independent (a constraint qualification) for the multipliers to be well defined."
+      ],
+      "example": {
+        "q": "Minimize f(x, y) = x^2 + y^2 subject to x + y = 1, using Lagrange multipliers, and interpret the multiplier.",
+        "steps": [
+          "Lagrangian: L = x^2 + y^2 + lambda (x + y - 1). Stationarity: ∂L/∂x = 2x + lambda = 0 and ∂L/∂y = 2y + lambda = 0, so x = y = -lambda/2.",
+          "Feasibility: x + y = 1 gives -lambda = 1, so lambda = -1 and x = y = 1/2. (With the minus-sign convention L = x^2 + y^2 - lambda(x + y - 1) the multiplier is +1; the point is the same.)",
+          "Value: f(1/2, 1/2) = 1/4 + 1/4 = 1/2. The multiplier magnitude 1 says that relaxing the constraint to x + y = 1 + epsilon would improve the optimum by about epsilon: indeed the new minimum is (1 + epsilon)^2/2 ≈ 1/2 + epsilon."
+        ],
+        "a": "Minimum at (1/2, 1/2) with value 1/2; |lambda| = 1 is the shadow price of the constraint."
+      },
+      "practice": [
+        {
+          "q": "Minimize x^2 + y^2 subject to x + 2y = 3. Find the minimizer and the optimal value.",
+          "a": "L = x^2 + y^2 - lambda(x + 2y - 3): 2x = lambda, 2y = 2 lambda, so y = 2x. Feasibility: x + 4x = 3 gives x = 0.6, y = 1.2, lambda = 1.2. Optimal value 0.36 + 1.44 = 1.8."
+        },
+        {
+          "q": "Minimize f(x, y) = x + y subject to x^2 + y^2 = 1. What are the minimizer and multiplier?",
+          "a": "L = x + y - lambda(x^2 + y^2 - 1): 1 - 2 lambda x = 0 and 1 - 2 lambda y = 0, so x = y = 1/(2 lambda). Feasibility: 2/(4 lambda^2) = 1 gives lambda = ±1/√2. For the minimum take lambda = -1/√2, giving x = y = -1/√2 ≈ -0.707, f = -√2 ≈ -1.414."
+        }
+      ],
+      "takeaway": "A constrained minimum is a saddle point of the Lagrangian: the gradient of f must line up with the gradient of the constraint, and the multiplier is the price of that constraint.",
+      "module": "Constrained Optimization"
+    },
+    "KKT Conditions": {
+      "intro": "The Karush-Kuhn-Tucker conditions are the master theorem of nonlinear optimization: they generalize Lagrange multipliers to inequality constraints, and for convex problems they are both necessary and sufficient for optimality. They say four things at once — stationarity, primal feasibility, dual feasibility, and complementary slackness — and every practical algorithm for constrained problems (active set, SQP, interior point) is really a machine for finding a point that satisfies them.",
+      "concepts": [
+        "The four conditions — for minimize f(x) subject to g_i(x) <= 0 and h_j(x) = 0, a point x* with multipliers mu_i >= 0 and lambda_j satisfies: (1) stationarity: grad f(x*) + sum mu_i grad g_i(x*) + sum lambda_j grad h_j(x*) = 0; (2) primal feasibility: g_i(x*) <= 0, h_j(x*) = 0; (3) dual feasibility: mu_i >= 0; (4) complementary slackness: mu_i * g_i(x*) = 0 for every i.",
+        "Complementary slackness — mu_i * g_i(x*) = 0 means each inequality is either active (g_i = 0, with a possibly positive multiplier) or inactive (g_i < 0, with multiplier exactly 0). An inactive constraint cannot push on the optimum, so its price is zero; an active one can, and its multiplier measures how hard it pushes.",
+        "Sign of the multipliers — for a minimization problem with g_i <= 0 constraints, the multipliers mu_i must be nonnegative: the constraint pushes the objective up, never down. Getting a negative multiplier from a solve is a signal that the wrong set of constraints was assumed active.",
+        "Necessity vs sufficiency — under a constraint qualification (for example, the gradients of the active constraints being linearly independent), every local minimizer satisfies the KKT conditions. If in addition f is convex and all g_i are convex and h_j affine, then any KKT point is a global minimizer: the conditions become a certificate of optimality.",
+        "KKT as a system — the conditions are a system of equations and inequalities in (x, mu, lambda). Active-set methods guess which constraints are active, solve the resulting equality system, and check the signs; interior-point methods smooth the complementarity condition mu_i * g_i = 0 into mu_i * g_i = -tau and drive tau to zero."
+      ],
+      "example": {
+        "q": "Solve minimize f(x, y) = x^2 + y^2 subject to x + y >= 1, and verify all four KKT conditions at the solution.",
+        "steps": [
+          "Write the constraint as g(x, y) = 1 - x - y <= 0. Lagrangian: L = x^2 + y^2 + mu (1 - x - y), mu >= 0. Stationarity: 2x - mu = 0 and 2y - mu = 0, so x = y = mu/2.",
+          "Complementary slackness: mu (1 - x - y) = 0. If mu = 0 then x = y = 0, which violates x + y >= 1. So the constraint is active: x + y = 1, giving mu = 1 and x = y = 1/2.",
+          "Check all four: stationarity holds (grad f = (1, 1), mu grad g = (-1, -1), sum zero); primal feasibility holds (1/2 + 1/2 = 1 >= 1); dual feasibility holds (mu = 1 >= 0); complementary slackness holds (mu * (1 - 1) = 0). The minimum value is 1/4 + 1/4 = 1/2."
+        ],
+        "a": "Optimum (1/2, 1/2), value 1/2, multiplier mu = 1; all four KKT conditions hold with the constraint active."
+      },
+      "practice": [
+        {
+          "q": "Solve minimize (x - 1)^2 + (y - 2)^2 subject to x + y <= 1, and find the multiplier.",
+          "a": "Unconstrained minimum (1, 2) violates x + y <= 1, so the constraint is active. L = (x-1)^2 + (y-2)^2 + mu(x + y - 1): 2(x - 1) + mu = 0, 2(y - 2) + mu = 0, so x = 1 - mu/2, y = 2 - mu/2. Active: x + y = 1 gives 3 - mu = 1, mu = 2 >= 0. Then x = 0, y = 1, value (0-1)^2 + (1-2)^2 = 2."
+        },
+        {
+          "q": "Minimize x^2 + y^2 subject to x >= 2. Write the KKT system and solve it.",
+          "a": "Constraint g = 2 - x <= 0. L = x^2 + y^2 + mu(2 - x): 2x - mu = 0, 2y = 0, mu >= 0, mu(2 - x) = 0. If mu = 0, x = 0 violates x >= 2, so the constraint is active: x = 2, y = 0, mu = 4. Minimum value 4."
+        }
+      ],
+      "takeaway": "KKT is the checklist for constrained optima: gradient balance, feasibility, nonnegative multipliers, and complementary slackness. For convex problems it is a certificate of global optimality.",
+      "module": "Constrained Optimization"
+    },
+    "Inequality Constraints and Active Sets": {
+      "intro": "Inequality constraints are harder than equalities because you do not know in advance which ones matter: a constraint is either active (binding, holding the optimum on its boundary) or inactive (slack, ignorable). Active-set methods exploit this by guessing the active set, solving the resulting equality-constrained problem, and then fixing the guess — dropping constraints whose multipliers have the wrong sign and adding constraints that get violated. It is the discrete heart of constrained optimization, and it is exactly how the simplex method works for linear programs.",
+      "concepts": [
+        "Active vs inactive — at a feasible point x, constraint g_i(x) <= 0 is active if g_i(x) = 0 and inactive if g_i(x) < 0. Only active constraints can influence the optimum; inactive ones have multiplier zero by complementary slackness, so they can be deleted from the problem without changing the answer.",
+        "Working set — the current guess W of which constraints are active. The method solves the equality-constrained subproblem with the constraints in W imposed as equalities, then checks: are all multipliers of W nonnegative (for a minimum)? Is the step feasible for the constraints outside W? A 'no' to either updates W.",
+        "Dropping a constraint — if the equality subproblem gives a multiplier mu_i < 0 for some i in W, constraint i is pushing the wrong way: the objective would improve by releasing it, so drop it from W and re-solve. This is the exact analogue of a simplex pivot leaving the basis.",
+        "Adding a constraint — if the step toward the subproblem's solution would cross a constraint j outside W, stop at the boundary where g_j becomes 0 and add j to W. The step is truncated at the first blocking constraint, like a line search hitting a wall.",
+        "Finite termination — for a strictly convex quadratic with linear constraints, the active-set method terminates in finitely many steps: each iteration either strictly decreases the objective or changes the working set, and there are only finitely many working sets. This is the theory behind Goldfarb-Idnani and the classic QP solvers."
+      ],
+      "example": {
+        "q": "Minimize f(x, y) = (x - 2)^2 + (y - 3)^2 subject to x + y <= 2, using the active-set idea, and verify the multiplier.",
+        "steps": [
+          "The unconstrained minimizer is (2, 3), which violates x + y <= 2 (since 5 > 2). So the constraint must be active at the optimum: solve minimize (x - 2)^2 + (y - 3)^2 subject to x + y = 2.",
+          "Substitute y = 2 - x: f = (x - 2)^2 + (2 - x - 3)^2 = (x - 2)^2 + (x + 1)^2. Derivative: 2(x - 2) + 2(x + 1) = 4x - 2 = 0, giving x = 1/2 and y = 3/2.",
+          "Multiplier check: L = (x-2)^2 + (y-3)^2 + mu(x + y - 2). At (1/2, 3/2): 2(1/2 - 2) + mu = -3 + mu = 0 gives mu = 3, and 2(3/2 - 3) + mu = -3 + 3 = 0 confirms it. mu = 3 >= 0, so the active set {constraint} is correct. Minimum value: (3/2)^2 + (3/2)^2 = 9/4 + 9/4 = 9/2."
+        ],
+        "a": "Optimum (1/2, 3/2), value 9/2, with the constraint active and multiplier mu = 3 >= 0."
+      },
+      "practice": [
+        {
+          "q": "Minimize (x - 1)^2 + y^2 subject to x <= 0. Is the constraint active at the optimum? Find the multiplier.",
+          "a": "Unconstrained minimum (1, 0) violates x <= 0, so the constraint is active: x = 0, then y = 0 minimizes (0-1)^2 + y^2. L = (x-1)^2 + y^2 + mu x: 2(x-1) + mu = 0 at x = 0 gives mu = 2 >= 0. Optimum (0, 0), value 1."
+        },
+        {
+          "q": "Minimize (x - 1)^2 + (y - 1)^2 subject to x + y <= 5. Is the constraint active? Why?",
+          "a": "No. The unconstrained minimum (1, 1) satisfies 1 + 1 = 2 <= 5, so the constraint is inactive with multiplier mu = 0. The optimum is (1, 1) with value 0; the working set is empty."
+        }
+      ],
+      "takeaway": "Inequality constraints are a guessing game about which ones bind: solve with the guessed active set as equalities, then drop wrongly-signed multipliers and add violated constraints until the KKT signs all check out.",
+      "module": "Constrained Optimization"
+    },
+    "Penalty and Barrier Methods": {
+      "intro": "Penalty and barrier methods turn a constrained problem into a sequence of unconstrained ones by adding a term that punishes infeasibility (penalty) or forbids approaching the boundary from inside (barrier). They are the simplest way to reuse unconstrained algorithms on constrained problems, and their modern descendants — augmented Lagrangians and interior-point methods — are the most widely used constrained solvers in practice. The trade is clear: the approximation improves as the penalty grows, but the subproblems get harder to solve.",
+      "concepts": [
+        "Quadratic penalty — for minimize f(x) subject to h(x) = 0, minimize P_rho(x) = f(x) + (rho/2) |h(x)|^2, and let rho -> infinity. For inequalities g(x) <= 0, penalize only the violation: (rho/2) * max(0, g(x))^2. As rho grows the minimizers approach the feasible set, but the Hessian's condition number grows like rho, so the subproblems become ill-conditioned.",
+        "Log barrier — for inequalities g_i(x) <= 0, minimize B_mu(x) = f(x) - mu * sum_i ln(-g_i(x)) over the strictly feasible set, and let mu -> 0. The logarithm blows up at the boundary, so iterates stay strictly inside; the minimizer traces the central path toward the true optimum as mu decreases.",
+        "Central path — the curve x*(mu) of barrier minimizers as mu varies. Interior-point methods follow this path, reducing mu by a fixed factor (say 10) at each outer iteration and taking a few Newton steps each time. The path is smooth and ends at the constrained optimum.",
+        "Exact penalty — the l1 penalty f(x) + rho * sum_i |h_i(x)| + rho * sum_i max(0, g_i(x)) is exact: for rho larger than the largest optimal multiplier, its unconstrained minimizer is exactly the constrained minimizer. No sequence is needed, at the cost of nonsmoothness.",
+        "Augmented Lagrangian — L_rho(x, lambda) = f(x) + lambda^T h(x) + (rho/2)|h(x)|^2 combines the multiplier with a penalty. Updating lambda by lambda <- lambda + rho h(x) converges with rho fixed, avoiding the ill-conditioning of pure penalties: this is the method of multipliers, the ancestor of ADMM."
+      ],
+      "example": {
+        "q": "Use the quadratic penalty method on minimize f(x) = x^2 subject to x >= 1, with rho = 10 and then rho = 100, and watch the minimizer approach 1.",
+        "steps": [
+          "Penalty function: P_rho(x) = x^2 + rho * max(0, 1 - x)^2. For x < 1 the derivative is 2x - 2 rho (1 - x); setting it to zero gives x = rho/(1 + rho) (for rho = 10: x = 10/11 ≈ 0.909).",
+          "Check the value: at rho = 10, x = 10/11, P = (10/11)^2 + 10*(1/11)^2 = 100/121 + 10/121 = 110/121 ≈ 0.909. The true constrained minimum is f(1) = 1, and the penalty solution is infeasible but close.",
+          "At rho = 100: x = 100/101 ≈ 0.990, much closer to the feasible point 1. As rho -> infinity, x -> 1 from below, and the penalty value approaches the true optimum 1."
+        ],
+        "a": "rho = 10 gives x ≈ 0.909; rho = 100 gives x ≈ 0.990; the penalty minimizers converge to the true optimum x = 1 as rho grows."
+      },
+      "practice": [
+        {
+          "q": "Apply the quadratic penalty with rho = 1 to minimize x^2 subject to x >= 1. What is the penalized minimizer and its value?",
+          "a": "P(x) = x^2 + max(0, 1 - x)^2. For x < 1: derivative 2x - 2(1 - x) = 4x - 2 = 0 gives x = 1/2. P(1/2) = 1/4 + 1/4 = 1/2, well below the true optimum 1 — a small rho under-penalizes, so the answer is far from feasible."
+        },
+        {
+          "q": "For minimize x^2 subject to x >= 1, use the log barrier B_mu(x) = x^2 - mu ln(x - 1) with mu = 0.1. Find the barrier minimizer.",
+          "a": "Derivative: 2x - mu/(x - 1) = 0, i.e. 2x(x - 1) = 0.1. Solving 2x^2 - 2x - 0.1 = 0 gives x = (2 + sqrt(4 + 0.8))/4 = (2 + 2.191)/4 ≈ 1.048. As mu -> 0, x -> 1, the true optimum."
+        }
+      ],
+      "takeaway": "Penalties punish infeasibility and barriers forbid the boundary; both turn constrained problems into a sequence of unconstrained ones that converges to the true optimum as the parameter is driven to its limit.",
+      "module": "Constrained Optimization"
+    },
+    "Lagrangian Duality in Convex Problems": {
+      "intro": "Every constrained problem has a mirror image: the dual problem, built by minimizing the Lagrangian over x and then maximizing over the multipliers. The dual is always a lower bound on the primal (weak duality), and for convex problems the bound is tight (strong duality) — the two optima coincide, and the multipliers that achieve the dual optimum are exactly the prices from the KKT conditions. Duality is not a curiosity: it is how SVMs are solved, how sensitivity is priced, and how many large problems are decomposed.",
+      "concepts": [
+        "Dual function — g(lambda, mu) = inf_x L(x, lambda, mu), the best value of the Lagrangian over x for fixed multipliers. Because it is an infimum of affine functions of the multipliers, g is always concave, even when the primal is nonconvex — so the dual problem, maximize g, is always a convex optimization problem.",
+        "Weak duality — for any feasible primal x and any dual-feasible (lambda, mu >= 0), g(lambda, mu) <= f(x). The dual optimum d* is always <= the primal optimum p*: the dual gives a lower bound, and any dual-feasible point certifies 'the primal optimum cannot be better than this'.",
+        "Strong duality — for convex problems satisfying a constraint qualification (Slater's condition: a strictly feasible point exists), d* = p*: no duality gap. Then a primal-dual pair (x*, lambda*, mu*) is optimal exactly when it is a saddle point of the Lagrangian, and the KKT conditions hold.",
+        "Slater's condition — strong duality holds if there is a point strictly satisfying every nonlinear inequality (g_i(x) < 0) while meeting the equalities. For linear programs, strong duality holds without any such condition (as long as both problems are feasible).",
+        "Duality gap as a certificate — if you exhibit a primal feasible point with value 5 and a dual feasible point with value 5, both are optimal: no algorithm needed, the gap is zero and the certificate is complete. This is how optimality is proved in practice, from LP solvers to SVM training."
+      ],
+      "example": {
+        "q": "Form the dual of minimize x^2 + y^2 subject to x + y = 1, solve it, and verify strong duality.",
+        "steps": [
+          "Lagrangian: L = x^2 + y^2 - lambda (x + y - 1). For fixed lambda, minimize over x, y: ∂L/∂x = 2x - lambda = 0 gives x = lambda/2, and likewise y = lambda/2.",
+          "Dual function: g(lambda) = (lambda/2)^2 + (lambda/2)^2 - lambda (lambda - 1) = lambda^2/2 - lambda^2 + lambda = lambda - lambda^2/2. Maximize over lambda: g'(lambda) = 1 - lambda = 0 gives lambda = 1, and g(1) = 1 - 1/2 = 1/2.",
+          "Primal optimum: from the earlier Lagrange lesson, x = y = 1/2 with value 1/2. Dual optimum 1/2 equals primal optimum 1/2: strong duality holds, with zero gap, as expected for this convex problem."
+        ],
+        "a": "Dual function g(lambda) = lambda - lambda^2/2, maximized at lambda = 1 with value 1/2, equal to the primal optimum 1/2 — strong duality with no gap."
+      },
+      "practice": [
+        {
+          "q": "Form the dual of minimize x^2 subject to x >= 1 and solve it. Is there a duality gap?",
+          "a": "L = x^2 - lambda (x - 1), lambda >= 0. Minimize over x: 2x - lambda = 0 gives x = lambda/2, so g(lambda) = lambda^2/4 - lambda^2/2 + lambda = lambda - lambda^2/4. Maximize: g'(lambda) = 1 - lambda/2 = 0 gives lambda = 2, g(2) = 2 - 1 = 1. Primal optimum is f(1) = 1: no gap, strong duality holds."
+        },
+        {
+          "q": "A primal feasible point has value 7 and a dual feasible point has value 6.5. What can you conclude about the primal optimum p*?",
+          "a": "Weak duality gives 6.5 <= p* <= 7: the dual point certifies p* >= 6.5 and the primal point certifies p* <= 7. Neither point is proved optimal, but the gap is at most 0.5."
+        }
+      ],
+      "takeaway": "The dual is always a concave maximization giving a lower bound; for convex problems with a strictly feasible point the bound is tight. Multipliers are prices, and a zero gap is a proof of optimality.",
+      "module": "Duality and Applications"
+    },
+    "Support Vector Machines as Optimization": {
+      "intro": "A support vector machine is a geometry problem wearing an optimization costume: given labeled points, find the hyperplane that separates the classes with the largest possible margin. The margin turns out to be 2/||w||, so maximizing the margin is minimizing ||w||^2 subject to the separation constraints — a convex quadratic program whose dual depends only on inner products between points. That last fact is the doorway to kernels: replace inner products by kernel evaluations and the machine learns nonlinear boundaries for free.",
+      "concepts": [
+        "Maximum-margin hyperplane — for data (x_i, y_i) with y_i in {+1, -1}, the hard-margin SVM solves minimize (1/2)||w||^2 subject to y_i (w^T x_i + b) >= 1. The margin (distance from the hyperplane to the nearest point) is 1/||w|| on each side, 2/||w|| total, so minimizing ||w|| maximizes the margin.",
+        "Support vectors — the points with y_i (w^T x_i + b) = 1 are the support vectors: they lie exactly on the margin boundary and are the only points that determine the solution. Delete every other point and the hyperplane does not move.",
+        "Dual problem — the dual is maximize sum_i alpha_i - (1/2) sum_{i,j} alpha_i alpha_j y_i y_j (x_i^T x_j) subject to alpha_i >= 0 and sum_i alpha_i y_i = 0. The solution w = sum_i alpha_i y_i x_i involves only the support vectors (alpha_i > 0), and the data enter only through inner products x_i^T x_j.",
+        "Kernel trick — because the dual uses only inner products, replace x_i^T x_j by a kernel K(x_i, x_j) = phi(x_i)^T phi(x_j) for a feature map phi into a high-dimensional space. A Gaussian kernel K(x, z) = exp(-||x - z||^2/(2 sigma^2)) gives a nonlinear decision boundary while the optimization stays exactly the same size.",
+        "Soft margin — real data are rarely separable, so add slack variables xi_i >= 0 and penalize them: minimize (1/2)||w||^2 + C sum_i xi_i subject to y_i (w^T x_i + b) >= 1 - xi_i. The parameter C trades margin width against misclassification: large C punishes errors hard, small C tolerates them for a wider margin."
+      ],
+      "example": {
+        "q": "Find the maximum-margin hyperplane separating the point (1, 1) with label +1 from the point (-1, -1) with label -1, and compute the margin.",
+        "steps": [
+          "By symmetry the separating hyperplane passes through the origin with normal along (1, 1): try w = (a, a), b = 0. The constraints are y (w^T x + b) >= 1: for (1, 1): 2a >= 1; for (-1, -1): (-1)(-2a) = 2a >= 1. Both bind at a = 1/2.",
+          "So w = (1/2, 1/2), b = 0, and both points are support vectors (their constraints hold with equality). The objective is (1/2)||w||^2 = (1/2)(1/4 + 1/4) = 1/4.",
+          "Margin: the distance from either point to the line x + y = 0 is |1 + 1|/sqrt(1^2 + 1^2) = 2/√2 = √2 ≈ 1.414 on each side, so the total margin is 2/||w|| = 2/(1/√2) = 2√2 ≈ 2.828. Check: ||w|| = sqrt(1/4 + 1/4) = 1/√2, and 2/||w|| = 2√2."
+        ],
+        "a": "Hyperplane x + y = 0 (w = (1/2, 1/2), b = 0); both points are support vectors; total margin 2√2 ≈ 2.828."
+      },
+      "practice": [
+        {
+          "q": "Find the maximum-margin hyperplane separating (2, 0) labeled +1 from (0, 0) labeled -1, and give the margin.",
+          "a": "The midpoint is (1, 0), so the boundary is the vertical line x = 1: w = (1, 0), b = -1. Constraints: for (2, 0): 1*(2 - 1) = 1 ✓; for (0, 0): (-1)*(0 - 1) = 1 ✓. Both points are support vectors. Margin: 2/||w|| = 2/1 = 2."
+        },
+        {
+          "q": "In the soft-margin SVM, what happens to the solution as C -> 0? As C -> infinity?",
+          "a": "As C -> 0, misclassification is nearly free, so the optimizer maximizes the margin and may misclassify many points (w -> 0, margin -> infinity, in the limit). As C -> infinity, any slack is punished infinitely, recovering the hard-margin SVM — feasible only if the data are separable."
+        }
+      ],
+      "takeaway": "An SVM is a convex quadratic program: minimize ||w||^2 subject to margin constraints. Only the support vectors matter, the dual needs only inner products, and kernels turn the linear machine nonlinear.",
+      "module": "Duality and Applications"
+    },
+    "Regularization and Lasso": {
+      "intro": "Fitting data exactly is easy; fitting it usefully is the problem. Unregularized least squares chases noise, producing wild coefficients that collapse on new data. Regularization adds a penalty on the size of the coefficients — ridge uses the squared l2 norm, lasso uses the l1 norm — and the choice of penalty decides the character of the solution: ridge shrinks everything smoothly, lasso sets coefficients exactly to zero and performs variable selection. The whole story is one optimization problem with two different geometries.",
+      "concepts": [
+        "Ridge regression — minimize ||Ax - b||^2 + lambda ||x||^2. The solution is x = (A^T A + lambda I)^{-1} A^T b: the lambda I term makes the system invertible even when A^T A is singular, and shrinks every coefficient toward zero by a smooth factor. Ridge never produces exact zeros.",
+        "Lasso — minimize ||Ax - b||^2 + lambda ||x||_1. The l1 penalty is nonsmooth at zero, and its corners are exactly what produce sparsity: coefficients are driven to exactly zero. The lasso trades a little bias for a much simpler model, and it is the standard tool for variable selection.",
+        "Soft thresholding — for the one-dimensional problem minimize (x - z)^2 + lambda |x|, the solution is the soft-thresholding operator S(z, lambda/2) = sign(z) * max(|z| - lambda/2, 0). Values smaller than lambda/2 in magnitude are killed outright; larger ones are shrunk toward zero by lambda/2.",
+        "Geometry of sparsity — the l1 ball is a diamond with corners on the axes, while the l2 ball is round. The least-squares level sets (ellipses) typically touch the diamond at a corner, where some coordinates are exactly zero, but touch the circle at a generic point with all coordinates nonzero. That is the whole geometric reason lasso selects variables and ridge does not.",
+        "Choosing lambda — lambda controls the bias-variance trade-off: lambda = 0 recovers ordinary least squares (low bias, high variance), and lambda -> infinity drives all coefficients to zero (high bias, low variance). In practice lambda is chosen by cross-validation: the value that predicts best on held-out data."
+      ],
+      "example": {
+        "q": "Solve the one-dimensional ridge and lasso problems minimize (x - 3)^2 + lambda * penalty with lambda = 1, and compare the answers.",
+        "steps": [
+          "Ridge: minimize (x - 3)^2 + x^2. Derivative: 2(x - 3) + 2x = 0 gives 4x = 6, so x = 3/2 = 1.5. The unregularized answer 3 is shrunk halfway toward zero.",
+          "Lasso: minimize (x - 3)^2 + |x|. For x > 0 the derivative is 2(x - 3) + 1 = 0, giving x = 5/2 = 2.5, which is indeed positive, so it is the minimizer. Soft thresholding agrees: S(3, 1/2) = 3 - 1/2 = 2.5.",
+          "Comparison: ridge shrinks 3 to 1.5, lasso shrinks 3 to 2.5. With a larger lambda the difference sharpens: at lambda = 8 the lasso gives x = 0 (since 3 < 4, the threshold kills it), while ridge gives x = 3/(1 + 8) = 1/3, still nonzero."
+        ],
+        "a": "Ridge (lambda = 1): x = 1.5. Lasso (lambda = 1): x = 2.5. At lambda = 8 lasso gives exactly 0 while ridge gives 1/3 — lasso selects, ridge only shrinks."
+      },
+      "practice": [
+        {
+          "q": "Solve the ridge problem minimize (x - 3)^2 + 2 x^2.",
+          "a": "Derivative: 2(x - 3) + 4x = 0 gives 6x = 6, so x = 1. The larger penalty (lambda = 2) shrinks the answer from 3 to 1."
+        },
+        {
+          "q": "Solve the lasso problem minimize (x - 3)^2 + 2|x|, and check the soft-thresholding formula.",
+          "a": "For x > 0: 2(x - 3) + 2 = 0 gives x = 2, which is positive, so it is the minimizer. Soft thresholding: S(3, 1) = 3 - 1 = 2. ✓"
+        }
+      ],
+      "takeaway": "Regularization is optimization with a penalty on size: ridge (l2) shrinks smoothly, lasso (l1) kills coefficients outright. The diamond corners of the l1 ball are why lasso selects variables.",
+      "module": "Duality and Applications"
+    },
+    "Interior Point Methods (Overview)": {
+      "intro": "Interior-point methods are the modern answer to constrained optimization: instead of guessing which constraints are active, they stay strictly inside the feasible region and follow the central path to the optimum, using Newton's method on a smoothed version of the KKT system. They solved linear programs in polynomial time (Karmarkar, 1984), they scale to millions of variables, and they are the engine inside most commercial LP, QP and conic solvers. This lesson is an overview of the idea; the details fill whole courses.",
+      "concepts": [
+        "Staying interior — the iterates satisfy the inequality constraints strictly (g_i(x) < 0) at every step, approaching the boundary only in the limit. The log barrier -mu sum ln(-g_i(x)) is what enforces this: it is infinite on the boundary, so a Newton step can never cross it.",
+        "The central path — for each mu > 0, the barrier minimizer x*(mu) traces a smooth curve ending at the constrained optimum as mu -> 0. Interior-point methods follow this path, typically cutting mu by a factor of 10 at each outer iteration and taking one or two Newton steps to stay near the path.",
+        "Primal-dual formulation — modern methods solve the perturbed KKT system: grad f + sum mu_i grad g_i = 0 with mu_i * (-g_i(x)) = tau (instead of 0), where tau > 0 is the barrier parameter. Driving tau to zero drives the complementarity gap to zero, and the duality gap sum_i mu_i (-g_i) = n tau gives a computable measure of progress.",
+        "Polynomial complexity — for linear programming, a primal-dual interior-point method with a short-step rule reaches an epsilon-accurate solution in O(sqrt(n) log(1/epsilon)) iterations, each costing one linear-system solve. The iteration count grows only like the square root of the problem size — the theoretical breakthrough that made the methods famous.",
+        "Practical strengths — interior-point methods handle huge sparse problems (millions of variables) because each iteration is essentially one sparse linear solve, and they need no active-set guessing, so their iteration count is nearly independent of how many constraints are active at the optimum. Their weakness is warm-starting: unlike the simplex method, they cannot easily restart from a nearby solution."
+      ],
+      "example": {
+        "q": "Follow the central path for minimize f(x) = x^2 subject to x >= 1, using the log barrier, for mu = 0.1 and mu = 0.01, and show the path converges to the optimum.",
+        "steps": [
+          "Barrier problem: minimize B_mu(x) = x^2 - mu ln(x - 1) over x > 1. Derivative: 2x - mu/(x - 1) = 0, i.e. 2x(x - 1) = mu.",
+          "For mu = 0.1: 2x^2 - 2x - 0.1 = 0 gives x = (2 + sqrt(4 + 0.8))/4 = (2 + 2.1909)/4 ≈ 1.0477. Check: 2*1.0477*0.0477 ≈ 0.0999 ≈ 0.1. ✓",
+          "For mu = 0.01: 2x^2 - 2x - 0.01 = 0 gives x = (2 + sqrt(4 + 0.08))/4 = (2 + 2.02)/4 ≈ 1.005. The central path x*(mu) moves 1.0477 -> 1.005 -> 1 as mu -> 0, converging to the constrained optimum x = 1."
+        ],
+        "a": "Central path: x*(0.1) ≈ 1.0477, x*(0.01) = 1.005, and x*(mu) -> 1 as mu -> 0 — the barrier minimizers converge to the true optimum."
+      },
+      "practice": [
+        {
+          "q": "For minimize f(x) = x subject to x >= 2, find the central path x*(mu) using the log barrier, and evaluate it at mu = 0.5 and mu = 0.1.",
+          "a": "B_mu(x) = x - mu ln(x - 2). Derivative: 1 - mu/(x - 2) = 0 gives x = 2 + mu. So x*(0.5) = 2.5 and x*(0.1) = 2.1, converging to the optimum x = 2 as mu -> 0."
+        },
+        {
+          "q": "In the perturbed KKT system, the complementarity condition is mu_i * (-g_i(x)) = tau. If a problem has n = 100 inequality constraints and tau = 0.001, what is the duality gap, and what does it certify?",
+          "a": "The duality gap is n * tau = 100 * 0.001 = 0.1. It certifies that the current primal objective value is within 0.1 of the true optimum (for a convex problem): the gap is an explicit, computable error bound."
+        }
+      ],
+      "takeaway": "Interior-point methods follow the central path to the optimum from strictly inside the feasible region, with the duality gap as a built-in progress meter. They are the polynomial-time workhorse of large-scale constrained optimization.",
+      "module": "Duality and Applications"
+    }
+  }
+}
