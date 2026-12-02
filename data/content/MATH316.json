@@ -1,0 +1,517 @@
+{
+  "course_id": "MATH316",
+  "title": "Dynamic Programming and Optimal Control",
+  "lesson_count": 16,
+  "lessons": {
+    "Principle of Optimality": {
+      "intro": "Most hard decisions are sequences of small decisions: which road to take at each junction, how much to save each year, when to replace a machine. Dynamic programming works because of one structural fact: if a whole plan is optimal, then every tail of that plan is optimal for the problem that starts where the tail starts. That is Bellman's principle of optimality, and it turns an exponential search over whole plans into a short recursion over states.",
+      "concepts": [
+        "Optimal substructure — a problem has optimal substructure when an optimal solution contains optimal solutions to its subproblems. Shortest paths have it: any sub-path of a shortest path is itself a shortest path between its endpoints. Greedy choices in general do not.",
+        "State — the minimal summary of the past that determines the future. In a shortest-path problem the state is the current node; in an inventory problem it is the stock on hand. Everything the future depends on must be in the state, and nothing else needs to be.",
+        "Cost-to-go — the optimal cost of finishing from a given state, usually written V(s). The principle of optimality says V(s) can be built from the cost-to-go of the states one step ahead, never by re-solving the whole problem.",
+        "Overlapping subproblems — the same state is reached by many different histories, so solving each state once and reusing the answer (memoization) collapses an exponential tree into a small table. That reuse is what makes dynamic programming fast.",
+        "Backward reasoning — because the tail of an optimal plan is optimal, the natural direction of solution is backwards from the end, where the cost-to-go is known (zero at the destination), toward the start."
+      ],
+      "example": {
+        "q": "A delivery route has stages S (start), then {X, Y}, then {P, Q}, then T (destination). Edge costs: S→X = 2, S→Y = 3; X→P = 4, X→Q = 1, Y→P = 2, Y→Q = 5; P→T = 3, Q→T = 2. Find the cheapest S→T route, and show the optimal route's tail from X is optimal from X.",
+        "steps": [
+          "Work backwards from the end. From P the only move is P→T at cost 3, so the cost-to-go from P is 3. From Q it is 2.",
+          "From X: via P the total is 4 + 3 = 7; via Q it is 1 + 2 = 3. So the cost-to-go from X is 3, achieved by X→Q→T. From Y: via P it is 2 + 3 = 5; via Q it is 5 + 2 = 7. The cost-to-go from Y is 5, via Y→P→T.",
+          "From S: via X the total is 2 + 3 = 5; via Y it is 3 + 5 = 8. The cheapest route is S→X→Q→T at total cost 5.",
+          "Check the principle: the optimal route's tail from X is X→Q→T at cost 3, which is exactly the cost-to-go from X computed in step 2 — the tail is optimal for the subproblem starting at X. If a cheaper X→T route existed, splicing it into the full route would beat cost 5, a contradiction."
+        ],
+        "a": "Cheapest route S→X→Q→T, total cost 5. Cost-to-go values: V(P) = 3, V(Q) = 2, V(X) = 3, V(Y) = 5, V(S) = 5; the tail X→Q→T (cost 3) is optimal from X."
+      },
+      "practice": [
+        {
+          "q": "If the edge S→Y becomes free (cost 0 instead of 3), what is the new cheapest S→T total, and which route attains it?",
+          "a": "S→Y→P→T now costs 0 + 2 + 3 = 5, tying the old optimum S→X→Q→T = 5. The new optimal total is 5, attained by both routes."
+        },
+        {
+          "q": "What are the cost-to-go values V(P) and V(Q) in the original network, and why can they be computed before V(X) and V(Y)?",
+          "a": "V(P) = 3 and V(Q) = 2. They come first because P and Q sit one step from T, so their cost-to-go depends only on the known final edges; V(X) and V(Y) depend on V(P) and V(Q), so backward induction must reach them first."
+        }
+      ],
+      "takeaway": "An optimal plan's tails are optimal plans for the subproblems they start: that single fact lets you solve a sequential problem backwards, one state at a time, instead of enumerating every complete plan.",
+      "module": "Dynamic Programming"
+    },
+    "Bellman Equation": {
+      "intro": "The principle of optimality is a statement about plans; the Bellman equation turns it into an equation about numbers. It says the value of a state equals the best over first moves of the immediate cost plus the value of the state you land in. Solve that equation and you have the optimal cost from every state at once — and the optimal first move falls out with it.",
+      "concepts": [
+        "Value function — V(s) is the optimal total cost (or reward) obtainable starting from state s. It is a function on states, not on plans: one number per state summarizes the whole future.",
+        "Bellman equation (deterministic) — V(s) = min over actions a of [c(s, a) + V(s')], where s' is the state reached by action a. The equation is recursive: V appears on both sides, and its solution is the fixed point of the right-hand side.",
+        "Bellman operator — the map T that sends a guess V to the improved guess TV(s) = min_a [c(s, a) + V(s')]. Repeating T (value iteration) converges to the true V when future costs are discounted or the horizon is finite.",
+        "Greedy policy from V — once V is known, the optimal action at s is simply the argmin in the Bellman equation. No lookahead beyond one step is needed, because V already contains the optimal future.",
+        "Boundary condition — the recursion needs an anchor: V = 0 at terminal states (the destination, the end of the horizon). Without it the equation has many solutions; with it, backward induction pins down exactly one."
+      ],
+      "example": {
+        "q": "Use the Bellman equation on the delivery network from the previous lesson (S→X = 2, S→Y = 3; X→P = 4, X→Q = 1, Y→P = 2, Y→Q = 5; P→T = 3, Q→T = 2) to compute V at every node, starting from V(T) = 0.",
+        "steps": [
+          "Anchor: V(T) = 0, since arriving at the destination costs nothing more.",
+          "One step from T: V(P) = 3 + V(T) = 3, and V(Q) = 2 + V(T) = 2. Each is a minimum over a single available action.",
+          "Two steps out: V(X) = min(4 + V(P), 1 + V(Q)) = min(4 + 3, 1 + 2) = min(7, 3) = 3, achieved by going to Q. V(Y) = min(2 + V(P), 5 + V(Q)) = min(5, 7) = 5, achieved by going to P.",
+          "At the start: V(S) = min(2 + V(X), 3 + V(Y)) = min(2 + 3, 3 + 5) = min(5, 8) = 5, achieved by going to X. The greedy action at each state (X→Q, Y→P, S→X) chains into the optimal route S→X→Q→T."
+        ],
+        "a": "V(T) = 0, V(P) = 3, V(Q) = 2, V(X) = 3, V(Y) = 5, V(S) = 5. The Bellman-optimal first moves are S→X, X→Q, Y→P, P→T, Q→T."
+      },
+      "practice": [
+        {
+          "q": "Suppose the final edges change to P→T = 1 and Q→T = 4. Recompute V(X), V(Y) and V(S) with the Bellman equation.",
+          "a": "V(P) = 1, V(Q) = 4. V(X) = min(4 + 1, 1 + 4) = 5. V(Y) = min(2 + 1, 5 + 4) = 3. V(S) = min(2 + 5, 3 + 3) = 6, now via Y."
+        },
+        {
+          "q": "Write the Bellman equation at state X for the original network, and name the action that attains the minimum.",
+          "a": "V(X) = min(4 + V(P), 1 + V(Q)) = min(7, 3) = 3, attained by the action X→Q."
+        }
+      ],
+      "takeaway": "The Bellman equation V(s) = min_a [c(s, a) + V(s')] is the principle of optimality written as algebra: solve it once and the optimal action at every state is the one-step greedy choice against V.",
+      "module": "Dynamic Programming"
+    },
+    "Finite-Horizon Problems and Backward Induction": {
+      "intro": "When the horizon is finite — two years left on a lease, three periods to invest, ten moves to the end of a game — the value function gains a time index: V_t(s) is the best you can do with t periods remaining. Backward induction computes V_T first (the end is known), then V_{T-1}, and so on back to the present. The policy it produces is time-dependent, because the right move with one period left is rarely the right move with ten.",
+      "concepts": [
+        "Finite horizon — the problem ends after a fixed number of stages T. The value function is V_t(s) for t = 0, ..., T, and the terminal value V_T(s) is given (often zero, or a salvage value).",
+        "Backward induction — start at t = T and step backwards: V_t(s) = min_a [c_t(s, a) + V_{t+1}(s')]. Each step is a one-period problem because V_{t+1} is already known.",
+        "Time-dependent policy — the optimal action can depend on how much time is left. Replacing a machine is attractive early, when the new machine has years to pay for itself, and pointless in the final period.",
+        "Salvage and terminal value — what the final state is worth matters: a machine worth something at the horizon changes the last-period decision, and a penalty for ending short changes it the other way.",
+        "Curse of dimensionality — backward induction is exact, but its cost grows with the number of states times the horizon. A state space that doubles in dimension can make the table astronomically large, which is why approximations exist."
+      ],
+      "example": {
+        "q": "A machine is new (N) or old (O). Each year you may keep it or replace it. Keeping a new machine costs 1, keeping an old one costs 4, replacing costs 6 and the machine is new next year. Horizon: 2 years, terminal value 0. Use backward induction to find the optimal policy and cost from each starting state.",
+        "steps": [
+          "Last year (year 2), there is no future to protect, so replace never pays: from new, keep costs 1 versus replace 6, so V_2(N) = 1; from old, keep costs 4 versus replace 6, so V_2(O) = 4.",
+          "Year 1, starting new: keep costs 1 + V_2(N) = 1 + 1 = 2; replace costs 6 + V_2(N) = 7. Keep, and V_1(N) = 2.",
+          "Year 1, starting old: keep costs 4 + V_2(O) = 4 + 4 = 8; replace costs 6 + V_2(N) = 6 + 1 = 7. Replace, and V_1(O) = 7.",
+          "Policy: in year 1 replace if old, keep if new; in year 2 always keep. Optimal total cost is 2 starting new, 7 starting old."
+        ],
+        "a": "V_2(N) = 1, V_2(O) = 4; V_1(N) = 2 (keep), V_1(O) = 7 (replace). Optimal policy: replace an old machine in year 1, then keep whatever you have in year 2."
+      },
+      "practice": [
+        {
+          "q": "If the replacement cost falls to 5, what is the optimal year-1 decision and cost starting from an old machine? Starting from a new machine?",
+          "a": "Starting old: keep costs 8, replace costs 5 + 1 = 6, so replace, cost 6. Starting new: keep costs 2, replace costs 5 + 1 = 6, so keep, cost 2."
+        },
+        {
+          "q": "Extend the horizon to 3 years with the original replacement cost 6. What is the optimal total cost starting from a new machine?",
+          "a": "Year 3: V_3(N) = 1, V_3(O) = 4. Year 2 from new: keep 1 + 1 = 2 (replace 7), so V_2(N) = 2. Year 1 from new: keep 1 + 2 = 3 (replace 7), so the optimal total is 3: keep the new machine every year."
+        }
+      ],
+      "takeaway": "With a finite horizon, solve backwards from the known end: V_t(s) = min_a [c_t(s, a) + V_{t+1}(s')]. The optimal policy depends on the time remaining, not just the state.",
+      "module": "Dynamic Programming"
+    },
+    "Infinite-Horizon and Discounted Problems": {
+      "intro": "Many problems have no end date: a firm operates indefinitely, a controller stabilizes a system forever. With an infinite horizon the value function loses its time index — the problem looks the same tomorrow — but an infinite sum of rewards can diverge. Discounting fixes that: a reward t periods away is worth β^t as much, with 0 < β < 1, so the total is finite and the near future matters more than the far future.",
+      "concepts": [
+        "Discount factor — β in (0, 1) weights a reward t steps ahead by β^t. A dollar next year at β = 0.9 is worth 90 cents today; ten years out it is worth about 35 cents. Smaller β means more impatience.",
+        "Stationary value function — with no end date and the same dynamics every period, V(s) does not depend on time. The Bellman equation becomes V(s) = max_a [r(s, a) + β V(s')], a fixed-point equation in V alone.",
+        "Contraction — the Bellman operator shrinks distances between value guesses by a factor β each application, so repeated application (value iteration) converges to the unique solution from any starting guess, and the error shrinks like β^k.",
+        "Geometric series — a constant reward r every period forever is worth r + βr + β²r + ... = r / (1 − β). This closed form is the workhorse for checking infinite-horizon answers by hand.",
+        "Stationary policy — the optimal policy is the same at every date: the best action depends only on the state, not on the calendar. That is why infinite-horizon problems are simpler to describe than finite-horizon ones, even though their value is an infinite sum."
+      ],
+      "example": {
+        "q": "A firm is in state A. Each period it may stay in A, earning 10 per period forever, or switch once to state B, earning 0 in the switching period and 12 per period thereafter. Discount factor β = 0.9. Should it switch, and what is V(A)?",
+        "steps": [
+          "Value of state B: a constant 12 per period forever is worth V(B) = 12 / (1 − 0.9) = 12 / 0.1 = 120.",
+          "Value of staying in A forever: V_stay = 10 / (1 − 0.9) = 10 / 0.1 = 100.",
+          "Value of switching: the switch earns 0 this period, then the firm is in B from next period, worth β V(B) = 0.9 × 120 = 108.",
+          "Compare: switching gives 108, staying gives 100. Switch, and V(A) = 108. The Bellman equation confirms it: V(A) = max(10 + 0.9 V(A), 0 + 0.9 V(B)) = max(100, 108) = 108."
+        ],
+        "a": "Switch: V(B) = 120, staying is worth 100, switching is worth 0.9 × 120 = 108, so V(A) = 108."
+      },
+      "practice": [
+        {
+          "q": "With the same rewards but β = 0.5, should the firm switch? What is V(A)?",
+          "a": "V(B) = 12 / 0.5 = 24; switching is worth 0.5 × 24 = 12. Staying is worth 10 / 0.5 = 20. Stay: V(A) = 20. A more impatient firm will not pay the switching cost."
+        },
+        {
+          "q": "With β = 0.8, should the firm switch? What is V(A)?",
+          "a": "V(B) = 12 / 0.2 = 60; switching is worth 0.8 × 60 = 48. Staying is worth 10 / 0.2 = 50. Stay, barely: V(A) = 50."
+        }
+      ],
+      "takeaway": "Discounting makes infinite-horizon problems well-posed: V(s) = max_a [r(s, a) + β V(s')] has a unique stationary solution, and a constant reward r forever is worth r / (1 − β).",
+      "module": "Dynamic Programming"
+    },
+    "Markov Decision Processes": {
+      "intro": "Real decisions are rarely deterministic: a treatment may or may not work, demand may or may not arrive, a robot's wheel may slip. A Markov decision process (MDP) is the standard model for sequential decisions under uncertainty: states, actions, transition probabilities, rewards, and a discount factor. The Markov property — the future depends on the past only through the current state — is what keeps the model tractable.",
+      "concepts": [
+        "States, actions, transitions — an MDP is (S, A, P, r, β): a set of states S, actions A, transition probabilities P(s' | s, a), rewards r(s, a), and discount β. Taking action a in state s moves to s' with probability P(s' | s, a) and earns r(s, a).",
+        "Markov property — given the current state and action, the next state is independent of the whole history. The state must therefore carry everything relevant: a stock level, a location, a health status.",
+        "Policy — a rule π mapping each state to an action (or a distribution over actions). A policy's value V^π(s) is the expected discounted reward from s when following π forever.",
+        "Policy evaluation — for a fixed policy the value satisfies a LINEAR system: V^π(s) = r(s, π(s)) + β Σ_{s'} P(s' | s, π(s)) V^π(s'). No maximization is involved, so it is just solving linear equations.",
+        "Optimal value and Bellman optimality — V*(s) = max_a [r(s, a) + β Σ_{s'} P(s' | s, a) V*(s')]. The optimal policy is greedy with respect to V*, and at least one optimal policy is deterministic and stationary."
+      ],
+      "example": {
+        "q": "An MDP has states {1, 2}, discount β = 0.5, and a fixed policy: in state 1 take action a, earning reward 2 and moving to state 2 with probability 0.5 (staying in 1 with probability 0.5); in state 2 earn reward 1 and stay in 2 with probability 1. Compute the policy's values V(1) and V(2).",
+        "steps": [
+          "State 2 is absorbing under this policy: V(2) = 1 + 0.5 × V(2), because the reward is 1 every period and the state never changes. Solve: V(2) − 0.5 V(2) = 1, so 0.5 V(2) = 1 and V(2) = 2.",
+          "State 1: V(1) = 2 + 0.5 × [0.5 V(1) + 0.5 V(2)]. The bracket is the expected next-state value: half the time we stay at V(1), half the time we move to V(2) = 2.",
+          "Substitute V(2) = 2: V(1) = 2 + 0.5 × [0.5 V(1) + 1] = 2 + 0.25 V(1) + 0.5 = 2.5 + 0.25 V(1).",
+          "Solve: V(1) − 0.25 V(1) = 2.5, so 0.75 V(1) = 2.5 and V(1) = 2.5 / 0.75 = 10/3 ≈ 3.333."
+        ],
+        "a": "V(2) = 2 and V(1) = 10/3 ≈ 3.333. Policy evaluation is linear algebra: two equations, two unknowns."
+      },
+      "practice": [
+        {
+          "q": "In the same MDP, if the reward in state 1 rises from 2 to 4, what is the new V(1)? (V(2) is unchanged.)",
+          "a": "V(1) = 4 + 0.5 × [0.5 V(1) + 0.5 × 2] = 4 + 0.25 V(1) + 0.5 = 4.5 + 0.25 V(1), so 0.75 V(1) = 4.5 and V(1) = 6."
+        },
+        {
+          "q": "With discount β = 0 (a purely myopic decision maker), what are V(1) and V(2) for this policy?",
+          "a": "Only the immediate reward counts: V(1) = 2 and V(2) = 1. The future is worth nothing, so the transition probabilities are irrelevant."
+        }
+      ],
+      "takeaway": "An MDP adds transition probabilities to dynamic programming; for a fixed policy the value is the solution of a linear system, and the optimal value satisfies the Bellman optimality equation with an expectation over next states.",
+      "module": "Stochastic Dynamic Programming"
+    },
+    "Value and Policy Iteration": {
+      "intro": "The Bellman optimality equation characterizes the optimal value, but it does not hand it to you. Two classical algorithms compute it. Value iteration repeatedly applies the Bellman operator, each sweep pulling every state's value one step closer to optimal. Policy iteration alternates between evaluating the current policy exactly and greedily improving it — and it finishes in finitely many steps, because there are only finitely many deterministic policies.",
+      "concepts": [
+        "Value iteration — start with any V_0 and iterate V_{k+1}(s) = max_a [r(s, a) + β Σ_{s'} P(s' | s, a) V_k(s')]. The error shrinks by a factor β per sweep, so convergence is linear with rate β; a discount near 1 means slow convergence.",
+        "Policy evaluation — given a policy π, solve the linear system V^π(s) = r(s, π(s)) + β Σ_{s'} P(s' | s, π(s)) V^π(s') exactly (or iterate it to convergence).",
+        "Policy improvement — given V^π, define the improved policy π'(s) = argmax_a [r(s, a) + β Σ_{s'} P(s' | s, a) V^π(s')]. The policy improvement theorem says V^{π'} >= V^π everywhere, with strict improvement somewhere unless π was already optimal.",
+        "Policy iteration — evaluate, improve, repeat. Each iteration strictly improves the policy, there are finitely many deterministic policies, so it terminates at an optimal policy — usually in very few iterations.",
+        "Trade-off — value iteration is cheap per sweep but needs many sweeps when β is close to 1; policy iteration costs a linear solve per iteration but needs few iterations. In practice, hybrids (a few evaluation sweeps, then improve) are common."
+      ],
+      "example": {
+        "q": "An MDP has states {1, 2}, discount β = 0.5. State 2 earns reward 5 and stays in 2. In state 1, action a earns 2 and moves to 2 with probability 0.5 (stays in 1 with probability 0.5); action b earns 3 and moves to 2 with probability 1. Run policy iteration starting from policy a, and run three sweeps of value iteration from V_0 = (0, 0).",
+        "steps": [
+          "Policy evaluation for policy a: V(2) = 5 + 0.5 V(2), so V(2) = 10. V(1) = 2 + 0.5 × [0.5 V(1) + 0.5 × 10] = 2 + 0.25 V(1) + 2.5 = 4.5 + 0.25 V(1), so 0.75 V(1) = 4.5 and V(1) = 6.",
+          "Policy improvement at state 1: Q(1, a) = 6 (the current value). Q(1, b) = 3 + 0.5 × V(2) = 3 + 5 = 8. Since 8 > 6, switch to b. The new policy (always b) has V(1) = 3 + 0.5 × 10 = 8, V(2) = 10, and no further improvement is possible — it is optimal.",
+          "Value iteration from (0, 0): V_1(1) = max(2, 3) = 3, V_1(2) = 5. V_2(1) = max(2 + 0.5 × (0.5 × 3 + 0.5 × 5), 3 + 0.5 × 5) = max(4, 5.5) = 5.5; V_2(2) = 5 + 2.5 = 7.5. V_3(1) = max(2 + 0.5 × (0.5 × 5.5 + 0.5 × 7.5), 3 + 0.5 × 7.5) = max(5.25, 6.75) = 6.75; V_3(2) = 5 + 3.75 = 8.75.",
+          "Both methods head for the same answer: V* = (8, 10). Policy iteration got there in one improvement; value iteration is at (6.75, 8.75) after three sweeps and still climbing."
+        ],
+        "a": "Policy iteration: policy a has V = (6, 10); action b is better at state 1 (Q = 8), so the optimal policy is always b, with V* = (8, 10). Value iteration: V_1 = (3, 5), V_2 = (5.5, 7.5), V_3 = (6.75, 8.75), converging to (8, 10)."
+      },
+      "practice": [
+        {
+          "q": "Continue value iteration one more sweep from V_3 = (6.75, 8.75). What is V_4?",
+          "a": "V_4(1) = max(2 + 0.5 × (0.5 × 6.75 + 0.5 × 8.75), 3 + 0.5 × 8.75) = max(5.875, 7.375) = 7.375. V_4(2) = 5 + 0.5 × 8.75 = 9.375."
+        },
+        {
+          "q": "Evaluate the policy 'always b' exactly. What are V(1) and V(2)?",
+          "a": "V(2) = 5 + 0.5 V(2) gives V(2) = 10. V(1) = 3 + 0.5 × 10 = 8. This matches the optimal values, confirming the policy is optimal."
+        }
+      ],
+      "takeaway": "Value iteration approaches V* by repeated Bellman sweeps; policy iteration jumps from policy to strictly better policy and finishes in finitely many steps. Both converge to the same optimal value and the same greedy optimal policy.",
+      "module": "Stochastic Dynamic Programming"
+    },
+    "Q-Learning (Introduction)": {
+      "intro": "Value and policy iteration need the model: the transition probabilities and rewards. Q-learning drops that requirement. It learns the action-value function Q(s, a) — the value of taking action a in state s and then behaving optimally — directly from experience, one observed transition at a time. It is the simplest model-free reinforcement learning algorithm, and the ancestor of the deep RL systems that play games and control robots.",
+      "concepts": [
+        "Q-function — Q*(s, a) = r(s, a) + γ Σ_{s'} P(s' | s, a) max_{a'} Q*(s', a'). The optimal value is V*(s) = max_a Q*(s, a), and the optimal policy is greedy in Q*. Q-values are the object a model-free learner can estimate.",
+        "Temporal-difference update — after observing (s, a, r, s'), update Q(s, a) ← Q(s, a) + α [r + γ max_{a'} Q(s', a') − Q(s, a)]. The bracket is the TD error: the difference between the new estimate of the value and the old one.",
+        "Learning rate — α in (0, 1] controls how far each observation moves the estimate. A constant α tracks a changing world but never fully settles; a decaying α (with Σ α = ∞ and Σ α² < ∞) converges with probability 1.",
+        "Exploration vs exploitation — acting greedily in the current Q never tries actions that look bad, so their Q-values never improve. The learner must explore (for example ε-greedy: a random action with probability ε) to discover better actions.",
+        "Off-policy learning — Q-learning learns the optimal Q-function even while the behavior policy explores, because the update uses max_{a'} Q(s', a') — the value of the best next action, not the action actually taken next."
+      ],
+      "example": {
+        "q": "A toy MDP has states {A, B}, discount γ = 0.9, learning rate α = 0.5, and all Q-values start at 0. Transitions are deterministic: from A, stay → A with reward 1; go → B with reward 0. From B, stay → B with reward 2; go → A with reward 0. Apply four Q-learning updates in this order: (A, stay, 1, A), (A, go, 0, B), (B, stay, 2, B), (A, go, 0, B). What are the Q-values after each step, and what are the true Q* values?",
+        "steps": [
+          "Step 1, (A, stay, 1, A): target = 1 + 0.9 × max Q(A, ·) = 1 + 0 = 1. Q(A, stay) ← 0 + 0.5 × (1 − 0) = 0.5.",
+          "Step 2, (A, go, 0, B): target = 0 + 0.9 × max Q(B, ·) = 0. Q(A, go) stays 0.",
+          "Step 3, (B, stay, 2, B): target = 2 + 0.9 × max Q(B, ·) = 2. Q(B, stay) ← 0 + 0.5 × 2 = 1.",
+          "Step 4, (A, go, 0, B): now max Q(B, ·) = 1, so target = 0 + 0.9 × 1 = 0.9. Q(A, go) ← 0 + 0.5 × 0.9 = 0.45. True values: Q*(B, stay) = 2 / (1 − 0.9) = 20; Q*(A, go) = 0 + 0.9 × 20 = 18; Q*(A, stay) = 1 + 0.9 × 18 = 17.2; Q*(B, go) = 0 + 0.9 × 18 = 16.2. The estimates (0.5, 0.45, 1, 0) are far below, but climbing toward them."
+        ],
+        "a": "After the four updates: Q(A, stay) = 0.5, Q(A, go) = 0.45, Q(B, stay) = 1, Q(B, go) = 0. True values: Q*(A, stay) = 17.2, Q*(A, go) = 18, Q*(B, stay) = 20, Q*(B, go) = 16.2 — so the optimal action at A is go, not stay."
+      },
+      "practice": [
+        {
+          "q": "Apply one more update, (B, stay, 2, B), to the Q-values above. What is the new Q(B, stay)?",
+          "a": "Target = 2 + 0.9 × max Q(B, ·) = 2 + 0.9 × 1 = 2.9. Q(B, stay) ← 1 + 0.5 × (2.9 − 1) = 1.95."
+        },
+        {
+          "q": "Apply one more update after that, (A, stay, 1, A). What is the new Q(A, stay)?",
+          "a": "max Q(A, ·) = max(0.5, 0.45) = 0.5, so target = 1 + 0.9 × 0.5 = 1.45. Q(A, stay) ← 0.5 + 0.5 × (1.45 − 0.5) = 0.975."
+        }
+      ],
+      "takeaway": "Q-learning updates Q(s, a) toward r + γ max_{a'} Q(s', a') from raw experience, with no model of the transitions. With enough exploration and a decaying learning rate it converges to Q*, and the greedy policy in Q* is optimal.",
+      "module": "Stochastic Dynamic Programming"
+    },
+    "Applications: Inventory and Portfolio Choice": {
+      "intro": "Dynamic programming earns its keep in operations and finance, where the same structure — a state, a decision, a random outcome, a repeated horizon — shows up everywhere. Two classics: the newsvendor who must order before knowing demand, and the investor who must split wealth between a safe and a risky asset. Both reduce to one-period optimizations wrapped in a Bellman recursion.",
+      "concepts": [
+        "Newsvendor model — order q units at unit cost c before demand D is known; sell at price p, salvage value 0. Expected profit is E[p × min(q, D) − c q]. The marginal unit sells with probability P(D >= q), so order until that probability falls below c / p.",
+        "Critical fractile — the optimal order is the smallest q with F(q) >= (p − c) / p, where F is the demand distribution. The ratio (p − c) / p is the underage cost over the sum of underage and overage costs; high margins mean stock deep.",
+        "Mean-variance portfolio — with a risk-free return r_f, a risky asset with mean μ and volatility σ, and risk aversion A, the utility of putting weight w in the risky asset is U(w) = r_f + w(μ − r_f) − (A / 2) w² σ². The optimum w* = (μ − r_f) / (A σ²) balances excess return against variance.",
+        "Dynamic inventory — in the multi-period version the state is the stock on hand, the decision is how much to order, and the Bellman equation trades off holding cost, stockout cost and ordering cost. The optimal policy is usually of (s, S) form: order up to S when stock falls below s.",
+        "Dynamic portfolio (Merton) — over many periods the investor rebalances continuously; with power utility the optimal risky weight is constant, (μ − r_f) / (γ σ²), and consumption is a constant fraction of wealth. The one-period mean-variance answer reappears as the multi-period answer."
+      ],
+      "example": {
+        "q": "A newsvendor faces demand D uniform on {0, 1, 2} (each with probability 1/3). Each unit costs c = 1 and sells for p = 3 (no salvage). Find the optimal order quantity by expected profit, and confirm it with the critical fractile. Then: an investor with risk aversion A = 2 can put weight w in a risky asset (mean 8%, volatility 20%) and the rest in a risk-free asset paying 2%. Find the optimal weight and its utility.",
+        "steps": [
+          "Newsvendor, q = 0: profit 0. q = 1: E[3 × min(1, D)] − 1 = 3 × (0 + 1 + 1)/3 − 1 = 2 − 1 = 1. q = 2: E[3 × min(2, D)] − 2 = 3 × (0 + 1 + 2)/3 − 2 = 3 − 2 = 1. Both q = 1 and q = 2 give expected profit 1, the best available.",
+          "Critical fractile: (p − c) / p = 2/3. The smallest q with F(q) >= 2/3 is q = 1, since F(1) = P(D <= 1) = 2/3. The fractile picks q* = 1; the tie at q = 2 is harmless, since the second unit sells only when D = 2 and just breaks even.",
+          "Portfolio: U(w) = 0.02 + 0.06w − (2/2) × (0.20w)² = 0.02 + 0.06w − 0.04w². First-order condition: 0.06 − 0.08w = 0, so w* = 0.75. Utility: U(0.75) = 0.02 + 0.045 − 0.04 × 0.5625 = 0.065 − 0.0225 = 0.0425, or 4.25%. For comparison U(1) = 0.04 and U(0.5) = 0.04, both lower."
+        ],
+        "a": "Newsvendor: q* = 1 (q = 2 ties at expected profit 1); critical fractile (3 − 1)/3 = 2/3 gives q* = 1. Portfolio: w* = 0.75 in the risky asset, utility 4.25%."
+      },
+      "practice": [
+        {
+          "q": "The newsvendor's price rises to p = 4 (cost still 1, same demand). What is the optimal order quantity and expected profit?",
+          "a": "q = 1: E[4 × min(1, D)] − 1 = 4 × (2/3) − 1 = 5/3 ≈ 1.667. q = 2: 4 × 1 − 2 = 2. q = 3: 4 × 1 − 3 = 1. So q* = 2 with expected profit 2. The fractile (4 − 1)/4 = 0.75 also gives q* = 2, since F(1) = 2/3 < 0.75 <= F(2) = 1."
+        },
+        {
+          "q": "The investor's risk aversion rises to A = 4. What is the new optimal weight and utility?",
+          "a": "U(w) = 0.02 + 0.06w − (4/2) × 0.04w² = 0.02 + 0.06w − 0.08w². FOC: 0.06 − 0.16w = 0, so w* = 0.375. U(0.375) = 0.02 + 0.0225 − 0.08 × 0.140625 = 0.03125, or 3.125%."
+        }
+      ],
+      "takeaway": "Inventory and portfolio choice are the same Bellman structure with different states: order (or invest) until the marginal benefit equals the marginal cost — the critical fractile for the newsvendor, the mean-variance trade-off for the investor.",
+      "module": "Stochastic Dynamic Programming"
+    },
+    "Calculus of Variations": {
+      "intro": "Before control theory there was the calculus of variations: given a functional — an integral depending on a whole function, like the length of a curve or the time of a descent — find the function that minimizes it. The Euler-Lagrange equation is the first-order condition for functionals, the analogue of 'derivative equals zero' for ordinary functions. It is the ancestor of Pontryagin's maximum principle, and it still solves the classical problems directly.",
+      "concepts": [
+        "Functional — a map from functions to numbers, such as J[y] = ∫_a^b L(x, y, y') dx. The length of a curve is the functional with L = √(1 + y'²); the brachistochrone time has L = √((1 + y'²) / y).",
+        "Euler-Lagrange equation — if y minimizes J, it satisfies d/dx (∂L/∂y') − ∂L/∂y = 0. It is a differential equation for the unknown function, derived by perturbing y and demanding the first variation vanish.",
+        "First integral — when L does not depend on y explicitly, ∂L/∂y' is constant along the minimizer; when L does not depend on x explicitly, the quantity L − y' ∂L/∂y' is constant. These shortcuts solve many classical problems without integrating twice.",
+        "Boundary conditions — fixed endpoints give y(a) and y(b) as data. A free endpoint instead gives a natural boundary condition, ∂L/∂y' = 0 at that end — the transversality condition, which reappears in optimal control.",
+        "Geodesics and the brachistochrone — the shortest path between two points in the plane is a straight line; the fastest descent under gravity between two points is a cycloid, not a straight line, because speed grows with depth. Both fall out of Euler-Lagrange."
+      ],
+      "example": {
+        "q": "Find the shortest curve from (0, 0) to (1, 1) by minimizing the length functional J[y] = ∫_0^1 √(1 + y'²) dx, and check numerically that the parabola y = x² is longer.",
+        "steps": [
+          "Here L = √(1 + y'²) does not depend on y, so the first integral applies: ∂L/∂y' = y' / √(1 + y'²) is constant along the minimizer.",
+          "If y' / √(1 + y'²) = C, then y' is constant: squaring gives y'² = C² (1 + y'²), so y'² = C² / (1 − C²), a constant. Hence y is a straight line; through (0, 0) and (1, 1) it is y = x.",
+          "The length of y = x is ∫_0^1 √(1 + 1) dx = √2 ≈ 1.4142.",
+          "The parabola y = x² has length ∫_0^1 √(1 + 4x²) dx = ['x√(1 + 4x²)/2 + asinh(2x)/4']_0^1 = √5/2 + asinh(2)/4 ≈ 1.1180 + 0.3609 = 1.4789, which is longer than √2 ≈ 1.4142, as the theory requires."
+        ],
+        "a": "The minimizer is the straight line y = x, of length √2 ≈ 1.4142. The parabola y = x² has length ≈ 1.4789, longer, confirming the straight line wins."
+      },
+      "practice": [
+        {
+          "q": "Minimize J[y] = ∫_0^1 (y')² dx from (0, 0) to (1, 2). What is the minimizer and its value? Compare with y = 2x².",
+          "a": "L = (y')² is independent of y, so ∂L/∂y' = 2y' is constant: y' is constant and y = 2x. Its value is ∫_0^1 4 dx = 4. For y = 2x², y' = 4x and J = ∫_0^1 16x² dx = 16/3 ≈ 5.333 > 4."
+        },
+        {
+          "q": "Apply the Euler-Lagrange equation to L = √(1 + y'²) directly (without the first-integral shortcut). What does it say about y?",
+          "a": "∂L/∂y = 0, so d/dx (y' / √(1 + y'²)) = 0. Hence y' / √(1 + y'²) is constant, which forces y' constant: y is a straight line."
+        }
+      ],
+      "takeaway": "The Euler-Lagrange equation d/dx (∂L/∂y') − ∂L/∂y = 0 is the first-order condition for functionals; for the length functional it says the minimizer has constant slope — a straight line.",
+      "module": "Optimal Control Theory"
+    },
+    "Pontryagin's Maximum Principle": {
+      "intro": "Calculus of variations handles free curves; optimal control handles curves produced by a dynamical system with a bounded control. Pontryagin's maximum principle is the central theorem: along an optimal trajectory there is a costate λ(t), evolving by its own differential equation, such that at every instant the control maximizes (or minimizes) the Hamiltonian. It converts a problem over whole trajectories into a pointwise optimization plus a two-point boundary-value problem.",
+      "concepts": [
+        "Hamiltonian — H(x, u, λ) = L(x, u) + λ · f(x, u), where L is the running cost and f is the dynamics ẋ = f(x, u). It prices the state motion: λ is the shadow value of the state, and the control must optimize H at each instant.",
+        "Costate equation — λ̇ = −∂H/∂x. The costate runs backwards in spirit: it measures how much the remaining cost would fall if the state were slightly better, and it is pinned down by the terminal condition, not the initial one.",
+        "Maximum condition — at almost every time, u*(t) maximizes H(x*(t), u, λ(t)) over the allowed control set (for a minimization problem, it minimizes H). If H is smooth in u and the optimum is interior, ∂H/∂u = 0.",
+        "Transversality — if the final state is free, λ(T) = 0; if the final state is fixed, λ(T) is free and is whatever the boundary conditions require. A free final time adds the condition H(T) = 0.",
+        "Two-point boundary-value problem — the state equation runs forward from x(0) and the costate equation runs backward from λ(T); together with the maximum condition they determine the optimal pair. Shooting methods solve this numerically."
+      ],
+      "example": {
+        "q": "Minimize ∫_0^1 u² dt subject to ẋ = u, x(0) = 0, x(1) = 1. Use Pontryagin's principle to find the optimal control, the costate, and the minimal cost, and compare with the control u = 2 on [0, 0.5] and u = 0 after.",
+        "steps": [
+          "Hamiltonian (minimization): H = u² + λ u. The costate equation is λ̇ = −∂H/∂x = 0, so λ is constant.",
+          "Maximum (here minimum) condition: ∂H/∂u = 2u + λ = 0, so u = −λ/2, a constant control.",
+          "The endpoint constraint pins down the constant: x(1) = ∫_0^1 u dt = u = 1, so u ≡ 1 and λ = −2. The minimal cost is ∫_0^1 1² dt = 1.",
+          "The comparison control also reaches x(1) = 1 (2 × 0.5 + 0 = 1) but costs ∫_0^0.5 4 dt = 2, twice the optimum. Spreading the effort evenly beats bunching it, because the cost is quadratic in u."
+        ],
+        "a": "Optimal control u*(t) ≡ 1, costate λ(t) ≡ −2, minimal cost 1. The bunched control costs 2 and is not optimal."
+      },
+      "practice": [
+        {
+          "q": "Same problem, but now x(1) = 2. What are the optimal control, costate, and minimal cost?",
+          "a": "u must satisfy ∫_0^1 u dt = 2 with u constant, so u ≡ 2, λ = −4, and the minimal cost is ∫_0^1 4 dt = 4."
+        },
+        {
+          "q": "Minimize ∫_0^1 (x² + u²) dt with ẋ = u, x(0) = 1, x(1) free. Find the optimal trajectory and minimal cost. (Hint: the costate equation is λ̇ = −2x and transversality gives λ(1) = 0.)",
+          "a": "H = x² + u² + λu, so u = −λ/2 and λ̇ = −2x, giving ẋ = −λ/2 and λ̇ = −2x, hence ŷ = x. With x(0) = 1 and ẋ(1) = −λ(1)/2 = 0, x(t) = A e^t + B e^{\\u2212t} with A = 1/(1 + e²) ≈ 0.119 and B = e²/(1 + e²) ≈ 0.881. Minimal cost = (e² − 1)/(e² + 1) = tanh(1) ≈ 0.7616. From x(0) = 2 the cost would be 4 × 0.7616 ≈ 3.046."
+        }
+      ],
+      "takeaway": "Pontryagin's principle: along an optimal trajectory the control optimizes the Hamiltonian H = L + λ · f pointwise, with the costate obeying λ̇ = −∂H/∂x and a transversality condition at the free end.",
+      "module": "Optimal Control Theory"
+    },
+    "Bang-Bang Control": {
+      "intro": "When the Hamiltonian is linear in the control and the control is bounded, the optimum never sits in the middle: it slams against one bound or the other, switching only when the costate changes sign. This is bang-bang control — the on-off logic of thermostats, time-optimal rockets, and minimum-time robots. The optimal trajectory is a sequence of full-throttle arcs joined at switching points that lie on a switching curve.",
+      "concepts": [
+        "Linear Hamiltonian — if H is linear in u, say H = ... + σ(t) u with |u| <= 1, then maximizing H forces u = sign(σ(t)): full positive when σ > 0, full negative when σ < 0. There is no interior optimum.",
+        "Switching function — σ(t) = ∂H/∂u, usually a component of the costate. Its zeros are the switching times; between zeros the control is constant at a bound.",
+        "Switching curve — in the state plane, the set of states from which one final full-throttle arc reaches the target. The optimal trajectory runs at full throttle until it hits this curve, then switches once and rides the curve home.",
+        "Singular arcs — if σ(t) ≡ 0 over an interval, the maximum condition does not determine u, and a singular (intermediate) control may be optimal. This is the exception; generic time-optimal problems have none.",
+        "Double integrator — ẋ₁ = x₂, ẋ₂ = u, |u| <= 1, the textbook time-optimal system. Its switching curve is x₁ = x₂²/2 for x₂ <= 0 and x₁ = −x₂²/2 for x₂ >= 0: two parabolas meeting at the origin."
+      ],
+      "example": {
+        "q": "Drive the double integrator ẋ₁ = x₂, ẋ₂ = u, |u| <= 1, from (x₁, x₂) = (1, 0) to (0, 0) in minimum time. Find the switching point and the total time.",
+        "steps": [
+          "The time-optimal control is bang-bang. Starting at (1, 0) with zero velocity and a positive position, first apply u = −1 to build up negative velocity: x₂ = −t, x₁ = 1 − t²/2.",
+          "The switching curve for the final arc (u = +1 into the origin) is x₁ = x₂²/2 for x₂ <= 0. Intersect the u = −1 trajectory with it: 1 − t²/2 = t²/2 gives t² = 1, so t = 1. The switch happens at x₂ = −1, x₁ = 0.5.",
+          "Then apply u = +1 for 1 more second: x₂ = −1 + t goes to 0, and x₁ = 0.5 − t + t²/2 reaches 0.5 − 1 + 0.5 = 0 at t = 1. Total time is 1 + 1 = 2.",
+          "Any slower first arc or any coasting would take longer: with |u| <= 1 the velocity can change by at most 1 per second, and this plan uses full deceleration then full acceleration with no wasted motion."
+        ],
+        "a": "Apply u = −1 for 1 second to reach (0.5, −1), then u = +1 for 1 second to the origin. Minimum time 2."
+      },
+      "practice": [
+        {
+          "q": "Drive the same double integrator from (2, 0) to (0, 0) in minimum time. When is the switch, and what is the total time?",
+          "a": "With u = −1, x₁ = 2 − t²/2 and x₂ = −t. Intersecting x₁ = x₂²/2 gives 2 − t²/2 = t²/2, so t = √2 ≈ 1.414, at (1, −√2). Then u = +1 for √2 more seconds. Total time 2√2 ≈ 2.828."
+        },
+        {
+          "q": "Drive the same system from (−1, 0) to (0, 0) in minimum time. What is the control sequence and total time?",
+          "a": "By symmetry, apply u = +1 for 1 second to reach (−0.5, 1), then u = −1 for 1 second to the origin. Total time 2."
+        }
+      ],
+      "takeaway": "When the Hamiltonian is linear in a bounded control, the optimum is bang-bang: full throttle one way until the switching curve, then full throttle the other way. For the double integrator from (1, 0), that takes 2 seconds.",
+      "module": "Optimal Control Theory"
+    },
+    "Hamilton-Jacobi-Bellman Equation": {
+      "intro": "The Bellman equation has a continuous-time cousin. If V(x) is the optimal cost-to-go from state x, then over a tiny interval dt the optimal choice balances the running cost against the change in V — and in the limit this gives a partial differential equation, the Hamilton-Jacobi-Bellman (HJB) equation. Where Pontryagin gives necessary conditions along one trajectory, HJB gives a sufficient condition over the whole state space: solve the PDE and the optimal feedback falls out everywhere at once.",
+      "concepts": [
+        "HJB equation — 0 = min_u [L(x, u) + ∇V(x) · f(x, u)], with boundary condition V = terminal cost on the target set. (With discounting, add −ρV on the left.) It is the infinitesimal version of the Bellman equation.",
+        "Verification theorem — if a smooth function V satisfies the HJB equation and the boundary condition, then V is the true optimal cost-to-go and the minimizing u is an optimal feedback law. This turns a guessed solution into a proof.",
+        "Viscosity solutions — V is often not smooth (kinks appear where the optimal policy switches), so the classical PDE may have no smooth solution. Viscosity solutions give the right weak meaning, and numerical schemes converge to them.",
+        "Relation to Pontryagin — along an optimal trajectory, the costate is the gradient of the value function: λ(t) = ∇V(x*(t)). Pontryagin's conditions are the characteristics of the HJB PDE, the curves along which its information flows.",
+        "Quadratic guess for LQR — for linear dynamics and quadratic cost, try V(x) = xᵀPx. The HJB equation then reduces to the algebraic Riccati equation for P, which is why LQR is solvable in closed form."
+      ],
+      "example": {
+        "q": "Minimize ∫_0^∞ (x² + u²) dt subject to ẋ = u, with x(0) given. Guess V(x) = p x², solve the HJB equation for p, find the optimal feedback, and verify the cost from x(0) = 2.",
+        "steps": [
+          "HJB: 0 = min_u [x² + u² + V'(x) u] with V'(x) = 2px. Minimizing over u gives 2u + 2px = 0, so u* = −px, and the minimum value is x² + p²x² − 2p²x² = x² − p²x².",
+          "Set the HJB expression to zero: x² − p²x² = 0 for all x, so 1 − p² = 0 and p = 1 (taking the positive root, since a value function must be nonnegative). So V(x) = x² and the optimal feedback is u* = −x.",
+          "Check by direct integration from x(0) = 2: the closed loop is ẋ = −x, so x(t) = 2e^{\\u2212t} and u(t) = −2e^{\\u2212t}. The cost is ∫_0^∞ (4e^{\\u22122t} + 4e^{\\u22122t}) dt = ∫_0^∞ 8e^{\\u22122t} dt = 4, which equals V(2) = 4. The verification theorem confirms optimality."
+        ],
+        "a": "V(x) = x² (p = 1), optimal feedback u* = −x. From x(0) = 2 the minimal cost is 4, matching V(2)."
+      },
+      "practice": [
+        {
+          "q": "Minimize ∫_0^∞ (2x² + u²) dt with ẋ = u. Guess V(x) = p x², find p, the optimal feedback, and the minimal cost from x(0) = 1.",
+          "a": "HJB: 0 = min_u [2x² + u² + 2pxu] gives u* = −px and 2 − p² = 0, so p = √2 ≈ 1.414. Optimal feedback u* = −√2 x; minimal cost from x(0) = 1 is V(1) = √2 ≈ 1.414."
+        },
+        {
+          "q": "Minimize ∫_0^∞ (x² + u²) dt with ẋ = 2u. Find V(x), the optimal feedback, and the minimal cost from x(0) = 2.",
+          "a": "HJB: 0 = min_u [x² + u² + 2px × 2u] gives u* = −2px and 1 − 4p² = 0, so p = 1/2. V(x) = x²/2, feedback u* = −x. From x(0) = 2: ẋ = −2x gives x(t) = 2e^{\\u22122t}, cost ∫_0^∞ 8e^{\\u22124t} dt = 2, matching V(2) = 2."
+        }
+      ],
+      "takeaway": "The HJB equation 0 = min_u [L(x, u) + ∇V · f(x, u)] is the Bellman equation in continuous time; a smooth solution that satisfies it is the true value function, and its minimizer is the optimal feedback law.",
+      "module": "Optimal Control Theory"
+    },
+    "LQR Problem": {
+      "intro": "The linear-quadratic regulator (LQR) is the most-used optimal control problem in engineering: linear dynamics ẋ = Ax + Bu and a quadratic cost ∫ (xᵀQx + uᵀRu) dt. Its solution is a constant linear feedback law u = −Kx, where K comes from one matrix equation — the algebraic Riccati equation. LQR is the reason real controllers (aircraft autopilots, robot arms, power grids) can be designed by solving one equation and then just multiplying the state by a gain matrix.",
+      "concepts": [
+        "LQR setup — minimize ∫_0^∞ (xᵀQx + uᵀRu) dt subject to ẋ = Ax + Bu, with Q positive semidefinite (it prices state error) and R positive definite (it prices control effort). Q large means 'get to zero fast, whatever it takes'; R large means 'be gentle'.",
+        "Algebraic Riccati equation (ARE) — AᵀP + PA − PBR^{\\u22121}BᵀP + Q = 0. Its stabilizing solution P (positive definite) gives the value function V(x) = xᵀPx and the optimal feedback u* = −R^{\\u22121}BᵀPx.",
+        "Optimal feedback gain — K = R^{\\u22121}BᵀP. The closed-loop matrix A − BK is Hurwitz (all eigenvalues have negative real part), so the optimal controller is automatically stabilizing when (A, B) is stabilizable and (A, Q^{1/2}) is detectable.",
+        "Cost from a state — the minimal cost starting from x_0 is exactly x_0ᵀ P x_0. The Riccati matrix P is the price tag of every initial condition.",
+        "Scalar case — with ẋ = ax + bu and cost ∫ (qx² + ru²) dt, the ARE is the quadratic 2ap − b²p²/r + q = 0. Solve it by hand and every LQR number in this course follows."
+      ],
+      "example": {
+        "q": "Solve the scalar LQR problem: minimize ∫_0^∞ (x² + u²) dt subject to ẋ = x + u. Find the Riccati solution P, the optimal feedback gain, and the minimal cost from x(0) = 1.",
+        "steps": [
+          "Here a = 1, b = 1, q = 1, r = 1. The scalar ARE is 2ap − b²p²/r + q = 0, i.e. 2p − p² + 1 = 0, or p² − 2p − 1 = 0.",
+          "The roots are p = 1 ± √2. The value function must be nonnegative, so take the positive root p = 1 + √2 ≈ 2.414. (The other root, 1 − √2 ≈ −0.414, would give a negative cost-to-go and an unstable closed loop.)",
+          "The optimal feedback is u* = −(r^{\\u22121} b p) x = −(1 + √2) x ≈ −2.414x. The closed-loop dynamics are ẋ = x + u* = (1 − (1 + √2)) x = −√2 x, stable with pole −√2 ≈ −1.414.",
+          "The minimal cost from x(0) = 1 is V(1) = p × 1² = 1 + √2 ≈ 2.414."
+        ],
+        "a": "Riccati solution P = 1 + √2 ≈ 2.414; optimal feedback u* = −(1 + √2)x; minimal cost from x(0) = 1 is 1 + √2 ≈ 2.414."
+      },
+      "practice": [
+        {
+          "q": "Same cost, but dynamics ẋ = 2x + u. Find P and the optimal feedback.",
+          "a": "ARE: 4p − p² + 1 = 0, so p² − 4p − 1 = 0 and p = 2 + √5 ≈ 4.236. Feedback u* = −(2 + √5)x ≈ −4.236x; the closed-loop pole is 2 − (2 + √5) = −√5 ≈ −2.236."
+        },
+        {
+          "q": "Same cost, but stable dynamics ẋ = −x + u. Find P and the minimal cost from x(0) = 3.",
+          "a": "ARE: −2p − p² + 1 = 0, so p² + 2p − 1 = 0 and p = −1 + √2 ≈ 0.414. Minimal cost from x(0) = 3 is p × 9 = 9(√2 − 1) ≈ 3.728."
+        }
+      ],
+      "takeaway": "LQR reduces optimal control to one matrix equation: solve AᵀP + PA − PBR^{\\u22121}BᵀP + Q = 0, use the feedback u = −R^{\\u22121}BᵀPx, and the minimal cost from x_0 is x_0ᵀPx_0.",
+      "module": "Linear-Quadratic Control"
+    },
+    "Riccati Equations": {
+      "intro": "The Riccati equation is the engine inside LQR. In finite horizon it is a differential equation for P(t), running backwards from the terminal cost; in infinite horizon it is the algebraic equation of the last lesson. Its solutions have a beautiful structure — they are monotone in the horizon, they converge to the stabilizing solution, and in the scalar case they are hyperbolic tangents. Understanding the Riccati flow is understanding how the price of a state evolves as the deadline approaches.",
+      "concepts": [
+        "Differential Riccati equation — Ḻ = −Q − AᵀP − PA + PBR^{\\u22121}BᵀP, integrated backwards from P(T) = terminal-cost matrix. It gives the value function V(t, x) = xᵀP(t)x at every time before the deadline.",
+        "Backward integration — P(T) is known (the terminal cost), so the equation is solved from T backwards to 0. P(0) is the price of the initial state; P(t) grows as t moves away from T, because more time means more accumulated cost.",
+        "Scalar Riccati ODE — with A = 0, B = 1, Q = 1, R = 1 the equation is Ḻ = P² − 1. Its solutions are hyperbolic tangents: with P(T) = 0, P(t) = tanh(T − t), which rises from 0 at the deadline toward the steady state 1.",
+        "Steady state — as the horizon T → ∞, P(t) approaches the stabilizing solution of the algebraic Riccati equation. The finite-horizon price is always below the infinite-horizon price, because a deadline caps the cost.",
+        "Monotonicity — a longer horizon, a larger Q, or a smaller R all increase P. The Riccati flow preserves positive semidefiniteness: starting from P(T) >= 0, P(t) stays >= 0 for all earlier t."
+      ],
+      "example": {
+        "q": "Solve the scalar differential Riccati equation Ḻ = P² − 1 with terminal condition P(1) = 0 (the LQR problem ẋ = u, cost ∫_0^1 (x² + u²) dt, free endpoint). Find P(t), P(0), and the infinite-horizon steady state.",
+        "steps": [
+          "Separate variables: dP / (P² − 1) = dt. Since P stays in [0, 1) here, write 1 / (P² − 1) = 1 / ((P − 1)(P + 1)) and integrate: the solution with P(1) = 0 is P(t) = tanh(1 − t).",
+          "Check by differentiating: d/dt tanh(1 − t) = −sech²(1 − t) = −(1 − tanh²(1 − t)) = P(t)² − 1. Correct, and P(1) = tanh(0) = 0.",
+          "At t = 0: P(0) = tanh(1) = (e² − 1)/(e² + 1) ≈ 0.7616. This is the minimal cost from x(0) = 1 over the one-second horizon — matching the Pontryagin calculation from the earlier lesson.",
+          "The steady state solves P² − 1 = 0, so P = 1. As the horizon lengthens, P(0) climbs from 0.7616 toward 1, the infinite-horizon price of the state."
+        ],
+        "a": "P(t) = tanh(1 − t); P(0) = tanh(1) ≈ 0.7616; steady state (infinite horizon) P = 1."
+      },
+      "practice": [
+        {
+          "q": "Same scalar problem with horizon T = 2 (terminal condition P(2) = 0). What is P(0)?",
+          "a": "P(t) = tanh(2 − t), so P(0) = tanh(2) = (e⁴ − 1)/(e⁴ + 1) ≈ 0.9640. A longer horizon raises the price of the state, toward the steady state 1."
+        },
+        {
+          "q": "Same setup with Q = 4 (cost ∫ (4x² + u²) dt), horizon T = 1, P(1) = 0. Find P(t) and P(0).",
+          "a": "The equation is Ḻ = P² − 4. Try P(t) = 2 tanh(2(1 − t)): its derivative is 2 × sech²(2(1 − t)) × (−2) = −4(1 − tanh²(2(1 − t))) = P² − 4. Correct, and P(1) = 0. So P(0) = 2 tanh(2) ≈ 1.928."
+        }
+      ],
+      "takeaway": "The differential Riccati equation runs backwards from the terminal cost; in the scalar case its solutions are hyperbolic tangents, rising from 0 at the deadline toward the algebraic Riccati steady state.",
+      "module": "Linear-Quadratic Control"
+    },
+    "Stability and Feedback": {
+      "intro": "Optimal control is useless if the closed loop blows up. Stability theory asks the basic question: does the state return to equilibrium after a disturbance? For linear systems the answer is in the eigenvalues of the closed-loop matrix; for nonlinear systems it is in Lyapunov functions — energy-like quantities that decrease along trajectories. LQR ties the two together: its value function is a Lyapunov function for the closed loop, so optimality comes with a stability certificate attached.",
+      "concepts": [
+        "Asymptotic stability — an equilibrium is asymptotically stable if trajectories starting nearby stay nearby and converge to it. For ẋ = Ax, this holds exactly when every eigenvalue of A has negative real part (A is Hurwitz).",
+        "Closed-loop poles — with feedback u = −Kx, the closed loop is ẋ = (A − BK)x. The designer places these poles: further left in the complex plane means faster decay, but usually at the price of larger control effort.",
+        "Lyapunov function — a function V(x) > 0 for x ≠ 0 with V(0) = 0 and V̇(x) < 0 along trajectories proves asymptotic stability without solving the ODE. For linear systems, V(x) = xᵀPx with P solving AᵀP + PA = −Q works.",
+        "LQR as Lyapunov — the LQR value function V(x) = xᵀPx satisfies V̇ = −(xᵀQx + uᵀRu) < 0 along the optimal closed loop, so it is a Lyapunov function: LQR is stabilizing by construction.",
+        "Settling time — for a scalar mode decaying like e^{\\u03bbt} with λ < 0, the time to shrink to a fraction ε of the initial size is ln(1/ε) / |λ|. A pole at −1.414 reaches 2% in about ln(50)/1.414 ≈ 2.77 seconds."
+      ],
+      "example": {
+        "q": "For the LQR problem ẋ = x + u with cost ∫ (x² + u²) dt, the optimal feedback is u = −(1 + √2)x. Show the closed loop is asymptotically stable, find its pole, compute the time for |x| to fall below 2% of |x(0)|, and verify stability with the Lyapunov function V(x) = x².",
+        "steps": [
+          "Closed loop: ẋ = x − (1 + √2)x = −√2 x. The single pole is −√2 ≈ −1.414, negative, so the equilibrium is asymptotically stable. The open loop (pole +1) was unstable; feedback fixed it.",
+          "The solution is x(t) = x(0) e^{\\u2212√2 t}. The ratio |x(t)/x(0)| = e^{\\u22121.414t} falls below 0.02 when 1.414t > ln(50) ≈ 3.912, i.e. t > 3.912 / 1.414 ≈ 2.766 seconds.",
+          "Lyapunov check: V(x) = x² is positive except at 0, and V̇ = 2x ẋ = 2x(−√2 x) = −2√2 x² < 0 for x ≠ 0. V decreases strictly along every trajectory, proving asymptotic stability without solving the equation.",
+          "Note the LQR value function itself, V(x) = (1 + √2)x², is also a Lyapunov function: along the optimal loop its derivative is −(x² + u²) < 0."
+        ],
+        "a": "Closed-loop pole −√2 ≈ −1.414 (stable); |x| falls below 2% of |x(0)| after t ≈ 2.77 s; V(x) = x² has V̇ = −2√2 x² < 0, certifying stability."
+      },
+      "practice": [
+        {
+          "q": "Use the weaker feedback u = −2x on the same system ẋ = x + u. What is the closed-loop pole, and how long until |x| falls below 2% of |x(0)|?",
+          "a": "Closed loop: ẋ = x − 2x = −x, pole −1, still stable. Settling time: t = ln(50)/1 ≈ 3.912 s — slower than the optimal 2.77 s, as expected for a suboptimal gain."
+        },
+        {
+          "q": "Use the too-weak feedback u = −0.5x. What is the closed-loop pole, and is the system stable?",
+          "a": "Closed loop: ẋ = x − 0.5x = 0.5x, pole +0.5 > 0. Unstable: |x| grows like e^{0.5t}. The feedback is too weak to overcome the open-loop instability."
+        }
+      ],
+      "takeaway": "Feedback stabilizes when it moves the closed-loop poles into the left half-plane; LQR does this automatically, and its value function doubles as a Lyapunov certificate of stability.",
+      "module": "Linear-Quadratic Control"
+    },
+    "Applications in Engineering and Economics": {
+      "intro": "Optimal control is a lingua franca: the same mathematics steers spacecraft, sets central-bank interest rates, and plans a lifetime of consumption. The Ramsey growth model — how much a society should save versus consume — is an optimal control problem whose solution is a constant growth path. In engineering, LQR and its descendants fly quadrotors and balance inverted pendulums. The tools of this course are the same; only the state and the cost change.",
+      "concepts": [
+        "Ramsey model — maximize ∫_0^∞ e^{\\u2212ρt} ln c dt subject to k̇ = rk − c (capital grows at rate r, consumption c depletes it). The Hamiltonian gives c = 1/λ and λ̇ = (ρ − r)λ; when ρ < r, consumption and capital both grow forever.",
+        "Euler equation for consumption — the Ramsey first-order condition is ĉ/c = r − ρ: consumption grows when the return on capital exceeds impatience, shrinks when it does not. It is the intertemporal price of moving consumption across time.",
+        "Transversality and the balanced path — the transversality condition picks the unique initial consumption that keeps wealth from exploding or collapsing. On that path, capital and consumption grow at the same rate and the economy is on a balanced growth path.",
+        "Engineering LQR — linearize a nonlinear plant around its operating point, solve the Riccati equation once, and fly the resulting constant-gain feedback. Inverted pendulums, quadrotors and chemical reactors all run on this pattern, often with a Kalman filter supplying the state estimate (LQG).",
+        "Model predictive control (MPC) — when constraints matter (actuator limits, safety bounds), solve a finite-horizon optimal control problem online at every step and apply only the first control. MPC is Pontryagin plus a computer, repeated in real time."
+      ],
+      "example": {
+        "q": "An economy maximizes ∫_0^∞ e^{\\u22120.05t} ln c dt subject to k̇ = 0.1k − c, with k(0) = 100. Find the optimal consumption path c(t) and capital path k(t).",
+        "steps": [
+          "Hamiltonian: H = ln c + λ(0.1k − c). Optimality in c: 1/c − λ = 0, so c = 1/λ. Costate: λ̇ = 0.05λ − 0.1λ = −0.05λ, so λ(t) = λ_0 e^{\\u22120.05t} and c(t) = e^{0.05t} / λ_0: consumption grows at 5% per year, the gap r − ρ = 0.1 − 0.05.",
+          "Capital: k̇ = 0.1k − c. Solving with the integrating factor e^{\\u22120.1t}: k(t) = e^{0.1t} (100 − (1/λ_0) ∫_0^t e^{\\u22120.05s} ds) = e^{0.1t} (100 − (20/λ_0)(1 − e^{\\u22120.05t})).",
+          "Transversality: lim e^{\\u22120.05t} λ(t) k(t) = 0. Now e^{\\u22120.05t}λ(t) = λ_0 e^{\\u22120.1t}, and multiplying by k(t) gives λ_0 (100 − (20/λ_0)(1 − e^{\\u22120.05t})) → 100λ_0 − 20 as t → ∞. Setting this to zero gives λ_0 = 0.2.",
+          "Hence c(0) = 1/0.2 = 5 and c(t) = 5e^{0.05t}; capital is k(t) = 100e^{0.05t}. Check: k̇ = 5e^{0.05t} = 0.1 × 100e^{0.05t} − 5e^{0.05t}. Both consumption and capital grow at 5% forever — a balanced growth path."
+        ],
+        "a": "c(t) = 5e^{0.05t}, k(t) = 100e^{0.05t}. Initial consumption is 5 (5% of the initial capital), and both grow at r − ρ = 5% per year."
+      },
+      "practice": [
+        {
+          "q": "Same economy, but impatience rises to ρ = 0.1, equal to the return r = 0.1. What are the optimal c(t) and k(t)?",
+          "a": "Now λ̇ = 0, so λ is constant and c is constant. Transversality forces e^{\\u22120.1t}λ k(t) → 0 with k(t) = e^{0.1t}(100 − 10c(1 − e^{\\u22120.1t})) → λ(100 − 10c) = 0, so c = 10. Then k̇ = 0.1 × 100 − 10 = 0: k(t) ≡ 100, c(t) ≡ 10. With no growth incentive, the economy consumes exactly its income and stays put."
+        },
+        {
+          "q": "A heater controls a room's temperature deviation x from its setpoint, ẋ = −x + u, minimizing ∫_0^∞ (x² + u²) dt. The room starts 5° above the setpoint. What is the optimal feedback and the minimal cost?",
+          "a": "This is the scalar LQR with a = −1: P = −1 + √2 ≈ 0.414. Optimal feedback u* = −Px ≈ −0.414x. Minimal cost from x(0) = 5 is P × 25 = 25(√2 − 1) ≈ 10.36."
+        }
+      ],
+      "takeaway": "One theory, many fields: the Ramsey model gives consumption growing at r − ρ on a balanced growth path, and the same LQR mathematics that prices a state in economics stabilizes a room's temperature in engineering.",
+      "module": "Linear-Quadratic Control"
+    }
+  }
+}
