@@ -1,0 +1,505 @@
+{
+  "course_id": "MATH317",
+  "title": "Dynamical Systems and Chaos",
+  "lesson_count": 16,
+  "lessons": {
+    "Existence, Uniqueness, and Flows": {
+      "intro": "A differential equation x' = f(x) is a rule for motion: at every point it hands you a velocity, and a solution is a curve that follows those arrows. Two questions come before any computation: does a solution exist, and is it the only one? The Picard-Lindelof theorem answers both when f is smooth enough, and the flow — the map that carries each starting point forward in time — turns the whole equation into a family of transformations of space.",
+      "concepts": [
+        "Picard-Lindelof theorem — if f(x) is Lipschitz (its slope is bounded) near x0, then x' = f(x), x(0) = x0 has exactly one solution for a short time. Lipschitz means |f(x) - f(y)| <= L|x - y|; a function with a bounded derivative is Lipschitz.",
+        "Non-uniqueness — when f is not Lipschitz, solutions can branch. The classic example is x' = sqrt(x) with x(0) = 0: both x(t) = 0 and x(t) = t^2/4 satisfy it, because the square root has infinite slope at 0. Uniqueness is a property of the equation, not a given.",
+        "Flow — the flow phi_t(x0) is the position at time t of the solution starting at x0. It satisfies phi_0 = identity and phi_{s+t} = phi_s composed with phi_t: flowing for s then t is the same as flowing for s + t. The flow packages all solutions into one object.",
+        "Autonomous vs non-autonomous — in an autonomous equation x' = f(x) the rule does not depend on time, so the flow is time-translation invariant and trajectories cannot cross (that would break uniqueness). In x' = f(t, x) the arrows change with time, and crossing is possible.",
+        "Blow-up in finite time — existence is only guaranteed for a short time. The equation x' = x^2 with x(0) = 1 has the solution x(t) = 1/(1 - t), which escapes to infinity as t approaches 1. A solution can cease to exist because it runs off to infinity, not because the rule breaks."
+      ],
+      "example": {
+        "q": "Solve x' = x with x(0) = 1, evaluate x(2), and show that x' = sqrt(x) with x(0) = 0 has two different solutions. Then find the flow of x' = -x and evaluate phi_1(2).",
+        "steps": [
+          "Separate variables for x' = x: dx/x = dt, so ln|x| = t + C, and x(t) = A e^t. The initial condition x(0) = 1 gives A = 1, so x(t) = e^t and x(2) = e^2, about 7.389.",
+          "For x' = sqrt(x) with x(0) = 0, the zero function x(t) = 0 is a solution, since 0' = 0 = sqrt(0). But x(t) = t^2/4 is also a solution: its derivative is t/2, and sqrt(t^2/4) = t/2 for t >= 0, with x(0) = 0. Two solutions share one initial condition, so uniqueness fails — sqrt has infinite slope at 0 and is not Lipschitz there.",
+          "For x' = -x, the solution starting at x0 is x(t) = x0 e^{-t}, so the flow is phi_t(x0) = x0 e^{-t}. Evaluating at t = 1, x0 = 2 gives phi_1(2) = 2/e, about 0.736."
+        ],
+        "a": "x(t) = e^t, x(2) = e^2, about 7.389. Non-uniqueness: x(t) = 0 and x(t) = t^2/4 both solve x' = sqrt(x), x(0) = 0. Flow of x' = -x is phi_t(x0) = x0 e^{-t}, and phi_1(2) = 2/e, about 0.736."
+      },
+      "practice": [
+        {
+          "q": "Solve x' = 2x with x(0) = 3, and evaluate x(1).",
+          "a": "x(t) = 3e^{2t}, so x(1) = 3e^2, about 22.167."
+        },
+        {
+          "q": "Solve x' = x^2 with x(0) = 1. At what time does the solution blow up, and what is x(0.5)?",
+          "a": "x(t) = 1/(1 - t), which blows up at t = 1. At t = 0.5, x = 1/(1 - 0.5) = 2."
+        }
+      ],
+      "takeaway": "When f is Lipschitz, one starting point gives exactly one trajectory; the flow phi_t collects all of them. Lose Lipschitz — as with a square root at zero — and solutions can branch, and a solution can still run off to infinity in finite time.",
+      "module": "Qualitative Theory of ODEs"
+    },
+    "Equilibria and Linearization": {
+      "intro": "An equilibrium is a point where the system stands still: f(x*) = 0, so the constant solution x(t) = x* stays put forever. The first question about an equilibrium is whether nearby solutions approach it or flee from it, and the answer almost always comes from linearization: replace f by its tangent line at the equilibrium and read the stability off the derivative's sign.",
+      "concepts": [
+        "Equilibrium (fixed point) — a point x* with f(x*) = 0. In one dimension, equilibria are the zeros of f; in higher dimensions they are the simultaneous zeros of every component. Trajectories can approach them, leave them, or orbit around them, but can never pass through one in finite time.",
+        "Linearization — near x*, write x = x* + u and keep only the linear term: u' = f'(x*) u. The sign of f'(x*) decides stability in one dimension: negative means perturbations shrink (stable), positive means they grow (unstable).",
+        "Hyperbolic equilibrium — an equilibrium where no eigenvalue of the Jacobian has zero real part. Hyperbolic equilibria are robust: their stability is decided by linearization, and small changes to f cannot change the qualitative picture.",
+        "Stable, unstable, asymptotically stable — stable means nearby solutions stay nearby; asymptotically stable means they also converge to the equilibrium; unstable means some nearby solutions escape. A center (pure imaginary eigenvalues) is stable but not asymptotically stable.",
+        "Logistic growth — x' = x(1 - x) is the canonical example: growth at small x, saturation at x = 1. The equilibrium at 0 is unstable (populations take off) and the one at 1 is stable (populations settle at the carrying capacity)."
+      ],
+      "example": {
+        "q": "For the logistic equation x' = x(1 - x) with x(0) = 0.5, find the equilibria and their stability by linearization, solve the equation, and evaluate x(1).",
+        "steps": [
+          "Equilibria satisfy x(1 - x) = 0, so x* = 0 and x* = 1. The derivative is f'(x) = 1 - 2x: f'(0) = 1 > 0, so 0 is unstable; f'(1) = -1 < 0, so 1 is asymptotically stable.",
+          "Solve by partial fractions: dx/(x(1 - x)) = dt gives ln|x/(1 - x)| = t + C, so x/(1 - x) = A e^t. With x(0) = 0.5, A = 1, so x/(1 - x) = e^t and x(t) = 1/(1 + e^{-t}).",
+          "Evaluate at t = 1: x(1) = 1/(1 + e^{-1}) = 1/(1 + 0.3679), about 0.731. The solution is climbing from 0.5 toward the stable equilibrium at 1, as linearization predicted."
+        ],
+        "a": "Equilibria 0 (unstable, f' = 1) and 1 (stable, f' = -1). Solution x(t) = 1/(1 + e^{-t}); x(1) is about 0.731."
+      },
+      "practice": [
+        {
+          "q": "Find the equilibria of x' = x^2 - 4x + 3 and classify each by linearization.",
+          "a": "x^2 - 4x + 3 = (x - 1)(x - 3), so equilibria are 1 and 3. f'(x) = 2x - 4: f'(1) = -2, so 1 is stable; f'(3) = 2, so 3 is unstable."
+        },
+        {
+          "q": "Consider x' = -x + y, y' = -2y with (x, y)(0) = (1, 1). Solve for x(t) and y(t), and evaluate both at t = ln 2.",
+          "a": "y(t) = e^{-2t}. Then x' = -x + e^{-2t} gives x(t) = 2e^{-t} - e^{-2t}. At t = ln 2: x = 2(1/2) - 1/4 = 0.75 and y = 1/4."
+        }
+      ],
+      "takeaway": "Equilibria are the zeros of f, and linearization decides their fate: f'(x*) < 0 pulls nearby solutions in, f'(x*) > 0 pushes them away. The logistic equation shows both in one line: 0 repels, 1 attracts.",
+      "module": "Qualitative Theory of ODEs"
+    },
+    "Stability: Lyapunov Methods": {
+      "intro": "Linearization fails exactly where things get interesting — at non-hyperbolic equilibria, where eigenvalues sit on the imaginary axis and the linear picture is silent. Lyapunov's method answers stability without solving the equation: find an energy-like function V that decreases along trajectories, and the equilibrium is stable; if V decreases strictly, it is asymptotically stable. It is the art of proving stability by finding the right energy.",
+      "concepts": [
+        "Lyapunov function — a function V(x) that is positive except at the equilibrium (where V = 0) and whose derivative along trajectories, V-dot, is non-positive. Think of V as an energy that the dynamics can only dissipate.",
+        "Lyapunov stability theorem — if such a V exists, the equilibrium is stable; if V-dot < 0 away from the equilibrium, it is asymptotically stable. The proof is geometric: trajectories cannot cross the shrinking level sets of V, so they are trapped and pulled inward.",
+        "Computing V-dot — by the chain rule, V-dot = grad(V) dot f(x). For V = x^2 + y^2, V-dot = 2x x' + 2y y': substitute the equations and simplify. Cross terms often cancel, leaving a sum of squares with a sign.",
+        "La Salle's invariance principle — when V-dot is only non-positive (zero on a whole set, not just the equilibrium), La Salle says trajectories converge to the largest invariant set inside {V-dot = 0}. This handles damped oscillators, where energy stops decreasing exactly on the equilibrium.",
+        "Basin of attraction — the set of starting points whose trajectories converge to the equilibrium. A Lyapunov function proves stability inside the largest level set of V that contains no other equilibrium; global asymptotic stability needs V to grow without bound at infinity (radial unboundedness)."
+      ],
+      "example": {
+        "q": "Use V(x, y) = x^2 + y^2 to prove the origin is globally asymptotically stable for x' = -y - x^3, y' = x - y^3, and compute V-dot at (1, 1).",
+        "steps": [
+          "Compute V-dot by the chain rule: V-dot = 2x x' + 2y y' = 2x(-y - x^3) + 2y(x - y^3) = -2xy - 2x^4 + 2xy - 2y^4 = -2x^4 - 2y^4. The cross terms cancel exactly.",
+          "V-dot = -2(x^4 + y^4) is strictly negative everywhere except the origin, and V = x^2 + y^2 is positive definite and radially unbounded (it grows without bound as |(x, y)| grows). By Lyapunov's theorem the origin is globally asymptotically stable: every trajectory converges to it.",
+          "At (1, 1): V = 2 and V-dot = -2(1 + 1) = -4, so the energy is decreasing at rate 4 there."
+        ],
+        "a": "V-dot = -2x^4 - 2y^4 < 0 away from the origin, so the origin is globally asymptotically stable. At (1, 1), V = 2 and V-dot = -4."
+      },
+      "practice": [
+        {
+          "q": "For x' = -x, y' = -y with V = x^2 + y^2, find V-dot, solve for V(t) given V(0) = 5, and evaluate V(1).",
+          "a": "V-dot = -2x^2 - 2y^2 = -2V, so V(t) = 5e^{-2t} and V(1) = 5e^{-2}, about 0.677."
+        },
+        {
+          "q": "A damped pendulum obeys theta'' + 0.2 theta' + sin(theta) = 0. With V = theta'^2/2 + (1 - cos theta), compute V-dot and its value when theta' = 2.",
+          "a": "V-dot = theta' theta'' + sin(theta) theta' = theta'(-0.2 theta' - sin theta) + sin(theta) theta' = -0.2 theta'^2, which is non-positive. At theta' = 2, V-dot = -0.8."
+        }
+      ],
+      "takeaway": "Lyapunov's method proves stability without solving: find an energy V that only decreases along trajectories, and the equilibrium is stable — strictly decreasing means asymptotically stable. The cross terms cancel, the squares decide.",
+      "module": "Qualitative Theory of ODEs"
+    },
+    "Limit Cycles and Poincare-Bendixson": {
+      "intro": "Not every attractor is a point. A limit cycle is an isolated closed orbit: nearby trajectories spiral toward it (or away from it), so the system settles into a sustained oscillation. Clocks, heartbeats, and predator-prey cycles are limit cycles, not equilibria. The Poincare-Bendixson theorem is the main tool that guarantees one exists in the plane: trap a trajectory in a ring-shaped region with no equilibria, and a limit cycle must live inside.",
+      "concepts": [
+        "Limit cycle — an isolated closed trajectory. A stable limit cycle attracts nearby trajectories; an unstable one repels them; a semi-stable one attracts on one side and repels on the other. Unlike a center, whose closed orbits form a continuum, a limit cycle stands alone.",
+        "Poincare-Bendixson theorem — in the plane, if a trajectory stays forever in a bounded region containing no equilibria, its omega-limit set is a closed orbit. In practice: build a trapping annulus (a ring) with the vector field pointing inward on both boundaries, and a limit cycle is guaranteed inside.",
+        "Polar coordinates — for radial systems the cycle is visible directly. If r' = r(1 - r^2) and theta' = 1, then r = 1 is a limit cycle: r' > 0 for r < 1 (spiralling out) and r' < 0 for r > 1 (spiralling in). The period is 2 pi, the time to go once around.",
+        "Van der Pol oscillator — x'' - mu(1 - x^2) x' + x = 0: negative damping for |x| < 1 pumps energy in, positive damping for |x| > 1 takes it out. The balance is a stable limit cycle whose amplitude is about 2 for small mu.",
+        "Why the plane is special — Poincare-Bendixson fails in three dimensions, where trajectories can wander forever without closing (that wandering is chaos). In the plane, bounded motion with no equilibrium must eventually close up."
+      ],
+      "example": {
+        "q": "For the system r' = r(1 - r^2), theta' = 1 in polar coordinates, identify the limit cycle and its stability, solve for r(t) starting from r(0) = 0.5, and evaluate r(1).",
+        "steps": [
+          "r' = 0 at r = 0 and r = 1. For 0 < r < 1, r' > 0, so trajectories spiral outward; for r > 1, r' < 0, so they spiral inward. The circle r = 1 is therefore a stable limit cycle, and theta' = 1 makes the motion go around it with period 2 pi, about 6.283.",
+          "Solve the radial equation: dr/(r(1 - r^2)) = dt integrates (partial fractions) to r^2 = 1/(1 + C e^{-2t}). From r(0) = 0.5, r^2 = 0.25 = 1/(1 + C), so C = 3, and r(t) = 1/sqrt(1 + 3 e^{-2t}).",
+          "At t = 1: r(1) = 1/sqrt(1 + 3 e^{-2}) = 1/sqrt(1 + 0.4060) = 1/sqrt(1.4060), about 0.843. The trajectory has climbed from 0.5 toward the cycle at 1, as expected."
+        ],
+        "a": "Stable limit cycle r = 1 with period 2 pi, about 6.283. Starting at r(0) = 0.5, r(t) = 1/sqrt(1 + 3 e^{-2t}) and r(1) is about 0.843."
+      },
+      "practice": [
+        {
+          "q": "For r' = r(1 - r^2), theta' = 1, start at r(0) = 2. Find r(t) and evaluate r(1).",
+          "a": "r(t) = 1/sqrt(1 - 0.75 e^{-2t}); r(1) = 1/sqrt(1 - 0.75 e^{-2}), about 1.055. It decays toward the cycle at 1 from above."
+        },
+        {
+          "q": "For r' = r(2 - r^2), theta' = 1, find the limit cycle radius and its stability, and compute the radial derivative dr'/dr at the cycle.",
+          "a": "The cycle is r = sqrt(2), about 1.414. dr'/dr = 2 - 3r^2, which at r^2 = 2 is 2 - 6 = -4 < 0, so the cycle is stable."
+        }
+      ],
+      "takeaway": "A limit cycle is an isolated closed orbit that attracts or repels its neighbours. Poincare-Bendixson guarantees one inside any trapping ring with no equilibria, and in polar form r' = r(1 - r^2) the stable cycle r = 1 is visible at a glance.",
+      "module": "Qualitative Theory of ODEs"
+    },
+    "Phase Portraits of Linear Systems": {
+      "intro": "A linear system x' = A x is completely understood from the eigenvalues of A: they decide whether solutions grow, decay, oscillate, or saddle. The phase portrait — the picture of all trajectories in the plane — comes in a short catalogue: nodes, saddles, spirals, and centers. Learning to read that catalogue from the trace and determinant of A is the core skill of planar dynamics.",
+      "concepts": [
+        "Eigenvalues decide the type — for a 2x2 matrix, the eigenvalues are (tau +/- sqrt(tau^2 - 4 delta))/2, where tau = trace and delta = determinant. Two negative real eigenvalues give a stable node; two positive, an unstable node; one of each sign, a saddle; complex with negative real part, a stable spiral; pure imaginary, a center.",
+        "Trace-determinant plane — the parabola delta = tau^2/4 divides the plane: below it the eigenvalues are real, above it complex. The delta = 0 axis separates saddles (delta < 0) from nodes and spirals (delta > 0). One diagram classifies every 2x2 linear system.",
+        "Eigenvectors give directions — trajectories approach or leave a node along the eigenvector directions, tangent to the slow eigendirection (the eigenvalue closer to zero) as time goes to infinity. The fast direction is crossed quickly; the slow one dominates the picture.",
+        "Saddle: stable and unstable manifolds — a saddle has one attracting direction (the stable manifold, tangent to the negative eigenvector) and one repelling direction (the unstable manifold). Almost every trajectory eventually leaves along the unstable manifold; only the stable manifold itself approaches the equilibrium.",
+        "Spirals and centers — complex eigenvalues a +/- bi give rotation at angular speed b with growth rate a: a < 0 spirals in, a > 0 spirals out, a = 0 traces closed ellipses (a center). The period of the rotation is 2 pi / b."
+      ],
+      "example": {
+        "q": "Classify the equilibrium at the origin for A = [[-1, 2], [0, -3]], find the eigenvector directions, solve the system from (x, y)(0) = (1, 1), and evaluate the solution at t = ln 2.",
+        "steps": [
+          "A is upper triangular, so its eigenvalues are the diagonal entries -1 and -3: both real and negative, so the origin is a stable node.",
+          "Eigenvectors: for lambda = -1, (A + I) v = 0 gives [[0, 2], [0, -2]] v = 0, so v = (1, 0). For lambda = -3, (A + 3I) v = 0 gives [[2, 2], [0, 0]] v = 0, so v = (1, -1).",
+          "Solve: y' = -3y gives y(t) = e^{-3t}. Then x' = -x + 2 e^{-3t}; a particular solution A e^{-3t} satisfies -3A = -A + 2, so A = -1, and x(t) = C e^{-t} - e^{-3t}. From x(0) = 1, C = 2, so x(t) = 2 e^{-t} - e^{-3t}.",
+          "At t = ln 2: e^{-t} = 1/2 and e^{-3t} = 1/8, so x = 2(1/2) - 1/8 = 0.875 and y = 1/8 = 0.125. The solution has moved mostly along the slow direction (1, 0), as expected for a node."
+        ],
+        "a": "Stable node (eigenvalues -1, -3; eigenvectors (1, 0) and (1, -1)). Solution x(t) = 2 e^{-t} - e^{-3t}, y(t) = e^{-3t}; at t = ln 2, (x, y) = (0.875, 0.125)."
+      },
+      "practice": [
+        {
+          "q": "Classify the equilibrium of A = [[0, 1], [-1, 0]] and give the period of the motion around it.",
+          "a": "Trace 0, determinant 1, so eigenvalues are +/- i: a center, with period 2 pi, about 6.283."
+        },
+        {
+          "q": "Classify the equilibrium of A = [[2, 0], [0, -1]] and name its stable and unstable manifolds.",
+          "a": "Eigenvalues 2 and -1: a saddle. The stable manifold is the y-axis (x = 0, decaying as e^{-t}) and the unstable manifold is the x-axis (y = 0, growing as e^{2t})."
+        }
+      ],
+      "takeaway": "Trace and determinant classify every planar linear system: the sign of the determinant separates saddles from nodes and spirals, and the trace separates stable from unstable. Eigenvectors tell you the directions the trajectories actually follow.",
+      "module": "Phase Plane Analysis"
+    },
+    "Nullclines and Direction Fields": {
+      "intro": "Before solving anything, you can sketch a system's behaviour by asking where each component stops changing. The x-nullcline is the curve where x' = 0 (motion is vertical); the y-nullcline is where y' = 0 (motion is horizontal). Where they cross, both stop: an equilibrium. Together with a few direction arrows, nullclines let you draw the phase portrait by hand.",
+      "concepts": [
+        "Nullcline — the set where one component of the vector field vanishes. On the x-nullcline, trajectories move purely vertically; on the y-nullcline, purely horizontally. Equilibria are exactly the intersections of the two nullclines.",
+        "Direction field — at each point, draw a short arrow in the direction of (x', y'). Even a handful of arrows, placed on either side of the nullclines, reveals the flow's skeleton: where it turns, where it speeds up, where it funnels.",
+        "Sign chart — the nullclines divide the plane into regions where each of x' and y' keeps a constant sign. In each region the motion is monotone in each coordinate (always up-right, down-left, and so on), which pins the trajectory's shape between crossings.",
+        "Nullclines for polynomial systems — for x' = y, y' = -x + x^3, the x-nullcline is y = 0 and the y-nullcline is x - x^3 = 0, i.e. x = 0 or x = +/- 1: three equilibria at (0, 0) and (+/- 1, 0), found without solving the system.",
+        "Sketching strategy — draw the nullclines, mark the equilibria, put arrows on the nullclines themselves (vertical on the x-nullcline, horizontal on the y-nullcline), then fill in the regions with the sign chart. The portrait usually emerges before any computation."
+      ],
+      "example": {
+        "q": "For x' = y, y' = -x + x^3, find the nullclines and equilibria, and compute the direction vectors at (2, 0), (0, 1), (1, 1), and (0.5, 0).",
+        "steps": [
+          "The x-nullcline is y = 0 (the x-axis); the y-nullcline is -x + x^3 = x(x - 1)(x + 1) = 0, so x = 0, 1, or -1. Intersecting them gives equilibria (0, 0), (1, 0), and (-1, 0).",
+          "At (2, 0): (x', y') = (0, -2 + 8) = (0, 6), straight up — it lies on the x-nullcline, so motion is vertical, as it must be.",
+          "At (0, 1): (x', y') = (1, 0), horizontal to the right; at (1, 1): (1, -1 + 1) = (1, 0), also horizontal, since (1, 1) sits on the y-nullcline x = 1.",
+          "At (0.5, 0): (x', y') = (0, -0.5 + 0.125) = (0, -0.375), straight down. Between the equilibria at 0 and 1, the flow on the x-axis points down, toward (0, 0) from above and away from (1, 0) — consistent with (0, 0) being a saddle and (1, 0) a center in this conservative system."
+        ],
+        "a": "x-nullcline y = 0; y-nullcline x = 0, +/- 1; equilibria (0, 0), (1, 0), (-1, 0). Directions: (2, 0) -> (0, 6) up; (0, 1) -> (1, 0) right; (1, 1) -> (1, 0) right; (0.5, 0) -> (0, -0.375) down."
+      },
+      "practice": [
+        {
+          "q": "For x' = x(1 - x - y), y' = y(2 - x - y), find both nullclines and all equilibria.",
+          "a": "x-nullclines: x = 0 or x + y = 1. y-nullclines: y = 0 or x + y = 2. Equilibria: (0, 0), (1, 0), (0, 2)."
+        },
+        {
+          "q": "For the same system, compute the direction vector at (0.5, 0.5) and describe the motion there.",
+          "a": "x' = 0.5(1 - 1) = 0 and y' = 0.5(2 - 1) = 0.5, so the vector is (0, 0.5): straight up. The point lies on the x-nullcline x + y = 1."
+        }
+      ],
+      "takeaway": "Nullclines are the skeleton of the phase portrait: x' = 0 gives vertical motion, y' = 0 gives horizontal motion, and their intersections are the equilibria. A few arrows on and between them sketch the whole flow.",
+      "module": "Phase Plane Analysis"
+    },
+    "Conservative and Hamiltonian Systems": {
+      "intro": "Some systems conserve an energy: the motion slides along the level curves of a single function H, never gaining or losing it. These are Hamiltonian systems, and they behave very differently from dissipative ones — no attractors, no limit cycles, only centers and saddles joined by level curves. The pendulum is the prototype: its energy decides whether it swings, spins, or balances on the separatrix.",
+      "concepts": [
+        "Hamiltonian system — a system of the form q' = dH/dp, p' = -dH/dq for some energy function H(q, p). The flow preserves H exactly: dH/dt = 0 along every trajectory, so each trajectory lies on one level curve of H.",
+        "Energy as a first integral — because H is constant along solutions, the phase portrait is just the contour map of H. Equilibria are the critical points of H: minima are centers (stable), saddle points of H are saddles of the flow.",
+        "Pendulum — with angle theta and momentum p, H = p^2/2 - cos(theta) (for a unit pendulum). The equilibria are theta = 0 (a minimum of H, a center: small swings) and theta = pi (a saddle of H: the inverted balance).",
+        "Separatrix — the level curve through the saddle, H = 1 for the pendulum, divides the plane: inside it the pendulum swings back and forth; outside it the pendulum whirls over the top. Motion on the separatrix itself takes infinite time to reach the inverted position.",
+        "Reversibility and no attractors — Hamiltonian flows are reversible in time and preserve area, so they cannot have asymptotically stable equilibria or limit cycles. A center is the closest thing to an attractor, and it attracts nothing."
+      ],
+      "example": {
+        "q": "For the unit pendulum theta'' + sin(theta) = 0, write the Hamiltonian, find the energy of a pendulum released from rest at theta0 = pi/2, and find its maximum angular speed.",
+        "steps": [
+          "Let p = theta'. The Hamiltonian is H = p^2/2 - cos(theta): then theta' = dH/dp = p and p' = -dH/dtheta = -sin(theta), which is the pendulum equation.",
+          "Released from rest at theta0 = pi/2, p = 0 and H = 0 - cos(pi/2) = 0. Energy is conserved, so H = 0 along the whole motion.",
+          "The speed |p| is largest where -cos(theta) is smallest, at theta = 0: p^2/2 - 1 = 0 gives p^2 = 2, so the maximum angular speed is sqrt(2), about 1.414, reached at the bottom of the swing."
+        ],
+        "a": "H = p^2/2 - cos(theta). Released from rest at pi/2, the energy is H = 0, and the maximum angular speed is sqrt(2), about 1.414, at the bottom."
+      },
+      "practice": [
+        {
+          "q": "A pendulum is released from rest at theta0 = pi/3. What is its energy, and what is its angular speed at the bottom?",
+          "a": "H = -cos(pi/3) = -0.5. At the bottom, p^2/2 - 1 = -0.5, so p^2 = 1 and the speed is 1."
+        },
+        {
+          "q": "A pendulum of length 1 m swings with small amplitude under g = 9.8 m/s^2. What is its period?",
+          "a": "T = 2 pi sqrt(L/g) = 2 pi sqrt(1/9.8) = 2 pi(0.3194), about 2.007 seconds."
+        }
+      ],
+      "takeaway": "Hamiltonian systems conserve H and move along its level curves: minima are centers, saddles of H are saddles of the flow, and the separatrix through the saddle divides swinging from spinning. No attractors, no limit cycles — only energy contours.",
+      "module": "Phase Plane Analysis"
+    },
+    "Predator-Prey and Oscillator Models": {
+      "intro": "Two of the oldest models in dynamics are the predator-prey system, where rabbits and foxes chase each other in perpetual cycles, and the oscillator, where a mass on a spring trades kinetic for potential energy. Both are planar systems whose phase portraits are closed curves — and both show why the plane is special: bounded motion with no equilibrium to settle on must cycle.",
+      "concepts": [
+        "Lotka-Volterra equations — x' = x(1 - y), y' = y(x - 1) for prey x and predators y: prey grow alone, predators die alone, and encounters help predators and hurt prey. The only interior equilibrium is (1, 1).",
+        "Center at the coexistence equilibrium — the Jacobian at (1, 1) is [[0, -1], [1, 0]], with eigenvalues +/- i: a center. Nearby trajectories are closed loops, so populations oscillate forever with a period near 2 pi.",
+        "First integral — the quantity C = x - ln x + y - ln y is constant along solutions (its time derivative is zero), so each trajectory is one level curve of C. That is why the orbits close: they are contours of a conserved quantity, like energy.",
+        "Phase lag — predators peak after prey: the prey population rises first, the predators follow, then over-eating crashes the prey, and the predators crash after. On the phase portrait this lag is the counterclockwise circulation around (1, 1).",
+        "Damped oscillator — x'' + 2 zeta x' + x = 0 with 0 < zeta < 1 oscillates with damped frequency sqrt(1 - zeta^2) and amplitude decaying like e^{-zeta t}. It is the linear prototype of every ringing system, from a plucked string to a shock absorber."
+      ],
+      "example": {
+        "q": "For the Lotka-Volterra system x' = x(1 - y), y' = y(x - 1), find the interior equilibrium and its type, verify that C = x - ln x + y - ln y is conserved, and evaluate C at (2, 1) and (1, 1).",
+        "steps": [
+          "Interior equilibrium: x(1 - y) = 0 and y(x - 1) = 0 with x, y > 0 give (1, 1). The Jacobian is [[1 - y, -x], [y, x - 1]], which at (1, 1) is [[0, -1], [1, 0]] with eigenvalues +/- i: a center, so nearby populations cycle with period near 2 pi.",
+          "Check conservation: d/dt[x - ln x] = x'(1 - 1/x) = x(1 - y)(1 - 1/x) = (x - 1)(1 - y). And d/dt[y - ln y] = y'(1 - 1/y) = y(x - 1)(1 - 1/y) = (y - 1)(x - 1). Their sum is (x - 1)(1 - y) + (y - 1)(x - 1) = (x - 1)(1 - y + y - 1) = 0. So C is constant along every solution.",
+          "At (1, 1): C = 1 - 0 + 1 - 0 = 2. At (2, 1): C = 2 - ln 2 + 1 - 0 = 3 - ln 2, about 2.307. The point (2, 1) lies on a larger orbit than (1, 1), further from equilibrium."
+        ],
+        "a": "Equilibrium (1, 1) is a center (eigenvalues +/- i). C = x - ln x + y - ln y is conserved; C(1, 1) = 2 and C(2, 1) = 3 - ln 2, about 2.307."
+      },
+      "practice": [
+        {
+          "q": "For the same system, compute the direction vector at (1, 2) and the value of C there. Which earlier point shares its orbit?",
+          "a": "x' = 1(1 - 2) = -1 and y' = 2(1 - 1) = 0, so the vector is (-1, 0): prey decreasing, predators momentarily steady. C(1, 2) = 3 - ln 2, about 2.307 — the same orbit as (2, 1)."
+        },
+        {
+          "q": "A damped oscillator obeys x'' + 0.4 x' + x = 0. Find the damped frequency, the period, and the time for the amplitude to halve.",
+          "a": "The damped frequency is sqrt(1 - 0.04) = sqrt(0.96), about 0.9798, so the period is 2 pi/0.9798, about 6.413. The amplitude decays as e^{-0.2 t}, so it halves at t = ln 2/0.2, about 3.466."
+        }
+      ],
+      "takeaway": "Predator and prey cycle because the coexistence equilibrium is a center, and the conserved quantity C = x - ln x + y - ln y draws the closed orbits. The lag is built in: prey rise first, predators follow, and the crash follows in turn.",
+      "module": "Phase Plane Analysis"
+    },
+    "Saddle-Node and Transcritical Bifurcations": {
+      "intro": "A bifurcation is a qualitative change in a system as a parameter moves: equilibria appear, vanish, or swap stability. The two simplest are the saddle-node, where a stable-unstable pair collides and annihilates, and the transcritical, where two equilibria cross and exchange stability. Both are one-dimensional, both are generic, and both appear everywhere from laser thresholds to population collapse.",
+      "concepts": [
+        "Bifurcation — a parameter value at which the phase portrait changes qualitatively: the number of equilibria or their stability changes. A bifurcation diagram plots equilibrium position against the parameter, with solid curves for stable branches and dashed for unstable.",
+        "Saddle-node bifurcation — the normal form is x' = r + x^2. For r < 0 there are two equilibria, x* = +/- sqrt(-r) (one stable, one unstable); at r = 0 they collide into a single half-stable point; for r > 0 there are none. The diagram is a sideways parabola opening left.",
+        "Ghost of a saddle-node — just past the bifurcation, where the equilibria have vanished, trajectories still crawl through the bottleneck where the pair used to be. The passage time grows like 1/sqrt(r), so the system lingers — a measurable echo of the vanished equilibria.",
+        "Transcritical bifurcation — the normal form is x' = r x - x^2. The equilibria are x* = 0 and x* = r for every r; at r = 0 they collide and exchange stability: for r < 0, 0 is stable and r is unstable; for r > 0 it is the reverse. The diagram is an X: two lines crossing.",
+        "Stability by linearization — at a saddle-node, f'(x*) = 2x*, so the negative branch is stable and the positive one unstable; at a transcritical, f'(x) = r - 2x, so f'(0) = r and f'(r) = -r, which swap signs at r = 0."
+      ],
+      "example": {
+        "q": "For x' = r + x^2 with r = -0.25, find the equilibria and classify each by linearization. Then describe what happens at r = 0 and r = 0.04.",
+        "steps": [
+          "Equilibria satisfy x^2 = -r = 0.25, so x* = 0.5 and x* = -0.5. The derivative is f'(x) = 2x: f'(0.5) = 1 > 0, so 0.5 is unstable; f'(-0.5) = -1 < 0, so -0.5 is stable.",
+          "At r = 0 the two equilibria collide at x* = 0, where f'(0) = 0. The point is half-stable: trajectories approach from below (x' = x^2 > 0 pushes them up toward 0) and leave from above.",
+          "At r = 0.04 there is no equilibrium at all: x' = 0.04 + x^2 > 0 everywhere, so every trajectory increases monotonically. But near x = 0 the speed is only 0.04, so trajectories linger in the bottleneck — the ghost of the saddle-node."
+        ],
+        "a": "At r = -0.25, equilibria are 0.5 (unstable) and -0.5 (stable). At r = 0 they collide into a half-stable point; for r > 0 no equilibria exist, though trajectories linger near the ghost at x = 0."
+      },
+      "practice": [
+        {
+          "q": "For x' = 0.04 + x^2, compute the time for a trajectory to travel from x = -1 to x = 1.",
+          "a": "t = integral of dx/(0.04 + x^2) from -1 to 1 = (1/0.2)[arctan(1/0.2) - arctan(-1/0.2)] = 5 x 2 arctan(5) = 10 x 1.3734, about 13.734."
+        },
+        {
+          "q": "For the transcritical system x' = r x - x^2 with r = 0.5, find the equilibria and classify each.",
+          "a": "Equilibria are 0 and 0.5. f'(x) = r - 2x: f'(0) = 0.5 > 0, so 0 is unstable; f'(0.5) = -0.5 < 0, so 0.5 is stable."
+        }
+      ],
+      "takeaway": "A saddle-node creates or destroys a stable-unstable pair at a fold; a transcritical lets two equilibria cross and swap stability. Both are read off the bifurcation diagram: a parabola for the fold, an X for the exchange.",
+      "module": "Bifurcations"
+    },
+    "Pitchfork and Hopf Bifurcations": {
+      "intro": "Some bifurcations break symmetry, and some create rhythm. In a pitchfork bifurcation a symmetric equilibrium loses stability and two new equilibria branch off — a ball on a hill rolling left or right, a beam buckling. In a Hopf bifurcation an equilibrium loses stability and a limit cycle is born — a steady state giving way to a steady oscillation. Together they explain how stillness turns into structure and into song.",
+      "concepts": [
+        "Pitchfork bifurcation — the supercritical normal form is x' = r x - x^3. For r < 0 only x* = 0 exists and it is stable; for r > 0 it goes unstable and two stable branches x* = +/- sqrt(r) appear. The diagram looks like a pitchfork, and the system must choose a side.",
+        "Supercritical vs subcritical — in the supercritical pitchfork the new branches are stable and grow continuously from zero; in the subcritical form x' = r x + x^3 the branches are unstable and exist for r < 0, so the transition is abrupt: the system jumps. Symmetry breaking can be gentle or catastrophic.",
+        "Hopf bifurcation — when a pair of complex eigenvalues crosses the imaginary axis, an equilibrium changes stability and a limit cycle emerges. In the normal form r' = r(mu - r^2), theta' = 1, a stable cycle of radius sqrt(mu) appears for mu > 0, with period near 2 pi.",
+        "Amplitude scaling — near a supercritical Hopf, the cycle's amplitude grows like sqrt(mu): small just past the bifurcation, then larger. Near a pitchfork the branches grow like sqrt(r) too — square-root growth is the signature of these bifurcations.",
+        "First Lyapunov coefficient — the sign of one computed number decides whether a Hopf is supercritical (stable cycle, gentle onset) or subcritical (unstable cycle, abrupt jump, often with hysteresis). It is the nonlinear term's verdict on the linear prediction."
+      ],
+      "example": {
+        "q": "For the supercritical pitchfork x' = r x - x^3 with r = 1, find all equilibria, classify each by linearization, and describe the bifurcation diagram near r = 0.",
+        "steps": [
+          "Equilibria satisfy x(r - x^2) = 0, so x* = 0 and x* = +/- sqrt(r) = +/- 1 for r = 1.",
+          "The derivative is f'(x) = r - 3x^2 = 1 - 3x^2. At 0: f'(0) = 1 > 0, so the origin is unstable. At +/- 1: f'(+/- 1) = 1 - 3 = -2 < 0, so both outer branches are stable.",
+          "On the bifurcation diagram, the single stable branch x* = 0 runs along the r-axis for r < 0, then at r = 0 it turns dashed (unstable) while two solid branches x* = +/- sqrt(r) open upward like a pitchfork. A system sitting at 0 as r crosses zero must fall onto one of the two new branches — symmetry is broken."
+        ],
+        "a": "Equilibria 0 (unstable, f' = 1) and +/- 1 (stable, f' = -2). The diagram is a pitchfork: one stable branch splits into two stable branches at r = 0, with the middle branch going unstable."
+      },
+      "practice": [
+        {
+          "q": "For the subcritical pitchfork x' = r x + x^3 with r = -1, find the equilibria and classify each.",
+          "a": "Equilibria are 0 and +/- 1. f'(x) = r + 3x^2: f'(0) = -1 < 0, so 0 is stable; f'(+/- 1) = -1 + 3 = 2 > 0, so the outer branches are unstable."
+        },
+        {
+          "q": "For the Hopf normal form r' = r(mu - r^2), theta' = 1 with mu = 0.25, find the limit cycle radius and period, and state its stability.",
+          "a": "The cycle radius is sqrt(mu) = 0.5, the period is 2 pi, about 6.283, and the cycle is stable: r' > 0 inside it and r' < 0 outside it."
+        }
+      ],
+      "takeaway": "A pitchfork breaks symmetry: one stable state splits into two, each growing like sqrt(r). A Hopf creates rhythm: an equilibrium gives birth to a limit cycle of radius sqrt(mu). Both turn stillness into structure at a single parameter value.",
+      "module": "Bifurcations"
+    },
+    "Bifurcation Diagrams": {
+      "intro": "A bifurcation diagram is the map of a system's possible states: equilibrium position on one axis, parameter on the other, solid for stable, dashed for unstable. Reading one tells you at a glance where the system can sit, where it must jump, and where it remembers its history. Hysteresis — different behaviour depending on which way you came — is visible in the diagram as a folded branch.",
+      "concepts": [
+        "Reading a diagram — follow a branch as the parameter changes: while your branch is solid (stable), the system tracks it; when it ends or turns dashed, the system jumps to another stable branch. The jump is fast; the tracking is slow.",
+        "Hysteresis — in a system with a folded branch, such as x' = r + x - x^3, sweeping r up and then down traces different paths: the system stays on its branch past the point where the other branch appeared, jumping only at the fold. The state depends on history, not just on the current parameter.",
+        "Fold points — where a branch turns around, f'(x*) = 0 and the branch changes stability. For x' = r + x - x^3, the folds are where 1 - 3x^2 = 0, at x = +/- 1/sqrt(3), about +/- 0.577, with r = x^3 - x = -/+ 2/(3 sqrt(3)), about -/+ 0.385.",
+        "Saddle-node of the fold — each fold is a saddle-node bifurcation: two equilibria (one stable, one unstable) collide and vanish. The hysteresis loop is just two saddle-nodes facing each other, and the jump is the trajectory's fall to the surviving branch.",
+        "Drawing the diagram — solve f(x, r) = 0 for the branches, compute f'(x) on each to mark stable and unstable, and find the folds where f' = 0. Three steps, and the whole parameter map is drawn."
+      ],
+      "example": {
+        "q": "For x' = r - x^2 with r = 4, find the equilibria and their stability, and describe the bifurcation diagram of this family.",
+        "steps": [
+          "Equilibria satisfy x^2 = r = 4, so x* = 2 and x* = -2. The derivative is f'(x) = -2x: f'(2) = -4 < 0, so 2 is stable; f'(-2) = 4 > 0, so -2 is unstable.",
+          "The diagram plots x* = +/- sqrt(r) against r: a sideways parabola opening to the right, with the upper branch solid (stable) and the lower branch dashed (unstable). The two branches meet at the fold (r, x) = (0, 0).",
+          "For r < 0 there are no equilibria at all: x' = r - x^2 < 0 everywhere, so every trajectory decreases. At r = 0 the pair is born in a saddle-node bifurcation, and for r > 0 the system has one stable and one unstable equilibrium."
+        ],
+        "a": "At r = 4, equilibria are 2 (stable, f' = -4) and -2 (unstable, f' = 4). The diagram is a sideways parabola x* = +/- sqrt(r) meeting at the saddle-node fold (0, 0); no equilibria exist for r < 0."
+      },
+      "practice": [
+        {
+          "q": "For x' = r + x - x^3, find the fold points (x, r) where branches turn around.",
+          "a": "Folds need f' = 1 - 3x^2 = 0, so x = +/- 1/sqrt(3), about +/- 0.577. Then r = x^3 - x = -/+ 2/(3 sqrt(3)), about -/+ 0.385: folds at (0.577, -0.385) and (-0.577, 0.385)."
+        },
+        {
+          "q": "In the transcritical family x' = r x - x^2, describe the two branches on the bifurcation diagram and where stability changes.",
+          "a": "Branches are x* = 0 (the r-axis) and x* = r (the diagonal), crossing at the origin. For r < 0, 0 is stable and r is unstable; for r > 0 they swap: 0 is unstable and r is stable."
+        }
+      ],
+      "takeaway": "A bifurcation diagram maps every state the system can sit in: solid branches are followed, dashed ones avoided, and folds are where jumps happen. Hysteresis is a folded branch — the system remembers which way it came.",
+      "module": "Bifurcations"
+    },
+    "Normal Forms": {
+      "intro": "Near a bifurcation, every system looks like one of a handful of simple equations — the normal forms. A saddle-node is x' = r + x^2, a transcritical is x' = r x - x^2, a pitchfork is x' = r x - x^3, a Hopf is r' = r(mu - r^2). The details of the original system wash out; only the bifurcation type matters. That is the power of normal form theory: universality at the point of change.",
+      "concepts": [
+        "Normal form — the simplest polynomial equation exhibiting a given bifurcation, obtained by Taylor expansion, rescaling, and a smooth change of coordinates that removes all non-essential terms. Two systems with the same normal form behave identically near the bifurcation.",
+        "Center manifold reduction — near a bifurcation, most directions are fast and slaved to the slow, critical direction. The center manifold theorem says the dynamics collapse onto a low-dimensional manifold tangent to the critical eigendirection, and the normal form lives there.",
+        "Universality — the passage time through a saddle-node ghost, the square-root growth of a pitchfork branch, the sqrt(mu) amplitude of a Hopf cycle: these scalings hold for any system with that bifurcation, whatever its origin. Experiments confirm the same numbers in lasers, fluids, and neurons.",
+        "Codimension — the number of parameters that must be tuned to hit the bifurcation: one for saddle-node, transcritical, pitchfork, and Hopf. A codimension-two point, like a double fold or a Bogdanov-Takens point, needs two parameters and organizes a whole neighbourhood of bifurcation curves.",
+        "Unfolding — adding the parameters back around a degenerate case reveals the nearby bifurcations. The unfolding of x' = x^3 (a degenerate pitchfork) is the pitchfork family x' = r x - x^3: the parameter r unfolds the degeneracy into the generic picture."
+      ],
+      "example": {
+        "q": "For the saddle-node normal form x' = mu - x^2 with mu = 0.04, find the equilibria and their stability, and estimate the time a trajectory takes to pass through the bottleneck near x = 0 when mu is small and positive.",
+        "steps": [
+          "Equilibria satisfy x^2 = mu = 0.04, so x* = 0.2 and x* = -0.2. The derivative is f'(x) = -2x: f'(0.2) = -0.4 < 0, so 0.2 is stable; f'(-0.2) = 0.4 > 0, so -0.2 is unstable.",
+          "For mu > 0 small, no equilibria exist and the bottleneck is at x = 0, where x' = mu. The passage time through the bottleneck is dominated by the slow region: t is about pi/sqrt(mu). This comes from integrating dx/(mu + x^2) across the bottleneck, which gives (pi)/sqrt(mu) in the limit.",
+          "With mu = 0.04, sqrt(mu) = 0.2, so t is about pi/0.2 = 5 pi, about 15.708. The trajectory spends most of its time crawling near x = 0 and then accelerates away — the ghost of the equilibria that vanished at mu = 0."
+        ],
+        "a": "Equilibria 0.2 (stable) and -0.2 (unstable). The bottleneck passage time is about pi/sqrt(mu); for mu = 0.04 that is about 15.708."
+      },
+      "practice": [
+        {
+          "q": "For x' = mu - x^2 with mu = 0.01, estimate the bottleneck passage time.",
+          "a": "t is about pi/sqrt(0.01) = pi/0.1, about 31.416."
+        },
+        {
+          "q": "For the transcritical normal form x' = r x - x^2 with r = 0.1, find the nonzero equilibrium, its stability, and the relaxation time 1/|f'| there.",
+          "a": "The nonzero equilibrium is x* = 0.1; f'(x) = r - 2x gives f'(0.1) = -0.1 < 0, so it is stable, with relaxation time 1/0.1 = 10."
+        }
+      ],
+      "takeaway": "Near a bifurcation, every system is its normal form: the saddle-node ghost time pi/sqrt(mu), the pitchfork's sqrt(r) branches, the Hopf's sqrt(mu) cycle. The details wash out — only the bifurcation type survives.",
+      "module": "Bifurcations"
+    },
+    "The Logistic Map and Period Doubling": {
+      "intro": "The logistic map x_{n+1} = r x_n (1 - x_n) is the simplest equation that contains the whole route to chaos. As r increases, a fixed point gives way to a 2-cycle, then a 4-cycle, then 8, 16 — period doubling, each split coming faster than the last, until the orbit stops repeating at all. The cascade is universal: the same numbers appear in dripping faucets, electronic circuits, and animal populations.",
+      "concepts": [
+        "Fixed points — solve x* = r x* (1 - x*): the fixed points are 0 and 1 - 1/r. Stability is decided by the multiplier f'(x*) = r(1 - 2x*): the point is stable when |f'| < 1. For x* = 1 - 1/r, f' = 2 - r, so it is stable for 1 < r < 3.",
+        "Period doubling — at r = 3, f' = -1 and the fixed point loses stability, giving birth to a 2-cycle. The 2-cycle loses stability at r = 1 + sqrt(6), about 3.449, giving a 4-cycle; the splits accumulate at r about 3.5699, beyond which chaos begins.",
+        "Period-2 points — the two points of the 2-cycle are x = (r + 1 +/- sqrt((r - 3)(r + 1)))/(2r). At r = 3.2 they are about 0.7995 and 0.5130, and the orbit alternates between them forever.",
+        "Feigenbaum constant — the ratio of successive bifurcation intervals tends to delta = 4.6692..., the same number for every unimodal map. It is a universal constant of the period-doubling route, measured in experiments on real fluids and circuits.",
+        "Chaos beyond the cascade — past r about 3.5699 the orbit is aperiodic and sensitively dependent on initial conditions — but windows of periodicity, like the period-3 window near r = 3.83, interrupt the chaos. Period 3 implies chaos, by the Li-Yorke theorem: a 3-cycle forces cycles of every period."
+      ],
+      "example": {
+        "q": "For the logistic map with r = 2, find the nonzero fixed point and its multiplier. Then compute the period-2 points at r = 3.2 and verify the orbit alternates between them.",
+        "steps": [
+          "Fixed points solve x = 2x(1 - x): x = 0 or x = 1 - 1/2 = 0.5. The multiplier is f'(x) = r(1 - 2x) = 2(1 - 2x): at x = 0.5, f' = 0 — the fixed point is superstable, attracting faster than any exponential.",
+          "At r = 3.2, the 2-cycle points are (r + 1 +/- sqrt((r - 3)(r + 1)))/(2r) = (4.2 +/- sqrt(0.2 x 4.2))/6.4 = (4.2 +/- sqrt(0.84))/6.4 = (4.2 +/- 0.9165)/6.4, giving about 0.7995 and 0.5130.",
+          "Check by iterating: f(0.7995) = 3.2 x 0.7995 x 0.2005 = 0.5130, and f(0.5130) = 3.2 x 0.5130 x 0.4870 = 0.7995. The orbit alternates between the two points, confirming the 2-cycle."
+        ],
+        "a": "At r = 2 the nonzero fixed point is 0.5 with multiplier 0 (superstable). At r = 3.2 the 2-cycle is about 0.7995 and 0.5130, and f swaps them."
+      },
+      "practice": [
+        {
+          "q": "For r = 2.5, find the nonzero fixed point and its multiplier. What does the multiplier tell you?",
+          "a": "x* = 1 - 1/2.5 = 0.6, and f'(x*) = r(1 - 2x*) = 2.5(1 - 1.2) = -0.5. Since |f'| = 0.5 < 1, the fixed point is stable; perturbations shrink by half each step."
+        },
+        {
+          "q": "For r = 4, starting at x0 = 0.2, compute x1, x2, and x3.",
+          "a": "x1 = 4(0.2)(0.8) = 0.64; x2 = 4(0.64)(0.36) = 0.9216; x3 = 4(0.9216)(0.0784) = 0.2890 (about 0.289)."
+        }
+      ],
+      "takeaway": "The logistic map doubles its period — 1, 2, 4, 8 — with the splits converging at the Feigenbaum ratio 4.6692, then stops repeating altogether. One parabola contains the whole route to chaos.",
+      "module": "Chaos Theory"
+    },
+    "Lyapunov Exponents": {
+      "intro": "Sensitive dependence on initial conditions is the signature of chaos, and the Lyapunov exponent measures it: it is the average exponential rate at which nearby trajectories separate. A positive exponent means errors grow exponentially and prediction has a horizon; a negative one means the system forgets perturbations. It turns 'chaos' from a metaphor into a number.",
+      "concepts": [
+        "Lyapunov exponent — for a map, lambda = limit of (1/n) sum of ln|f'(x_i)| over the orbit. If two trajectories start a distance d0 apart, after n steps they are about d0 e^{lambda n} apart. Positive lambda means chaos; negative means stability.",
+        "Bernoulli shift — the map x -> 2x mod 1 doubles the distance between nearby points at every step, so lambda = ln 2, about 0.693. In binary, the map is a left shift: each iteration reveals one more digit of the initial condition, and an error in the k-th digit becomes an error in the units place after k steps.",
+        "Predictability horizon — if you know the initial state to precision epsilon, prediction fails after about ln(1/epsilon)/lambda steps. With lambda = ln 2 and epsilon = 10^{-6}, that is about 19.9 steps: chaos is not randomness, it is the loss of information at a measurable rate.",
+        "Logistic map at r = 4 — its Lyapunov exponent is also ln 2, about 0.693: the fully chaotic logistic map stretches exactly like the Bernoulli shift. In general lambda must be computed numerically by averaging ln|f'| along a long orbit.",
+        "Spectrum in higher dimensions — an n-dimensional system has n Lyapunov exponents, one per direction. Chaos needs at least one positive exponent; a dissipative chaotic system (like Lorenz) has one positive, one zero (along the flow), and one negative, with the sum negative so volumes contract onto the attractor."
+      ],
+      "example": {
+        "q": "For the Bernoulli shift x -> 2x mod 1, compute the Lyapunov exponent and the number of iterations after which an initial error of 10^{-6} grows to order 1.",
+        "steps": [
+          "The derivative is f'(x) = 2 everywhere, so ln|f'| = ln 2 at every step, and the average is lambda = ln 2, about 0.693. Nearby points separate by a factor of 2 per iteration.",
+          "An error d0 grows as d0 e^{lambda n}. Setting 10^{-6} e^{0.693 n} = 1 gives e^{0.693 n} = 10^6, so 0.693 n = ln(10^6) = 13.8155 and n = 13.8155/0.6931, about 19.93.",
+          "So after about 20 iterations, an error of one part in a million has grown to order 1: the initial condition's first 20 binary digits have all been shifted out, and prediction is lost. Six digits of precision buy about 20 steps of foresight."
+        ],
+        "a": "lambda = ln 2, about 0.693. An error of 10^{-6} grows to order 1 after about 19.93 iterations — roughly 20 steps."
+      },
+      "practice": [
+        {
+          "q": "A system has Lyapunov exponent lambda = 0.5. Starting from an error of 10^{-3}, after how many time units does the error reach order 1?",
+          "a": "n = ln(1000)/0.5 = 6.9078/0.5, about 13.815 time units."
+        },
+        {
+          "q": "The logistic map at r = 4 has lambda = ln 2. With measurement precision 10^{-9}, how many iterations can you predict?",
+          "a": "n = ln(10^9)/ln 2 = 20.723/0.6931, about 29.9 iterations — roughly 30."
+        }
+      ],
+      "takeaway": "The Lyapunov exponent is chaos measured: lambda > 0 means nearby trajectories separate like e^{lambda t}, and the predictability horizon is ln(1/epsilon)/lambda. For the Bernoulli shift, lambda = ln 2, and a millionth of error lasts about 20 steps.",
+      "module": "Chaos Theory"
+    },
+    "Fractals and Strange Attractors": {
+      "intro": "A strange attractor is the shape chaos settles into: bounded, never repeating, and infinitely detailed. Zoom in and the structure repeats — it is a fractal, a set with fractional dimension. The Cantor set, the Koch curve, and the Sierpinski triangle are the textbook fractals; the Lorenz attractor is the real thing, a butterfly woven from infinitely many layers.",
+      "concepts": [
+        "Fractal dimension — a self-similar set made of N copies of itself scaled by r has dimension d = ln N / ln(1/r). The Cantor set has dimension ln 2/ln 3, about 0.631; the Koch curve ln 4/ln 3, about 1.262; the Sierpinski triangle ln 3/ln 2, about 1.585.",
+        "Cantor set — start with [0, 1] and repeatedly delete the middle third. After n steps there are 2^n intervals of length (1/3)^n, and the total length is (2/3)^n, which tends to 0 — yet uncountably many points remain, including all endpoints.",
+        "Koch curve — replace each segment by four segments of one-third the length, with a triangular bump in the middle. After n steps the length is (4/3)^n, which grows without bound, but the curve stays inside a bounded region: infinite length in finite area.",
+        "Strange attractor — the Lorenz attractor is a fractal of dimension about 2.06: trajectories are stretched apart in one direction and folded back in another, forever. The stretching makes nearby points separate (chaos); the folding keeps them bounded (attractor).",
+        "Box-counting dimension — cover the set with boxes of side epsilon and count them: N(epsilon) grows like epsilon^{-d}. For a curve d = 1, for a surface d = 2, for a strange attractor d is fractional — the fingerprint of fractal geometry."
+      ],
+      "example": {
+        "q": "For the Cantor set, how many intervals remain after 4 iterations, what is each interval's length, what is the total length, and what is the set's fractal dimension?",
+        "steps": [
+          "Each iteration doubles the number of intervals and cuts each length by a third. After 4 iterations there are 2^4 = 16 intervals, each of length (1/3)^4 = 1/81.",
+          "The total length is 16 x 1/81 = 16/81, about 0.1975 — the same as (2/3)^4. The set is losing length by a factor of 2/3 at each step, on its way to length zero.",
+          "The dimension is d = ln N/ln(1/r) = ln 2/ln 3, about 0.6309: between a point (dimension 0) and a line (dimension 1), because the set is dust — uncountably many points with no intervals at all."
+        ],
+        "a": "After 4 iterations: 16 intervals of length 1/81, total length 16/81, about 0.1975. Dimension ln 2/ln 3, about 0.631."
+      },
+      "practice": [
+        {
+          "q": "For the Koch curve, how many segments are there after 3 iterations, what is the total length (starting from length 1), and what is the dimension?",
+          "a": "4^3 = 64 segments; total length (4/3)^3 = 64/27, about 2.370; dimension ln 4/ln 3, about 1.262."
+        },
+        {
+          "q": "For the Sierpinski triangle, how many small triangles remain after 5 iterations, what fraction of the original area do they cover, and what is the dimension?",
+          "a": "3^5 = 243 triangles; area (3/4)^5 = 243/1024, about 0.2373; dimension ln 3/ln 2, about 1.585."
+        }
+      ],
+      "takeaway": "Fractals are sets with fractional dimension: the Cantor set at ln 2/ln 3, the Koch curve at ln 4/ln 3. A strange attractor is a fractal in motion — stretched and folded forever, chaotic yet bounded.",
+      "module": "Chaos Theory"
+    },
+    "The Lorenz System": {
+      "intro": "In 1963 Edward Lorenz truncated a model of atmospheric convection to three equations — and discovered chaos. The Lorenz system has no closed-form solution, but its geometry is famous: two lobes like butterfly wings, trajectories spiralling around one wing, then unpredictably switching to the other. It is the icon of chaos, and the proof that a simple deterministic system can be fundamentally unpredictable.",
+      "concepts": [
+        "The equations — x' = sigma(y - x), y' = x(rho - z) - y, z' = xy - beta z, with the classical parameters sigma = 10, rho = 28, beta = 8/3. The variables are convection intensity, horizontal and vertical temperature differences; the parameters are the Prandtl number, the Rayleigh number, and a geometric factor.",
+        "Equilibria — the origin is always an equilibrium. For rho > 1, two more appear at (+/- sqrt(beta(rho - 1)), +/- sqrt(beta(rho - 1)), rho - 1). At rho = 28 they sit at (+/- sqrt(72), +/- sqrt(72), 27), about (+/- 8.485, +/- 8.485, 27).",
+        "Hopf bifurcation at rho_H — the nontrivial equilibria are stable until rho_H = sigma(sigma + beta + 3)/(sigma - beta - 1), which for the classical parameters is 470/19, about 24.737. At rho_H they lose stability in a subcritical Hopf bifurcation, and for rho = 28 the system is chaotic.",
+        "The butterfly attractor — for rho = 28, trajectories wind around one equilibrium, then switch lobes at apparently random times, tracing the butterfly. The attractor is a fractal of dimension about 2.06, and the largest Lyapunov exponent is about 0.905.",
+        "Dissipation — the divergence of the Lorenz vector field is -(sigma + beta + 1) = -41/3, about -13.667, so volumes contract by a factor of e^{-13.667 t}: the attractor has zero volume, an infinitely folded sheet in three dimensions."
+      ],
+      "example": {
+        "q": "For the Lorenz system with sigma = 10, rho = 28, beta = 8/3, find the nontrivial equilibria and compute the Hopf threshold rho_H. Is the system chaotic at rho = 28?",
+        "steps": [
+          "Nontrivial equilibria need rho > 1: they are at x = y = +/- sqrt(beta(rho - 1)) and z = rho - 1. Here beta(rho - 1) = (8/3)(27) = 72, so the equilibria are (+/- sqrt(72), +/- sqrt(72), 27), about (+/- 8.485, +/- 8.485, 27).",
+          "The Hopf threshold is rho_H = sigma(sigma + beta + 3)/(sigma - beta - 1). The numerator is 10(10 + 8/3 + 3) = 10(47/3) = 470/3; the denominator is 10 - 8/3 - 1 = 19/3. So rho_H = (470/3)/(19/3) = 470/19, about 24.737.",
+          "Since rho = 28 is greater than rho_H = 24.737, the nontrivial equilibria are unstable, and the system is chaotic: trajectories wander the butterfly attractor, switching lobes unpredictably."
+        ],
+        "a": "Nontrivial equilibria about (+/- 8.485, +/- 8.485, 27). rho_H = 470/19, about 24.737; rho = 28 exceeds it, so the system is chaotic."
+      },
+      "practice": [
+        {
+          "q": "For rho = 20 (with sigma = 10, beta = 8/3), find the nontrivial equilibria and say whether they are stable.",
+          "a": "beta(rho - 1) = (8/3)(19) = 152/3, so the equilibria are about (+/- 7.118, +/- 7.118, 19). Since 20 < rho_H = 24.737, they are stable."
+        },
+        {
+          "q": "What happens at rho = 1, and what is the stability of the origin for rho < 1?",
+          "a": "At rho = 1 the two nontrivial equilibria are born from the origin in a pitchfork bifurcation. For rho < 1 the origin is the only equilibrium and it is stable; for rho > 1 it is a saddle."
+        }
+      ],
+      "takeaway": "The Lorenz system turns three equations into a butterfly: equilibria at (+/- 8.485, +/- 8.485, 27), a Hopf threshold at rho_H about 24.737, and chaos beyond it. Deterministic, bounded, and unpredictable — the shape of chaos itself.",
+      "module": "Chaos Theory"
+    }
+  }
+}
