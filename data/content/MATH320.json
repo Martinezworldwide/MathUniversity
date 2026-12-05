@@ -1,0 +1,519 @@
+{
+  "course_id": "MATH320",
+  "title": "Axiomatic Set Theory and Model Theory",
+  "lesson_count": 16,
+  "lessons": {
+    "From Naive to Axiomatic Set Theory": {
+      "intro": "Georg Cantor's naive set theory said any property defines a set: the set of all x such that P(x). It built modern mathematics in a generation — and then collapsed. Russell's paradox showed naive comprehension is inconsistent, so the 20th century rebuilt set theory on axioms: short, explicit rules that say which sets exist instead of trusting every description. This lesson traces that move from naive intuition to the ZFC axiom system that underlies almost all of modern mathematics.",
+      "concepts": [
+        "Naive comprehension — Cantor's principle that every property P defines the set {x : P(x)} of all objects satisfying P. It feels obvious, and it is inconsistent: applied to P(x) = 'x is not a member of itself' it produces Russell's set and a contradiction.",
+        "Cantor's paradise — naive set theory gave mathematics a single home: numbers as sets, functions as sets of ordered pairs, all of analysis built from the empty set up. Hilbert called it a paradise Cantor created for us, and the paradoxes threatened to evict mathematics from it.",
+        "The axiomatic response — instead of trusting descriptions, list axioms that assert the existence of specific sets (empty set, pairs, unions, power sets) and rules for building new sets from old ones (separation, replacement). A set exists only when the axioms build it.",
+        "ZFC — Zermelo-Fraenkel set theory with the axiom of choice: nine axiom schemes that have become the standard foundation of mathematics. Nearly every theorem of ordinary mathematics can be formalized as a theorem of ZFC.",
+        "Why axioms must be few and clear — each axiom is a single, checkable claim about sets. If the axioms are consistent, everything built from them is safe; the price is that some questions (like the continuum hypothesis) turn out to be undecidable from them."
+      ],
+      "example": {
+        "q": "Naive comprehension says the power set of {1, 2, 3} exists because 'x is a subset of {1, 2, 3}' is a property. List all its members and count them, and explain why the same reasoning does NOT produce a 'set of all sets'.",
+        "steps": [
+          "The subsets of {1, 2, 3} are: the empty set ∅; the three singletons {1}, {2}, {3}; the three 2-element sets {1, 2}, {1, 3}, {2, 3}; and the whole set {1, 2, 3}. That is 1 + 3 + 3 + 1 = 8 members.",
+          "In general an n-element set has 2^n subsets, and 2^3 = 8, confirming the count. The power set axiom guarantees P({1, 2, 3}) exists because {1, 2, 3} is already a set.",
+          "The 'set of all sets' would need the property 'x is a set' applied to everything — but separation only carves subsets out of an EXISTING set. There is no pre-existing universal set to carve from, so no axiom produces it.",
+          "Russell's set R = {x : x ∉ x} is blocked the same way: separation can only form {x ∈ A : x ∉ x} for a given set A, and that set is harmless — it is simply A minus its self-membered elements, and it is not a member of itself by construction."
+        ],
+        "a": "P({1, 2, 3}) has 8 members: ∅, {1}, {2}, {3}, {1, 2}, {1, 3}, {2, 3}, {1, 2, 3}. The 'set of all sets' does not exist in ZFC because separation requires a pre-existing set to carve from, and no axiom provides a universal set."
+      },
+      "practice": [
+        {
+          "q": "How many members does the power set of {a, b, c, d} have? List how many of them have exactly 2 elements.",
+          "a": "2^4 = 16 members. The 2-element subsets number C(4, 2) = 6: {a,b}, {a,c}, {a,d}, {b,c}, {b,d}, {c,d}."
+        },
+        {
+          "q": "How many 2-element subsets does a 5-element set have? What does that tell you about the size of its power set?",
+          "a": "C(5, 2) = 10 two-element subsets. The power set has 2^5 = 32 members in total: 1 + 5 + 10 + 10 + 5 + 1 by subset size."
+        }
+      ],
+      "takeaway": "Naive comprehension is too generous: it builds Russell's paradox. ZFC replaces it with axioms that construct sets step by step, keeping Cantor's paradise while locking out the contradictions.",
+      "module": "The ZFC Axioms"
+    },
+    "Extensionality, Pairing, Union, Power Set": {
+      "intro": "The first ZFC axioms are construction tools: extensionality says when two sets are the same, pairing builds a set from two objects, union flattens a set of sets, and power set collects all subsets. With just these, plus the empty set, you can build the natural numbers themselves — von Neumann's construction turns 0, 1, 2, 3, ... into sets, so arithmetic becomes set theory.",
+      "concepts": [
+        "Extensionality — two sets are equal exactly when they have the same members: A = B if and only if every x in A is in B and vice versa. A set is determined entirely by its members; there is no hidden identity beyond membership.",
+        "Pairing — for any objects a and b there is a set {a, b} containing exactly them. Taking b = a gives the singleton {a}, and pairing is how ordered pairs are built: (a, b) = {{a}, {a, b}}.",
+        "Union — for any set A of sets, ∪A is the set of all members of members of A. It flattens one level: ∪{{1}, {2, 3}} = {1, 2, 3}. Binary union A ∪ B is ∪{A, B}.",
+        "Power set — for any set A, P(A) is the set of all subsets of A. If A has n elements, P(A) has 2^n; the power set axiom is what makes Cantor's theorem (there is always a bigger infinity) provable.",
+        "Von Neumann ordinals — 0 = ∅, 1 = {0} = {∅}, 2 = {0, 1} = {∅, {∅}}, 3 = {0, 1, 2}, and in general n + 1 = n ∪ {n}. Each natural number IS the set of all smaller natural numbers, so n has exactly n members."
+      ],
+      "example": {
+        "q": "Build the von Neumann ordinal 3 from the empty set using pairing and union, verify it has exactly 3 members, and compute the power set of {∅} (the ordinal 1).",
+        "steps": [
+          "Start with 0 = ∅, which exists by the empty set axiom. Pairing gives {∅} = {0} = 1, a set with exactly 1 member.",
+          "Pairing 0 and 1 gives {0, 1} = 2. Its members are ∅ and {∅}: exactly 2 members, as required.",
+          "Pairing 0, 1, 2 (via repeated pairing and union) gives 3 = {0, 1, 2} = {∅, {∅}, {∅, {∅}}}. It has exactly the three members 0, 1, 2.",
+          "The ordinal 1 is the set {∅}, which has 1 member, so its power set has 2^1 = 2 members: P({∅}) = {∅, {∅}} = {0, 1}. Note {∅} is itself the ordinal 1, so P(1) = {0, 1} = 2."
+        ],
+        "a": "3 = {∅, {∅}, {∅, {∅}}} has exactly 3 members. P({∅}) = {∅, {∅}} has 2 members, and equals the ordinal 2."
+      },
+      "practice": [
+        {
+          "q": "List all members of P({1, 2}) and count them. Which member of P({1, 2}) is the empty set, and which is {1, 2} itself?",
+          "a": "P({1, 2}) = {∅, {1}, {2}, {1, 2}}: 4 = 2^2 members. ∅ is the empty set; {1, 2} is the whole set, the largest member."
+        },
+        {
+          "q": "Compute ∪{{1}, {2, 3}} and ∪{∅, {1}}. How many members does each union have?",
+          "a": "∪{{1}, {2, 3}} = {1, 2, 3} (3 members). ∪{∅, {1}} = {1} (1 member), since ∅ contributes nothing."
+        }
+      ],
+      "takeaway": "Extensionality, pairing, union, and power set are the basic construction kit: from ∅ alone they build every natural number and every finite set.",
+      "module": "The ZFC Axioms"
+    },
+    "Separation, Replacement, and Foundation": {
+      "intro": "Three more axioms finish the toolkit. Separation lets you carve a subset out of an existing set using any property — the safe replacement for naive comprehension. Replacement says the image of a set under a definable function is a set, which is what lets you build big sets like ω·2. Foundation bans infinite descending membership chains, so no set contains itself and every set sits on a well-founded bottom.",
+      "concepts": [
+        "Separation (comprehension) — for any set A and property P, {x ∈ A : P(x)} is a set. The restriction '∈ A' is the whole point: you may only filter a set you already have, never conjure one from a property alone.",
+        "Replacement — if F is a definable function and A is a set, then the image F[A] = {F(x) : x ∈ A} is a set. Without it you could not prove that ω + ω exists, or that the image of a small set under a function stays small.",
+        "Foundation (regularity) — every nonempty set A has a member x with x ∩ A = ∅. In particular no set is a member of itself (x ∈ x is impossible), and there is no infinite chain ... ∈ x₂ ∈ x₁ ∈ x₀.",
+        "The cumulative hierarchy — foundation lets us rank sets: V₀ = ∅, V_{α+1} = P(V_α), V_λ = ∪_{β<λ} V_β for limit λ. Every set appears in some V_α, and its rank is the first α with the set in V_{α+1}.",
+        "Why separation tames Russell — the Russell class {x ∈ A : x ∉ x} is a genuine set for any A, and the paradox evaporates: if R ∈ R then R ∉ R by its definition, so R ∉ R, and R ∉ A is consistent because R is not forced to be a member of A."
+      ],
+      "example": {
+        "q": "Let ℕ = {1, 2, 3, ...}. Use separation to form the set E of even numbers from 1 to 9, count its members, and use replacement to find the image of {1, 2, 3} under the function x ↦ x².",
+        "steps": [
+          "Separation carves from an existing set: E = {x ∈ {1, ..., 9} : x is even}. Testing each number 1 through 9 gives E = {2, 4, 6, 8}, which has 4 members.",
+          "The defining property 'x is even' is applied only inside the already-existing set {1, ..., 9}, so this is a legal use of separation — unlike Russell's unrestricted {x : x ∉ x}.",
+          "Replacement takes the set {1, 2, 3} and the definable function f(x) = x². The image is {f(1), f(2), f(3)} = {1, 4, 9}, a set with 3 members.",
+          "Foundation is visible here too: none of 1, 2, 3 is a member of itself, and the chain 3 ∈ {1, 2, 3} ∈ ... bottoms out at ∅ — membership always terminates."
+        ],
+        "a": "E = {2, 4, 6, 8} has 4 members. The image of {1, 2, 3} under x ↦ x² is {1, 4, 9}, with 3 members."
+      },
+      "practice": [
+        {
+          "q": "Use separation to form {x ∈ {1, ..., 10} : x is divisible by 3}. List it and count its members.",
+          "a": "{3, 6, 9}: 3 members."
+        },
+        {
+          "q": "Use replacement to find the image of {0, 1, 2, 3} under the function x ↦ 2x + 1. How many members does the image have?",
+          "a": "{1, 3, 5, 7}: 4 members, one for each input (the function is injective here)."
+        }
+      ],
+      "takeaway": "Separation filters sets you already have, replacement carries sets along functions, and foundation guarantees membership always bottoms out — together they make the paradoxes impossible.",
+      "module": "The ZFC Axioms"
+    },
+    "Russell's Paradox Revisited": {
+      "intro": "Russell's paradox is a two-line proof that naive set theory is inconsistent — and understanding exactly where it breaks is the key to the whole axiomatic project. This lesson replays the argument in full, shows why ZFC's separation axiom dissolves it, and draws the moral: a collection defined by a property is a set only when the axioms say so, and the 'set of all sets' is a proper class, not a set.",
+      "concepts": [
+        "The paradox — let R = {x : x ∉ x}. If R ∈ R, then by definition R ∉ R. If R ∉ R, then by definition R ∈ R. Either way, R ∈ R if and only if R ∉ R: a contradiction from a single innocent-looking definition.",
+        "Self-membership — most sets are not members of themselves (the set of all cats is not a cat), but naive theory also allows sets like the set of all sets, which would contain itself. The paradox exploits exactly this freedom.",
+        "The barber version — a barber shaves exactly those men who do not shave themselves. Does he shave himself? If yes, he doesn't; if no, he does. Same logical shape, same contradiction — and the resolution is the same: no such barber exists.",
+        "Proper classes — in ZFC, collections like 'all sets' or 'all ordinals' are proper classes: definable collections too big to be sets. They can be talked about but never collected into a set or put inside another set.",
+        "The moral — the paradox does not show set theory is hopeless; it shows unrestricted comprehension is false. ZFC keeps every set naive theory wanted (numbers, functions, spaces) and discards only the impossible ones."
+      ],
+      "example": {
+        "q": "Work through Russell's argument step by step for R = {x : x ∉ x}, and then show that the separated version R_A = {x ∈ A : x ∉ x} for A = {1, 2, 3} is harmless by computing it.",
+        "steps": [
+          "Assume R exists as a set. Ask: is R ∈ R? Case 1: R ∈ R. Then R satisfies its own defining property, so R ∉ R — contradiction.",
+          "Case 2: R ∉ R. Then R satisfies the property 'x ∉ x', so by the definition of R, R ∈ R — contradiction again. Both cases fail, so the assumption that R exists as a set is false.",
+          "Now take A = {1, 2, 3} and form R_A = {x ∈ A : x ∉ x} by separation. The members of A are 1, 2, 3; none of them is a set containing itself (1 ∉ 1, 2 ∉ 2, 3 ∉ 3), so every member of A satisfies x ∉ x.",
+          "Hence R_A = {1, 2, 3} = A. No contradiction: R_A is a member of P(A), not of A, and the argument 'if R_A ∈ R_A then...' never gets started because R_A ∉ A in the first place."
+        ],
+        "a": "Naive R leads to R ∈ R ⟺ R ∉ R, a contradiction, so R is not a set. The separated version for A = {1, 2, 3} is just R_A = {1, 2, 3} itself — harmless, because separation only filters inside a set that already exists."
+      },
+      "practice": [
+        {
+          "q": "The barber shaves exactly those men in town who do not shave themselves. Show in two steps that no such barber can exist.",
+          "a": "If the barber shaves himself, then he is a man who shaves himself, so by his rule he does not shave himself — contradiction. If he does not shave himself, then he is a man who does not shave himself, so by his rule he does shave himself — contradiction. No barber satisfies the rule."
+        },
+        {
+          "q": "How many subsets of {a, b, c, d} contain the element a? (Hint: fix a in, choose freely among the rest.)",
+          "a": "2^3 = 8: for each of b, c, d independently choose in or out, with a always in."
+        }
+      ],
+      "takeaway": "Russell's paradox kills naive comprehension, not set theory: ZFC's separation axiom lets the same definition produce a harmless subset of any given set, and the 'set of all sets' is a proper class.",
+      "module": "The ZFC Axioms"
+    },
+    "Well-Orderings and Ordinals": {
+      "intro": "The natural numbers are not the only way to count past the finite. An ordinal is the order type of a well-ordering — a total order in which every nonempty subset has a least element. After 0, 1, 2, ... comes ω, the first infinite ordinal, then ω + 1, ω + 2, ..., ω·2, ω², and far beyond. Ordinal arithmetic is strange: 1 + ω = ω but ω + 1 ≠ ω, because order matters — adding at the front of an infinite line disappears, adding at the end leaves a trace.",
+      "concepts": [
+        "Well-ordering — a total order in which every nonempty subset has a least element. ℕ with its usual order is well-ordered; ℤ is not (no least element), and ℝ is not (the positive reals have no least element).",
+        "Ordinals — each ordinal is the set of all smaller ordinals: 0 = ∅, 1 = {0}, ω = {0, 1, 2, ...}, ω + 1 = ω ∪ {ω}. An ordinal is a transitive set well-ordered by ∈, and the ordinals themselves are well-ordered.",
+        "Successor vs limit — a successor ordinal α + 1 has an immediate predecessor α; a limit ordinal like ω or ω·2 has none, and is the supremum of all smaller ordinals. Every ordinal is 0, a successor, or a limit.",
+        "Ordinal addition — α + β is the order type of α followed by β. It is associative but NOT commutative: 1 + ω = ω (one point before an infinite line is absorbed), while ω + 1 has a last element and is strictly bigger than ω.",
+        "Ordinal multiplication — α·β is β copies of α in a row. Again non-commutative: 2·ω = ω (ω copies of a 2-point set is still ω), but ω·2 = ω + ω, which has order type strictly greater than ω."
+      ],
+      "example": {
+        "q": "Show that 2 + ω = ω but ω + 2 ≠ ω, using the recursive definition of ordinal addition (α + 0 = α; α + S(β) = S(α + β); α + λ = sup{α + β : β < λ} for limit λ).",
+        "steps": [
+          "Compute 2 + ω by the limit rule: 2 + ω = sup{2 + n : n < ω} = sup{2, 3, 4, 5, ...}. The supremum of all finite numbers ≥ 2 is ω itself, so 2 + ω = ω.",
+          "Intuitively: put 2 points in front of a copy of ω. The result is still a line with no last element and order type ω — the two extra points are absorbed at the front.",
+          "Compute ω + 2 by the successor rule: ω + 1 = S(ω), and ω + 2 = S(S(ω)). This has a largest element (ω + 1), so it cannot equal ω, which has no largest element.",
+          "Hence addition is not commutative: 2 + ω = ω while ω + 2 > ω. The same argument shows 1 + ω = ω and ω + 1 > ω."
+        ],
+        "a": "2 + ω = sup{2 + n : n < ω} = ω, but ω + 2 = S(S(ω)) has a last element and is strictly greater than ω. Ordinal addition is not commutative."
+      },
+      "practice": [
+        {
+          "q": "Compute (ω + 1)·2 as an ordinal sum and simplify it. Is it equal to ω·2?",
+          "a": "(ω + 1)·2 = (ω + 1) + (ω + 1) = ω + (1 + ω) + 1 = ω + ω + 1 = ω·2 + 1. It is not equal to ω·2: it has one extra point at the end."
+        },
+        {
+          "q": "Compare 3·ω and ω·3. Which equals ω, and which is larger?",
+          "a": "3·ω = ω (ω copies of a 3-point set collapse to order type ω), while ω·3 = ω + ω + ω > ω. So 3·ω = ω < ω·3."
+        }
+      ],
+      "takeaway": "Ordinals extend counting past the finite, and their arithmetic is one-sided: adding finitely many points at the front of ω changes nothing, but adding at the end always makes a bigger ordinal.",
+      "module": "Ordinals and Cardinals"
+    },
+    "Transfinite Induction and Recursion": {
+      "intro": "Ordinary induction proves a statement for all natural numbers by checking 0 and the step from n to n + 1. Transfinite induction does the same for all ordinals — with one extra case, the limit step — and transfinite recursion DEFINES functions on all ordinals by giving a rule for 0, for successors, and for limits. These are the workhorses of set theory: almost every construction past ω (ordinal arithmetic, the cumulative hierarchy, rank) is a transfinite recursion.",
+      "concepts": [
+        "Transfinite induction — to prove P(α) for every ordinal α, prove P(0); prove P(α) ⟹ P(α + 1); and prove that if P(β) holds for all β < λ (λ a limit), then P(λ) holds. The limit step is the new ingredient.",
+        "Why it works — if some ordinal failed P, the least such ordinal (which exists because ordinals are well-ordered) could not be 0, a successor, or a limit, by the three cases. Contradiction — so no counterexample exists.",
+        "Transfinite recursion — define F(0) outright; define F(α + 1) from F(α); define F(λ) = sup or union of {F(β) : β < λ} for limit λ. This defines F on all ordinals, and the definition is legitimate by the recursion theorem.",
+        "Ordinal arithmetic as recursion — addition: α + 0 = α, α + (β + 1) = (α + β) + 1, α + λ = sup{α + β : β < λ}. Multiplication and exponentiation are defined the same way, each from the previous operation.",
+        "The cumulative hierarchy as recursion — V₀ = ∅, V_{α+1} = P(V_α), V_λ = ∪_{β<λ} V_β. Rank is defined by the same pattern, and every set has a rank because foundation guarantees the recursion bottoms out."
+      ],
+      "example": {
+        "q": "Define f by transfinite recursion: f(0) = 1, f(α + 1) = 2·f(α), and f(λ) = sup{f(β) : β < λ} for limit λ. Compute f(5) and f(ω).",
+        "steps": [
+          "Successor steps double each time: f(0) = 1, f(1) = 2·1 = 2, f(2) = 2·2 = 4, f(3) = 8, f(4) = 16, f(5) = 32.",
+          "At the limit λ = ω, the rule says f(ω) = sup{f(n) : n < ω} = sup{1, 2, 4, 8, 16, 32, ...}.",
+          "The set {2^n : n < ω} is unbounded in ω: every finite ordinal is below some 2^n, but no 2^n is ≥ ω, and every ordinal below ω is finite.",
+          "Hence sup{2^n : n < ω} = ω, the least ordinal above all of them. So f(ω) = ω — the doubling 'catches up' to the first infinite ordinal exactly at the limit."
+        ],
+        "a": "f(5) = 32 and f(ω) = sup{2^n : n < ω} = ω."
+      },
+      "practice": [
+        {
+          "q": "Define g(0) = 0, g(n + 1) = g(n) + 3 for finite n, and g(λ) = sup{g(β) : β < λ} for limit λ. Compute g(7) and g(ω).",
+          "a": "g(7) = 21 (seven steps of +3 from 0). g(ω) = sup{0, 3, 6, 9, ...} = ω, since the multiples of 3 are cofinal in ω."
+        },
+        {
+          "q": "Find the least element of the set of ordinals {ω + 3, 5, ω, 17}. Why must every nonempty set of ordinals have a least element?",
+          "a": "The least element is 5: the order is 5 < 17 < ω < ω + 3. Every nonempty set of ordinals has a least element because the ordinals are well-ordered by ∈ — that is what makes transfinite induction work."
+        }
+      ],
+      "takeaway": "Transfinite induction and recursion are ordinary induction with a limit case added: they let you prove and define things all the way up the ordinals, not just up to ω.",
+      "module": "Ordinals and Cardinals"
+    },
+    "Cardinals and Cardinal Arithmetic": {
+      "intro": "Ordinals measure order; cardinals measure size. Two sets have the same cardinality when there is a bijection between them, and the infinite cardinals are ℵ₀, ℵ₁, ℵ₂, ... — the sizes of ℕ, the first uncountable set, and so on. Cardinal arithmetic is shockingly simple for infinite cardinals: ℵ₀ + ℵ₀ = ℵ₀, ℵ₀ · ℵ₀ = ℵ₀, and in general κ + λ = κ · λ = max(κ, λ). Only exponentiation, 2^κ, creates genuinely bigger cardinals — that is Cantor's theorem at work.",
+      "concepts": [
+        "Cardinality — |A| = |B| when a bijection A → B exists. Finite cardinals are 0, 1, 2, ...; ℵ₀ = |ℕ| is the smallest infinite cardinal, and ℵ₁ is the smallest uncountable cardinal.",
+        "Cantor's theorem — for every set A, |A| < |P(A)|. The proof is a diagonal argument: no function f : A → P(A) can be surjective, since {x ∈ A : x ∉ f(x)} is a subset missed by f. So 2^ℵ₀ = |P(ℕ)| = |ℝ| > ℵ₀.",
+        "Countable arithmetic — ℵ₀ + ℵ₀ = ℵ₀ (interleave two copies of ℕ) and ℵ₀ · ℵ₀ = ℵ₀ (the pairing function enumerates ℕ × ℕ). A countable union of countable sets is countable.",
+        "Absorption — for infinite cardinals κ ≤ λ, κ + λ = λ and κ · λ = λ (assuming the axiom of choice). Infinite cardinal addition and multiplication collapse to taking the maximum.",
+        "Exponentiation — 2^κ is the only operation that reliably grows: 2^ℵ₀ = 𝔠 (the continuum), and κ < 2^κ always. The value of 2^ℵ₀ — whether it is ℵ₁ or larger — is exactly what the continuum hypothesis is about."
+      ],
+      "example": {
+        "q": "Show that |ℕ × ℕ| = ℵ₀ using an explicit pairing argument, and deduce that |ℚ| = ℵ₀ and |P(ℕ)| = 2^ℵ₀ > ℵ₀.",
+        "steps": [
+          "Enumerate ℕ × ℕ by diagonals: (0,0), then (0,1), (1,0), then (0,2), (1,1), (2,0), and so on. The pair (m, n) sits on diagonal m + n, which has m + n + 1 pairs, so every pair is reached exactly once.",
+          "This is a bijection ℕ × ℕ → ℕ, so |ℕ × ℕ| = ℵ₀. The same trick shows ℵ₀ · ℵ₀ = ℵ₀ and ℵ₀ + ℵ₀ = ℵ₀.",
+          "Every rational is a pair (p, q) of integers with q ≠ 0, so ℚ injects into ℤ × ℤ, which is countable; ℚ is infinite, so |ℚ| = ℵ₀.",
+          "But P(ℕ) has cardinality 2^ℵ₀, and Cantor's theorem says ℵ₀ < 2^ℵ₀: the diagonal set {n : n ∉ f(n)} is missed by any f : ℕ → P(ℕ). So |P(ℕ)| = |ℝ| = 𝔠 > ℵ₀."
+        ],
+        "a": "|ℕ × ℕ| = ℵ₀ by diagonal enumeration, hence |ℚ| = ℵ₀, while |P(ℕ)| = 2^ℵ₀ = 𝔠 > ℵ₀ by Cantor's theorem."
+      },
+      "practice": [
+        {
+          "q": "What is |ℝ²|, the cardinality of the plane? Use |ℝ| = 𝔠 and cardinal absorption to justify your answer.",
+          "a": "|ℝ²| = 𝔠 · 𝔠 = 𝔠, since for infinite cardinals κ · κ = κ. The plane has no more points than the line."
+        },
+        {
+          "q": "How many finite subsets does ℕ have, and how many subsets does it have in total? Give both cardinalities.",
+          "a": "The finite subsets number ℵ₀: they are the countable union over n of the n-element subsets, each countable. All subsets number 2^ℵ₀ = 𝔠 — uncountably many."
+        }
+      ],
+      "takeaway": "Infinite cardinal arithmetic is mostly absorption — sums and products collapse to the maximum — and only the power set operation climbs to a strictly bigger infinity.",
+      "module": "Ordinals and Cardinals"
+    },
+    "Continuum Hypothesis": {
+      "intro": "Cantor proved ℵ₀ < 2^ℵ₀, and asked the obvious next question: is there a cardinality strictly between them? The continuum hypothesis (CH) says no: 2^ℵ₀ = ℵ₁, so the reals are the smallest uncountable size. Cantor could not settle it, Hilbert made it his first problem in 1900, and the eventual answer was stranger than anyone expected: CH is independent of ZFC — neither provable nor refutable from the standard axioms.",
+      "concepts": [
+        "The continuum — 𝔠 = 2^ℵ₀ = |ℝ| = |P(ℕ)|. CH asserts 𝔠 = ℵ₁: the first uncountable cardinal is already the size of the continuum, with nothing in between.",
+        "The aleph sequence — ℵ₀ < ℵ₁ < ℵ₂ < ... enumerates the infinite cardinals; ℵ_{α+1} is the next cardinal after ℵ_α, and ℵ_λ = sup{ℵ_β : β < λ} at limits. CH is the claim 2^ℵ₀ = ℵ₁.",
+        "The generalized continuum hypothesis (GCH) — 2^ℵ_α = ℵ_{α+1} for every α. GCH implies CH and settles all cardinal exponentiation at once; it too is independent of ZFC.",
+        "Singular cardinals — ℵ_ω = sup{ℵ_n : n < ω} is the first singular cardinal: it is a limit of ℵ₀ smaller cardinals, so its cofinality is ω, not itself. Regular cardinals like ℵ₁ equal their own cofinality.",
+        "Independence (preview) — Gödel (1940) built a model of ZFC (the constructible universe L) in which CH holds; Cohen (1963) built models in which it fails. So ZFC neither proves nor refutes CH: the axioms do not decide the size of the continuum."
+      ],
+      "example": {
+        "q": "Assuming CH, what is |P(ℕ)| in aleph notation? And what is the cofinality of ℵ_ω — why is it singular while ℵ₁ is regular?",
+        "steps": [
+          "CH says 2^ℵ₀ = ℵ₁. Since |P(ℕ)| = 2^ℵ₀, under CH we get |P(ℕ)| = ℵ₁: the power set of the naturals has the smallest uncountable size.",
+          "Without CH, all we know is ℵ₁ ≤ 2^ℵ₀; the continuum could be ℵ₁, ℵ₂, ℵ₁₇, or much larger, and ZFC cannot tell which.",
+          "ℵ_ω = sup{ℵ₀, ℵ₁, ℵ₂, ...} is the union of countably many smaller cardinals. A cofinal sequence of length ω (namely ℵ₀, ℵ₁, ℵ₂, ...) reaches it, so cf(ℵ_ω) = ω < ℵ_ω: singular.",
+          "ℵ₁ is regular: any cofinal sequence in ℵ₁ must have length ℵ₁, because a countable union of countable ordinals is countable and stays below ℵ₁. So cf(ℵ₁) = ℵ₁."
+        ],
+        "a": "Under CH, |P(ℕ)| = ℵ₁. cf(ℵ_ω) = ω (singular — countably many steps reach it), while cf(ℵ₁) = ℵ₁ (regular)."
+      },
+      "practice": [
+        {
+          "q": "If CH holds, what is |P(ℕ)|? Without CH, what is the only inequality ZFC proves about 2^ℵ₀?",
+          "a": "Under CH, |P(ℕ)| = 2^ℵ₀ = ℵ₁. Without CH, ZFC proves only ℵ₁ ≤ 2^ℵ₀ — that is, ℵ₀ < 2^ℵ₀ and ℵ₁ is the least uncountable cardinal."
+        },
+        {
+          "q": "How many infinite cardinals are strictly smaller than ℵ_ω? List them and give their count.",
+          "a": "ℵ₀, ℵ₁, ℵ₂, ... — one for each n < ω, so countably many (ℵ₀ of them). ℵ_ω is the first cardinal with infinitely many infinite cardinals below it."
+        }
+      ],
+      "takeaway": "CH claims the continuum is the smallest uncountable size, and the alephs climb past it — but ZFC leaves the question open: the axioms do not decide how big the continuum is.",
+      "module": "Ordinals and Cardinals"
+    },
+    "Choice and Zorn's Lemma": {
+      "intro": "The axiom of choice (AC) says that for any family of nonempty sets, there is a function choosing one element from each — even when no rule tells you which to pick. It sounds harmless, and it is equivalent to Zorn's lemma: if every chain in a partially ordered set has an upper bound, the set has a maximal element. Zorn's lemma is the working mathematician's version of choice, and it proves that every vector space has a basis, every ring has maximal ideals, and every field sits inside an algebraically closed one.",
+      "concepts": [
+        "The axiom of choice — for any set X of nonempty sets, there is a choice function f with f(A) ∈ A for every A ∈ X. For finitely many sets it is provable; for infinitely many it is a genuine axiom, independent of the other ZF axioms.",
+        "Zorn's lemma — if (P, ≤) is a partially ordered set in which every chain (totally ordered subset) has an upper bound in P, then P has a maximal element. It turns 'keep extending' arguments into existence proofs.",
+        "How Zorn proves bases — take P = the set of linearly independent subsets of a vector space V, ordered by inclusion. A chain's union is linearly independent (any finite dependence would sit inside one member), so it has an upper bound; Zorn gives a maximal independent set, which is a basis.",
+        "Hamel bases — AC implies every vector space has a basis, and ℝ as a vector space over ℚ has one: a Hamel basis. Its size must be 𝔠, since finite ℚ-linear combinations of κ basis vectors number max(ℵ₀, κ) = κ for infinite κ, and |ℝ| = 𝔠.",
+        "What choice does not do — AC never says HOW to choose; it only asserts a choice function exists. That is why it produces non-constructive objects: Hamel bases of ℝ over ℚ exist but cannot be written down, and some consequences (like Banach–Tarski) look paradoxical."
+      ],
+      "example": {
+        "q": "Use Zorn's lemma to show that every vector space has a basis, and determine the size of a Hamel basis of ℝ over ℚ.",
+        "steps": [
+          "Let V be a vector space and P the set of all linearly independent subsets of V, ordered by inclusion. Let C be a chain in P and U = ∪C its union.",
+          "U is linearly independent: any finite subset of U lies in a single member of C (the chain is totally ordered, so finitely many members have a largest), and that member is independent. So U is an upper bound for C in P.",
+          "Every chain has an upper bound, so Zorn's lemma gives a maximal element B of P: a linearly independent set that cannot be enlarged. Maximality means every vector of V is a finite linear combination of members of B — otherwise some vector could be added, contradicting maximality. So B spans V: it is a basis.",
+          "For V = ℝ over ℚ: if a basis B has infinite size κ, the finite linear combinations number κ · ℵ₀ = κ (each combination uses finitely many basis vectors with rational coefficients). But |ℝ| = 𝔠, so κ = 𝔠: a Hamel basis of ℝ over ℚ has continuum many elements."
+        ],
+        "a": "Zorn's lemma applied to linearly independent subsets gives a maximal independent set, which is a basis. A Hamel basis of ℝ over ℚ has size 𝔠."
+      },
+      "practice": [
+        {
+          "q": "Use Zorn's lemma to show every proper ideal in a commutative ring with 1 is contained in a maximal ideal. How many maximal ideals does ℤ have?",
+          "a": "Order the proper ideals containing the given ideal by inclusion; a chain's union is a proper ideal (1 never enters), so Zorn gives a maximal one. ℤ has infinitely many maximal ideals: (p) for each prime p."
+        },
+        {
+          "q": "Consider the chain ∅ ⊂ {1} ⊂ {1, 2} ⊂ {1, 2, 3} in P({1, 2, 3}). What is its union, and why is it an upper bound? How long can a chain in P({1, 2, 3}) be?",
+          "a": "The union is {1, 2, 3}, which contains every member of the chain, so it is an upper bound. The longest chain has 4 members: one set of each size 0, 1, 2, 3."
+        }
+      ],
+      "takeaway": "Zorn's lemma is choice in working clothes: whenever you can keep extending — independent sets, ideals, partial orders — it hands you a maximal object, including a basis for every vector space.",
+      "module": "Axiom of Choice"
+    },
+    "Equivalent Forms of Choice": {
+      "intro": "The axiom of choice wears many disguises, and they are all equivalent in ZF: every set can be well-ordered, every surjection has a right inverse, every product of nonempty sets is nonempty, and Zorn's lemma. Proving these equivalences is a tour of the foundations: each form looks like a different claim about mathematics, and each turns out to be choice in another outfit.",
+      "concepts": [
+        "Well-ordering principle — every set can be well-ordered (given a total order in which every nonempty subset has a least element). It is equivalent to AC: choice lets you well-order by repeatedly picking least remaining elements, and a well-ordering lets you choose least elements.",
+        "Right inverses — AC is equivalent to: every surjective function f : A → B has a right inverse g : B → A with f(g(b)) = b for all b. The right inverse chooses, for each b, one preimage — exactly a choice function on the fibers f⁻¹({b}).",
+        "Nonempty products — AC is equivalent to: the Cartesian product of any family of nonempty sets is nonempty. An element of the product IS a choice function, picking one element from each factor.",
+        "Zorn's lemma — equivalent to AC (via the well-ordering principle in one direction and a maximality argument in the other). It is the form working mathematicians actually invoke.",
+        "Countable choice — the weaker claim that countable families of nonempty sets have choice functions. It suffices for most of analysis (e.g., a countable union of countable sets is countable) but is strictly weaker than full AC."
+      ],
+      "example": {
+        "q": "Show that AC implies every surjection has a right inverse, and count the right inverses of the surjection f : {1, 2, 3} → {a, b} with f(1) = a, f(2) = a, f(3) = b.",
+        "steps": [
+          "Let f : A → B be surjective. For each b ∈ B, the fiber f⁻¹({b}) is a nonempty set. AC gives a choice function picking one element g(b) from each fiber.",
+          "Then f(g(b)) = b for every b by construction: g(b) lies in the fiber over b. So g : B → A is a right inverse of f.",
+          "For the concrete f: the fiber over a is {1, 2} (2 choices for g(a)) and the fiber over b is {3} (1 choice for g(b)).",
+          "So there are 2 · 1 = 2 right inverses: g(a) = 1, g(b) = 3, or g(a) = 2, g(b) = 3. In general, the number of right inverses is the product of the fiber sizes."
+        ],
+        "a": "AC picks one preimage from each fiber, giving a right inverse. The given f has 2 right inverses (g(a) ∈ {1, 2}, g(b) = 3)."
+      },
+      "practice": [
+        {
+          "q": "How many choice functions are there for the family {{1, 2}, {a, b}}? How many elements does the product {1, 2} × {a, b} have, and why are these the same count?",
+          "a": "2 · 2 = 4 choice functions: pick one of {1, 2} and one of {a, b}. The product has 2 · 2 = 4 elements. They are the same because a choice function IS an element of the product — AC says this product is nonempty."
+        },
+        {
+          "q": "How many choice functions pick one element from each of countably many 2-element sets? Give the cardinality.",
+          "a": "2^ℵ₀ = 𝔠: one binary choice per set, countably many sets, so the choice functions correspond to binary sequences — continuum many."
+        }
+      ],
+      "takeaway": "Well-ordering, right inverses, nonempty products, and Zorn's lemma are all the axiom of choice in disguise — proving one proves them all.",
+      "module": "Axiom of Choice"
+    },
+    "Consequences: Bases and the Banach-Tarski Paradox": {
+      "intro": "Choice has consequences that feel like magic. It gives every vector space a basis — including uncountable Hamel bases of ℝ over ℚ that no one can write down. And it gives the Banach–Tarski paradox: a solid ball can be cut into five pieces and reassembled into two balls identical to the original. The pieces are non-measurable sets whose existence needs choice, so the paradox is really a theorem about how strange arbitrary subsets of ℝ³ can be.",
+      "concepts": [
+        "Hamel bases — with AC, every vector space has a basis. ℝ over ℚ has dimension 𝔠; ℚ(√2) over ℚ has dimension 2 with basis {1, √2}, since √2 is irrational and every element is a + b√2.",
+        "Dimension is well-defined — any two bases of a vector space have the same cardinality (with AC). For ℚ(∛2) over ℚ the dimension is 3: the minimal polynomial x³ − 2 has degree 3, so {1, ∛2, ∛4} is a basis.",
+        "Banach–Tarski paradox — using AC, a ball in ℝ³ can be partitioned into 5 pieces, which by rigid motions reassemble into TWO balls each congruent to the original. Volume is 'doubled' because the pieces have no volume: they are non-measurable.",
+        "Why it needs choice — the pieces are built from orbits of a free group action on the sphere, choosing one representative from each orbit. Without choice you cannot make those uncountably many simultaneous choices, and the paradox disappears.",
+        "Non-measurable sets — AC implies the existence of subsets of ℝ with no well-defined length (Vitali sets). These are the price of choice: not every set can be measured, and 'volume' only makes sense for measurable sets."
+      ],
+      "example": {
+        "q": "Show that {1, √2} is a basis of ℚ(√2) over ℚ (so its dimension is 2), and explain the counting behind the Banach–Tarski doubling of a ball.",
+        "steps": [
+          "Every element of ℚ(√2) is a + b√2 with a, b ∈ ℚ, so {1, √2} spans. For independence: if a + b√2 = 0 with b ≠ 0, then √2 = −a/b ∈ ℚ, contradicting the irrationality of √2. So b = 0, then a = 0.",
+          "Hence {1, √2} is linearly independent and spanning: a basis, and [ℚ(√2) : ℚ] = 2, the degree of the minimal polynomial x² − 2.",
+          "Banach–Tarski: the rotation group SO(3) contains a free group on two generators. Its orbits partition the sphere; AC picks one point from each orbit, and the pieces are shuffled by rotations to form two copies of the sphere.",
+          "The standard doubling uses 5 pieces. Volume is not preserved because the pieces are non-measurable — 'volume' was never defined for them — so no conservation law is violated."
+        ],
+        "a": "{1, √2} is a basis of ℚ(√2) over ℚ, so the dimension is 2. Banach–Tarski doubles a ball with 5 non-measurable pieces built using choice; volume is not violated because the pieces have no volume."
+      },
+      "practice": [
+        {
+          "q": "Find a basis of ℚ(∛2) over ℚ and state its dimension. (Hint: the minimal polynomial of ∛2 over ℚ is x³ − 2.)",
+          "a": "{1, ∛2, ∛4} is a basis, so [ℚ(∛2) : ℚ] = 3. Every element is a + b∛2 + c∛4 with a, b, c ∈ ℚ."
+        },
+        {
+          "q": "A Hamel basis of ℝ over ℚ has 𝔠 elements. How many finite subsets does such a basis have? What does that say about |ℝ|?",
+          "a": "𝔠 finite subsets: the finite subsets of a set of size κ number κ for infinite κ. Each real is a finite ℚ-linear combination of basis elements, so |ℝ| = 𝔠 · ℵ₀ = 𝔠 — consistent."
+        }
+      ],
+      "takeaway": "Choice buys bases for every vector space and the Banach–Tarski doubling — but the price is non-measurable sets: with choice, not every subset of space has a volume.",
+      "module": "Axiom of Choice"
+    },
+    "Independence Results (Statement)": {
+      "intro": "Some of the most famous questions in set theory cannot be answered from the ZFC axioms at all. Gödel showed in 1940 that the axiom of choice and the continuum hypothesis are consistent with ZF — you can add them without contradiction. Cohen showed in 1963 that their negations are also consistent — you can deny them without contradiction. So ZFC neither proves nor refutes AC or CH: they are independent, and the axioms leave whole regions of mathematics undecided.",
+      "concepts": [
+        "Consistency vs truth — Gödel's work separates 'provable from the axioms' from 'true'. An independent statement is one the axioms cannot settle: both it and its negation are consistent with them.",
+        "Gödel's constructible universe L — the smallest inner model of ZF, built by taking only definable subsets at each stage. L satisfies AC and CH (in fact GCH), so ZF cannot refute AC or CH: they are consistent with ZF.",
+        "Cohen's forcing — a method for building new models of set theory from old ones by adjoining 'generic' sets. Cohen used it to build a model of ZF in which AC fails, and a model of ZFC in which CH fails (the continuum can be ℵ₂ or larger).",
+        "What independence means — ZFC is incomplete as a description of sets: it does not decide the size of the continuum, whether every set of reals is measurable, or whether all sets can be well-ordered. Mathematicians either add axioms or work in the model that suits the problem.",
+        "Relative consistency — all independence results are relative: 'if ZF is consistent, then so is ZFC + ¬CH'. By Gödel's second incompleteness theorem, ZFC cannot prove its own consistency, so every consistency claim carries that 'if' clause."
+      ],
+      "example": {
+        "q": "Summarize the two halves of the independence of CH: what did Gödel prove in 1940, what did Cohen prove in 1963, and what value can the continuum take in Cohen's model?",
+        "steps": [
+          "Gödel (1940): the constructible universe L is a model of ZFC in which the generalized continuum hypothesis holds, so 2^ℵ₀ = ℵ₁. Hence ZF cannot refute CH: if ZF is consistent, so is ZFC + CH.",
+          "Cohen (1963): forcing adjoins many new reals to a model, building a model of ZFC in which 2^ℵ₀ = ℵ₂ — the continuum is strictly bigger than ℵ₁, so CH fails there.",
+          "Together: CH is independent of ZFC. Neither CH nor ¬CH follows from the axioms, so the axioms do not determine the size of the continuum.",
+          "The same pattern holds for AC: L satisfies AC, while Cohen built models of ZF in which AC fails (for example, models with sets of reals that cannot be well-ordered)."
+        ],
+        "a": "Gödel's L models ZFC + CH (2^ℵ₀ = ℵ₁); Cohen's forcing models ZFC + ¬CH (e.g., 2^ℵ₀ = ℵ₂). So CH is independent of ZFC, as is AC of ZF."
+      },
+      "practice": [
+        {
+          "q": "Why does Gödel's result show ZF cannot refute AC, and what does Cohen's result add? State both halves for AC.",
+          "a": "Gödel: L is a model of ZF + AC, so ZF + ¬AC would be inconsistent only if ZF were — ZF cannot refute AC (assuming ZF is consistent). Cohen: there is a model of ZF + ¬AC, so ZF cannot prove AC either. AC is independent of ZF."
+        },
+        {
+          "q": "In Cohen's model the continuum is ℵ₂. How many cardinals lie strictly between ℵ₀ and 2^ℵ₀ there? What would that number be under CH?",
+          "a": "Exactly one: ℵ₁ lies between ℵ₀ and ℵ₂. Under CH (2^ℵ₀ = ℵ₁) there are none — no cardinal strictly between ℵ₀ and the continuum."
+        }
+      ],
+      "takeaway": "Gödel and Cohen split the foundations in two: AC and CH are independent of the ZF axioms, so set theory has many legitimate universes, not one.",
+      "module": "Axiom of Choice"
+    },
+    "Languages, Structures, and Models": {
+      "intro": "Model theory is the study of the relationship between formal languages and the mathematical structures they describe. A language is a vocabulary — function symbols, relation symbols, constants. A structure is a set with interpretations of those symbols. A model is a structure in which a given theory's sentences are all true. The same language can describe wildly different structures: the language of groups fits ℤ, ℝ, and permutation groups alike, and model theory asks what sentences can tell them apart.",
+      "concepts": [
+        "First-order language — a set of symbols: function symbols (like + with arity 2), relation symbols (like < with arity 2), and constant symbols (like 0). Terms are built from variables and function symbols; formulas add relations, connectives, and quantifiers.",
+        "Structure — a nonempty set (the domain) plus an interpretation of every symbol: each n-ary function symbol becomes an actual function, each n-ary relation symbol an actual relation, each constant an actual element. (ℤ, +, 0, −) is a structure for the language of groups.",
+        "Theory — a set of sentences (formulas with no free variables) in a language. A model of a theory is a structure in which every sentence of the theory is true: (ℚ, +, ·, 0, 1, <) is a model of the theory of ordered fields.",
+        "Isomorphism — a bijection between structures that preserves all functions, relations, and constants. Isomorphic structures satisfy exactly the same sentences: first-order logic cannot tell them apart.",
+        "Elementary equivalence — two structures are elementarily equivalent if they satisfy the same sentences, even without being isomorphic: (ℚ, <) and (ℝ, <) are elementarily equivalent as dense linear orders without endpoints, though their sizes differ (ℵ₀ vs 𝔠)."
+      ],
+      "example": {
+        "q": "Take the language of groups L = {·, e, ⁻¹} with one binary function symbol ·, one constant e, and one unary function ⁻¹. Show (ℤ, +, 0, −) is a structure for L and a model of the group axioms, and count the symbols of each kind.",
+        "steps": [
+          "Interpret · as integer addition +, e as 0, and ⁻¹ as negation −. Then (ℤ, +, 0, −) is a structure for L: the domain is ℤ and every symbol has an interpretation of the right arity.",
+          "Check the group axioms as sentences: ∀x (x · e = x) becomes ∀x (x + 0 = x), true in ℤ. Associativity ∀x∀y∀z ((x·y)·z = x·(y·z)) becomes associativity of addition, true.",
+          "Inverses: ∀x (x · x⁻¹ = e) becomes ∀x (x + (−x) = 0), true. So every group axiom is true in this structure: (ℤ, +, 0, −) is a model of group theory.",
+          "Symbol count: 1 binary function symbol (·), 1 constant symbol (e), 1 unary function symbol (⁻¹) — 3 symbols in total. The same language also fits (ℝ, +, 0, −) and the symmetric group S₃."
+        ],
+        "a": "(ℤ, +, 0, −) interprets · as +, e as 0, ⁻¹ as −, and satisfies all group axioms, so it is a model of group theory. L has 3 symbols: 1 binary function, 1 constant, 1 unary function."
+      },
+      "practice": [
+        {
+          "q": "Is (ℚ, +, ·, 0, 1, <) a model of the ordered-field axioms? What substructure does {2} generate in (ℤ, +)? How many elements does it have?",
+          "a": "Yes: ℚ is an ordered field. The substructure generated by {2} in (ℤ, +) is 2ℤ, the even integers — closed under + and −, with infinitely (countably) many elements."
+        },
+        {
+          "q": "In the language of graphs L = {E} with one binary relation symbol, what is the maximum number of edges in a simple graph (E symmetric, irreflexive) on 4 vertices?",
+          "a": "C(4, 2) = 6 edges: one for each unordered pair of distinct vertices. That is the complete graph K₄."
+        }
+      ],
+      "takeaway": "A language is a vocabulary, a structure is an interpretation, and a model is a structure where the theory's sentences come out true — the same language can describe ℤ, ℝ, and S₃.",
+      "module": "Model Theory"
+    },
+    "Satisfaction and Truth in a Structure": {
+      "intro": "Tarski's definition of truth makes 'this sentence is true in this structure' mathematically precise: a formula is satisfied by an assignment of values to its free variables, following the structure's interpretations step by step. ∀x φ means φ holds for every element; ∃x φ means it holds for at least one. With this definition you can compute truth the way you compute arithmetic — and it is exactly what Gödel's theorems will reason about.",
+      "concepts": [
+        "Satisfaction — for a structure M and an assignment s of domain elements to variables, M ⊨ φ[s] is defined recursively: atomic formulas by direct check in M, connectives by truth tables, ∀x φ by checking every element, ∃x φ by finding one element that works.",
+        "Truth of a sentence — a sentence (no free variables) is true in M, written M ⊨ φ, when it is satisfied by every (equivalently any) assignment. (ℕ, +, ·) ⊨ ∀x∃y (y = x + 1): every number has a successor.",
+        "Quantifier scope — the truth of ∀x∃y (y = x + 1) differs from ∃y∀x (y = x + 1): the first says every x has some successor (true in ℕ); the second says one y succeeds every x (false). Order of quantifiers matters.",
+        "Definable sets — a set X ⊆ Mⁿ is definable if some formula φ(x₁, ..., xₙ) picks it out: X = {a : M ⊨ φ[a]}. In (ℝ, +, ·) the positive reals are definable by ∃y (y·y = x ∧ x ≠ 0) — x is a nonzero square.",
+        "Tarski's undefinability (preview) — truth in a structure cannot itself be defined by a formula inside that structure: no formula of arithmetic defines 'φ is true in ℕ'. This is the seed of Gödel's incompleteness theorems."
+      ],
+      "example": {
+        "q": "In the structure (ℤ₅, +), determine whether ∃x (x + x = 1) is true, find a witness, and decide whether (ℕ, +, ·) satisfies ∃x (x·x = 2).",
+        "steps": [
+          "In ℤ₅, addition is mod 5. Test x = 0, 1, 2, 3, 4: x + x gives 0, 2, 4, 1, 3 mod 5. At x = 3, 3 + 3 = 6 ≡ 1 (mod 5). So the witness is x = 3 and ∃x (x + x = 1) is true in (ℤ₅, +).",
+          "In general, x + x = 1 in ℤ₅ has the solution x = 3 because 2 is invertible mod 5 with inverse 3 (2·3 = 6 ≡ 1).",
+          "In (ℕ, +, ·), ∃x (x·x = 2) asks for a natural number whose square is 2. The squares are 0, 1, 4, 9, ... — 2 is not among them, so the sentence is false in ℕ.",
+          "But the same sentence is TRUE in (ℝ, +, ·), witnessed by x = √2. Truth depends on the structure, not just the sentence — that dependence is what model theory studies."
+        ],
+        "a": "∃x (x + x = 1) is true in (ℤ₅, +) with witness x = 3 (3 + 3 = 6 ≡ 1). ∃x (x·x = 2) is false in ℕ but true in ℝ (x = √2)."
+      },
+      "practice": [
+        {
+          "q": "In (ℤ₆, +), is ∃x (x + x + x = 3) true? Is ∃x (x + x = 1) true? Give a witness or explain why none exists.",
+          "a": "∃x (3x = 3) is true with witness x = 1 (3·1 = 3 mod 6). ∃x (2x = 1) is false: 2x is always even mod 6 (0, 2, or 4), never 1."
+        },
+        {
+          "q": "In (ℤ₇, +), find a witness for ∃x (x + x = 1), and decide whether ∀x∃y (y + y = x) holds there.",
+          "a": "x = 4 works: 4 + 4 = 8 ≡ 1 (mod 7). ∀x∃y (y + y = x) holds: 2 is invertible mod 7 (inverse 4), so y = 4x always works — e.g., for x = 3, y = 12 ≡ 5 and 5 + 5 = 10 ≡ 3."
+        }
+      ],
+      "takeaway": "Truth is relative to a structure: the same sentence can be true in ℤ₅, false in ℕ, and true in ℝ — Tarski's definition of satisfaction makes that precise.",
+      "module": "Model Theory"
+    },
+    "Compactness and Lowenheim-Skolem Theorems": {
+      "intro": "Two theorems govern what first-order theories can and cannot pin down. Compactness: if every finite piece of a theory has a model, the whole theory has a model — so you can adjoin a new constant bigger than every natural number and get a nonstandard model of arithmetic. Löwenheim–Skolem: a countable theory with an infinite model has models of every infinite size — so set theory itself, if consistent, has a countable model. First-order logic is powerful, but it cannot fix the size of the infinite.",
+      "concepts": [
+        "Compactness theorem — a theory T has a model if and only if every finite subset of T has a model. It follows from Gödel's completeness theorem: T is consistent iff every finite subset is, and consistent theories have models.",
+        "Nonstandard models — add a constant c to arithmetic with axioms c > 0, c > 1, c > 2, ... Every finite subset is satisfiable (take c = k + 1 in ℕ for the subset mentioning up to k), so compactness gives a model with an element bigger than every standard natural: a nonstandard model of arithmetic.",
+        "Downward Löwenheim–Skolem — if a countable theory has an infinite model, it has a countable model. Applied to ZFC (if consistent): there is a countable model of set theory — Skolem's paradox, since the model thinks its reals are uncountable while externally they are countable.",
+        "Upward Löwenheim–Skolem — if a theory has infinite models of arbitrarily large finite size, it has models of every infinite cardinality. The theory of dense linear orders without endpoints has models ℚ (size ℵ₀) and ℝ (size 𝔠).",
+        "What first-order logic cannot say — no first-order theory pins down ℕ up to isomorphism (nonstandard models exist), or ℝ up to isomorphism, or finiteness itself ('x is finite' is not first-order expressible). Size and standardness escape first-order capture."
+      ],
+      "example": {
+        "q": "Let T be the theory of ℕ (in the language of arithmetic) plus a new constant c and axioms c > n for every natural number n. Show every finite subset of T has a model, and state what compactness concludes.",
+        "steps": [
+          "Take any finite subset T₀ of T. It mentions only finitely many of the axioms c > n — say up to c > k, where k is the largest n appearing.",
+          "Interpret T₀ in ℕ with c = k + 1. Then c > n holds for every n ≤ k, and all the axioms of arithmetic hold in ℕ. So (ℕ, c = k + 1) is a model of T₀.",
+          "Every finite subset has a model, so by compactness the whole theory T has a model M. In M, the interpretation of c is an element greater than every standard natural number n.",
+          "That element is 'infinite' from the inside: M is a nonstandard model of arithmetic, elementarily equivalent to ℕ but not isomorphic to it — it contains infinite numbers ℕ never had."
+        ],
+        "a": "Every finite subset is modeled by ℕ with c = k + 1 (k the largest n mentioned). By compactness, T has a model with an element c greater than every standard natural — a nonstandard model of arithmetic."
+      },
+      "practice": [
+        {
+          "q": "The theory of dense linear orders without endpoints has models ℚ and ℝ. What are their cardinalities, and which Löwenheim–Skolem theorem does this illustrate?",
+          "a": "|ℚ| = ℵ₀ and |ℝ| = 𝔠. This illustrates upward Löwenheim–Skolem: the same countable theory has models of different infinite cardinalities."
+        },
+        {
+          "q": "If ZFC is consistent, downward Löwenheim–Skolem gives it a countable model. Why is this called Skolem's paradox, and what resolves it?",
+          "a": "The countable model satisfies 'there are uncountably many reals', yet externally its set of reals is countable. The resolution: 'uncountable' inside the model means 'no bijection inside the model' — the counting bijection exists outside the model, not inside it. Uncountability is relative to the model."
+        }
+      ],
+      "takeaway": "Compactness builds nonstandard models from finite pieces, and Löwenheim–Skolem shows no first-order theory can fix the size of the infinite — even set theory has a countable model.",
+      "module": "Model Theory"
+    },
+    "Godel's Completeness and Incompleteness Theorems": {
+      "intro": "Gödel's theorems are the climax of logic. Completeness (1930): every consistent first-order theory has a model, and every logically valid sentence is provable — syntax and semantics match exactly. Incompleteness (1931): any consistent, effectively axiomatized theory strong enough for arithmetic is incomplete — there is a true sentence about numbers it cannot prove — and it cannot prove its own consistency. Mathematics cannot be fully captured by any single formal system, not even in principle.",
+      "concepts": [
+        "Completeness theorem — for first-order logic, T ⊢ φ (φ is provable from T) if and only if T ⊨ φ (φ is true in every model of T). Provability and logical consequence coincide: nothing true in all models escapes proof, and nothing provable is false in a model.",
+        "Gödel numbering — assign a unique natural number to every formula, proof, and symbol, using prime factorization (e.g., code a sequence (a, b) as 2^a·3^b). Syntax becomes arithmetic, so a theory can talk about its own formulas and proofs.",
+        "The Gödel sentence — by a diagonal (fixed-point) argument, there is a sentence G saying 'I am not provable in T'. If T proves G, then G is false (it is provable) — contradiction. If T proves ¬G, then G is true — contradiction. So if T is consistent, G is true but unprovable: T is incomplete.",
+        "First incompleteness theorem — any consistent, effectively axiomatized theory extending basic arithmetic (like PA or ZFC) is incomplete: it has true sentences it cannot prove, and the incompleteness is essential — adding G as an axiom just produces a new Gödel sentence.",
+        "Second incompleteness theorem — such a theory T cannot prove Con(T), its own consistency statement. If T proved Con(T), it would prove G, contradicting the first theorem. So no sufficiently strong system certifies its own consistency."
+      ],
+      "example": {
+        "q": "Code a pair (a, b) of natural numbers as 2^a·3^b. Compute the codes of (2, 3) and (3, 2), show they are different, and explain why this coding is the first step toward Gödel's incompleteness theorem.",
+        "steps": [
+          "Code (2, 3): 2^2 · 3^3 = 4 · 27 = 108. Code (3, 2): 2^3 · 3^2 = 8 · 9 = 72. The codes 108 and 72 are different.",
+          "They must be different: by unique prime factorization, 108 = 2²·3³ decodes to exponents (2, 3), while 72 = 2³·3² decodes to (3, 2). The code determines the pair uniquely.",
+          "Gödel numbering extends this idea to all of syntax: every formula and proof gets a unique number, and properties like 'n codes a proof of φ' become arithmetical statements the theory can express.",
+          "That self-reference lets the theory build the Gödel sentence G — 'I am not provable' — and the first incompleteness theorem shows G is true but unprovable in any consistent, effectively axiomatized theory extending arithmetic."
+        ],
+        "a": "(2, 3) codes to 2²·3³ = 108 and (3, 2) to 2³·3² = 72 — distinct by unique prime factorization. Gödel numbering turns syntax into arithmetic, enabling the self-referential Gödel sentence."
+      },
+      "practice": [
+        {
+          "q": "Code the triple (1, 2, 3) as 2^1·3^2·5^3. Compute its value step by step.",
+          "a": "2^1 = 2, 3^2 = 9, 5^3 = 125. The code is 2 · 9 · 125 = 18 · 125 = 2250. Unique prime factorization recovers (1, 2, 3)."
+        },
+        {
+          "q": "Why can't Peano Arithmetic prove its own consistency? State the theorem and the one-line reason.",
+          "a": "By Gödel's second incompleteness theorem: if PA proved Con(PA), it would prove its own Gödel sentence G (since Con(PA) implies G is unprovable... precisely, PA proves Con(PA) → G), contradicting the first theorem. So PA cannot prove Con(PA) — unless PA is inconsistent."
+        }
+      ],
+      "takeaway": "Completeness says first-order proof matches truth in all models; incompleteness says no single system proves all arithmetical truths — or even its own consistency.",
+      "module": "Model Theory"
+    }
+  }
+}
