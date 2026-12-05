@@ -1,0 +1,503 @@
+{
+  "course_id": "MATH318",
+  "title": "Classical Mechanics (Mathematical Physics I)",
+  "lesson_count": 16,
+  "lessons": {
+    "Generalized Coordinates and Constraints": {
+      "intro": "Newton's laws are written in Cartesian coordinates, but most mechanical systems are not free: a pendulum swings on a fixed rod, a bead slides on a wire, a wheel rolls without slipping. Generalized coordinates are the minimal set of variables that respect the constraints — one angle for a pendulum instead of two coordinates plus a constraint — and they turn constrained motion into unconstrained motion in a smaller space.",
+      "concepts": [
+        "Generalized coordinates — a set q1, ..., qn that completely specifies the configuration of a system while automatically satisfying its constraints. A simple pendulum needs one angle theta; a double pendulum needs two; a free particle needs three coordinates.",
+        "Holonomic constraints — constraints that can be written as equations f(q, t) = 0 among the coordinates alone, like a fixed rod length or a bead on a fixed wire. Each independent holonomic constraint removes one degree of freedom: a system of N particles has 3N - k degrees of freedom with k independent constraints.",
+        "Degrees of freedom — the number of independent coordinates needed to specify the configuration. Three particles joined by two rigid rods have 9 - 2 = 7 degrees of freedom; a rigid body in space has 6 (three for position, three for orientation).",
+        "Non-holonomic constraints — constraints on velocities that cannot be integrated into constraints on positions, like a wheel rolling without slipping or a coin rolling on a table. They restrict the motion without reducing the number of coordinates, and need special treatment.",
+        "Configuration space — the abstract space of all possible configurations, with one dimension per generalized coordinate. A pendulum lives on a circle, a double pendulum on a torus; dynamics is a curve through this space, and the Lagrangian is a function on it."
+      ],
+      "example": {
+        "q": "An Atwood machine has masses m1 = 3 kg and m2 = 2 kg joined by a string over a pulley. Use the single generalized coordinate x (the downward displacement of m1) to find the acceleration and the string tension, with g = 9.8 m/s^2.",
+        "steps": [
+          "The string length is fixed, so the two masses move oppositely: if m1 descends by x, m2 rises by x. One coordinate x describes the whole system, and both masses have speed |x-dot|.",
+          "Newton's law for each mass, taking downward as positive for m1: m1 g - T = m1 a and T - m2 g = m2 a, where a = x-double-dot and T is the tension. Adding the equations eliminates T: (m1 - m2) g = (m1 + m2) a.",
+          "So a = (m1 - m2)/(m1 + m2) g = (1/5)(9.8) = 1.96 m/s^2 downward for the heavier mass. The tension is T = m1(g - a) = 3(9.8 - 1.96) = 3(7.84) = 23.52 N. Checking with m2: T - m2 g = 23.52 - 19.6 = 3.92 = m2 a = 2(1.96), which agrees."
+        ],
+        "a": "One coordinate x suffices. Acceleration a = 1.96 m/s^2 (heavier mass down), tension T = 23.52 N."
+      },
+      "practice": [
+        {
+          "q": "A pendulum of mass m = 1 kg and length L = 2 m has generalized coordinate theta with angular speed theta-dot = 3 rad/s. What is its kinetic energy?",
+          "a": "T = (1/2) m L^2 theta-dot^2 = 0.5 x 1 x 4 x 9 = 18 J."
+        },
+        {
+          "q": "A system of 3 particles is joined by 2 rigid rods. How many degrees of freedom does it have, and how many does a double pendulum have?",
+          "a": "3 particles have 9 coordinates minus 2 constraints, so 7 degrees of freedom. A double pendulum has 2 degrees of freedom (its two angles)."
+        }
+      ],
+      "takeaway": "Constraints are not obstacles to be fought with extra forces — they are a gift: each one removes a coordinate, and generalized coordinates describe exactly the motion that remains. One angle for a pendulum, one displacement for an Atwood machine.",
+      "module": "Lagrangian Mechanics"
+    },
+    "Euler-Lagrange Equations": {
+      "intro": "The Lagrangian L = T - V packages a system's kinetic and potential energy into one function, and the Euler-Lagrange equations turn that function into equations of motion: d/dt(dL/dq-dot) - dL/dq = 0 for each generalized coordinate. One equation per coordinate, no constraint forces to track, and the same recipe works for pendulums, springs, and fields alike.",
+      "concepts": [
+        "Lagrangian — L = T - V, kinetic minus potential energy, written in generalized coordinates. For a particle in one dimension, L = (1/2) m x-dot^2 - V(x); for a pendulum, L = (1/2) m L^2 theta-dot^2 + m g L cos(theta).",
+        "Euler-Lagrange equation — for each coordinate q, d/dt(dL/dq-dot) - dL/dq = 0. The term dL/dq-dot is the generalized momentum; the equation says its rate of change equals the generalized force dL/dq.",
+        "Why it works — the Euler-Lagrange equations are the condition for the action to be stationary, and they are equivalent to Newton's laws for holonomic systems. Their power is that constraint forces never appear: they do no work in allowed displacements, so they drop out.",
+        "Generalized momentum — p = dL/dq-dot. For a free particle it is the ordinary momentum m x-dot; for a pendulum it is the angular momentum m L^2 theta-dot; for a charged particle in a magnetic field it includes a field term and differs from m v.",
+        "Free particle — with L = (1/2) m x-dot^2, dL/dx-dot = m x-dot and dL/dx = 0, so the Euler-Lagrange equation gives m x-double-dot = 0: uniform motion, as Newton says."
+      ],
+      "example": {
+        "q": "Derive the equation of motion of a simple pendulum of length L = 1 m from its Lagrangian, with g = 9.8 m/s^2. Then find the small-oscillation frequency and period.",
+        "steps": [
+          "The kinetic energy is T = (1/2) m L^2 theta-dot^2 and the potential energy (measuring height from the pivot) is V = -m g L cos(theta), so L = (1/2) m L^2 theta-dot^2 + m g L cos(theta).",
+          "dL/d theta-dot = m L^2 theta-dot, so d/dt(dL/d theta-dot) = m L^2 theta-double-dot. And dL/d theta = -m g L sin(theta). The Euler-Lagrange equation gives m L^2 theta-double-dot + m g L sin(theta) = 0, or theta-double-dot + (g/L) sin(theta) = 0.",
+          "For small angles sin(theta) is about theta, so theta-double-dot + (g/L) theta = 0: a harmonic oscillator with angular frequency omega = sqrt(g/L) = sqrt(9.8) = 3.1305 rad/s, and period T = 2 pi/omega = 2 pi sqrt(L/g), about 2.007 s."
+        ],
+        "a": "theta-double-dot + (g/L) sin(theta) = 0. Small oscillations: omega = sqrt(9.8), about 3.1305 rad/s, period about 2.007 s."
+      },
+      "practice": [
+        {
+          "q": "A free particle has L = (1/2) m x-dot^2. Write its Euler-Lagrange equation, and if x(0) = 0 and x-dot = 5 m/s, find x(2).",
+          "a": "The equation is m x-double-dot = 0, so x-dot is constant: x(t) = 5t, and x(2) = 10 m."
+        },
+        {
+          "q": "A mass m = 1 kg on a spring k = 4 N/m has L = (1/2) m x-dot^2 - (1/2) k x^2. Derive its equation of motion and find the oscillation period.",
+          "a": "x-double-dot + (k/m) x = 0, so x-double-dot + 4x = 0 with omega = 2 rad/s and period T = 2 pi/omega = pi, about 3.142 s."
+        }
+      ],
+      "takeaway": "One function, L = T - V, and one rule per coordinate — d/dt(dL/dq-dot) - dL/dq = 0 — generate every equation of motion. The pendulum falls out in three lines, and constraint forces never appear.",
+      "module": "Lagrangian Mechanics"
+    },
+    "Variational Principles": {
+      "intro": "The Euler-Lagrange equations do not come from nowhere: they are the condition that a quantity called the action is stationary. Hamilton's principle says the true path of a system between two configurations is the one that makes the action S = integral of L dt stationary — a minimum in most cases. Mechanics becomes a problem in the calculus of variations: nature chooses the extremal path.",
+      "concepts": [
+        "Action — S = integral from t1 to t2 of L(q, q-dot, t) dt, a number assigned to each possible path. The true path is the one where S is stationary: small changes to the path change S only at second order.",
+        "Hamilton's principle — the actual motion makes the action stationary among all paths with the same endpoints. It is the single axiom from which all of Lagrangian mechanics follows, and it applies unchanged to fields and relativity.",
+        "Calculus of variations — for a functional integral of F(y, y', x) dx, the extremal curve satisfies the Euler-Lagrange equation d/dx(dF/dy') - dF/dy = 0. The same equation governs light rays, soap films, and particle paths.",
+        "Shortest path — the length functional is integral of sqrt(1 + y'^2) dx. Its Euler-Lagrange equation gives y'' = 0, so the extremal is a straight line: light and particles both know that the shortest path between two points is straight.",
+        "Brachistochrone — the curve of fastest descent under gravity is not a straight line but a cycloid: the particle trades a steep initial drop for speed, and arrives sooner. Johann Bernoulli's 1696 challenge founded the calculus of variations."
+      ],
+      "example": {
+        "q": "Find the curve of shortest length between (0, 0) and (3, 4) in the plane, and compute its length. Then solve the variational problem for the functional integral of (y'^2 + y^2) dx with y(0) = 0 and y(1) = 1.",
+        "steps": [
+          "The length is the integral of sqrt(1 + y'^2) dx. Since the integrand does not depend on y, the Euler-Lagrange equation is d/dx(y'/sqrt(1 + y'^2)) = 0, so y' is constant: the curve is a straight line. Through (0, 0) and (3, 4) it is y = (4/3) x, with length sqrt(3^2 + 4^2) = 5.",
+          "For F = y'^2 + y^2, the Euler-Lagrange equation is d/dx(2 y') - 2 y = 0, or y'' - y = 0. The general solution is y = A e^x + B e^{-x}.",
+          "y(0) = 0 gives A + B = 0, so B = -A. Then y(1) = A(e - e^{-1}) = 1 gives A = 1/(e - 1/e) = 1/2.3504, about 0.4255. So y(x) = 0.4255 (e^x - e^{-x}), and checking: y(1) = 0.4255 x 2.3504 = 1, as required."
+        ],
+        "a": "Shortest path: the straight line y = (4/3) x, length 5. Variational solution: y(x) = 0.4255 (e^x - e^{-x})."
+      },
+      "practice": [
+        {
+          "q": "A light ray travels between two points in a uniform medium. What path does Fermat's principle (least time) predict, and what is the length of the straight path from (0, 0) to (6, 8)?",
+          "a": "In a uniform medium least time is least distance, so the ray goes straight. The length is sqrt(36 + 64) = 10."
+        },
+        {
+          "q": "Find the extremal of the functional integral of y'^2 dx with y(0) = 1 and y(2) = 5.",
+          "a": "The Euler-Lagrange equation is y'' = 0, so y = A x + B. From the endpoints, B = 1 and 2A + 1 = 5, so A = 2 and y = 2x + 1."
+        }
+      ],
+      "takeaway": "Hamilton's principle replaces forces with a single idea: the true path makes the action stationary. The Euler-Lagrange equation is the calculus of that idea, and it finds straight lines, cycloids, and every equation of motion.",
+      "module": "Lagrangian Mechanics"
+    },
+    "Central Force Motion and Kepler's Laws": {
+      "intro": "A central force points always toward (or away from) one fixed center, so it exerts no torque about that center and angular momentum is conserved. The motion stays in a plane, sweeps out equal areas in equal times, and for the inverse-square force of gravity the orbits are exactly the conic sections — ellipses, parabolas, hyperbolas — that Kepler found in the planets' data.",
+      "concepts": [
+        "Central force — a force F = f(r) r-hat, depending only on distance from a fixed center. Gravity and the Coulomb force are central; angular momentum L = r cross p is conserved because the torque r cross F is zero.",
+        "Kepler's second law — conservation of angular momentum makes the areal velocity constant: dA/dt = L/(2m). The radius vector sweeps equal areas in equal times, so a planet moves fastest at perihelion and slowest at aphelion.",
+        "Kepler's first law — for the inverse-square force F = -G M m/r^2, bound orbits are ellipses with the force center at one focus. The orbit equation is 1/r = (G M m^2/L^2)(1 + e cos(theta)), with eccentricity e < 1 for an ellipse.",
+        "Kepler's third law — the square of the period is proportional to the cube of the semi-major axis: T^2 = 4 pi^2 a^3/(G M). For Earth, a = 1.496e11 m and G M_sun = 1.327e20 m^3/s^2 give T about 3.156e7 s, about 365.3 days.",
+        "Effective potential — the radial motion sees V_eff(r) = V(r) + L^2/(2 m r^2): the true potential plus a centrifugal barrier. Circular orbits sit at the minimum of V_eff; the barrier is what stops an orbiting body from falling into the center."
+      ],
+      "example": {
+        "q": "For Earth's orbit, take a = 1.496e11 m, G M_sun = 1.327e20 m^3/s^2, and Earth's mass m = 5.972e24 kg. Find the orbital period, the circular-orbit speed, Earth's angular momentum, and the areal velocity.",
+        "steps": [
+          "Kepler's third law: T^2 = 4 pi^2 a^3/(G M). Now a^3 = (1.496e11)^3 = 3.348e33, so T^2 = 39.478 x 3.348e33 / 1.327e20 = 9.960e14, and T = 3.156e7 s, about 365.3 days.",
+          "The circular speed is v = sqrt(G M/a) = sqrt(1.327e20/1.496e11) = sqrt(8.870e8) = 29783 m/s, about 29.8 km/s.",
+          "The angular momentum is L = m v a = 5.972e24 x 29783 x 1.496e11 = 2.661e40 kg m^2/s. The areal velocity is dA/dt = L/(2m) = 2.661e40/(2 x 5.972e24) = 2.228e15 m^2/s."
+        ],
+        "a": "T about 3.156e7 s (about 365.3 days); v about 29783 m/s; L about 2.661e40 kg m^2/s; areal velocity about 2.228e15 m^2/s."
+      },
+      "practice": [
+        {
+          "q": "Mars orbits at a = 1.524 AU. Use Kepler's third law (T proportional to a^{3/2}) to find its orbital period in Earth days.",
+          "a": "T = 365.28 x 1.524^{3/2} = 365.28 x 1.881 = 687.2 days, about 687 days."
+        },
+        {
+          "q": "A satellite is in a circular orbit at r = 2.992e11 m (twice Earth's orbital radius) around the Sun. What is its orbital speed?",
+          "a": "v = sqrt(G M/r) = 29783/sqrt(2), about 21060 m/s, about 21.1 km/s."
+        }
+      ],
+      "takeaway": "A central force conserves angular momentum, so motion is planar and sweeps equal areas in equal times. For gravity the orbits are conics, and T^2 = 4 pi^2 a^3/(G M) gives Earth's year to within a day from two numbers.",
+      "module": "Lagrangian Mechanics"
+    },
+    "Legendre Transform and Hamilton's Equations": {
+      "intro": "The Lagrangian describes motion with positions and velocities; the Legendre transform swaps velocity for momentum and produces the Hamiltonian H = p q-dot - L, the total energy in most systems. Hamilton's equations, q-dot = dH/dp and p-dot = -dH/dq, are first-order and symmetric — position and momentum become equal partners, and phase space becomes the natural stage for mechanics.",
+      "concepts": [
+        "Legendre transform — given L(q, q-dot), define p = dL/dq-dot and H(q, p) = p q-dot - L. It trades the velocity variable for momentum without losing information, provided d^2L/dq-dot^2 is nonzero (the transform is invertible).",
+        "Hamiltonian — for most systems H is the total energy T + V. For a particle, H = p^2/(2m) + V(q); for a pendulum, H = p^2/(2 m L^2) - m g L cos(theta). When L has no explicit time dependence, H is conserved.",
+        "Hamilton's equations — q-dot = dH/dp and p-dot = -dH/dq. Two first-order equations replace one second-order equation, and the symmetry between q and p is manifest: each is the other's negative gradient of H.",
+        "Phase space — the space of (q, p) pairs. A state is one point; the motion is a curve; Hamilton's equations are the velocity field on this space. Energy conservation means trajectories stay on surfaces H = constant.",
+        "When H is not the energy — if L depends explicitly on time, or if the coordinates are moving (a bead on a rotating wire), H is conserved in form but is not T + V. The transform is always valid; the energy interpretation needs a time-independent Lagrangian."
+      ],
+      "example": {
+        "q": "For a harmonic oscillator with m = 1 kg, k = 4 N/m, build the Hamiltonian from L = (1/2) m q-dot^2 - (1/2) k q^2, write Hamilton's equations, and evaluate H, q-dot, and p-dot at q = 1 m, p = 2 kg m/s.",
+        "steps": [
+          "The momentum is p = dL/dq-dot = m q-dot, so q-dot = p/m. The Hamiltonian is H = p q-dot - L = p^2/m - (p^2/(2m) - (1/2) k q^2) = p^2/(2m) + (1/2) k q^2: kinetic plus potential, as expected.",
+          "Hamilton's equations are q-dot = dH/dp = p/m and p-dot = -dH/dq = -k q.",
+          "At q = 1, p = 2 with m = 1, k = 4: H = 4/(2) + (1/2)(4)(1) = 2 + 2 = 4 J; q-dot = 2/1 = 2 m/s; p-dot = -4 x 1 = -4 N. The total energy is 4 J and stays constant along the motion."
+        ],
+        "a": "H = p^2/(2m) + (1/2) k q^2; q-dot = p/m, p-dot = -k q. At q = 1, p = 2: H = 4 J, q-dot = 2 m/s, p-dot = -4 N."
+      },
+      "practice": [
+        {
+          "q": "A free particle has m = 2 kg and momentum p = 6 kg m/s. Find its Hamiltonian and its velocity q-dot.",
+          "a": "H = p^2/(2m) = 36/4 = 9 J, and q-dot = p/m = 3 m/s."
+        },
+        {
+          "q": "A pendulum has m = 1 kg, L = 1 m, g = 9.8 m/s^2, with H = p^2/(2 m L^2) - m g L cos(theta). At theta = pi/2 and p = 0, find H, theta-dot, and p-dot.",
+          "a": "H = 0 - 9.8 cos(pi/2) = 0 J. theta-dot = p/(m L^2) = 0, and p-dot = -m g L sin(theta) = -9.8 N m."
+        }
+      ],
+      "takeaway": "The Legendre transform swaps velocity for momentum and turns L = T - V into H = T + V. Hamilton's equations are first-order and symmetric, and phase space — the world of (q, p) — is where modern mechanics lives.",
+      "module": "Hamiltonian Mechanics"
+    },
+    "Phase Space and Liouville's Theorem": {
+      "intro": "A point in phase space is a complete state: every position and every momentum at once. As a system evolves, a whole region of phase space flows like an incompressible fluid — it may stretch and fold, but its volume never changes. That is Liouville's theorem, and it is the bridge from mechanics to statistical mechanics: probability is conserved because phase-space volume is.",
+      "concepts": [
+        "Phase space — the 2n-dimensional space of (q1, ..., qn, p1, ..., pn). One point is one state; Hamilton's equations define a flow on it; energy conservation confines motion to the surface H = constant.",
+        "Liouville's theorem — the phase-space flow is incompressible: the volume of any region is constant in time. The proof is that the divergence of the Hamiltonian velocity field is zero: d/dq(q-dot) + d/dp(p-dot) = d^2H/dq dp - d^2H/dp dq = 0.",
+        "Stretching without tearing — volume is preserved, but shape is not: a region can stretch in one direction and shrink in another (as in a chaotic system), keeping its volume while its surface area grows without bound. This is the seed of mixing and chaos.",
+        "Damped systems violate Liouville — friction is not Hamiltonian: the phase-space volume of a damped oscillator shrinks like e^{-gamma t}, and trajectories spiral onto an attractor of zero volume. Liouville holds exactly for Hamiltonian systems and fails exactly where dissipation enters.",
+        "Statistical mechanics — because volume is preserved, a probability density over phase space flows like an incompressible fluid too: the Liouville equation d rho/dt = 0 says the density is constant along trajectories. Equilibrium ensembles are the stationary densities."
+      ],
+      "example": {
+        "q": "A harmonic oscillator with m = 1 kg, omega = 2 rad/s has energy E = 0.5 J. Sketch its phase-space trajectory, find the maximum position and momentum, and compute the area enclosed. Then compare with a damped oscillator whose phase-space area starts at 10 and has damping rate gamma = 0.2 /s.",
+        "steps": [
+          "The trajectory is the ellipse p^2/(2m) + (1/2) m omega^2 q^2 = E. The maximum position is the amplitude A = sqrt(2E/(m omega^2)) = sqrt(1/4) = 0.5 m, and the maximum momentum is p_max = m omega A = 1 x 2 x 0.5 = 1 kg m/s.",
+          "The enclosed area is pi x q_max x p_max = pi x 0.5 x 1 = pi/2, about 1.571. Equivalently the area is 2 pi E/omega = 2 pi x 0.5/2 = pi/2, the same number.",
+          "For the damped oscillator, Liouville fails: the area shrinks by e^{-gamma t}. After t = 5 s, the area is 10 e^{-0.2 x 5} = 10 e^{-1} = 10 x 0.3679 = 3.679. The Hamiltonian ellipse keeps its area forever; the damped spiral collapses toward a point."
+        ],
+        "a": "Ellipse with q_max = 0.5 m, p_max = 1 kg m/s, area pi/2, about 1.571. Damped area after 5 s: 10 e^{-1}, about 3.679."
+      },
+      "practice": [
+        {
+          "q": "A free particle's phase-space region is the rectangle 0 <= q <= 2, 0 <= p <= 3. What is its area, and what is the area after 10 s of Hamiltonian evolution?",
+          "a": "The area is 2 x 3 = 6, and by Liouville's theorem it stays 6 for all time."
+        },
+        {
+          "q": "A region of phase-space area 8 evolves under a damped oscillator with gamma = 0.1 /s. What is its area after t = 20 s?",
+          "a": "Area = 8 e^{-0.1 x 20} = 8 e^{-2} = 8 x 0.1353, about 1.083."
+        }
+      ],
+      "takeaway": "Hamiltonian flow is incompressible: phase-space volume is conserved exactly, so probability is conserved too. Damping breaks it — volumes shrink and trajectories collapse onto attractors. Liouville is the line between mechanics and statistics.",
+      "module": "Hamiltonian Mechanics"
+    },
+    "Poisson Brackets": {
+      "intro": "The Poisson bracket {f, g} measures how one observable changes along the flow generated by another: the time derivative of any quantity is its bracket with the Hamiltonian, df/dt = {f, H}. It turns dynamics into algebra — conserved quantities are exactly the functions that bracket to zero with H — and it is the structure that survives quantization, where brackets become commutators.",
+      "concepts": [
+        "Poisson bracket — {f, g} = sum over i of (df/dq_i dg/dp_i - df/dp_i dg/dq_i). The fundamental brackets are {q_i, p_j} = delta_ij, {q_i, q_j} = 0, {p_i, p_j} = 0: position and momentum are canonically conjugate.",
+        "Time evolution — for any function f(q, p, t), df/dt = {f, H} + df/dt (partial). If f has no explicit time dependence and {f, H} = 0, then f is conserved. Conservation becomes a bracket computation.",
+        "Angular momentum algebra — the components obey {L_x, L_y} = L_z, {L_y, L_z} = L_x, {L_z, L_x} = L_y. This cyclic algebra is the classical shadow of the quantum angular momentum commutators, and it encodes that rotations do not commute.",
+        "Jacobi identity — {f, {g, h}} + {g, {h, f}} + {h, {f, g}} = 0. It makes the space of functions into a Lie algebra, and it proves that the bracket of two conserved quantities is again conserved.",
+        "Canonical invariance — Poisson brackets are unchanged by canonical transformations: compute {Q, P} in the new coordinates and you get the same answer as in the old ones. The bracket is the invariant structure of phase space, not an artifact of coordinates."
+      ],
+      "example": {
+        "q": "Verify {q, p} = 1 and {L_x, L_y} = L_z for a particle, and compute {H, x} for a harmonic oscillator with H = p^2/(2m) + (1/2) k x^2 at p = 2 kg m/s, m = 1 kg.",
+        "steps": [
+          "{q, p} = (dq/dq)(dp/dp) - (dq/dp)(dp/dq) = 1 x 1 - 0 x 0 = 1. Position and momentum are conjugate: their bracket is the unit that all other brackets are built from.",
+          "With L_x = y p_z - z p_y and L_y = z p_x - x p_z, the bracket {L_x, L_y} collects the cross terms: {y p_z, -x p_z} gives -y p_x times a sign, and { -z p_y, z p_x} gives z p_z terms; working through all four products, everything cancels except x p_y - y p_x = L_z. So {L_x, L_y} = L_z.",
+          "For the oscillator, {H, x} = (dH/dp)(dx/dx) - (dH/dx)(dx/dp) = (p/m)(1) - (k x)(0) = p/m. At p = 2, m = 1 this is 2 m/s — which is x-dot, exactly as df/dt = {f, H} requires (with the sign convention {x, H} = x-dot)."
+        ],
+        "a": "{q, p} = 1; {L_x, L_y} = L_z; {H, x} = p/m, which is 2 m/s at p = 2, m = 1."
+      },
+      "practice": [
+        {
+          "q": "Compute {x^2, p_x} and evaluate it at x = 3.",
+          "a": "{x^2, p_x} = 2x (dp_x/dp_x) = 2x; at x = 3 it is 6."
+        },
+        {
+          "q": "Compute {L_z, x} and {L_z, y} where L_z = x p_y - y p_x, and evaluate {L_z, x} at y = 2.",
+          "a": "{L_z, x} = y and {L_z, y} = -x. At y = 2, {L_z, x} = 2."
+        }
+      ],
+      "takeaway": "The Poisson bracket turns dynamics into algebra: df/dt = {f, H}, and conserved quantities are the functions with {f, H} = 0. The angular momentum algebra {L_x, L_y} = L_z is the classical seed of quantum mechanics.",
+      "module": "Hamiltonian Mechanics"
+    },
+    "Canonical Transformations": {
+      "intro": "Some changes of coordinates preserve Hamilton's equations — they are canonical transformations, the symmetries of phase space. A canonical transformation can turn a hard problem into an easy one: the right coordinates make the harmonic oscillator trivial (action-angle variables) and make perturbation theory possible. Generating functions are the machine that builds them.",
+      "concepts": [
+        "Canonical transformation — a change (q, p) -> (Q, P) that preserves Hamilton's equations, equivalently one with {Q, P} = 1. Canonical transformations preserve phase-space volume and the Poisson bracket structure.",
+        "Generating functions — a function F of old and new variables generates a canonical transformation by differentiation. For F2(q, P): p = dF2/dq and Q = dF2/dP. The identity transformation comes from F2 = q P.",
+        "Point transformations — changing only the coordinates, Q = Q(q), with P = p/(dQ/dq), is always canonical. A rescaling Q = 2q needs P = p/2 to keep {Q, P} = 1: stretching position squeezes momentum.",
+        "Exchange transformation — F1(q, Q) = q Q gives p = Q and P = -q: position and momentum swap roles (up to a sign). It is canonical because {Q, P} = {p, -q} = 1.",
+        "Why they matter — in the right canonical coordinates a problem can become trivial: for the harmonic oscillator, action-angle variables make H depend only on J, so J is constant and the angle advances uniformly. Canonical transformations are how mechanics is solved, not just rewritten."
+      ],
+      "example": {
+        "q": "Use the generating function F2(q, P) = q P - q^2 (with c = 2) to build a canonical transformation, verify it is canonical by computing {Q, P}, and apply it to the point q = 1, p = 3.",
+        "steps": [
+          "From F2(q, P) = q P - q^2: p = dF2/dq = P - 2q, so P = p + 2q; and Q = dF2/dP = q. This is a shear: position is unchanged, momentum is shifted by twice the position.",
+          "Check canonicity: {Q, P} = {q, p + 2q} = {q, p} + 2{q, q} = 1 + 0 = 1. The bracket is preserved, so the transformation is canonical.",
+          "At q = 1, p = 3: Q = 1 and P = 3 + 2 x 1 = 5. The new momentum is 5, the position is still 1, and Hamilton's equations in (Q, P) describe the same physics."
+        ],
+        "a": "Q = q, P = p + 2q; {Q, P} = 1, so it is canonical. At (q, p) = (1, 3): (Q, P) = (1, 5)."
+      },
+      "practice": [
+        {
+          "q": "The point transformation Q = 2q rescales position. What must P be for the transformation to be canonical, and what is (Q, P) when (q, p) = (3, 4)?",
+          "a": "P = p/2, since {2q, p/2} = 1. At (3, 4): (Q, P) = (6, 2)."
+        },
+        {
+          "q": "The generating function F1(q, Q) = q Q gives p = Q and P = -q. Verify it is canonical and find (Q, P) for (q, p) = (2, 5).",
+          "a": "{Q, P} = {p, -q} = -{p, q} = 1, so it is canonical. At (2, 5): (Q, P) = (5, -2)."
+        }
+      ],
+      "takeaway": "Canonical transformations preserve Hamilton's equations and the bracket {Q, P} = 1. Generating functions build them by differentiation — and the right one can turn a hard problem into a trivial one.",
+      "module": "Hamiltonian Mechanics"
+    },
+    "Noether's Theorem": {
+      "intro": "Every continuous symmetry of a system produces a conserved quantity: that is Noether's theorem, the deepest link between symmetry and conservation in physics. Translation symmetry gives momentum, rotation symmetry gives angular momentum, time-translation symmetry gives energy. A symmetry is not a curiosity — it is a conservation law in disguise.",
+      "concepts": [
+        "Noether's theorem — if the Lagrangian is unchanged (up to a total time derivative) under a continuous family of transformations, there is a conserved quantity: Q = sum of (dL/dq-dot_i) (dq_i/d epsilon), evaluated along the symmetry direction.",
+        "Translation implies momentum — if L does not depend on x, the system is symmetric under shifting x, and p_x = dL/dx-dot is conserved. A free particle keeps its momentum because empty space looks the same everywhere.",
+        "Rotation implies angular momentum — if L is invariant under rotating the coordinates, the angular momentum about that axis is conserved. A central force is rotationally symmetric, which is why planetary angular momentum never changes.",
+        "Time translation implies energy — if L has no explicit time dependence, the system looks the same at every instant, and the Hamiltonian (the energy) is conserved. Energy conservation is the symmetry of time itself.",
+        "Discrete vs continuous — Noether's theorem needs a continuous symmetry. A mirror reflection is discrete and gives no conserved quantity — only smooth, one-parameter families of symmetries produce conservation laws."
+      ],
+      "example": {
+        "q": "A free particle of mass m = 2 kg moves with velocity v = 3 m/s. Use Noether's theorem to state which quantities are conserved and why, compute the momentum, and then use rotational symmetry for a particle in a central potential: at r1 = 2 m its transverse speed is 3 m/s with m = 1 kg — what is its transverse speed at r2 = 3 m?",
+        "steps": [
+          "The free-particle Lagrangian L = (1/2) m v^2 depends on neither position nor time. Translation symmetry in space gives conservation of momentum, and time-translation symmetry gives conservation of energy. The momentum is p = m v = 2 x 3 = 6 kg m/s, constant for all time.",
+          "A central potential is invariant under rotation, so angular momentum L = m r v_transverse is conserved. At r1 = 2 m: L = 1 x 2 x 3 = 6 kg m^2/s.",
+          "At r2 = 3 m, the same L gives v_transverse = L/(m r2) = 6/(1 x 3) = 2 m/s. The particle slows transversely as it moves out, exactly as a planet does at aphelion."
+        ],
+        "a": "Free particle: momentum p = 6 kg m/s and energy are conserved (translation and time symmetry). Central force: L = 6 kg m^2/s, so v_transverse at r = 3 m is 2 m/s."
+      },
+      "practice": [
+        {
+          "q": "A particle moves in a potential V(x) that depends only on x. Which momentum components are conserved, and if p_y = 4 kg m/s initially, what is it later?",
+          "a": "The Lagrangian is symmetric under translations in y and z, so p_y and p_z are conserved. p_y stays 4 kg m/s."
+        },
+        {
+          "q": "A system has a Lagrangian with no explicit time dependence and is invariant under rotation about the z-axis. Name the two conserved quantities.",
+          "a": "Energy H (from time-translation symmetry) and the z-component of angular momentum L_z (from rotational symmetry)."
+        }
+      ],
+      "takeaway": "Symmetry is conservation: translation gives momentum, rotation gives angular momentum, time translation gives energy. Noether's theorem is the reason the conservation laws exist at all.",
+      "module": "Symmetries and Conservation"
+    },
+    "Energy, Momentum, and Angular Momentum": {
+      "intro": "Energy, momentum, and angular momentum are the three great conserved quantities of mechanics, and each is the answer to a different question: how much motion can be traded for height, how hard is it to stop, how hard is it to turn. Together with their conservation laws they solve collisions, orbits, and rotations — often without ever solving a differential equation.",
+      "concepts": [
+        "Energy — E = T + V. For a particle, E = (1/2) m v^2 + V(x); for a projectile, E = (1/2) m v^2 + m g h. In a conservative system E is constant, so speed and height trade against each other exactly.",
+        "Momentum — p = m v, conserved when no external force acts. In a collision, total momentum is conserved even when kinetic energy is not: momentum is the reliable bookkeeping, energy the conditional one.",
+        "Elastic collisions — both momentum and kinetic energy are conserved. For masses m1, m2 with m2 initially at rest, v1' = (m1 - m2)/(m1 + m2) v1 and v2' = 2 m1/(m1 + m2) v1. Equal masses exchange velocities; a light mass bounces off a heavy one nearly reversing.",
+        "Angular momentum — L = r cross p, conserved when no external torque acts. For rotation about a fixed axis, L = I omega and the rotational kinetic energy is (1/2) I omega^2: the exact analogues of p = m v and (1/2) m v^2.",
+        "Conservation as a shortcut — many problems are solved by conservation alone: the speed at the bottom of a pendulum swing, the outcome of a collision, the spin-up of a collapsing star. The differential equation is needed only when the details of the path matter."
+      ],
+      "example": {
+        "q": "A projectile of mass m = 1 kg is launched horizontally at speed 10 m/s from height h = 5 m, with g = 9.8 m/s^2. Find its total mechanical energy and its momentum at launch. Then a mass m1 = 2 kg moving at 3 m/s collides elastically with a stationary mass m2 = 1 kg: find both final velocities and verify momentum and energy.",
+        "steps": [
+          "At launch, E = (1/2) m v^2 + m g h = 0.5 x 1 x 100 + 1 x 9.8 x 5 = 50 + 49 = 99 J. The momentum is p = m v = 10 kg m/s, horizontal.",
+          "For the elastic collision: v1' = (m1 - m2)/(m1 + m2) v1 = (1/3) x 3 = 1 m/s, and v2' = 2 m1/(m1 + m2) v1 = (4/3) x 3 = 4 m/s.",
+          "Check momentum: 2 x 1 + 1 x 4 = 6 = 2 x 3, the initial momentum. Check energy: (1/2)(2)(1) + (1/2)(1)(16) = 1 + 8 = 9 J, equal to the initial (1/2)(2)(9) = 9 J. Both conserved, as required."
+        ],
+        "a": "Projectile: E = 99 J, p = 10 kg m/s. Collision: v1' = 1 m/s, v2' = 4 m/s; momentum 6 kg m/s and energy 9 J both conserved."
+      },
+      "practice": [
+        {
+          "q": "A rigid body has moment of inertia I = 2 kg m^2 and angular speed omega = 3 rad/s. Find its angular momentum and rotational kinetic energy.",
+          "a": "L = I omega = 6 kg m^2/s, and T = (1/2) I omega^2 = 0.5 x 2 x 9 = 9 J."
+        },
+        {
+          "q": "A ball of mass 1 kg is dropped from rest at height 10 m with g = 9.8 m/s^2. What is its speed just before hitting the ground, using energy conservation?",
+          "a": "m g h = (1/2) m v^2 gives v = sqrt(2 g h) = sqrt(196) = 14 m/s."
+        }
+      ],
+      "takeaway": "Energy, momentum, and angular momentum are conserved because space and time are symmetric — and conservation alone solves collisions, falls, and spins without touching a differential equation.",
+      "module": "Symmetries and Conservation"
+    },
+    "Cyclic Coordinates and Routhian Reduction": {
+      "intro": "A cyclic coordinate is one the Lagrangian does not depend on: its conjugate momentum is conserved, and the problem loses a dimension. The Routhian is the tool that performs the reduction — a hybrid of Lagrangian and Hamiltonian that eliminates the cyclic coordinate and leaves an effective problem in the remaining variables, with the conserved momentum folded into an effective potential.",
+      "concepts": [
+        "Cyclic coordinate — a coordinate q_i with dL/dq_i = 0. The Euler-Lagrange equation then says d/dt(dL/dq-dot_i) = 0, so the conjugate momentum p_i is constant. The azimuthal angle phi in a central force is cyclic; the polar angle of a free particle is cyclic.",
+        "Routhian — R = L - sum over cyclic coordinates of p_i q-dot_i, with the cyclic velocities eliminated using the conserved momenta. R is a Lagrangian in the remaining coordinates and a Hamiltonian in the cyclic ones: a partial Legendre transform.",
+        "Effective potential — for a central force, eliminating phi gives the radial problem with V_eff(r) = V(r) + L^2/(2 m r^2). The L^2 term is the centrifugal barrier, the price of the conserved angular momentum, and it is what holds planets up.",
+        "Circular orbits — a circular orbit sits at the minimum of V_eff, where dV_eff/dr = 0. For gravity, V = -G M m/r, so G M m/r^2 = L^2/(m r^3), giving r = L^2/(G M m^2). Stability follows from the minimum: the second derivative is positive.",
+        "Reduction in practice — a bead on a rotating hoop, a particle on a cone, a planet in orbit: each has one cyclic angle, and the Routhian reduces each to a one-dimensional problem in the remaining coordinate with an effective potential. The hard part is always the reduced problem, and it is one-dimensional."
+      ],
+      "example": {
+        "q": "For a planet in a Kepler potential V(r) = -G M m/r, write the effective potential, find the circular-orbit radius in terms of L, and evaluate it for Earth with L = 2.661e40 kg m^2/s, G M = 1.327e20 m^3/s^2, m = 5.972e24 kg.",
+        "steps": [
+          "The angle phi is cyclic, so p_phi = L is conserved. The Routhian reduction gives the radial effective potential V_eff(r) = -G M m/r + L^2/(2 m r^2): gravity pulling in, the centrifugal barrier pushing out.",
+          "A circular orbit is an extremum: dV_eff/dr = G M m/r^2 - L^2/(m r^3) = 0, so r = L^2/(G M m^2). The second derivative is positive there, so it is a minimum: the orbit is stable.",
+          "For Earth: L^2 = (2.661e40)^2 = 7.081e80, and G M m^2 = 1.327e20 x (5.972e24)^2 = 1.327e20 x 3.566e49 = 4.733e69. So r = 7.081e80/4.733e69 = 1.496e11 m — Earth's orbital radius, recovered from its angular momentum alone."
+        ],
+        "a": "V_eff(r) = -G M m/r + L^2/(2 m r^2); circular orbit at r = L^2/(G M m^2). For Earth this gives 1.496e11 m."
+      },
+      "practice": [
+        {
+          "q": "A particle of mass m = 1 kg moves in V(r) = -3/r with angular momentum L = 2 kg m^2/s. Find the circular-orbit radius and the minimum value of V_eff.",
+          "a": "r0 = L^2/(m k) = 4/3, about 1.333 m. V_eff(r0) = -3/(4/3) + 4/(2 x (4/3)^2) = -2.25 + 1.125 = -1.125 J."
+        },
+        {
+          "q": "A bead of mass m = 1 kg slides on a wire rotating with angular speed phi-dot = 4 rad/s at radius r = 0.5 m. What is the conserved conjugate momentum p_phi?",
+          "a": "p_phi = m r^2 phi-dot = 1 x 0.25 x 4 = 1 kg m^2/s."
+        }
+      ],
+      "takeaway": "A cyclic coordinate is a free dimension: its momentum is conserved, and the Routhian folds it into an effective potential. Central-force motion becomes a one-dimensional radial problem, and circular orbits are the minima of V_eff.",
+      "module": "Symmetries and Conservation"
+    },
+    "Small Oscillations and Normal Modes": {
+      "intro": "Almost every stable equilibrium is a harmonic oscillator in disguise: expand the potential to second order, and the motion is sinusoidal with frequency sqrt(V''/m). With several coordinates the system has several normal modes — independent patterns of oscillation, each with its own frequency — and every motion is a sum of modes. Two coupled pendulums, a molecule's vibrations, a bridge's sway: all normal modes.",
+      "concepts": [
+        "Small oscillations — near a stable equilibrium q0, V(q) is about V(q0) + (1/2) V''(q0)(q - q0)^2, so the motion is harmonic with omega^2 = V''(q0)/m. The pendulum's small-angle frequency sqrt(g/L) is the prototype.",
+        "Normal modes — for coupled oscillators, the equations are M x-double-dot + K x = 0, with mass matrix M and stiffness matrix K. The modes are the eigenvectors of the generalized eigenvalue problem K v = omega^2 M v, and each mode oscillates at its own frequency.",
+        "Two equal masses, two springs — masses m joined by springs k in a line have modes omega_1 = sqrt(k/m) (masses moving together, the middle spring unstretched) and omega_2 = sqrt(3k/m) (masses moving oppositely, the middle spring stretched twice).",
+        "Superposition — the general motion is a sum of normal modes, each oscillating independently at its own frequency. Excite one mode and the motion stays in it; excite a mixture and the pattern beats as the modes drift out of phase.",
+        "Zero modes — a system with a continuous symmetry has a mode with omega = 0: uniform translation of the whole system costs no energy. Goldstone's theorem generalizes this: every broken continuous symmetry produces a zero-frequency mode."
+      ],
+      "example": {
+        "q": "Two masses m = 1 kg are joined by three springs of k = 4 N/m in a line (wall, mass, mass, wall). Find the two normal-mode frequencies and periods, and describe the mode shapes.",
+        "steps": [
+          "The equations are x1-double-dot = -4 x1 + 4(x2 - x1) and x2-double-dot = -4 x2 - 4(x2 - x1), with m = 1, k = 4: in matrix form, x-double-dot = [[-8, 4], [4, -8]] x.",
+          "The eigenvalues of [[-8, 4], [4, -8]] are -8 + 4 = -4 and -8 - 4 = -12, so omega^2 = 4 and omega^2 = 12. The frequencies are omega_1 = 2 rad/s and omega_2 = sqrt(12), about 3.464 rad/s.",
+          "The periods are T1 = 2 pi/2 = pi, about 3.142 s, and T2 = 2 pi/3.464, about 1.814 s. The slow mode has eigenvector (1, 1): the masses move together, the middle spring unstretched. The fast mode has eigenvector (1, -1): the masses move oppositely, the middle spring stretched twice as far."
+        ],
+        "a": "omega_1 = 2 rad/s (T about 3.142 s, masses together), omega_2 = sqrt(12), about 3.464 rad/s (T about 1.814 s, masses opposite)."
+      },
+      "practice": [
+        {
+          "q": "A pendulum of length L = 2 m swings with small amplitude under g = 9.8 m/s^2. Find its angular frequency and period.",
+          "a": "omega = sqrt(g/L) = sqrt(4.9), about 2.214 rad/s, and T = 2 pi/omega, about 2.838 s."
+        },
+        {
+          "q": "For the two-mass system above, what are the ordinary frequencies f1 and f2 in hertz?",
+          "a": "f1 = omega_1/(2 pi) = 2/(2 pi), about 0.318 Hz; f2 = 3.464/(2 pi), about 0.551 Hz."
+        }
+      ],
+      "takeaway": "Near any stable equilibrium the motion is harmonic, and coupled systems split into normal modes — independent oscillations with their own frequencies. Every motion is a sum of modes, and the mode shapes tell you how the system moves.",
+      "module": "Symmetries and Conservation"
+    },
+    "Rotation and Euler Angles": {
+      "intro": "A rigid body's orientation needs three numbers, and the Euler angles — precession, nutation, spin — are the classic choice: three successive rotations that take a fixed frame into the body frame. They describe a spinning top, a tumbling satellite, and a gyroscope, but they have a flaw: at zero nutation two of the angles become the same rotation, a singularity called gimbal lock.",
+      "concepts": [
+        "Euler angles — phi (precession about the space z-axis), theta (nutation, the tilt), psi (spin about the body z-axis). The full rotation is R = R_z(phi) R_x(theta) R_z(psi): three rotations applied in order, each about the newly moved axis.",
+        "Rotation matrices — a rotation about z by angle a sends (x, y, z) to (x cos a - y sin a, x sin a + y cos a, z). Rotations do not commute: the order matters, and R_z(90 degrees) R_x(90 degrees) is not R_x(90 degrees) R_z(90 degrees).",
+        "Angular velocity in Euler angles — the body-frame components are omega_1 = phi-dot sin theta sin psi + theta-dot cos psi, omega_2 = phi-dot sin theta cos psi - theta-dot sin psi, omega_3 = phi-dot cos theta + psi-dot. The spin psi-dot and the precession phi-dot mix through the tilt.",
+        "Gimbal lock — when theta = 0, the precession and spin axes coincide, and phi and psi rotate about the same axis: one degree of freedom is lost, and the angles become singular. Spacecraft and aircraft avoid it by using quaternions instead.",
+        "Velocity of a point — a point at position r in a body rotating with angular velocity omega moves with v = omega cross r. For omega = 2 rad/s about z and r = (1, 0, 0) m, v = (0, 2, 0) m/s: a speed of 2 m/s in the y direction."
+      ],
+      "example": {
+        "q": "Apply R_z(90 degrees) then R_x(90 degrees) — that is, the rotation R_x(90 degrees) R_z(90 degrees) — to the vector (0, 1, 0). Then, for a body with theta = 30 degrees, phi-dot = 2 rad/s, psi-dot = 0, theta-dot = 0, find the body-frame z-component of angular velocity.",
+        "steps": [
+          "First R_z(90 degrees) acts on (0, 1, 0): (x, y) -> (-y, x), so (0, 1, 0) becomes (-1, 0, 0). Then R_x(90 degrees) acts: (y, z) -> (-z, y), so (-1, 0, 0) stays (-1, 0, 0) since its y and z are both zero.",
+          "So R_x(90 degrees) R_z(90 degrees) sends (0, 1, 0) to (-1, 0, 0). Reversing the order would give a different answer — rotations do not commute.",
+          "The body-frame z-component is omega_3 = phi-dot cos theta + psi-dot = 2 cos(30 degrees) + 0 = 2 x 0.8660 = 1.732 rad/s. The precession contributes to the spin axis through the tilt."
+        ],
+        "a": "R_x(90 degrees) R_z(90 degrees) (0, 1, 0) = (-1, 0, 0). omega_3 = 2 cos(30 degrees), about 1.732 rad/s."
+      },
+      "practice": [
+        {
+          "q": "Rotate the vector (0, 1, 0) by 90 degrees about the x-axis. What is the result?",
+          "a": "R_x(90 degrees) sends (x, y, z) to (x, -z, y), so (0, 1, 0) becomes (0, 0, 1)."
+        },
+        {
+          "q": "A point at r = (1, 0, 0) m sits in a body rotating with omega = 2 rad/s about the z-axis. What is its velocity?",
+          "a": "v = omega cross r = (0, 2, 0) m/s, a speed of 2 m/s in the y direction."
+        }
+      ],
+      "takeaway": "Three Euler angles orient any rigid body, but they mix precession, tilt, and spin — and at zero tilt two of them collapse into one. Rotation matrices compose in order, and v = omega cross r gives every point's velocity.",
+      "module": "Rigid Bodies and Advanced Topics"
+    },
+    "Moment of Inertia Tensor": {
+      "intro": "A rigid body's resistance to rotation is not one number but a tensor: the moment of inertia I, a 3x3 symmetric matrix, maps angular velocity to angular momentum by L = I omega. Its eigenvectors are the principal axes, its eigenvalues the principal moments — and along a principal axis, the body spins steadily, with L parallel to omega.",
+      "concepts": [
+        "Moment of inertia tensor — I_ij = sum of m (r^2 delta_ij - r_i r_j) over the mass distribution. The diagonal entries are the moments about each axis; the off-diagonal products of inertia vanish when the axes are symmetry axes.",
+        "Principal axes — the eigenvectors of I. About a principal axis, L is parallel to omega, so the body can spin steadily without torque. A rectangular box has its edges as principal axes; a sphere has every axis as a principal axis.",
+        "Standard moments — rod about its center: (1/12) M L^2; rod about its end: (1/3) M L^2; solid disk about its axis: (1/2) M R^2; solid sphere: (2/5) M R^2; thin hoop: M R^2. These are the building blocks of every rigid-body calculation.",
+        "Parallel axis theorem — I about any axis equals I about the parallel axis through the center of mass plus M d^2, where d is the distance between the axes. A rod about its end is (1/12) M L^2 + M (L/2)^2 = (1/3) M L^2.",
+        "Rotational kinetic energy — T = (1/2) omega dot I dot omega. Along a principal axis this is (1/2) I omega^2, the exact analogue of (1/2) m v^2; off-axis, the cross terms couple the components."
+      ],
+      "example": {
+        "q": "A rod has mass M = 2 kg and length L = 3 m. Compute its moment of inertia about its center and about one end. Also compute the moments of a solid disk (M = 2 kg, R = 0.5 m) about its axis, a solid sphere (M = 5 kg, R = 0.2 m), and a thin hoop (M = 1 kg, R = 0.5 m).",
+        "steps": [
+          "Rod about its center: I = (1/12) M L^2 = (1/12) x 2 x 9 = 1.5 kg m^2. About its end, the parallel axis theorem adds M (L/2)^2 = 2 x 2.25 = 4.5, so I = 1.5 + 4.5 = 6 kg m^2, which is (1/3) M L^2 = (1/3) x 2 x 9 = 6, as expected.",
+          "Disk about its symmetry axis: I = (1/2) M R^2 = 0.5 x 2 x 0.25 = 0.25 kg m^2. Solid sphere: I = (2/5) M R^2 = 0.4 x 5 x 0.04 = 0.08 kg m^2.",
+          "Thin hoop: I = M R^2 = 1 x 0.25 = 0.25 kg m^2. The hoop and the disk have the same moment here because the disk's mass is concentrated closer to the axis only in the radial average: the numbers coincide at these values."
+        ],
+        "a": "Rod: 1.5 kg m^2 about the center, 6 kg m^2 about the end. Disk: 0.25; sphere: 0.08; hoop: 0.25 kg m^2."
+      },
+      "practice": [
+        {
+          "q": "A thin hoop has M = 1 kg and R = 0.5 m and spins at omega = 4 rad/s about its symmetry axis. Find its angular momentum and rotational kinetic energy.",
+          "a": "I = M R^2 = 0.25 kg m^2. L = I omega = 1 kg m^2/s, and T = (1/2) I omega^2 = 0.5 x 0.25 x 16 = 2 J."
+        },
+        {
+          "q": "Two point masses m = 1 kg sit at (1, 0, 0) and (-1, 0, 0) m. Find I_xx, I_yy, and I_zz.",
+          "a": "I_xx = sum of m(y^2 + z^2) = 0; I_yy = sum of m(x^2 + z^2) = 1 + 1 = 2; I_zz = sum of m(x^2 + y^2) = 1 + 1 = 2 kg m^2."
+        }
+      ],
+      "takeaway": "Rotation needs a tensor, not a number: L = I omega, with principal axes where L is parallel to omega. The parallel axis theorem moves moments between axes, and (1/12), (1/2), (2/5), 1 are the four moments to know by heart.",
+      "module": "Rigid Bodies and Advanced Topics"
+    },
+    "Integrable Systems and Action-Angle Variables": {
+      "intro": "An integrable system has as many conserved quantities as degrees of freedom, all in involution — their Poisson brackets vanish pairwise. Then the motion is confined to a torus in phase space, and action-angle variables (J, theta) make the dynamics trivial: J is constant, theta advances at a constant rate. The harmonic oscillator and the Kepler problem are both integrable; that is why they can be solved exactly.",
+      "concepts": [
+        "Integrable system — a system with n degrees of freedom and n independent conserved quantities F1, ..., Fn with {Fi, Fj} = 0. By the Liouville-Arnold theorem, the motion lies on an n-dimensional torus, and there are coordinates (J, theta) in which the flow is a straight line.",
+        "Action variable — J = (1/2 pi) times the integral of p dq around a closed loop on the torus. It is an adiabatic invariant: it changes slowly when the system is perturbed slowly, which is why it quantizes so well (Bohr-Sommerfeld: J = n h).",
+        "Angle variable — theta advances uniformly: theta-dot = dH/dJ = omega(J), a constant on each torus. For the oscillator, theta = omega t + theta0; the angle is the clock, the action is the dial setting.",
+        "Harmonic oscillator — H = omega J, so J = E/omega and the frequency omega is independent of the amplitude: every orbit on a given energy surface has the same period. The torus is a circle in phase space, and the motion is uniform rotation around it.",
+        "Kepler problem — three actions: J_r (radial), J_theta, and J_phi = L_z. The energy depends only on the sum J_r + J_theta + J_phi, so all three frequencies are equal: the orbit closes, which is the degeneracy behind the ellipse. Break the degeneracy and the orbit precesses."
+      ],
+      "example": {
+        "q": "A harmonic oscillator has m = 1 kg, omega = 2 rad/s, and energy E = 0.5 J. Find its action J, its amplitude, and its period. Then find the action of a particle in a one-dimensional box of length L = 2 m with momentum magnitude p = 3 kg m/s.",
+        "steps": [
+          "For the oscillator, H = omega J, so J = E/omega = 0.5/2 = 0.25 J s. The amplitude is A = sqrt(2E/(m omega^2)) = sqrt(1/4) = 0.5 m, and the period is T = 2 pi/omega = pi, about 3.142 s. The angle advances as theta = omega t + theta0.",
+          "For the particle in a box, one full cycle goes from wall to wall and back: the integral of p dq around the loop is 2 x p x L = 2 x 3 x 2 = 12, so J = 12/(2 pi) = 6/pi, about 1.910 J s.",
+          "The box frequency is omega = dH/dJ: with H = p^2/(2m) and J = L p/pi, H = pi^2 J^2/(2 m L^2), so omega = pi^2 J/(m L^2) = pi^2 x 1.910/(1 x 4) = 4.712 rad/s, which is 2 pi v/(2L) = pi x 3/2 with v = 3 m/s: the round-trip time is 2L/v = 4/3 s, and 2 pi/(4/3) = 4.712, which agrees."
+        ],
+        "a": "Oscillator: J = 0.25 J s, amplitude 0.5 m, period about 3.142 s. Particle in a box: J = 6/pi, about 1.910 J s."
+      },
+      "practice": [
+        {
+          "q": "A harmonic oscillator has omega = 4 rad/s and energy E = 2 J, with m = 1 kg. Find J and the amplitude.",
+          "a": "J = E/omega = 2/4 = 0.5 J s. A = sqrt(2E/(m omega^2)) = sqrt(4/16) = 0.5 m."
+        },
+        {
+          "q": "A particle in a box of length 3 m has momentum magnitude 2 kg m/s. Find its action J.",
+          "a": "The loop integral is 2 x 2 x 3 = 12, so J = 12/(2 pi) = 6/pi, about 1.910 J s."
+        }
+      ],
+      "takeaway": "Integrable means solvable: n conserved quantities in involution confine motion to a torus, and action-angle variables make the flow a straight line. J = E/omega for the oscillator is the prototype — and the seed of Bohr-Sommerfeld quantization.",
+      "module": "Rigid Bodies and Advanced Topics"
+    },
+    "Chaos in Mechanics (Preview)": {
+      "intro": "Most mechanical systems are not integrable: with three or more bodies, or a driven pendulum, the tori break and trajectories separate exponentially. That is chaos — deterministic motion that is unpredictable in practice, because any uncertainty in the initial state grows like e^{lambda t}. The double pendulum is the tabletop example: two rods, four dimensions of phase space, and no formula for where it will be in a minute.",
+      "concepts": [
+        "Chaos — deterministic motion with sensitive dependence on initial conditions: nearby trajectories separate exponentially, with rate given by the Lyapunov exponent lambda > 0. The equations are exact; the prediction still fails, because the initial state is never known exactly.",
+        "Lyapunov exponent — if two trajectories start a distance d0 apart, after time t they are about d0 e^{lambda t} apart. The predictability horizon is t = ln(1/epsilon)/lambda for initial precision epsilon: the time after which the error is of order 1.",
+        "Double pendulum — two rods, two angles, four phase-space dimensions, and only one conserved quantity (energy): it is not integrable. At low energy it swings regularly; at high energy the motion is chaotic, flipping over the top unpredictably.",
+        "Driven pendulum — a pendulum with a periodic driving torque can be chaotic: the drive pumps energy in, damping takes it out, and the balance is a strange attractor. The same mathematics governs a dripping faucet and a forced oscillator.",
+        "KAM theory — for small perturbations of an integrable system, most tori survive, deformed but intact: the motion stays quasi-periodic. As the perturbation grows, tori break one by one — the last to break are the most irrational — and chaos spreads through the gaps. Order and chaos coexist in the same phase space."
+      ],
+      "example": {
+        "q": "A double pendulum has a largest Lyapunov exponent lambda = 0.5 /s. If the initial angle is known to a precision of epsilon = 10^{-6} rad, after how long is the prediction useless? Compare with the logistic map at r = 4, whose Lyapunov exponent is ln 2 per iteration, for a measurement precision of 10^{-9}.",
+        "steps": [
+          "For the pendulum, the error grows as epsilon e^{lambda t}. It reaches order 1 when e^{0.5 t} = 10^6, so 0.5 t = ln(10^6) = 13.8155 and t = 27.63 s. After about 28 seconds, a millionth of a radian of uncertainty has grown into complete ignorance.",
+          "For the logistic map, lambda = ln 2, about 0.693 per iteration. The horizon is n = ln(10^9)/ln 2 = 20.723/0.6931 = 29.9 iterations: about 30 steps. Nine digits of precision buy only 30 iterations of foresight.",
+          "Both horizons scale as ln(1/epsilon)/lambda: precision helps only logarithmically. Doubling the measurement precision adds only ln 2/lambda of predictable time — for the pendulum, about 1.39 s."
+        ],
+        "a": "Double pendulum: horizon about 27.63 s. Logistic map at r = 4: horizon about 29.9 iterations (about 30). Precision buys only logarithmic time."
+      },
+      "practice": [
+        {
+          "q": "A chaotic system has lambda = 0.5 /s and the initial state is known to 10^{-3}. After how many seconds does the error reach order 1?",
+          "a": "t = ln(1000)/0.5 = 6.9078/0.5, about 13.82 s."
+        },
+        {
+          "q": "A driven pendulum is forced with period 2 pi seconds (driving frequency 1 rad/s). If the motion were periodic with the drive, what would its period be, and what does chaos change about this?",
+          "a": "A period-1 response would repeat every 2 pi, about 6.283 s. Chaos breaks this: the motion never exactly repeats, and nearby starting points diverge exponentially instead of tracking together."
+        }
+      ],
+      "takeaway": "Chaos is not randomness — it is exponential sensitivity, measured by the Lyapunov exponent, with a horizon ln(1/epsilon)/lambda. The double pendulum proves it on a tabletop: exact equations, no prediction past half a minute.",
+      "module": "Rigid Bodies and Advanced Topics"
+    }
+  }
+}
