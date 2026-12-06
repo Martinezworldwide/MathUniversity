@@ -20,7 +20,8 @@
     "MATH316",
     "MATH317",
     "MATH318",
-    "MATH320"
+    "MATH320",
+    "MATH322"
   ],
   "counts": {
     "MATH101": 24,
@@ -43,7 +44,8 @@
     "MATH316": 16,
     "MATH317": 16,
     "MATH318": 16,
-    "MATH320": 16
+    "MATH320": 16,
+    "MATH322": 16
   },
   "note": "Courses listed here have full written lesson content (intro, concepts, worked example, practice with answers, takeaway) for every lesson in their outline."
 }

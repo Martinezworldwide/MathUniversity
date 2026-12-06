@@ -1,0 +1,522 @@
+{
+  "course_id": "MATH322",
+  "title": "Information Theory",
+  "lesson_count": 16,
+  "lessons": {
+    "Entropy and Joint Entropy": {
+      "intro": "In 1948 Claude Shannon asked a radical question: how much information does a message actually contain? His answer was entropy — a single number, measured in bits, that quantifies uncertainty. A fair coin flip carries exactly 1 bit of entropy because it resolves a 50/50 choice; a certain event carries 0 bits because there is nothing to learn. Entropy turns the vague idea of 'surprise' into a quantity you can compute, and it is the foundation of everything in this course: compression, channel capacity, cryptography, and learning.",
+      "concepts": [
+        "Entropy — for a discrete random variable X with probabilities p(x), H(X) = −Σ p(x) log₂ p(x), measured in bits. It is the average number of bits needed to describe one outcome, and the average surprise of the distribution.",
+        "The fair coin benchmark — a fair coin has H = −(1/2)log₂(1/2) − (1/2)log₂(1/2) = 1 bit. A fair six-sided die has H = log₂ 6 ≈ 2.585 bits: each roll resolves one of six equally likely outcomes.",
+        "Biased coins carry less entropy — a coin with P(heads) = 0.25 has H = −0.25 log₂ 0.25 − 0.75 log₂ 0.75 ≈ 0.811 bits. The more predictable an outcome, the less information it carries when it happens.",
+        "Maximum entropy — among all distributions on n outcomes, the uniform distribution maximizes entropy, at log₂ n bits. Any bias reduces entropy; a distribution concentrated on one outcome has entropy 0.",
+        "Joint entropy — for two variables, H(X, Y) = −Σ p(x, y) log₂ p(x, y) is the uncertainty of the pair. If X and Y are independent, H(X, Y) = H(X) + H(Y); if Y is determined by X, H(X, Y) = H(X). In general H(X, Y) ≤ H(X) + H(Y), with equality only for independence."
+      ],
+      "example": {
+        "q": "Compute the entropy of a distribution with probabilities (1/2, 1/4, 1/4), and the joint entropy of two independent fair coins.",
+        "steps": [
+          "H = −(1/2)log₂(1/2) − (1/4)log₂(1/4) − (1/4)log₂(1/4). Since log₂(1/2) = −1 and log₂(1/4) = −2, this is (1/2)(1) + (1/4)(2) + (1/4)(2) = 0.5 + 0.5 + 0.5 = 1.5 bits.",
+          "A single fair coin has entropy 1 bit, computed the same way: −(1/2)(−1) − (1/2)(−1) = 1.",
+          "The two coins are independent, so their joint entropy adds: H(X, Y) = H(X) + H(Y) = 1 + 1 = 2 bits.",
+          "Check by direct computation: the four pairs HH, HT, TH, TT each have probability 1/4, so H(X, Y) = −4 × (1/4)log₂(1/4) = 2 bits. The two routes agree."
+        ],
+        "a": "H(1/2, 1/4, 1/4) = 1.5 bits. Two independent fair coins have joint entropy 2 bits, the sum of the two 1-bit entropies."
+      },
+      "practice": [
+        {
+          "q": "What is the entropy of a fair 8-sided die? What is the entropy of a distribution with probabilities (1/2, 1/2)?",
+          "a": "A fair 8-sided die has H = log₂ 8 = 3 bits. The (1/2, 1/2) distribution has H = 1 bit — the same as a fair coin."
+        },
+        {
+          "q": "A random variable X takes values 0 and 1 with P(X = 0) = 0.25. Compute H(X) to three decimals, and state whether it is more or less than 1 bit.",
+          "a": "H(X) = H₂(0.25) ≈ 0.811 bits, less than 1 bit: the bias toward 1 makes the outcome more predictable."
+        }
+      ],
+      "takeaway": "Entropy measures uncertainty in bits: uniform distributions maximize it, certainty minimizes it to zero, and independent uncertainties add.",
+      "module": "Entropy"
+    },
+    "Conditional Entropy and Mutual Information": {
+      "intro": "Entropy tells you how uncertain you are before you look. Conditional entropy tells you how uncertain you remain after you look at something related: H(X|Y) is the uncertainty left in X once Y is known. The difference between the two is mutual information I(X; Y) = H(X) − H(X|Y) — the number of bits Y tells you about X. It is symmetric, never negative, and zero exactly when X and Y are independent. Mutual information is the workhorse of the course: it measures how much one thing reveals about another.",
+      "concepts": [
+        "Conditional entropy — H(X|Y) = Σ_y p(y) H(X|Y = y), the average remaining uncertainty in X after seeing Y. Knowing Y can only reduce uncertainty: 0 ≤ H(X|Y) ≤ H(X).",
+        "Mutual information — I(X; Y) = H(X) − H(X|Y) = H(Y) − H(Y|X) = H(X) + H(Y) − H(X, Y). It is the overlap of the two uncertainties, measured in bits, and I(X; Y) = I(Y; X).",
+        "Independence means zero information — X and Y are independent exactly when I(X; Y) = 0, because knowing Y changes nothing about X. A perfect copy means full information: if Y = X, then I(X; Y) = H(X).",
+        "Binary symmetric channel — X is a fair coin, and Y equals X with probability 0.9 and flips it with probability 0.1. Then H(Y|X) = H₂(0.1) ≈ 0.469 bits of noise, so I(X; Y) = 1 − 0.469 = 0.531 bits: the noisy channel still conveys about half a bit per use.",
+        "Conditioning on a die roll — for a fair die X and its parity Y (even/odd), H(X) = log₂ 6 ≈ 2.585 bits, H(Y) = 1 bit, and H(X|Y) = log₂ 3 ≈ 1.585 bits: knowing the parity leaves three equally likely faces."
+      ],
+      "example": {
+        "q": "Let X be a fair coin and Y = X passed through a binary symmetric channel that flips the bit with probability 0.1. Compute I(X; Y).",
+        "steps": [
+          "H(X) = 1 bit, since X is a fair coin.",
+          "Given X, the output Y is wrong with probability 0.1 and right with probability 0.9, so H(Y|X) = H₂(0.1) = −0.1 log₂ 0.1 − 0.9 log₂ 0.9 ≈ 0.469 bits.",
+          "Mutual information is I(X; Y) = H(X) − H(X|Y). By symmetry of this channel H(X|Y) = H(Y|X) = 0.469 bits.",
+          "So I(X; Y) = 1 − 0.469 = 0.531 bits: each channel use conveys about 0.531 bits about the input, and 0.469 bits are lost to noise."
+        ],
+        "a": "I(X; Y) = 1 − H₂(0.1) ≈ 1 − 0.469 = 0.531 bits per channel use."
+      },
+      "practice": [
+        {
+          "q": "If Y = X exactly (a perfect copy), what are H(X|Y) and I(X; Y) for a fair coin X?",
+          "a": "H(X|Y) = 0 bits — Y determines X completely — and I(X; Y) = H(X) = 1 bit."
+        },
+        {
+          "q": "For a fair die X, let Y be its parity (even or odd). Compute H(X|Y) and I(X; Y).",
+          "a": "Given the parity, 3 faces remain equally likely, so H(X|Y) = log₂ 3 ≈ 1.585 bits, and I(X; Y) = H(X) − H(X|Y) ≈ 2.585 − 1.585 = 1 bit — exactly the parity bit."
+        }
+      ],
+      "takeaway": "Mutual information is what one variable reveals about another: I(X; Y) = H(X) − H(X|Y), zero for independence and equal to H(X) for a perfect copy.",
+      "module": "Entropy"
+    },
+    "Chain Rules and the Data Processing Inequality": {
+      "intro": "Entropy obeys chain rules that let you split a complicated uncertainty into a sequence of simpler ones: H(X, Y) = H(X) + H(Y|X), and similarly for any number of variables. The same idea governs information flow: in a chain X → Y → Z, where Z depends on X only through Y, the data processing inequality says I(X; Z) ≤ I(X; Y) — processing can only destroy information, never create it. No amount of clever post-processing can recover information that a noisy step already lost.",
+      "concepts": [
+        "Chain rule for entropy — H(X, Y) = H(X) + H(Y|X) = H(Y) + H(X|Y). For n variables, H(X₁, …, Xₙ) = Σ H(Xᵢ | X₁, …, Xᵢ₋₁): uncertainty accumulates one conditional at a time.",
+        "Chain rule for mutual information — I(X₁, …, Xₙ; Y) = Σ I(Xᵢ; Y | X₁, …, Xᵢ₋₁). Information about Y accumulates as each new variable is revealed.",
+        "Markov chains — X → Y → Z means Z is conditionally independent of X given Y: p(z|x, y) = p(z|y). The middle variable is a bottleneck through which all influence must pass.",
+        "Data processing inequality — for a Markov chain X → Y → Z, I(X; Z) ≤ I(X; Y) and I(X; Z) ≤ I(Y; Z). Any function of the data, any decoding, any estimator can only lose information about the source.",
+        "Two noisy hops — pass a fair coin through two binary symmetric channels with flip probability 0.1 each. One hop gives I = 0.531 bits; the effective flip probability after two hops is 0.1 × 0.9 + 0.9 × 0.1 = 0.18, so I(X; Z) = 1 − H₂(0.18) ≈ 1 − 0.680 = 0.320 bits — strictly less, as the inequality demands."
+      ],
+      "example": {
+        "q": "A fair coin X passes through two binary symmetric channels in series, each flipping with probability 0.1, giving Y then Z. Compute I(X; Y) and I(X; Z) and check the data processing inequality.",
+        "steps": [
+          "After one hop, H(Y|X) = H₂(0.1) ≈ 0.469, so I(X; Y) = 1 − 0.469 = 0.531 bits.",
+          "Z differs from X if exactly one of the two channels flips: probability 0.1 × 0.9 + 0.9 × 0.1 = 0.09 + 0.09 = 0.18.",
+          "So H(Z|X) = H₂(0.18) ≈ 0.680 bits, and I(X; Z) = 1 − 0.680 = 0.320 bits.",
+          "Indeed 0.320 < 0.531: the second noisy hop destroyed information, and no processing of Z can recover the lost 0.211 bits."
+        ],
+        "a": "I(X; Y) ≈ 0.531 bits and I(X; Z) ≈ 0.320 bits, so I(X; Z) < I(X; Y), as the data processing inequality requires."
+      },
+      "practice": [
+        {
+          "q": "Suppose H(X) = 1, H(Y|X) = 0.5, and H(Z|X, Y) = 0.25 bits. Use the chain rule to find H(X, Y, Z).",
+          "a": "H(X, Y, Z) = H(X) + H(Y|X) + H(Z|X, Y) = 1 + 0.5 + 0.25 = 1.75 bits."
+        },
+        {
+          "q": "If X → Y → Z is a Markov chain and I(X; Y) = 0.4 bits, what is the largest I(X; Z) can be?",
+          "a": "At most 0.4 bits: the data processing inequality gives I(X; Z) ≤ I(X; Y) = 0.4."
+        }
+      ],
+      "takeaway": "Chain rules split joint uncertainty into conditional steps, and the data processing inequality says information only ever decreases along a Markov chain.",
+      "module": "Entropy"
+    },
+    "Typical Sequences and AEP": {
+      "intro": "Flip a biased coin 100 times with P(heads) = 0.25. You expect about 25 heads — and the chance of getting, say, 90 heads is astronomically small. The asymptotic equipartition property (AEP) makes this precise: for long sequences, almost all the probability concentrates on a 'typical set' of about 2^(nH) sequences, each with probability about 2^(−nH). The typical set is exponentially smaller than the set of all 2^n sequences, yet it carries nearly all the probability. That is why compression works: you only need to describe the typical sequences.",
+      "concepts": [
+        "Typical set — the set A of length-n sequences whose empirical frequencies are close to the true probabilities. For a source with entropy H, |A| ≈ 2^(nH), and P(A) → 1 as n grows.",
+        "The AEP — for i.i.d. X₁, …, Xₙ, −(1/n) log₂ p(X₁, …, Xₙ) → H(X) in probability. Long sequences are, with high probability, all about equally likely, each with probability near 2^(−nH).",
+        "Why biased coins compress — a coin with P(heads) = 0.25 has H ≈ 0.811 bits, so among 2^100 possible 100-flip sequences, only about 2^81.13 ≈ 2.64 × 10^24 are typical — a fraction of about 2^(−18.87) ≈ 2.1 × 10^(−6) of all sequences — yet they carry nearly all the probability.",
+        "Counting typical sequences — the number of sequences with exactly 25 heads in 100 flips is C(100, 25) ≈ 2.43 × 10^23, and the probability of landing in the range 20 to 30 heads is about 0.797: most sequences cluster near the expected count.",
+        "Entropy as a rate — the AEP says a source with entropy H behaves, for long blocks, like a uniform source over 2^(nH) outcomes. That is the rigorous sense in which H is 'bits per symbol'."
+      ],
+      "example": {
+        "q": "A coin with P(heads) = 0.25 is flipped 100 times. Estimate the size of the typical set and the probability that the number of heads is between 20 and 30 inclusive.",
+        "steps": [
+          "The entropy is H = H₂(0.25) ≈ 0.811 bits per flip, so the typical set has about 2^(100 × 0.811) = 2^81.13 ≈ 2.64 × 10^24 sequences.",
+          "There are 2^100 ≈ 1.27 × 10^30 sequences in total, so the typical set is a fraction 2^(81.13 − 100) = 2^(−18.87) ≈ 2.1 × 10^(−6) of all sequences — tiny, yet it carries nearly all the probability.",
+          "The number of heads is Binomial(100, 0.25) with mean 25. Summing the binomial probabilities from 20 to 30 heads gives about 0.797.",
+          "So with probability about 0.80 the sequence is typical in the everyday sense — near the expected count — and the AEP says this concentration sharpens as n grows."
+        ],
+        "a": "The typical set has about 2^81.13 ≈ 2.64 × 10^24 sequences, and P(20 ≤ heads ≤ 30) ≈ 0.797."
+      },
+      "practice": [
+        {
+          "q": "A fair coin is flipped 100 times. How large is the typical set, and why is this case uninteresting for compression?",
+          "a": "H = 1 bit, so the typical set has about 2^100 sequences — essentially all of them. A fair coin is already maximally random, so there is nothing to compress."
+        },
+        {
+          "q": "What is the exact probability of getting exactly 25 heads in 100 flips of the P(heads) = 0.25 coin?",
+          "a": "C(100, 25) × 0.25^25 × 0.75^75 ≈ 0.0918 — about a 9.2% chance, the single most likely count."
+        }
+      ],
+      "takeaway": "The AEP says long sequences concentrate on a typical set of about 2^(nH) near-equally-likely sequences — the fact that makes compression possible.",
+      "module": "Entropy"
+    },
+    "Kraft Inequality and Prefix Codes": {
+      "intro": "To compress data you need a code: an assignment of binary strings (codewords) to symbols. A prefix code is one in which no codeword is a prefix of another — so a stream of codewords can be decoded unambiguously, left to right, with no separators. The Kraft inequality tells you exactly which codeword lengths are possible: lengths l₁, …, lₙ can form a prefix code if and only if Σ 2^(−lᵢ) ≤ 1. It is the first hard limit on compression: short codewords are a scarce resource, and every bit you save on one symbol must be paid for on another.",
+      "concepts": [
+        "Prefix codes — no codeword is a prefix of another, so decoding is instantaneous: read bits until you match a codeword, emit the symbol, and start again. Morse code is not a prefix code (that is why it needs pauses); UTF-8 is.",
+        "Kraft inequality — lengths l₁, …, lₙ admit a prefix code exactly when Σᵢ 2^(−lᵢ) ≤ 1. Equality means the code is complete: the codeword tree is fully used and no shorter codeword can be added.",
+        "Codeword tree — picture a binary tree where each codeword is a leaf at depth lᵢ. A codeword of length l claims a 2^(−l) fraction of all leaves; the Kraft sum is the fraction claimed, and it cannot exceed 1.",
+        "Average length — for symbol probabilities pᵢ and lengths lᵢ, the expected code length is L = Σ pᵢ lᵢ. For the distribution (1/2, 1/4, 1/8, 1/8) with lengths (1, 2, 3, 3), L = 0.5 × 1 + 0.25 × 2 + 0.125 × 3 + 0.125 × 3 = 1.75 bits — and the entropy is also 1.75 bits, so this code is optimal.",
+        "Why short lengths are scarce — a length-1 codeword uses half the tree (Kraft sum 1/2), so only one such codeword can exist. Two length-1 codewords would sum to 1 and leave no room for anything else."
+      ],
+      "example": {
+        "q": "Do codeword lengths (1, 2, 3, 3) admit a prefix code? What about (1, 1, 1)? Compute the average length for the first set under probabilities (1/2, 1/4, 1/8, 1/8).",
+        "steps": [
+          "Compute the Kraft sum for (1, 2, 3, 3): 2^(−1) + 2^(−2) + 2^(−3) + 2^(−3) = 1/2 + 1/4 + 1/8 + 1/8 = 1. Since 1 ≤ 1, a prefix code exists — and it is complete.",
+          "For (1, 1, 1) the sum is 1/2 + 1/2 + 1/2 = 1.5 > 1, so no prefix code with these lengths exists: the two length-1 codewords already fill the tree.",
+          "One valid code for (1, 2, 3, 3) is 0, 10, 110, 111: no codeword is a prefix of another.",
+          "Average length under (1/2, 1/4, 1/8, 1/8): L = 0.5 × 1 + 0.25 × 2 + 0.125 × 3 + 0.125 × 3 = 0.5 + 0.5 + 0.375 + 0.375 = 1.75 bits per symbol.",
+          "The entropy is H = 0.5 × 1 + 0.25 × 2 + 0.125 × 3 + 0.125 × 3 = 1.75 bits, so this code achieves the entropy bound exactly."
+        ],
+        "a": "Lengths (1, 2, 3, 3) satisfy Kraft with sum exactly 1, so a prefix code exists (e.g. 0, 10, 110, 111) with average length 1.75 bits, matching the entropy. Lengths (1, 1, 1) sum to 1.5 and admit no prefix code."
+      },
+      "practice": [
+        {
+          "q": "Do lengths (2, 2, 2, 2) admit a prefix code? Is the code complete?",
+          "a": "Kraft sum = 4 × 2^(−2) = 1, so yes, and it is complete — the four codewords 00, 01, 10, 11 fill the tree."
+        },
+        {
+          "q": "Lengths (1, 2, 3) have Kraft sum 7/8 < 1. What does the shortfall mean, and what length codeword could still be added?",
+          "a": "The code is incomplete: 1/8 of the tree is unused. A codeword of length 3 could still be added (using the remaining 2^(−3) = 1/8)."
+        }
+      ],
+      "takeaway": "The Kraft inequality Σ 2^(−lᵢ) ≤ 1 is the exact test for prefix-code lengths; a sum of 1 means the code is complete.",
+      "module": "Data Compression"
+    },
+    "Huffman Coding": {
+      "intro": "Given symbol probabilities, which prefix code minimizes the average length? Huffman's algorithm answers it: repeatedly merge the two least likely symbols into one combined symbol, and build the code backwards from the merges. The result is optimal among all prefix codes, and its average length is always within 1 bit of the entropy. Huffman coding is everywhere — it is inside JPEG, MP3, ZIP, and gzip — because it is simple, fast, and provably the best a prefix code can do.",
+      "concepts": [
+        "Huffman's algorithm — start with one node per symbol, weighted by probability. Repeatedly take the two smallest weights, merge them into a parent with their sum, and continue until one node remains. Assign 0 to one branch and 1 to the other at each merge.",
+        "Optimality — no other prefix code has a smaller average length than the Huffman code for the same probabilities. The proof is an exchange argument: an optimal code can always be rearranged so the two least likely symbols are siblings at maximum depth.",
+        "Entropy bound — for a Huffman code, H(X) ≤ L < H(X) + 1. The gap is below 1 bit per symbol, and it shrinks when symbols are coded in blocks.",
+        "Worked merge — for probabilities A 0.4, B 0.3, C 0.2, D 0.1: merge C + D = 0.3, then B + CD = 0.6, then A + 0.6 = 1.0. Lengths are A = 1, B = 2, C = 3, D = 3, giving L = 0.4 + 0.6 + 0.6 + 0.3 = 1.9 bits against entropy ≈ 1.846 bits.",
+        "Dyadic distributions — when every probability is a power of 1/2, Huffman achieves the entropy exactly: the code lengths are −log₂ pᵢ and L = H(X). The (1/2, 1/4, 1/8, 1/8) example of the last lesson is dyadic."
+      ],
+      "example": {
+        "q": "Build the Huffman code for symbols with probabilities A 0.4, B 0.3, C 0.2, D 0.1. Find the codeword lengths, the average length, and the entropy.",
+        "steps": [
+          "Merge the two smallest, C (0.2) and D (0.1), into CD with weight 0.3.",
+          "Now the weights are A 0.4, B 0.3, CD 0.3. Merge B and CD into BCD with weight 0.6.",
+          "Merge A (0.4) and BCD (0.6) into the root, weight 1.0.",
+          "Reading depths: A is 1 deep, B is 2 deep, C and D are 3 deep. So lengths are (1, 2, 3, 3), e.g. A = 0, B = 10, C = 110, D = 111.",
+          "Average length L = 0.4 × 1 + 0.3 × 2 + 0.2 × 3 + 0.1 × 3 = 0.4 + 0.6 + 0.6 + 0.3 = 1.9 bits.",
+          "Entropy H = −0.4 log₂ 0.4 − 0.3 log₂ 0.3 − 0.2 log₂ 0.2 − 0.1 log₂ 0.1 ≈ 0.529 + 0.521 + 0.464 + 0.332 ≈ 1.846 bits. So 1.846 ≤ 1.9 < 2.846, as the theory promises."
+        ],
+        "a": "Huffman lengths are A = 1, B = 2, C = 3, D = 3; average length L = 1.9 bits, within 0.054 bits of the entropy H ≈ 1.846 bits."
+      },
+      "practice": [
+        {
+          "q": "Build the Huffman code for probabilities (0.5, 0.25, 0.125, 0.125). What are the lengths and the average length? How does it compare with the entropy?",
+          "a": "Merging gives lengths (1, 2, 3, 3) and L = 0.5 + 0.5 + 0.375 + 0.375 = 1.75 bits, exactly equal to the entropy H = 1.75 bits — a dyadic distribution."
+        },
+        {
+          "q": "For probabilities (0.6, 0.2, 0.1, 0.1), find the Huffman lengths and average length, and the entropy to three decimals.",
+          "a": "Lengths (1, 2, 3, 3); L = 0.6 + 0.4 + 0.3 + 0.3 = 1.6 bits. Entropy H ≈ 1.571 bits, so the Huffman code is 0.029 bits above entropy."
+        }
+      ],
+      "takeaway": "Huffman coding merges the two least likely symbols until one tree remains; it is the optimal prefix code, with average length within 1 bit of entropy.",
+      "module": "Data Compression"
+    },
+    "Shannon's Source Coding Theorem": {
+      "intro": "Huffman coding is optimal among prefix codes, but can any code do fundamentally better? Shannon's source coding theorem says no: for a source with entropy H bits per symbol, you cannot compress below H bits per symbol on average — and you can get arbitrarily close to H by coding long blocks together. Entropy is not just a property of a distribution; it is the fundamental limit of compression. Every ZIP file and every video codec lives between these two bounds.",
+      "concepts": [
+        "The converse — no uniquely decodable code can have average length below the entropy H(X). This is the source-coding version of 'you cannot get something for nothing': H is a hard floor.",
+        "The achievability — for any rate R > H, there is a code for long blocks with average length below R bits per symbol and vanishing error probability. Code blocks of n symbols at once and the per-symbol overhead of at most 1 bit washes out as n grows.",
+        "The AEP proof idea — encode only the typical set, which has about 2^(nH) sequences: that takes about nH bits for n symbols, i.e. H per symbol. Atypical sequences are rare enough to handle wastefully without affecting the average.",
+        "Block coding beats Huffman — a single biased coin with H ≈ 0.811 bits cannot be Huffman-coded below 1 bit per symbol alone (a codeword must be at least 1 bit), but coding 100 flips as a block needs only about 82 bits, or 0.82 per flip.",
+        "Worked scale — a source with probabilities (1/2, 1/4, 1/8, 1/8) has H = 1.75 bits per symbol. One thousand symbols need about 1,750 bits, versus 2,000 bits for a naive 2-bits-per-symbol code — a saving of 250 bits, a compression ratio of 2000/1750 ≈ 1.143."
+      ],
+      "example": {
+        "q": "A source emits symbols with probabilities (1/2, 1/4, 1/8, 1/8). How many bits are needed for 1,000 symbols, in the naive fixed-length code and in the Shannon limit? What is the compression ratio?",
+        "steps": [
+          "Entropy: H = 0.5 × 1 + 0.25 × 2 + 0.125 × 3 + 0.125 × 3 = 1.75 bits per symbol.",
+          "Naive fixed-length code: 4 symbols need log₂ 4 = 2 bits each, so 1,000 symbols need 2,000 bits.",
+          "Shannon's theorem says about nH = 1,000 × 1.75 = 1,750 bits suffice for long blocks, and no code can do better on average.",
+          "The saving is 2,000 − 1,750 = 250 bits, and the compression ratio is 2000/1750 ≈ 1.143."
+        ],
+        "a": "Naive code: 2,000 bits. Shannon limit: about 1,750 bits — a saving of 250 bits, compression ratio ≈ 1.143."
+      },
+      "practice": [
+        {
+          "q": "A fair coin is flipped 10,000 times. About how many bits are needed to store the results, and why can't you do much better?",
+          "a": "About 10,000 bits: H = 1 bit per flip, and Shannon's theorem says no code averages below H. The flips are already maximally random."
+        },
+        {
+          "q": "A source has entropy 0.5 bits per symbol. About how many bits suffice for 10,000 symbols, and how many would a 1-bit-per-symbol code use?",
+          "a": "About 10,000 × 0.5 = 5,000 bits suffice; a 1-bit-per-symbol code uses 10,000 bits — twice as many."
+        }
+      ],
+      "takeaway": "Entropy is the fundamental limit of compression: no code averages below H bits per symbol, and block codes can approach H arbitrarily closely.",
+      "module": "Data Compression"
+    },
+    "Lossy Compression and Rate-Distortion (Introduction)": {
+      "intro": "Lossless compression has a hard floor at the entropy. But photos, music, and video are compressed far below their entropy — by allowing some distortion. Rate-distortion theory asks: if you accept an average distortion of at most D, what is the smallest rate R(D) that suffices? The answer is a decreasing curve from R(0) = H down to R = 0 at the maximum tolerable distortion. JPEG, MP3, and every video call live on this curve: they spend bits where the eye and ear notice, and throw away the rest.",
+      "concepts": [
+        "Distortion measure — a function d(x, x̂) scoring how bad a reconstruction x̂ is for the original x. Hamming distortion counts differing bits; squared error (x − x̂)² is the standard choice for continuous signals.",
+        "Rate-distortion function — R(D) is the minimum mutual information I(X; X̂) over all reconstructions X̂ with expected distortion at most D. It is decreasing and convex in D.",
+        "Binary source, Hamming distortion — for a fair coin source, R(D) = 1 − H₂(D) for D ≤ 1/2, and 0 for D ≥ 1/2. At D = 0.1, R = 1 − 0.469 = 0.531 bits per symbol: allowing 10% of bits to flip saves almost half the rate.",
+        "Gaussian source, squared error — for X ~ N(0, σ²), R(D) = (1/2) log₂(σ²/D) for D < σ², and 0 for D ≥ σ². With σ² = 4 and D = 1, R = (1/2) log₂ 4 = 1 bit; with D = 2, R = (1/2) log₂ 2 = 0.5 bits.",
+        "Why lossy beats lossless — lossless compression of a fair coin is stuck at 1 bit per symbol, but accepting 25% bit errors drops the rate to 1 − H₂(0.25) ≈ 0.189 bits per symbol. The distortion budget buys the compression."
+      ],
+      "example": {
+        "q": "A fair coin source is compressed with Hamming distortion D = 0.1. What rate is needed? What about D = 0.25? And for a Gaussian source with variance 4, what rate achieves squared-error distortion D = 1?",
+        "steps": [
+          "Binary rate-distortion: R(D) = 1 − H₂(D). For D = 0.1, H₂(0.1) ≈ 0.469, so R ≈ 1 − 0.469 = 0.531 bits per symbol.",
+          "For D = 0.25, H₂(0.25) ≈ 0.811, so R ≈ 1 − 0.811 = 0.189 bits per symbol.",
+          "For the Gaussian source, R(D) = (1/2) log₂(σ²/D) = (1/2) log₂(4/1) = (1/2) × 2 = 1 bit per sample.",
+          "Notice the pattern: tolerating more distortion always lowers the rate, and at D = 0.5 for the binary source the rate hits 0 — a constant reconstruction is as good as random guessing."
+        ],
+        "a": "Binary source: R(0.1) ≈ 0.531 bits/symbol, R(0.25) ≈ 0.189 bits/symbol. Gaussian σ² = 4, D = 1: R = 1 bit/sample."
+      },
+      "practice": [
+        {
+          "q": "For the fair coin source with Hamming distortion D = 0.2, what rate is needed?",
+          "a": "R = 1 − H₂(0.2) ≈ 1 − 0.722 = 0.278 bits per symbol."
+        },
+        {
+          "q": "A Gaussian source has variance 9. What rate achieves squared-error distortion D = 3?",
+          "a": "R = (1/2) log₂(9/3) = (1/2) log₂ 3 ≈ 0.792 bits per sample."
+        }
+      ],
+      "takeaway": "Rate-distortion theory trades distortion for rate: R(D) falls from H at D = 0 to 0 at the maximum tolerable distortion — the curve every lossy codec lives on.",
+      "module": "Data Compression"
+    },
+    "Discrete Memoryless Channels": {
+      "intro": "A channel takes an input symbol and produces an output symbol, randomly. A discrete memoryless channel (DMC) is fully described by its transition probabilities p(y|x) — the chance of receiving y when x was sent — with each use independent of the past. The binary symmetric channel flips bits with probability p; the binary erasure channel deletes symbols with probability ε; the Z-channel only ever corrupts 0s into 1s. Everything about reliable communication starts here: the channel's transition matrix determines how much information can get through.",
+      "concepts": [
+        "Transition matrix — for input alphabet X and output alphabet Y, the channel is the matrix p(y|x) with each row summing to 1. The channel plus the input distribution determines the output distribution and the joint distribution.",
+        "Binary symmetric channel (BSC) — input and output are bits; each bit flips with probability p and survives with probability 1 − p. With p = 0.1, sending a uniform bit gives a uniform output, and P(Y ≠ X) = 0.1.",
+        "Binary erasure channel (BEC) — each bit is erased (replaced by a symbol e) with probability ε, and otherwise received correctly. With ε = 0.2 and a uniform input, the output distribution is P(Y = 0) = 0.4, P(Y = 1) = 0.4, P(Y = e) = 0.2.",
+        "Memoryless — each channel use is independent of all previous uses, given the inputs. Real channels have memory (bursts of errors), but the memoryless model is the foundation and a good approximation for interleaved data.",
+        "Conditional entropy of the channel — H(Y|X) measures the noise: for the BEC with ε = 0.2, H(Y|X) = H₂(0.2) ≈ 0.722 bits (erased or not), and H(Y) ≈ 1.522 bits, so the channel conveys I(X; Y) = H(Y) − H(Y|X) ≈ 0.8 bits per use."
+      ],
+      "example": {
+        "q": "A binary erasure channel erases each bit with probability ε = 0.2. With a uniform input, find the output distribution, H(Y), H(Y|X), and I(X; Y).",
+        "steps": [
+          "Output distribution: P(Y = 0) = (1/2)(0.8) = 0.4, P(Y = 1) = 0.4, P(Y = e) = 0.2.",
+          "H(Y) = −0.4 log₂ 0.4 − 0.4 log₂ 0.4 − 0.2 log₂ 0.2 = 0.8 × 1.3219 + 0.2 × 2.3219 ≈ 1.0575 + 0.4644 = 1.522 bits.",
+          "Given the input, the output is erased with probability 0.2 and correct with probability 0.8, so H(Y|X) = H₂(0.2) ≈ 0.722 bits.",
+          "Mutual information: I(X; Y) = H(Y) − H(Y|X) ≈ 1.522 − 0.722 = 0.8 bits per channel use — exactly the fraction 1 − ε of bits that survive."
+        ],
+        "a": "Output distribution (0.4, 0.4, 0.2); H(Y) ≈ 1.522 bits; H(Y|X) ≈ 0.722 bits; I(X; Y) = 0.8 bits per use."
+      },
+      "practice": [
+        {
+          "q": "For a BSC with flip probability p = 0.25 and a uniform input, what is P(Y ≠ X)? What is H(Y|X)?",
+          "a": "P(Y ≠ X) = 0.25 by definition. H(Y|X) = H₂(0.25) ≈ 0.811 bits."
+        },
+        {
+          "q": "A BEC has erasure probability ε = 0.1. With a uniform input, what is I(X; Y)?",
+          "a": "I(X; Y) = 1 − ε = 0.9 bits per use: 90% of bits arrive intact."
+        }
+      ],
+      "takeaway": "A discrete memoryless channel is its transition matrix p(y|x); the mutual information I(X; Y) measures how much of the input survives the noise.",
+      "module": "Channel Capacity"
+    },
+    "Channel Capacity and Examples": {
+      "intro": "Different input distributions push different amounts of information through the same channel — so the channel's intrinsic limit is the maximum of I(X; Y) over all input distributions. That maximum is the channel capacity C, measured in bits per use. It is the single most important number attached to a channel: the fastest rate at which information can flow through it. The BSC with flip probability p has capacity 1 − H₂(p); the BEC with erasure probability ε has capacity 1 − ε; a noiseless binary channel has capacity 1.",
+      "concepts": [
+        "Capacity — C = max over input distributions p(x) of I(X; Y). The maximizing distribution is the one that uses the channel best; for symmetric channels it is usually uniform.",
+        "BSC capacity — C = 1 − H₂(p) bits per use. For p = 0.1, C = 1 − 0.469 = 0.531 bits per use; for p = 0.2, C = 1 − 0.722 = 0.278; for p = 0.5, C = 0 — a coin-flip channel conveys nothing.",
+        "BEC capacity — C = 1 − ε bits per use. For ε = 0.2, C = 0.8: the receiver knows exactly which bits were erased, so every surviving bit is a full bit of information.",
+        "Noiseless channels — a noiseless binary channel has C = 1 bit per use; a noiseless ternary channel has C = log₂ 3 ≈ 1.585 bits per use. Capacity grows with the log of the alphabet size.",
+        "Capacity is a maximum, not a typical value — a badly chosen input distribution can push far less than C through the channel. Achieving capacity requires the right input distribution and the right code, which is the subject of the next lesson."
+      ],
+      "example": {
+        "q": "Compute the capacity of (a) a BSC with flip probability 0.1, (b) a BEC with erasure probability 0.2, (c) a noiseless ternary channel.",
+        "steps": [
+          "(a) BSC: C = 1 − H₂(0.1) ≈ 1 − 0.469 = 0.531 bits per channel use.",
+          "(b) BEC: C = 1 − ε = 1 − 0.2 = 0.8 bits per channel use.",
+          "(c) Noiseless ternary: each use carries one of 3 symbols perfectly, so C = log₂ 3 ≈ 1.585 bits per use.",
+          "Notice the BEC beats the BSC here even though both corrupt 20% vs 10% of bits: knowing where the errors are is worth more than having fewer of them."
+        ],
+        "a": "BSC(0.1): C ≈ 0.531 bits/use. BEC(0.2): C = 0.8 bits/use. Noiseless ternary: C ≈ 1.585 bits/use."
+      },
+      "practice": [
+        {
+          "q": "What is the capacity of a BSC with flip probability 0.2? What about p = 0.5?",
+          "a": "C = 1 − H₂(0.2) ≈ 1 − 0.722 = 0.278 bits/use. At p = 0.5, C = 1 − 1 = 0: the output is independent of the input."
+        },
+        {
+          "q": "A noiseless binary channel has capacity 1 bit per use. How many channel uses are needed to send a 100-bit message at capacity?",
+          "a": "100 uses: 100 bits / 1 bit per use = 100 uses."
+        }
+      ],
+      "takeaway": "Channel capacity C = max I(X; Y) is the fastest reliable rate: 1 − H₂(p) for a BSC, 1 − ε for a BEC, log₂ of the alphabet size when noiseless.",
+      "module": "Channel Capacity"
+    },
+    "Shannon's Noisy Channel Coding Theorem": {
+      "intro": "Shannon's 1948 noisy channel coding theorem is one of the great results of the 20th century: if you transmit below the channel capacity C, you can communicate with arbitrarily small error probability — and above C, you cannot. The trick is coding over long blocks: add redundancy spread across many channel uses, so the noise averages out and the receiver can decode with overwhelming confidence. This is why your phone works in a noisy radio environment: error-correcting codes operate just below capacity, and the error rate is astronomically small.",
+      "concepts": [
+        "The theorem — for a DMC with capacity C: for any rate R < C there exist codes with rate R and error probability → 0 as the block length grows; for any rate R > C the error probability of every code is bounded away from 0. Capacity is a sharp threshold.",
+        "Rate — a code sending k message bits in n channel uses has rate R = k/n bits per use. A repetition code sending each bit 3 times has rate 1/3.",
+        "Random coding — Shannon's proof picks codewords at random. With high probability a random code is good, because the received sequences for different codewords are (with high probability) in disjoint typical sets. Existence, not construction, is what the proof gives.",
+        "Repetition code example — on a BSC with p = 0.1, repeating each bit 3 times and taking a majority vote gives error probability 3 × 0.1² × 0.9 + 0.1³ = 0.027 + 0.001 = 0.028 per bit, at rate 1/3 — well below the capacity 0.531.",
+        "Modern codes approach capacity — LDPC and polar codes, used in 5G and Wi-Fi, operate within a fraction of a decibel of the Shannon limit. Shannon proved they must exist 70 years before they were found."
+      ],
+      "example": {
+        "q": "A BSC has flip probability 0.1 (capacity ≈ 0.531 bits/use). How many channel uses are needed to send a 1,000-bit message at rate 0.5? At rate 0.4? Why is rate 0.6 impossible to sustain reliably?",
+        "steps": [
+          "At rate R, n channel uses carry nR message bits, so n = 1000/R.",
+          "At R = 0.5 bits per use: n = 1000/0.5 = 2,000 channel uses. Since 0.5 < 0.531 = C, the theorem says a code exists with vanishing error.",
+          "At R = 0.4: n = 1000/0.4 = 2,500 uses, with even more redundancy and lower error.",
+          "At R = 0.6 > C = 0.531, the converse says every code has error probability bounded away from zero — no amount of cleverness can beat capacity."
+        ],
+        "a": "Rate 0.5 needs 2,000 uses and is achievable (0.5 < C); rate 0.4 needs 2,500 uses. Rate 0.6 exceeds capacity 0.531, so no reliable code exists at that rate."
+      },
+      "practice": [
+        {
+          "q": "A BSC has flip probability 0.2, so C ≈ 0.278 bits/use. How many channel uses are needed to send 500 message bits at rate 0.25? Is that rate achievable?",
+          "a": "n = 500/0.25 = 2,000 uses. Yes: 0.25 < 0.278 = C, so the theorem guarantees a code with vanishing error."
+        },
+        {
+          "q": "Why can't a rate of 0.3 bits/use work reliably on that same BSC(0.2)?",
+          "a": "Because 0.3 > C ≈ 0.278: the converse of the channel coding theorem says every code at that rate has error probability bounded away from zero."
+        }
+      ],
+      "takeaway": "Below capacity, codes with vanishing error exist; above capacity, none do — capacity is the sharp threshold for reliable communication.",
+      "module": "Channel Capacity"
+    },
+    "Gaussian Channels": {
+      "intro": "Real communication is analog: signals are voltages with power limits, and noise is Gaussian. The Gaussian channel Y = X + Z, with Z ~ N(0, N) and input power constraint E[X²] ≤ P, has capacity C = (1/2) log₂(1 + P/N) bits per use — the famous Shannon–Hartley formula with bandwidth, C = B log₂(1 + SNR). It says the only things that matter are the signal-to-noise ratio and the bandwidth. Double the power and you gain a fraction of a bit; double the bandwidth and you double the rate.",
+      "concepts": [
+        "Gaussian channel model — output Y = X + Z where Z is Gaussian noise with variance N, and the input has average power at most P. The ratio P/N is the signal-to-noise ratio (SNR).",
+        "Capacity formula — C = (1/2) log₂(1 + P/N) bits per channel use. With P = 3, N = 1: C = (1/2) log₂ 4 = 1 bit per use. With P = 7, N = 1: C = (1/2) log₂ 8 = 1.5 bits per use.",
+        "Shannon–Hartley — with bandwidth B hertz, C = B log₂(1 + SNR) bits per second. A 1 MHz channel at SNR = 15 carries 10⁶ × log₂ 16 = 4 Mbps; at SNR = 3 it carries 10⁶ × log₂ 4 = 2 Mbps.",
+        "Logarithmic returns — capacity grows only logarithmically with power: raising P/N from 15 to 255 (17× more power) only raises C from 2 to 4 bits per use. Bandwidth, by contrast, buys rate linearly.",
+        "Gaussian inputs are optimal — the capacity-achieving input is itself Gaussian. That is why modern modems use dense constellations that approximate a Gaussian distribution."
+      ],
+      "example": {
+        "q": "A Gaussian channel has noise variance N = 1 and input power P = 3. What is its capacity? What if P = 15? And what is the capacity in bits per second of a 1 MHz channel at SNR = 15?",
+        "steps": [
+          "C = (1/2) log₂(1 + P/N) = (1/2) log₂(1 + 3/1) = (1/2) log₂ 4 = (1/2) × 2 = 1 bit per use.",
+          "With P = 15: C = (1/2) log₂(1 + 15) = (1/2) log₂ 16 = (1/2) × 4 = 2 bits per use — five times the power only doubled the capacity.",
+          "Shannon–Hartley: C = B log₂(1 + SNR) = 10⁶ × log₂(1 + 15) = 10⁶ × 4 = 4,000,000 bits per second = 4 Mbps."
+        ],
+        "a": "P = 3: C = 1 bit/use. P = 15: C = 2 bits/use. A 1 MHz channel at SNR 15 carries 4 Mbps."
+      },
+      "practice": [
+        {
+          "q": "A Gaussian channel has P = 1 and N = 1. What is its capacity in bits per use?",
+          "a": "C = (1/2) log₂(1 + 1/1) = (1/2) log₂ 2 = 0.5 bits per use."
+        },
+        {
+          "q": "A Gaussian channel has P = 8 and N = 2. Compute the capacity to three decimals.",
+          "a": "SNR = 8/2 = 4, so C = (1/2) log₂ 5 ≈ (1/2) × 2.322 = 1.161 bits per use."
+        }
+      ],
+      "takeaway": "The Gaussian channel capacity C = (1/2) log₂(1 + P/N) grows logarithmically in power and linearly in bandwidth — the Shannon–Hartley law.",
+      "module": "Channel Capacity"
+    },
+    "Entropy in Cryptography and Statistics": {
+      "intro": "Entropy is the currency of secrecy and the measure of evidence. In cryptography, a key's entropy is how hard it is to guess: a key with 128 bits of entropy takes 2^128 guesses to brute-force. In statistics, the Kullback–Leibler divergence D(P‖Q) measures how much evidence the data give that the truth is P rather than Q — it is the expected log-likelihood ratio, the number of bits of evidence per observation. Shannon's perfect secrecy, password strength, and hypothesis testing are all entropy in disguise.",
+      "concepts": [
+        "Perfect secrecy — Shannon proved a cipher is perfectly secret exactly when the key entropy is at least the message entropy: H(K) ≥ H(M). The one-time pad achieves this with a key as long as the message; anything shorter leaks information.",
+        "Password entropy — a password chosen uniformly from an alphabet of size A with length L has entropy L log₂ A bits. Four random lowercase letters give 4 × log₂ 26 ≈ 18.8 bits; eight give ≈ 37.6 bits; a six-digit PIN gives log₂ 10⁶ ≈ 19.9 bits.",
+        "Diceware passphrases — five words drawn uniformly from a 7,776-word list have entropy 5 × log₂ 7776 ≈ 64.6 bits: about 2^64.6 ≈ 2.9 × 10^19 possibilities, far beyond brute force.",
+        "KL divergence — D(P‖Q) = Σ p(x) log₂(p(x)/q(x)) is the expected extra cost of coding P-data with Q's code, and the expected log-likelihood ratio favoring P over Q. It is ≥ 0, zero only when P = Q, but it is not symmetric and not a distance.",
+        "Worked divergence — P = (1/2, 1/2) against Q = (1/4, 3/4): D = 0.5 log₂(0.5/0.25) + 0.5 log₂(0.5/0.75) = 0.5 × 1 + 0.5 × (−0.585) ≈ 0.5 − 0.292 = 0.208 bits per observation favoring P."
+      ],
+      "example": {
+        "q": "A 6-digit PIN is chosen uniformly at random. What is its entropy in bits? How does it compare with a 5-word Diceware passphrase (7,776-word list)?",
+        "steps": [
+          "A PIN has 10⁶ equally likely values, so H = log₂ 10⁶ = 6 × log₂ 10 ≈ 6 × 3.3219 ≈ 19.93 bits.",
+          "A 5-word passphrase has 7776⁵ possibilities, so H = 5 × log₂ 7776 ≈ 5 × 12.925 ≈ 64.62 bits.",
+          "The passphrase has about 64.62 − 19.93 ≈ 44.7 more bits of entropy — it is 2^44.7 ≈ 3 × 10^13 times harder to brute-force.",
+          "That is why short numeric PINs are only safe when the number of guesses is limited (a phone wipes after 10 tries), while a passphrase can survive offline attack."
+        ],
+        "a": "PIN entropy ≈ 19.93 bits; 5-word Diceware passphrase ≈ 64.62 bits — about 3 × 10^13 times harder to guess."
+      },
+      "practice": [
+        {
+          "q": "Twelve random lowercase letters are used as a password. What is its entropy in bits?",
+          "a": "12 × log₂ 26 ≈ 12 × 4.700 = 56.4 bits."
+        },
+        {
+          "q": "Compute D(P‖Q) for P = (1/2, 1/2) and Q = (1/4, 3/4) to three decimals, and say which distribution the evidence favors.",
+          "a": "D ≈ 0.208 bits per observation, favoring P: data drawn from P give, on average, 0.208 bits of evidence for P over Q per sample."
+        }
+      ],
+      "takeaway": "Entropy measures secrecy (a key needs as much entropy as the message) and evidence (KL divergence is bits of evidence per observation).",
+      "module": "Advanced Topics"
+    },
+    "Kolmogorov Complexity (Introduction)": {
+      "intro": "Shannon entropy measures the average information of a random source. Kolmogorov complexity measures the information in a single string: K(x) is the length of the shortest program that outputs x. The string of a thousand 0s has tiny complexity — 'print 0 a thousand times' — while a random-looking thousand-bit string is incompressible: the shortest program is essentially the string itself. Most strings are incompressible, which is why most data cannot be compressed. Kolmogorov complexity is uncomputable, but it is the conceptual bedrock under compression, randomness, and Occam's razor.",
+      "concepts": [
+        "Definition — fix a universal programming language. K(x) is the length, in bits, of the shortest program that outputs x and halts. Changing the language changes K(x) only by an additive constant.",
+        "Simple strings compress — the string of 1,000 zeros has K ≈ log₂ 1000 + c ≈ 10 bits plus a small constant: the program only needs to say 'repeat 0 one thousand times'. The string '01' repeated 50 times is similarly short.",
+        "Incompressible strings — a string x of length n is c-incompressible if K(x) ≥ n − c. Such strings exist for every n: there are only 2^(n−c) − 1 programs shorter than n − c bits, but 2^n strings of length n.",
+        "Most strings are incompressible — the fraction of n-bit strings with K(x) < n − 10 is less than 2^(−10) ≈ 0.001: over 99.9% of strings are incompressible to within 10 bits. Randomness is the norm, not the exception.",
+        "Uncomputability — there is no algorithm that computes K(x) for all x: if there were, you could find the shortest program describing a number larger than any program of that length can name, a Berry-paradox contradiction. Practical compressors approximate K from above."
+      ],
+      "example": {
+        "q": "How many binary programs have length less than 10 bits? Use a counting argument to bound the fraction of 1,000-bit strings with Kolmogorov complexity below 990.",
+        "steps": [
+          "Programs of length 0, 1, …, 9: there are 2^0 + 2^1 + … + 2^9 = 2^10 − 1 = 1,023 of them.",
+          "Each program outputs at most one string, so at most 1,023 strings of any length have K(x) < 10 — including among the 2^1000 strings of length 1,000.",
+          "For complexity below 990: programs shorter than 990 bits number 2^990 − 1, so at most 2^990 − 1 of the 2^1000 strings of length 1,000 have K(x) < 990.",
+          "The fraction is (2^990 − 1)/2^1000 < 2^(−10) ≈ 0.00098: fewer than 0.1% of 1,000-bit strings compress by more than 10 bits. Over 99.9% are essentially incompressible."
+        ],
+        "a": "Only 1,023 programs are shorter than 10 bits, so fewer than 2^(−10) ≈ 0.1% of 1,000-bit strings have K(x) < 990."
+      },
+      "practice": [
+        {
+          "q": "Estimate K(x) for the 100-character string '0101…01' (50 repetitions of '01'). Why is it small?",
+          "a": "A program like 'print \"01\" 50 times' needs about log₂ 50 ≈ 5.6 bits to encode the count plus a constant, so K(x) is on the order of a dozen bits — far below the string's 100-bit length."
+        },
+        {
+          "q": "Why must there be a 1,000-bit string with K(x) ≥ 1,000?",
+          "a": "There are 2^1000 strings of length 1,000 but only 2^1000 − 1 programs of length below 1,000, so some string is missed by every shorter program — its shortest description is itself."
+        }
+      ],
+      "takeaway": "Kolmogorov complexity is the shortest program producing a string; most strings are incompressible, and K itself is uncomputable.",
+      "module": "Advanced Topics"
+    },
+    "Information Theory and Machine Learning": {
+      "intro": "Modern machine learning runs on information theory. Training a classifier minimizes cross-entropy — the average number of bits the model's predictions waste relative to the truth. Mutual information picks the features that actually predict the label. The information bottleneck says a good representation keeps the bits about the target and throws away the bits about the input. And the data processing inequality explains why information can only decrease as data flows through the layers of a neural network. Entropy is not just a theory of communication; it is a theory of learning.",
+      "concepts": [
+        "Cross-entropy loss — for a true label distribution p and a predicted distribution q, the loss is H(p, q) = −Σ p(x) log₂ q(x). For a one-hot true label, it is just −log₂ q(correct class): predicting the right class with probability 0.7 costs −log₂ 0.7 ≈ 0.515 bits.",
+        "Cross-entropy = entropy + KL — H(p, q) = H(p) + D(p‖q). The entropy is the unavoidable cost; the KL term is the price of the model's error. A perfect model pays only H(p).",
+        "Confidence pays — predicting the correct class with probability 0.9 costs −log₂ 0.9 ≈ 0.152 bits, versus 0.515 bits at 0.7 and 1 bit at 0.5. Cross-entropy rewards confident correct answers and punishes confident wrong ones without bound.",
+        "Mutual information feature selection — a feature's value is I(feature; label). A binary label with base rate 1/2 has H = 1 bit; a feature that predicts it with 90% accuracy leaves H(label|feature) = H₂(0.1) ≈ 0.469 bits, so I = 0.531 bits — the feature is worth about half a bit.",
+        "Information bottleneck — a layer's representation T of input X for target Y should maximize I(T; Y) while minimizing I(T; X): keep the bits that matter, discard the rest. The data processing inequality forces I to shrink through the layers, so each layer must choose what to keep."
+      ],
+      "example": {
+        "q": "A classifier predicts the true class with probability 0.7. What is its cross-entropy loss in bits? What if it predicted 0.9? And what is the loss of a uniform (0.5, 0.5) prediction?",
+        "steps": [
+          "For a one-hot true label, cross-entropy is −log₂ q(correct class).",
+          "At q = 0.7: −log₂ 0.7 ≈ 0.515 bits.",
+          "At q = 0.9: −log₂ 0.9 ≈ 0.152 bits — the more confident correct prediction costs far less.",
+          "At q = 0.5 (a coin flip): −log₂ 0.5 = 1 bit — the full entropy of the label, since the prediction says nothing.",
+          "The model's KL penalty above the label entropy (0 here, since the label is known) is exactly these numbers: the loss is pure model error."
+        ],
+        "a": "Loss at 0.7 ≈ 0.515 bits; at 0.9 ≈ 0.152 bits; a uniform prediction costs 1 bit."
+      },
+      "practice": [
+        {
+          "q": "A model predicts the correct class with probability 0.8. What is its cross-entropy loss in bits?",
+          "a": "−log₂ 0.8 ≈ 0.322 bits."
+        },
+        {
+          "q": "A binary label has base rate 1/2. A feature predicts it with 90% accuracy. What is I(feature; label)?",
+          "a": "H(label) = 1 bit, H(label|feature) = H₂(0.1) ≈ 0.469 bits, so I = 1 − 0.469 = 0.531 bits."
+        }
+      ],
+      "takeaway": "Cross-entropy loss is bits wasted per prediction; mutual information values features; the bottleneck keeps only the bits about the target.",
+      "module": "Advanced Topics"
+    },
+    "Network Information Theory (Survey)": {
+      "intro": "Point-to-point communication is solved. Real networks are not: many senders share one receiver, one sender broadcasts to many receivers, relays forward messages, and interference couples everything. Network information theory extends Shannon's ideas to these settings, with new capacity regions instead of single numbers. The multiple access channel, the broadcast channel, and distributed source coding (Slepian–Wolf) are the three pillars — and much of the field, including the general interference channel, remains open.",
+      "concepts": [
+        "Multiple access channel (MAC) — two senders share one receiver. Each sender alone can reach some rate, but together they are limited by a sum-rate constraint: the capacity region is a pentagon, and time-sharing (each sender using a fraction of the time) achieves points on its boundary.",
+        "Broadcast channel — one sender, two receivers with different noise levels. Superposition coding sends a coarse message everyone decodes plus a fine message only the strong receiver decodes — the idea behind layered video and hierarchical modulation.",
+        "Slepian–Wolf coding — two correlated sources can be compressed separately at total rate H(X, Y), as if the encoders cooperated. Each needs only its conditional entropy: rates R_X ≥ H(X|Y) and R_Y ≥ H(Y|X), with R_X + R_Y ≥ H(X, Y).",
+        "Worked Slepian–Wolf numbers — let X be a fair coin and Y = X flipped with probability 0.11. Then H(X|Y) = H₂(0.11) ≈ 0.5 bits, so the pair compresses to H(X, Y) = 1 + 0.5 = 1.5 bits total — 0.5 bits each — even though the encoders never talk to each other.",
+        "Open frontiers — the capacity region of the general interference channel (two sender–receiver pairs interfering with each other) is still unknown after 50 years; the best known results cover only special cases. Network information theory is a living research field."
+      ],
+      "example": {
+        "q": "Two sources X and Y are correlated: X is a fair coin, and Y equals X flipped with probability 0.11. What rates does Slepian–Wolf coding achieve, and how does that compare with compressing them independently?",
+        "steps": [
+          "H(X) = 1 bit, and H(X|Y) = H₂(0.11) ≈ 0.4999 ≈ 0.5 bits: knowing Y leaves about half a bit of uncertainty in X.",
+          "By symmetry H(Y|X) ≈ 0.5 bits as well, and the joint entropy is H(X, Y) = H(X) + H(Y|X) = 1 + 0.5 = 1.5 bits.",
+          "Slepian–Wolf says the sources can be compressed separately at rates R_X ≥ 0.5 and R_Y ≥ 0.5, with sum rate 1.5 bits — as if the two encoders cooperated, though they never communicate.",
+          "Compressing them independently would cost H(X) + H(Y) = 1 + 1 = 2 bits. Slepian–Wolf saves 0.5 bits by exploiting the correlation at the decoder."
+        ],
+        "a": "Slepian–Wolf rates: 0.5 bits each, sum 1.5 bits — versus 2 bits for independent compression, a saving of 0.5 bits."
+      },
+      "practice": [
+        {
+          "q": "Two independent fair coins X and Y are compressed separately. What is the Slepian–Wolf sum rate, and is there any saving over independent compression?",
+          "a": "H(X, Y) = 2 bits, so the sum rate is 2 bits — no saving, since independent sources share no information to exploit."
+        },
+        {
+          "q": "In a multiple access channel, two senders time-share equally. If each could send 1 bit per use alone, what average rate does each get?",
+          "a": "Each gets half the time, so 0.5 bits per use on average — time-sharing splits the channel between them."
+        }
+      ],
+      "takeaway": "Networks need capacity regions, not single numbers: MACs share by time or superposition, broadcast layers messages, and Slepian–Wolf compresses correlated sources separately at the joint rate.",
+      "module": "Advanced Topics"
+    }
+  }
+}
