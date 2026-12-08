@@ -1,0 +1,508 @@
+{
+  "course_id": "MATH324",
+  "title": "Cryptography",
+  "lesson_count": 16,
+  "lessons": {
+    "Historical Ciphers and Cryptanalysis": {
+      "intro": "Long before computers, generals and diplomats needed to hide messages from prying eyes. The ciphers they invented — shifting letters, swapping alphabets, mixing keys into text — look primitive today, but they introduced every idea modern cryptography still uses: keys, key spaces, and the cat-and-mouse game between cipher-makers and codebreakers. This lesson works through the classical ciphers by hand, so you can feel exactly why each one falls.",
+      "concepts": [
+        "Caesar cipher — shift every letter by a fixed amount k (mod 26). With k = 3, HELLO becomes KHOOR: H -> K, E -> H, L -> O, O -> R. Decryption shifts back by k.",
+        "Key space — the Caesar cipher has only 25 nontrivial keys, so an attacker can try them all in seconds. A cipher is only as strong as the number of keys an attacker must try.",
+        "Atbash — a fixed reversal of the alphabet (A <-> Z, B <-> Y, ...). HELLO becomes SVOOL. Like Caesar, it has exactly one key, so it falls to brute force instantly.",
+        "Vigenere cipher — a keyword stretches the key: each letter is shifted by the corresponding key letter. With keyword KEY, HELLO encrypts to RIJVS, because H+K = R, E+E = I, L+Y = J, L+K = V, O+E = S.",
+        "Frequency analysis — in English, 'e' appears about 12.7% of the time, far more than any other letter. Counting letter frequencies in a ciphertext cracks any monoalphabetic substitution cipher, whose key space of 26! (about 4.03 x 10^26) looks huge but collapses under statistics."
+      ],
+      "example": {
+        "q": "Encrypt HELLO with a Caesar shift of 3 and with the Vigenere keyword KEY. Then decrypt KHOOR (Caesar, shift 3).",
+        "steps": [
+          "Caesar shift 3: H(7) -> K(10), E(4) -> H(7), L(11) -> O(14), L(11) -> O(14), O(14) -> R(17). So HELLO -> KHOOR.",
+          "Vigenere with KEY: H+K = 7+10 = 17 = R; E+E = 4+4 = 8 = I; L+Y = 11+24 = 35 = 9 mod 26 = J; L+K = 11+10 = 21 = V; O+E = 14+4 = 18 = S. So HELLO -> RIJVS.",
+          "Decrypting KHOOR with shift 3 means shifting each letter back 3: K -> H, H -> E, O -> L, O -> L, R -> O, giving HELLO."
+        ],
+        "a": "Caesar: KHOOR. Vigenere (KEY): RIJVS. Decrypting KHOOR gives HELLO."
+      },
+      "practice": [
+        {
+          "q": "Encrypt ATTACK with a Caesar shift of 5, and decrypt MJQQT (Caesar, shift 5).",
+          "a": "ATTACK -> FYYFHP (A->F, T->Y, T->Y, A->F, C->H, K->P). MJQQT shifts back 5 to HELLO."
+        },
+        {
+          "q": "A monoalphabetic substitution cipher has 26! possible keys. Why does that huge key space not make it secure?",
+          "a": "26! is about 4.03 x 10^26 keys — far too many to brute-force — but frequency analysis recovers the key from statistics alone: the most frequent ciphertext letter is probably 'e', common digraphs give away 'th' and 'he', and the key unravels without trying keys at all."
+        }
+      ],
+      "takeaway": "Classical ciphers teach the two questions that judge every cipher since: how big is the key space, and does the ciphertext leak statistics about the plaintext?",
+      "module": "Classical and Symmetric Cryptography"
+    },
+    "Block Ciphers: DES and AES": {
+      "intro": "A block cipher scrambles a fixed-size chunk of data under a key, and everything else in symmetric cryptography is built on top of it. DES, the 1970s standard, showed the design in its purest form — the Feistel network — and then showed its fatal flaw: a 56-bit key is too short. AES, its replacement, is the workhorse that encrypts most of the world's data today.",
+      "concepts": [
+        "DES — a 64-bit block, a 56-bit effective key, and 16 Feistel rounds. Each round splits the block into halves (L, R) and sets L' = R, R' = L XOR F(R, K), where F is a round function keyed by a round subkey.",
+        "Feistel toy round — with (L, R) = (5, 9), round key K = 3, and F(R, K) = R XOR K = 9 XOR 3 = 10, the next halves are L' = 9 and R' = 5 XOR 10 = 15, so (5, 9) becomes (9, 15). The Feistel structure makes decryption identical to encryption with the subkeys reversed.",
+        "DES key space — 2^56 = 72,057,594,037,927,936 keys, about 7.2 x 10^16. At 10^12 keys tested per second, brute force takes about 72,058 seconds, roughly 20 hours — fast enough that DES is retired.",
+        "AES — a 128-bit block with key sizes 128, 192, or 256 bits and 10, 12, or 14 rounds respectively. Each round substitutes bytes through an S-box, permutes them, and mixes columns, so one changed input bit avalanches through the whole block.",
+        "AES S-box — the byte 0x53 substitutes to 0xed, computed by taking the multiplicative inverse in GF(2^8) and applying an affine transform. The S-box is the only nonlinear step, and it is what makes AES resist linear and differential cryptanalysis."
+      ],
+      "example": {
+        "q": "Run one Feistel round on (L, R) = (5, 9) with round key K = 3 and F(R, K) = R XOR K. Then estimate how long brute-forcing DES takes at 10^12 keys per second.",
+        "steps": [
+          "Compute F(R, K) = 9 XOR 3 = 10 (binary 1001 XOR 0011 = 1010).",
+          "The new left half is the old right half: L' = 9. The new right half is L XOR F = 5 XOR 10 = 15 (0101 XOR 1010 = 1111). So (5, 9) -> (9, 15).",
+          "DES has 2^56 = 72,057,594,037,927,936 possible keys. At 10^12 keys per second that is 72,057,594,037,927,936 / 10^12 = 72,058 seconds, about 20 hours."
+        ],
+        "a": "One Feistel round gives (9, 15). Brute-forcing DES at 10^12 keys/s takes about 20 hours."
+      },
+      "practice": [
+        {
+          "q": "AES-256 uses how many rounds, and how many keys does AES-128 have?",
+          "a": "AES-256 uses 14 rounds (AES-128 uses 10, AES-192 uses 12). AES-128 has 2^128 = 340,282,366,920,938,463,463,374,607,431,768,211,456 keys, about 3.4 x 10^38."
+        },
+        {
+          "q": "At 10^18 keys per second, roughly how many years would brute-forcing AES-128 take?",
+          "a": "2^128 / 10^18 = 3.4 x 10^20 seconds, which is about 1.1 x 10^13 years — roughly a thousand times the age of the universe. AES-128 is safe against brute force."
+        }
+      ],
+      "takeaway": "A block cipher is a keyed permutation built from rounds; its security lives or dies on key length (DES's 56 bits is too few) and on a nonlinear step like the S-box.",
+      "module": "Classical and Symmetric Cryptography"
+    },
+    "Stream Ciphers and Modes of Operation": {
+      "intro": "Block ciphers encrypt fixed chunks; stream ciphers encrypt bit by bit, XORing the plaintext with a keystream. The one-time pad is the perfect stream cipher — and the perfectly impractical one. Real systems reuse the block cipher itself to generate keystreams, and the mode of operation decides whether that reuse is safe or catastrophic.",
+      "concepts": [
+        "One-time pad — ciphertext C = P XOR K with a key as long as the message, used once. With P = 1011 and K = 1100, C = 0111. It is perfectly secret, but the key must be as long as the message and never reused.",
+        "Two-time pad — reusing a keystream destroys security: C1 XOR C2 = P1 XOR P2, since the key cancels. If C1 = 0111 and C2 = 1010, then P1 XOR P2 = 1101, leaking the XOR of the two plaintexts.",
+        "ECB mode — each block is encrypted independently, so identical plaintext blocks give identical ciphertext blocks. Patterns in the plaintext (like the outline of an image) survive encryption.",
+        "CBC mode — each plaintext block is XORed with the previous ciphertext block before encryption, C_i = E(P_i XOR C_{i-1}), with a random IV for the first block. Identical blocks now encrypt differently.",
+        "CTR and GCM — CTR mode turns a block cipher into a stream cipher by encrypting a counter; GCM adds authentication, so tampering is detected. Modern TLS uses AEAD modes like GCM, not raw CBC."
+      ],
+      "example": {
+        "q": "Encrypt P = 1011 with one-time-pad key K = 1100. Then show what an attacker learns if the same key encrypts a second message with C2 = 1010.",
+        "steps": [
+          "XOR bit by bit: 1 XOR 1 = 0, 0 XOR 1 = 1, 1 XOR 0 = 1, 1 XOR 0 = 1, so C1 = 0111.",
+          "If the key is reused, C1 XOR C2 = (P1 XOR K) XOR (P2 XOR K) = P1 XOR P2: 0111 XOR 1010 = 1101.",
+          "The attacker now knows P1 XOR P2 = 1101. With one known plaintext, the other is fully exposed — this is why a one-time pad must never be used twice."
+        ],
+        "a": "C1 = 0111. Reusing the key leaks P1 XOR P2 = 1101."
+      },
+      "practice": [
+        {
+          "q": "Encrypt P = 11001010 with keystream K = 10101010. What is the ciphertext?",
+          "a": "XOR bit by bit: 1 XOR 1 = 0, 1 XOR 0 = 1, 0 XOR 1 = 1, 0 XOR 0 = 0, 1 XOR 1 = 0, 0 XOR 0 = 0, 1 XOR 1 = 0, 0 XOR 0 = 0, so C = 01100000."
+        },
+        {
+          "q": "C1 = 1010 and C2 = 0111 were encrypted with the same reused keystream, and P1 = 1100. Recover P2.",
+          "a": "P1 XOR P2 = C1 XOR C2 = 1010 XOR 0111 = 1101, so P2 = P1 XOR 1101 = 1100 XOR 1101 = 0001."
+        }
+      ],
+      "takeaway": "A keystream is safe only once: reuse leaks the XOR of the plaintexts, and the mode of operation decides whether a block cipher behaves like a safe stream or leaks patterns.",
+      "module": "Classical and Symmetric Cryptography"
+    },
+    "Hash Functions and Message Authentication": {
+      "intro": "A hash function compresses any message into a short fixed-size fingerprint. Change one bit of the input and the fingerprint changes completely — which makes hashes the tool for integrity, password storage, and digital signatures. But a hash that is too short collapses under the birthday paradox, and a hash with no key cannot prove who sent a message. That is where MACs come in.",
+      "concepts": [
+        "SHA-256 — outputs a 256-bit digest. Finding a preimage (an input for a given digest) should take about 2^256 tries, and finding any collision (two inputs with the same digest) about 2^128 tries, by the birthday bound.",
+        "Birthday paradox — among just 23 people, the chance two share a birthday is about 50.7%. Collisions arrive far sooner than intuition suggests: a 64-bit hash reaches 50% collision probability after only about 2^32 = 4,294,967,296 inputs.",
+        "Broken hashes — MD5 (128-bit) and SHA-1 (160-bit) are both broken in practice: collisions for SHA-1 were demonstrated publicly in 2017 (the SHAttered attack). Modern systems use SHA-256 or SHA-3.",
+        "HMAC — a message authentication code built from a hash and a secret key: HMAC(K, m) = H((K XOR opad) || H((K XOR ipad) || m)). Only someone holding the key can produce a valid tag, so it proves both integrity and authenticity.",
+        "Hash-then-sign — signatures sign a hash of the message, not the message itself, which keeps signatures short and fixed-size regardless of message length."
+      ],
+      "example": {
+        "q": "Why is a 64-bit hash too short for collision resistance, and how likely is a collision among one million messages hashed with a 64-bit function?",
+        "steps": [
+          "By the birthday bound, collisions become likely after about sqrt(2^64) = 2^32 = 4,294,967,296 inputs — only about 4.3 billion, easily reachable.",
+          "One million messages form C(1,000,000, 2) = 499,999,500,000 pairs, about 5.0 x 10^11.",
+          "Each pair collides with probability 1/2^64, so the collision probability is about 5.0 x 10^11 / 1.84 x 10^19 = 2.7 x 10^-8 — tiny for a million messages, but it grows quadratically, which is why 128-bit digests (2^64 birthday security) are the practical minimum."
+        ],
+        "a": "A 64-bit hash hits 50% collisions at about 2^32 inputs. One million messages collide with probability only about 2.7 x 10^-8."
+      },
+      "practice": [
+        {
+          "q": "How many tries should a preimage attack on SHA-256 need, and what is 2^256 approximately?",
+          "a": "About 2^256 tries, which is approximately 1.16 x 10^77 — far beyond any feasible computation."
+        },
+        {
+          "q": "A system uses a 128-bit hash. After roughly how many inputs does the collision probability reach 50%?",
+          "a": "By the birthday bound, about sqrt(2^128) = 2^64 = 1.8 x 10^19 inputs — about 1.18 times that, 2.2 x 10^19, for exactly 50%."
+        }
+      ],
+      "takeaway": "Hashes fingerprint data, but security scales with the square root of the output size for collisions — so 64 bits is too short, 256 bits is comfortable, and only a keyed MAC proves who sent the message.",
+      "module": "Classical and Symmetric Cryptography"
+    },
+    "Diffie-Hellman Key Exchange": {
+      "intro": "Two strangers who have never met can agree on a secret key over a public channel that everyone can hear. That sounds impossible — until modular exponentiation makes it easy one way and brutally hard the other. Diffie-Hellman, published in 1976, is the trick that makes the internet's encryption possible, and its security rests entirely on the discrete logarithm problem.",
+      "concepts": [
+        "Setup — Alice and Bob agree publicly on a large prime p and a generator g. With toy numbers, p = 23 and g = 5.",
+        "Alice's move — she picks a secret a = 6 and sends A = g^a mod p = 5^6 mod 23 = 8. Bob picks a secret b = 15 and sends B = g^b mod p = 5^15 mod 23 = 19.",
+        "The shared secret — Alice computes s = B^a mod p = 19^6 mod 23 = 2, and Bob computes s = A^b mod p = 8^15 mod 23 = 2. Both arrive at 2 without ever sending it.",
+        "Why Eve fails — Eve sees p, g, A, and B, but recovering a from A = g^a mod p means solving a discrete logarithm, which is believed hard for large p. That asymmetry — exponentiation easy, discrete log hard — is the whole security argument.",
+        "Man-in-the-middle — Diffie-Hellman alone provides no authentication: an attacker can sit between Alice and Bob, run the exchange with each, and read everything. Real systems pair it with signatures or certificates."
+      ],
+      "example": {
+        "q": "With p = 23 and g = 5, Alice picks a = 6 and Bob picks b = 15. Compute the public values and the shared secret, verifying both sides agree.",
+        "steps": [
+          "Alice: A = 5^6 mod 23. 5^2 = 25 = 2 mod 23, so 5^4 = 4 and 5^6 = 5^4 x 5^2 = 4 x 2 = 8 mod 23. So A = 8.",
+          "Bob: B = 5^15 mod 23. 5^12 = (5^6)^2 = 8^2 = 64 = 18 mod 23, and 5^3 = 125 = 10 mod 23, so B = 18 x 10 = 180 = 19 mod 23. So B = 19.",
+          "Alice's secret: s = B^a = 19^6 mod 23. 19 = -4 mod 23, (-4)^2 = 16, (-4)^4 = 256 = 3, so (-4)^6 = 3 x 16 = 48 = 2 mod 23.",
+          "Bob's secret: s = A^b = 8^15 mod 23. 8^2 = 64 = 18, 8^4 = 18^2 = 324 = 2, 8^8 = 4, so 8^15 = 8^8 x 8^4 x 8^2 x 8 = 4 x 2 x 18 x 8 = 1152 = 2 mod 23 (1152 = 50 x 23 + 2). Both get s = 2."
+        ],
+        "a": "A = 8, B = 19, and both sides compute the shared secret s = 2."
+      },
+      "practice": [
+        {
+          "q": "With p = 11 and g = 2, Alice picks a = 3 and Bob picks b = 4. Find A, B, and the shared secret.",
+          "a": "A = 2^3 = 8 mod 11. B = 2^4 = 16 = 5 mod 11. Shared secret: 5^3 = 125 = 4 mod 11, and check 8^4 = 4096 = 4 mod 11 (8^2 = 64 = 9, 8^4 = 81 = 4). So s = 4."
+        },
+        {
+          "q": "Eve sees p = 23, g = 5, A = 8, B = 19. What problem must she solve to find the shared secret, and why is it hard for large p?",
+          "a": "She must solve the discrete logarithm: find a with 5^a = 8 mod 23 (here a = 6, visible only because the numbers are tiny). For a 2048-bit prime, the best known algorithms need roughly 2^112 operations — infeasible."
+        }
+      ],
+      "takeaway": "Diffie-Hellman turns the one-wayness of modular exponentiation into a shared secret over a public channel — but without authentication, a man in the middle can run the same trick on both sides.",
+      "module": "Public-Key Cryptography"
+    },
+    "RSA: Construction and Attacks": {
+      "intro": "RSA, published in 1977, was the first practical public-key cryptosystem: anyone can encrypt with your public key, but only you, holding the private key, can decrypt. Its security is the difficulty of factoring a product of two large primes — and its textbook version is fragile in ways that have filled decades of attack papers. This lesson builds RSA from scratch with numbers small enough to check by hand.",
+      "concepts": [
+        "Key generation — pick primes p and q, set n = p x q and phi(n) = (p-1)(q-1). Choose e coprime to phi(n); the private exponent d satisfies e x d = 1 mod phi(n). Toy example: p = 3, q = 11, n = 33, phi(n) = 20, e = 3, d = 7, since 3 x 7 = 21 = 1 mod 20.",
+        "Encryption and decryption — c = m^e mod n and m = c^d mod n. With the toy key, m = 5 encrypts to c = 5^3 = 125 = 26 mod 33, and 26^7 = 5 mod 33 recovers it, because e x d = 1 mod phi(n) makes the exponents cancel (Euler's theorem).",
+        "The classic example — with p = 61, q = 53, n = 3233, phi(n) = 3120, e = 17, d = 2753 (since 17 x 2753 = 46801 = 1 mod 3120), the message m = 65 encrypts to c = 65^17 = 2790 mod 3233, and 2790^2753 = 65 mod 3233.",
+        "Why factoring breaks it — anyone who factors n can compute phi(n) and then d from the public e. RSA-250, an 829-bit modulus, was factored in 2020; 2048-bit moduli remain out of reach of classical computers.",
+        "Textbook pitfalls — small e with no padding lets an attacker take an integer e-th root when m^e < n; a shared modulus across users leaks messages; and a small private exponent d falls to Wiener's attack. Real RSA always uses OAEP padding."
+      ],
+      "example": {
+        "q": "With p = 3, q = 11, e = 3, and d = 7, encrypt m = 5 and decrypt the result, showing every step.",
+        "steps": [
+          "n = 3 x 11 = 33 and phi(n) = 2 x 10 = 20. Check d: 3 x 7 = 21 = 1 mod 20, so d = 7 is the inverse of e = 3.",
+          "Encrypt: c = 5^3 mod 33 = 125 mod 33 = 26 (125 = 3 x 33 + 26).",
+          "Decrypt: 26^7 mod 33. Write 26 = -7 mod 33: (-7)^2 = 49 = 16, (-7)^4 = 16^2 = 256 = 25, so (-7)^7 = (-7)^4 x (-7)^2 x (-7) = 25 x 16 x (-7) = -2800 = 5 mod 33 (since -2800 + 85 x 33 = 5).",
+          "The decrypted value is 5, the original message."
+        ],
+        "a": "c = 26, and decrypting gives back m = 5."
+      },
+      "practice": [
+        {
+          "q": "With p = 5, q = 11, e = 3, find d, then encrypt m = 7 and decrypt the result.",
+          "a": "n = 55, phi(n) = 40, and d = 27 since 3 x 27 = 81 = 1 mod 40. Encrypt: 7^3 = 343 = 13 mod 55. Decrypt: 13^27 = 7 mod 55."
+        },
+        {
+          "q": "With the toy key n = 33, e = 3, encrypt m = 2. Why would an attacker who sees c = 8 recover m instantly without the private key?",
+          "a": "c = 2^3 = 8 mod 33. Since m^e = 8 < n = 33, no modular reduction happened: the attacker just takes the ordinary cube root of 8 and gets m = 2. This is why RSA needs padding — small messages with small e are exposed."
+        }
+      ],
+      "takeaway": "RSA's magic is Euler's theorem: e and d cancel modulo phi(n), so only the holder of d can undo encryption — and factoring n is the only known way to find d.",
+      "module": "Public-Key Cryptography"
+    },
+    "Digital Signatures": {
+      "intro": "Encryption keeps a message secret; a signature proves who wrote it. The trick is to run RSA backwards: only the holder of the private key can produce a value that the public key turns back into the message. Signatures make software updates trustworthy, contracts enforceable, and blockchains possible — but only when they are built on a hash, never on the raw message.",
+      "concepts": [
+        "RSA signatures — to sign a message hash m, compute s = m^d mod n with the private key. Anyone verifies by checking s^e = m mod n with the public key. With the toy key n = 33, d = 7, e = 3, the message hash m = 4 signs as s = 4^7 = 16 mod 33, and 16^3 = 4096 = 4 mod 33 verifies it.",
+        "Hash-then-sign — the signer hashes the message first and signs the fixed-size digest. Signing a long document directly is slow; signing its hash is fast, and the hash binds the signature to the exact document.",
+        "Multiplicative forgery — raw RSA signatures are multiplicative: sign(m1 x m2) = sign(m1) x sign(m2) mod n. With the toy key, sign(2) = 29 and sign(4) = 16, and 29 x 16 = 464 = 2 mod 33, which is exactly sign(8) = 8^7 = 2 mod 33. An attacker can combine two legitimate signatures into a forged third — which is why raw RSA signing is never used.",
+        "DSA and ECDSA — the standard signature schemes use a fresh random nonce per signature. Reusing the nonce leaks the private key outright: the Sony PlayStation 3 was hacked in 2010 exactly because its ECDSA nonce was constant.",
+        "Non-repudiation — unlike a MAC, which any key holder can forge, a signature can only have come from the private-key holder, so the signer cannot later deny signing."
+      ],
+      "example": {
+        "q": "With the toy RSA key n = 33, d = 7, e = 3, sign the message hash m = 4 and verify the signature. Then show how an attacker forges a signature for m = 8 from signatures for 2 and 4.",
+        "steps": [
+          "Sign: s = 4^7 mod 33. 4^2 = 16, 4^4 = 256 = 25 mod 33, so 4^7 = 4^4 x 4^2 x 4 = 25 x 16 x 4 = 1600 = 16 mod 33 (1600 = 48 x 33 + 16). So s = 16.",
+          "Verify: s^e = 16^3 = 4096 mod 33 = 4 (4096 = 124 x 33 + 4), which equals m. The signature is valid.",
+          "Forge: sign(2) = 2^7 = 128 = 29 mod 33 and sign(4) = 16. Their product is 29 x 16 = 464 = 2 mod 33. Directly, sign(8) = 8^7 mod 33 = 2. The product of the two signatures is a valid signature for 8 — a forgery from legitimate signatures."
+        ],
+        "a": "Signature for m = 4 is s = 16 (verified: 16^3 = 4 mod 33). The forged signature for 8 is 2, matching sign(2) x sign(4) mod 33."
+      },
+      "practice": [
+        {
+          "q": "With the toy key n = 33, d = 7, e = 3, sign m = 2 and verify the result.",
+          "a": "s = 2^7 = 128 = 29 mod 33. Verify: 29^3 mod 33: 29 = -4 mod 33, (-4)^3 = -64 = 2 mod 33. Valid."
+        },
+        {
+          "q": "Why must a signer hash the message before signing it with RSA, rather than signing the message itself?",
+          "a": "Two reasons: efficiency (a hash is short and fixed-size, while a message can be gigabytes) and security — raw RSA signatures are multiplicative, so signing raw messages lets an attacker combine signatures into forgeries for messages nobody ever signed."
+        }
+      ],
+      "takeaway": "A signature is encryption with the private key, verified with the public key — but it is only safe on a hash, with a fresh nonce, because raw RSA signatures multiply into forgeries.",
+      "module": "Public-Key Cryptography"
+    },
+    "Certificates and Public-Key Infrastructure": {
+      "intro": "Public-key cryptography has one gaping hole: how do you know the public key you downloaded really belongs to your bank? A certificate answers that by having a trusted authority sign the binding between a name and a key — and the chain of such signatures, up to a root the whole world trusts, is the public-key infrastructure that makes the web work.",
+      "concepts": [
+        "X.509 certificate — a signed document binding a subject name (like martineztrade.com) to a public key, plus a validity period and the issuer's name. The certificate is useless without the issuer's signature over it.",
+        "Chain of trust — a leaf certificate is signed by an intermediate CA, which is signed by a root CA. Your browser trusts the root (preinstalled in the OS), verifies each signature down the chain, and then trusts the leaf.",
+        "Validity limits — public TLS certificates are capped at 398 days of validity by the CA/Browser Forum. A certificate issued 2026-01-01 expires 2027-02-03: 365 days to 2027-01-01, plus 33 more days.",
+        "Revocation — if a private key is stolen, the certificate must be revoked before expiry. Browsers check revocation via OCSP (the CA's live status responder) or CRLs; a revoked certificate is rejected even while its dates are valid.",
+        "TLS handshake — in TLS 1.3 the client and server agree on a key in a single round trip (1-RTT) after the server presents its certificate chain. The certificate authenticates the server; Diffie-Hellman then establishes the session key."
+      ],
+      "example": {
+        "q": "A TLS certificate is issued on 2026-01-01 with the maximum 398-day validity. When does it expire, and what must a browser check besides the dates before trusting it?",
+        "steps": [
+          "2026 is not a leap year, so 2026-01-01 plus 365 days is 2027-01-01. The remaining 398 - 365 = 33 days land on 2027-02-03 (January has 31 days, so 2027-02-01 is day 396, and two more days make day 398).",
+          "The browser must verify the signature chain: the leaf's signature by the intermediate CA, the intermediate's by the root CA, and that the root is in its trust store.",
+          "It must also check that the certificate's subject name matches the site visited, and that the certificate has not been revoked (via OCSP or a CRL)."
+        ],
+        "a": "It expires 2027-02-03. The browser also verifies the signature chain, the name match, and the revocation status."
+      },
+      "practice": [
+        {
+          "q": "A site presents a chain: leaf -> intermediate -> root. Which of these does the browser already trust before the connection, and why?",
+          "a": "Only the root: it is preinstalled in the browser or operating system's trust store. The leaf and intermediate are trusted only because each signature in the chain verifies, linking them back to that trusted root."
+        },
+        {
+          "q": "A certificate is valid until 2027-02-03, but its private key is stolen on 2026-06-01. Why is expiry alone not enough to protect users?",
+          "a": "The certificate remains cryptographically valid until 2027-02-03, so an attacker with the stolen key could impersonate the site for eight more months. Only revocation — published by the CA and checked via OCSP — stops it before expiry."
+        }
+      ],
+      "takeaway": "A certificate is a signed name-to-key binding; trust flows down a verified chain from a preinstalled root, and revocation — not expiry — is what stops a stolen key.",
+      "module": "Public-Key Cryptography"
+    },
+    "Primality Testing": {
+      "intro": "RSA needs primes with hundreds of digits, but how do you know a 600-digit number is prime? Trial division is hopeless — you would have to test more divisors than there are atoms in the universe. Instead, cryptography uses probabilistic tests: fast checks that a composite number will almost certainly fail, run enough times to make the error smaller than the chance of a cosmic ray flipping your answer.",
+      "concepts": [
+        "Fermat test — if p is prime and a is not divisible by p, then a^(p-1) = 1 mod p (Fermat's little theorem). If a^(n-1) is not 1 mod n, n is definitely composite. For n = 91: 2^90 = 64 mod 91, not 1, so 91 is composite.",
+        "Pseudoprimes — some composites fool the Fermat test. 341 = 11 x 31 is a pseudoprime to base 2: 2^340 = 1 mod 341, because 2^10 = 1024 = 1 mod 341 and 340 = 34 x 10. Passing one base proves nothing.",
+        "Carmichael numbers — 561 = 3 x 11 x 17 is a Carmichael number: it passes the Fermat test for every base coprime to it, so the Fermat test can never expose it. A stronger test is needed.",
+        "Miller-Rabin — write n - 1 = 2^s x d with d odd, compute a^d mod n, and square repeatedly: a prime must hit -1 before it hits 1. For 341: 340 = 2^2 x 85, and 2^85 = 32 mod 341, whose square is 1024 = 1 mod 341 — it reaches 1 without ever passing through -1 = 340, so 2 is a witness and 341 is composite.",
+        "Error bounds — a composite passes one Miller-Rabin round with probability at most 1/4, so k independent rounds drive the error to at most 4^-k. With 64 rounds the error is at most 2^-128, negligible by any standard."
+      ],
+      "example": {
+        "q": "Use the Fermat test with base 2 on n = 91, and the Miller-Rabin test with base 2 on n = 341. What does each test conclude?",
+        "steps": [
+          "Fermat on 91: compute 2^90 mod 91. Since 2^12 = 4096 = 1 mod 91 (4096 = 45 x 91 + 1), 2^90 = (2^12)^7 x 2^6 = 1 x 64 = 64 mod 91. Since 64 is not 1, 91 is composite.",
+          "Miller-Rabin on 341: 341 - 1 = 340 = 2^2 x 85. Compute 2^85 mod 341: 2^10 = 1024 = 1 mod 341, so 2^80 = 1 and 2^85 = 2^80 x 2^5 = 32 mod 341.",
+          "Square once: 32^2 = 1024 = 1 mod 341. The sequence reached 1 without ever hitting -1 = 340, which a prime cannot do — so 2 is a Miller-Rabin witness and 341 is composite, even though it fools the Fermat test."
+        ],
+        "a": "Fermat exposes 91 (2^90 = 64, not 1). Miller-Rabin exposes 341 (2^85 = 32, and 32^2 = 1 without passing -1)."
+      },
+      "practice": [
+        {
+          "q": "How many Miller-Rabin rounds are needed to push the error below 2^-128, and why is 341 a warning about the Fermat test?",
+          "a": "Each round cuts the error by a factor of 4, so k rounds give error at most 4^-k = 2^-2k; k = 64 rounds give 2^-128. 341 passes the Fermat test with base 2 (2^340 = 1 mod 341) despite being 11 x 31, so Fermat alone can be fooled."
+        },
+        {
+          "q": "Test n = 561 with Miller-Rabin base 2: 561 - 1 = 2^4 x 35. Compute 2^35 mod 561 and square it repeatedly. What happens?",
+          "a": "2^35 = 263 mod 561. Squaring: 263^2 = 166, 166^2 = 67, 67^2 = 1 mod 561. The sequence 263, 166, 67, 1 never hits -1 = 560 before reaching 1, so 2 is a witness: 561 is composite. Miller-Rabin catches the Carmichael number that Fermat cannot."
+        }
+      ],
+      "takeaway": "Primality is tested, not proven, in practice: Fermat's test is fooled by pseudoprimes and Carmichael numbers, while Miller-Rabin's square-and-check catches them with error 4^-k.",
+      "module": "Number Theory for Cryptography"
+    },
+    "Factorization Algorithms (Overview)": {
+      "intro": "RSA's security is a bet that factoring a 2048-bit number is infeasible. That bet has held for fifty years — but the factoring race has a rich history, from trial division to the number field sieve, and each algorithm's running time tells you exactly how big your primes must be. This lesson walks the ladder of factoring methods and ends at the current record.",
+      "concepts": [
+        "Trial division — test every prime up to sqrt(n). For n = 3233, sqrt(n) is about 56.9, so only primes up to 53 need testing, and 3233 / 53 = 61 exposes the factors. For a 2048-bit n, sqrt(n) has about 2^1024 candidates — impossible.",
+        "Pollard's rho — iterate x -> x^2 + 1 mod n and look for a collision mod p (an unknown factor): if x_i = x_j mod p but not mod n, then gcd(|x_i - x_j|, n) reveals p. It finds small factors fast, in about sqrt(p) steps.",
+        "Rho on 8051 — with f(x) = x^2 + 1, x_0 = 2, Floyd's cycle detection gives (x, y) = (5, 26), then (26, 7474), then (677, 871), and gcd(|677 - 871|, 8051) = gcd(194, 8051) = 97, exposing 8051 = 97 x 83.",
+        "Quadratic sieve and number field sieve — the sieve methods factor by finding many congruences x^2 = y^2 mod n. The general number field sieve runs in subexponential time, roughly exp((64/9)^(1/3) (ln n)^(1/3) (ln ln n)^(2/3)), which is why 829-bit RSA-250 fell in 2020 while 2048-bit RSA remains far out of reach.",
+        "Choosing key sizes — factoring cost grows subexponentially, so key sizes must grow steadily: 1024-bit RSA was standard in the 2000s, 2048-bit is today's minimum, and 3072-bit is recommended for long-lived secrets."
+      ],
+      "example": {
+        "q": "Factor 3233 by trial division, and factor 8051 with Pollard's rho (f(x) = x^2 + 1, x_0 = 2).",
+        "steps": [
+          "Trial division on 3233: sqrt(3233) is about 56.9, so test primes up to 53. 3233 is not divisible by 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, or 47 — but 3233 / 53 = 61 exactly. So 3233 = 53 x 61.",
+          "Pollard's rho on 8051: x_1 = 5, x_2 = 26, x_3 = 677, x_4 = 7474 (all mod 8051). Floyd's tortoise-and-hare compares x with the doubled sequence: at step 3, (x, y) = (677, 871), and gcd(871 - 677, 8051) = gcd(194, 8051) = 97.",
+          "Check: 97 x 83 = 8051, so 8051 = 97 x 83. Rho found the factor in 3 steps, where trial division would have needed to test primes up to 97."
+        ],
+        "a": "3233 = 53 x 61 by trial division; 8051 = 97 x 83 by Pollard's rho (gcd 97 at step 3)."
+      },
+      "practice": [
+        {
+          "q": "Factor 10403 by trial division: sqrt(10403) is about 102. Which prime factor do you find first?",
+          "a": "Testing primes up to 102: 10403 is not divisible by 3, 5, 7, 11, ..., 97, but 10403 / 101 = 103 exactly. So 10403 = 101 x 103."
+        },
+        {
+          "q": "Why does trial division fail on a 2048-bit RSA modulus while the number field sieve is the real threat — and why is 2048-bit still considered safe?",
+          "a": "Trial division needs about 2^1024 steps (primes up to sqrt(n)), which is exponential and hopeless. The number field sieve is subexponential — far faster — but its cost for 2048-bit n is still estimated at well over 2^112 operations, beyond any feasible computation today. That gap is what 2048-bit RSA rests on."
+        }
+      ],
+      "takeaway": "Factoring methods climb from exponential (trial division) to subexponential (number field sieve); RSA key sizes are chosen so that even the best sieve is infeasible.",
+      "module": "Number Theory for Cryptography"
+    },
+    "Discrete Logarithms": {
+      "intro": "The discrete logarithm is the mirror image of Diffie-Hellman: given g and g^x mod p, find x. Exponentiation is easy, inversion is hard — but 'hard' has a precise meaning, and the algorithms that attack it (baby-step giant-step, Pollard's rho, index calculus) set the size of every discrete-log system in use, from Diffie-Hellman to ElGamal to elliptic curves.",
+      "concepts": [
+        "The problem — given prime p, generator g, and target h, find x with g^x = h mod p. With p = 23, g = 5, h = 8, the answer is x = 6, since 5^6 = 8 mod 23 — but that is only visible because the numbers are tiny.",
+        "Baby-step giant-step — let m = ceil(sqrt(p)) = 5 for p = 23. Precompute baby steps g^j: 1, 5, 2, 10, 4 for j = 0..4. Then check giant steps h x (g^-m)^i: with g^-5 = 15 mod 23, i = 1 gives 8 x 15 = 120 = 5 mod 23, which matches baby step j = 1, so x = i x m + j = 1 x 5 + 1 = 6. Cost is about sqrt(p) time and memory.",
+        "Generic attacks — baby-step giant-step and Pollard's rho both run in about sqrt(q) steps for a group of order q, and no generic algorithm can do better. A 256-bit group order therefore gives about 2^128 security.",
+        "Index calculus — in the multiplicative group mod p, relations among small primes (factor bases) give a subexponential attack, like the number field sieve for factoring. This is why finite-field Diffie-Hellman needs 2048-bit primes for 112-bit security, while elliptic curves need only 256-bit keys for 128-bit security.",
+        "Where discrete logs live — Diffie-Hellman, ElGamal encryption, DSA signatures, and every elliptic-curve system all rest on discrete-log hardness in their group. Break the discrete log, break the system."
+      ],
+      "example": {
+        "q": "Solve 5^x = 8 mod 23 by baby-step giant-step with m = 5.",
+        "steps": [
+          "Baby steps (j = 0..4): 5^0 = 1, 5^1 = 5, 5^2 = 25 = 2, 5^3 = 10, 5^4 = 50 = 4 mod 23. Table: {1: 0, 5: 1, 2: 2, 10: 3, 4: 4}.",
+          "Compute g^-m = 5^-5 mod 23. Since 5^-1 = 14 mod 23 (5 x 14 = 70 = 1), 5^-5 = 14^5 = 15 mod 23.",
+          "Giant steps: i = 0 gives 8, which is not in the table. i = 1 gives 8 x 15 = 120 = 5 mod 23, which matches baby step j = 1.",
+          "So x = i x m + j = 1 x 5 + 1 = 6. Check: 5^6 = 8 mod 23. Correct."
+        ],
+        "a": "x = 6, found by matching the giant step 5 with baby step j = 1."
+      },
+      "practice": [
+        {
+          "q": "Solve 2^x = 7 mod 11 by brute force over x = 1..10.",
+          "a": "2^1 = 2, 2^2 = 4, 2^3 = 8, 2^4 = 5, 2^5 = 10, 2^6 = 9, 2^7 = 7 mod 11. So x = 7."
+        },
+        {
+          "q": "A group has prime order q of about 2^256. How many steps do the best generic discrete-log attacks need, and what security level does that give?",
+          "a": "About sqrt(q) = 2^128 steps (baby-step giant-step or Pollard's rho), giving 128-bit security — the standard target for modern cryptography."
+        }
+      ],
+      "takeaway": "Discrete logs cost about the square root of the group order to generic attacks — so 256-bit elliptic-curve groups give 128-bit security, while finite-field groups need 2048-bit primes to survive index calculus.",
+      "module": "Number Theory for Cryptography"
+    },
+    "Elliptic Curves and ECDSA": {
+      "intro": "An elliptic curve is a set of points satisfying y^2 = x^3 + ax + b, plus a point at infinity — and those points form a group under a geometric addition law: draw a line through two points, and it meets the curve at a third. That group law gives cryptography the same discrete-log hardness as finite fields, but in a group with no index-calculus shortcut, so keys can be ten times shorter.",
+      "concepts": [
+        "The curve — over the field mod 17, the curve y^2 = x^3 + 2x + 2 has points like (5, 1), since 1^2 = 1 and 5^3 + 2 x 5 + 2 = 137 = 1 mod 17; and (6, 3), since 3^2 = 9 and 6^3 + 2 x 6 + 2 = 230 = 9 mod 17.",
+        "Point addition — the line through P = (5, 1) and Q = (6, 3) has slope (3 - 1)/(6 - 5) = 2, so x_3 = 2^2 - 5 - 6 = -7 = 10 mod 17 and y_3 = 2(5 - 10) - 1 = -11 = 6 mod 17: P + Q = (10, 6), which indeed lies on the curve (6^2 = 36 = 2 and 10^3 + 20 + 2 = 1022 = 2 mod 17).",
+        "Point doubling — doubling P = (5, 1) uses the tangent slope (3x^2 + a)/(2y) = (3 x 25 + 2)/2 = 77/2 mod 17. Since 77 = 9 and 2^-1 = 9 mod 17, the slope is 9 x 9 = 81 = 13; then x_3 = 13^2 - 2 x 5 = 159 = 6 and y_3 = 13(5 - 6) - 1 = -14 = 3 mod 17, so 2P = (6, 3).",
+        "Negation and the point at infinity — the negative of (5, 1) is (5, 16), since -1 = 16 mod 17, and (5, 16) is on the curve because 16^2 = 256 = 1 mod 17. Adding a point to its negative gives the point at infinity, the group's identity.",
+        "ECDSA — signatures on the standard curve secp256k1 (used by Bitcoin) use a group of prime order n = 115792089237316195423570985008687907852837564279074904382605163141518161494337, about 1.158 x 10^77. Breaking it needs about sqrt(n) = 2^128 steps, matching AES-128's security with a 256-bit key."
+      ],
+      "example": {
+        "q": "On y^2 = x^3 + 2x + 2 mod 17, verify (5, 1) and (6, 3) are on the curve, compute P + Q and 2P, and check the results are on the curve.",
+        "steps": [
+          "Check P = (5, 1): left side 1^2 = 1; right side 125 + 10 + 2 = 137 = 1 mod 17. Check Q = (6, 3): left side 9; right side 216 + 12 + 2 = 230 = 9 mod 17 (230 = 13 x 17 + 9). Both are on the curve.",
+          "P + Q: slope = (3 - 1)/(6 - 5) = 2. x_3 = 4 - 5 - 6 = -7 = 10 mod 17. y_3 = 2(5 - 10) - 1 = -11 = 6 mod 17. So P + Q = (10, 6); check: 6^2 = 36 = 2, and 10^3 + 20 + 2 = 1022 = 2 mod 17. On the curve.",
+          "2P: tangent slope = (3 x 25 + 2) x (2)^-1 = 77 x 9 = 13 mod 17 (77 = 9 mod 17, 2^-1 = 9). x_3 = 169 - 10 = 159 = 6 mod 17. y_3 = 13(5 - 6) - 1 = -14 = 3 mod 17. So 2P = (6, 3) = Q, and (6, 3) is on the curve."
+        ],
+        "a": "P + Q = (10, 6) and 2P = (6, 3), both verified on the curve."
+      },
+      "practice": [
+        {
+          "q": "Verify that (0, 6) lies on y^2 = x^3 + 2x + 2 mod 17, and find the negative of (5, 1).",
+          "a": "For x = 0: right side is 2, and 6^2 = 36 = 2 mod 17, so (0, 6) is on the curve (as is (0, 11)). The negative of (5, 1) is (5, -1) = (5, 16), since 16^2 = 256 = 1 mod 17."
+        },
+        {
+          "q": "secp256k1 has group order n of about 1.158 x 10^77. What is the approximate cost of the best generic attack on its discrete logarithm problem?",
+          "a": "About sqrt(n) = 2^128 operations — 128-bit security, the same level as AES-128, from a 256-bit key."
+        }
+      ],
+      "takeaway": "Elliptic curves pack discrete-log hardness into a group with no subexponential attack, so a 256-bit curve key matches the security of a 3072-bit RSA key.",
+      "module": "Number Theory for Cryptography"
+    },
+    "Zero-Knowledge Proofs (Introduction)": {
+      "intro": "Can you prove you know a secret without revealing a single bit of it? A zero-knowledge proof does exactly that: the prover convinces a skeptical verifier through a challenge-and-response dance in which a cheater would be caught with overwhelming probability, yet an honest transcript leaks nothing. The idea sounds like magic, but the Schnorr protocol below shows it is just arithmetic.",
+      "concepts": [
+        "Schnorr identification — the prover knows x with y = g^x mod p. She picks a random r, sends the commitment t = g^r, receives a random challenge c, and replies s = r + c x. The verifier checks g^s = t x y^c. With p = 23, g = 5, x = 6, y = 8: r = 7 gives t = 5^7 = 17 mod 23; challenge c = 4 gives s = 7 + 4 x 6 = 31; and g^31 = 11 = t x y^c = 17 x 8^4 = 17 x 2 = 34 = 11 mod 23.",
+        "Completeness — an honest prover who knows x always passes, because g^s = g^(r + c x) = g^r x (g^x)^c = t x y^c.",
+        "Soundness — a cheater who does not know x must guess the challenge in advance: for each commitment, only one challenge value admits a valid response, so the chance of fooling the verifier is 1 over the size of the challenge space. With a 128-bit challenge space, that is 2^-128.",
+        "Zero-knowledge — the transcript (t, c, s) reveals nothing about x: anyone can simulate a valid-looking transcript by picking c and s first and setting t = g^s x y^-c. If a transcript can be faked without the secret, it cannot leak the secret.",
+        "Fiat-Shamir — replacing the verifier's random challenge with a hash of the commitment, c = H(t), turns the interactive protocol into a non-interactive proof anyone can verify. This is how modern systems (including many zk-SNARKs) produce proofs with no live verifier."
+      ],
+      "example": {
+        "q": "Run the Schnorr protocol with p = 23, g = 5, secret x = 6 (so y = 5^6 = 8 mod 23), randomness r = 7, and challenge c = 4. Verify the verifier's check.",
+        "steps": [
+          "Commitment: t = g^r = 5^7 mod 23. 5^6 = 8, so 5^7 = 40 = 17 mod 23.",
+          "Response: s = r + c x = 7 + 4 x 6 = 31.",
+          "Verifier computes g^s = 5^31 mod 23. Since 5 has order 22 mod 23, 5^31 = 5^9 = 11 mod 23 (5^9 = 5^6 x 5^3 = 8 x 10 = 80 = 11).",
+          "Verifier computes t x y^c = 17 x 8^4 mod 23. 8^2 = 64 = 18, 8^4 = 18^2 = 324 = 2, so 17 x 2 = 34 = 11 mod 23. Both sides equal 11: the proof verifies."
+        ],
+        "a": "t = 17, s = 31, and g^s = t x y^c = 11 mod 23: the verifier accepts."
+      },
+      "practice": [
+        {
+          "q": "Run Schnorr again with the same secret x = 6 but randomness r = 3 and challenge c = 5. Does the verifier accept?",
+          "a": "t = 5^3 = 125 = 10 mod 23. s = 3 + 5 x 6 = 33. g^33 = 5^33 = 5^11 = 22 mod 23 (5^11 = 5^9 x 5^2 = 11 x 2). t x y^c = 10 x 8^5 = 10 x 16 = 160 = 22 mod 23 (8^5 = 8^4 x 8 = 2 x 8 = 16). Both sides are 22: accept."
+        },
+        {
+          "q": "Why does the Fiat-Shamir transform (challenge = hash of the commitment) not weaken soundness, and what does a 256-bit challenge space give?",
+          "a": "The hash acts as a random challenge the prover cannot predict before committing — she must commit first, then the hash fixes the challenge, exactly as a verifier would. A 256-bit challenge space makes the cheating probability 2^-256, negligible."
+        }
+      ],
+      "takeaway": "Zero-knowledge is challenge-and-response arithmetic: the prover's response ties the commitment to the secret, the verifier checks one equation, and simulation shows the transcript leaks nothing.",
+      "module": "Modern Topics"
+    },
+    "Lattice-Based and Post-Quantum Cryptography": {
+      "intro": "A large enough quantum computer would run Shor's algorithm and break RSA, Diffie-Hellman, and elliptic curves in polynomial time — every public-key system in wide use today. Post-quantum cryptography rebuilds public-key encryption on problems quantum computers are not known to solve, and the leading candidate is lattices: high-dimensional grids where finding the shortest vector is hard even for a quantum attacker.",
+      "concepts": [
+        "Learning with errors (LWE) — pick a secret s and random a, and publish b = a x s + e mod q, where e is a small error. Toy example with q = 17: s = 5, a = 7, e = 2 gives b = 7 x 5 + 2 = 37 = 3 mod 17. Recovering s from many such samples is as hard as finding short vectors in a lattice.",
+        "Why lattices resist quantum attacks — Shor's algorithm exploits the periodic structure of factoring and discrete logs. Lattice problems like shortest-vector and LWE have no such periodic structure, and no quantum algorithm is known to beat the best classical ones by more than a polynomial factor.",
+        "NIST standards — in 2024 NIST standardized ML-KEM (Kyber, FIPS 203) for key encapsulation, ML-DSA (Dilithium, FIPS 204) for signatures, and SLH-DSA (SPHINCS+, FIPS 205) for hash-based signatures. ML-KEM-768 has a 1,184-byte public key and a 1,088-byte ciphertext.",
+        "Grover's effect on symmetric crypto — a quantum computer searching a key space of size 2^n needs only about 2^(n/2) steps. AES-128 drops to about 2^64 quantum security, while AES-256 keeps about 2^128. Doubling symmetric key sizes is the standard quantum defense.",
+        "Migration — the transition is underway now: TLS already supports hybrid key exchange (classical plus ML-KEM), because data encrypted today could be stored and decrypted later, once a quantum computer exists — the harvest-now-decrypt-later threat."
+      ],
+      "example": {
+        "q": "With q = 17, secret s = 5, random a = 7, and small error e = 2, compute the LWE sample b. Then check a second sample with q = 13, a = 4, s = 6, e = 1, and show how s could be recovered if e were known to be small.",
+        "steps": [
+          "First sample: b = a x s + e mod q = 7 x 5 + 2 = 37 = 3 mod 17 (37 = 2 x 17 + 3). The published pair is (a, b) = (7, 3).",
+          "Second sample: b = 4 x 6 + 1 = 25 = 12 mod 13. The published pair is (4, 12).",
+          "To recover s from (4, 12) with q = 13, try s values and check whether b - a x s is small: for s = 6, 12 - 24 = -12 = 1 mod 13, and 1 is small — the error. So s = 6 is consistent. With real parameters (hundreds of dimensions, larger errors), this trial-and-error is infeasible."
+        ],
+        "a": "First sample: b = 3 mod 17. Second sample: b = 12 mod 13, consistent with s = 6 and error e = 1."
+      },
+      "practice": [
+        {
+          "q": "An LWE sample has q = 13, a = 4, b = 12, and the error is known to be 0, 1, or 2. Find s.",
+          "a": "Try s = 6: a x s = 24 = 11 mod 13, and b - a x s = 12 - 11 = 1, which is a valid small error. Try s = 5: 20 = 7, 12 - 7 = 5, not small. So s = 6 (with e = 1)."
+        },
+        {
+          "q": "AES-128 and AES-256 face a quantum attacker running Grover's algorithm. What is each key's effective quantum security level?",
+          "a": "Grover halves the exponent: AES-128 gives about 2^64 quantum security (too low), while AES-256 gives about 2^128 (still secure). This is why post-quantum guidance recommends 256-bit symmetric keys."
+        }
+      ],
+      "takeaway": "Lattices replace factoring with noisy linear equations: LWE hides a secret behind small errors, NIST has standardized Kyber and Dilithium, and symmetric keys must double to survive Grover.",
+      "module": "Modern Topics"
+    },
+    "Secret Sharing": {
+      "intro": "How do you protect a secret so that no single person can lose it or steal it, but any three of five trustees together can recover it? Shamir's secret sharing splits a secret into shares using a polynomial: the secret is the constant term, each share is a point on the curve, and any threshold number of points reconstructs the polynomial — while fewer shares reveal nothing at all, not even a hint.",
+      "concepts": [
+        "Shamir (2, 3) scheme — secret s = 11, prime p = 17, line f(x) = 11 + 7x mod 17. Shares: f(1) = 18 = 1, f(2) = 25 = 8, f(3) = 32 = 15 mod 17. Any two shares determine the line; one share leaves the secret completely undetermined.",
+        "Reconstruction — from shares (1, 1) and (2, 8): the slope is (8 - 1)/(2 - 1) = 7, and the intercept is 1 - 7 = -6 = 11 mod 17. The secret is 11.",
+        "Shamir (3, 5) scheme — secret s = 5, prime p = 19, parabola f(x) = 5 + 2x + 3x^2 mod 19. Shares: f(1) = 10, f(2) = 2, f(3) = 0, f(4) = 4, f(5) = 14. Any three shares reconstruct the parabola by Lagrange interpolation.",
+        "Lagrange reconstruction — from shares (1, 10), (2, 2), (3, 0): the basis polynomials at x = 0 are L_1 = 3, L_2 = -3, L_3 = 1 mod 19, so s = 10 x 3 + 2 x (-3) + 0 x 1 = 30 - 6 = 24 = 5 mod 19. The secret is 5.",
+        "Information-theoretic security — with fewer than the threshold, the shares are consistent with every possible secret: one share of the (2, 3) scheme above leaves 17 equally possible secrets (one per value mod 17), so it leaks zero information, against any adversary, forever."
+      ],
+      "example": {
+        "q": "Build a (2, 3) Shamir scheme for secret s = 11 over mod 17 with f(x) = 11 + 7x, list the shares, and reconstruct the secret from shares (1, 1) and (3, 15).",
+        "steps": [
+          "Shares: f(1) = 11 + 7 = 18 = 1 mod 17; f(2) = 11 + 14 = 25 = 8 mod 17; f(3) = 11 + 21 = 32 = 15 mod 17. The three shares are (1, 1), (2, 8), (3, 15).",
+          "Reconstruct from (1, 1) and (3, 15): slope = (15 - 1)/(3 - 1) = 14/2 = 7 mod 17.",
+          "Intercept: f(0) = 1 - 7 x 1 = -6 = 11 mod 17. The secret is 11."
+        ],
+        "a": "Shares are (1, 1), (2, 8), (3, 15); reconstruction from (1, 1) and (3, 15) gives s = 11."
+      },
+      "practice": [
+        {
+          "q": "In the (3, 5) scheme f(x) = 5 + 2x + 3x^2 mod 19, verify the shares at x = 4 and x = 5.",
+          "a": "f(4) = 5 + 8 + 48 = 61 = 4 mod 19 (61 = 3 x 19 + 4). f(5) = 5 + 10 + 75 = 90 = 14 mod 19 (90 = 4 x 19 + 14). Shares (4, 4) and (5, 14) match."
+        },
+        {
+          "q": "You hold one share of the (2, 3) scheme above, (2, 8). How many possible secrets are consistent with it, and what does that mean?",
+          "a": "17 — one for each possible intercept mod 17, since a line through (2, 8) can have any intercept. Your share leaks zero information about the secret: information-theoretic security."
+        }
+      ],
+      "takeaway": "Shamir sharing turns a secret into points on a polynomial: the threshold is the degree plus one, reconstruction is interpolation, and fewer shares leak literally nothing.",
+      "module": "Modern Topics"
+    },
+    "Cryptographic Protocols and Security Definitions": {
+      "intro": "A cipher is a brick; a protocol is the building. History is littered with strong ciphers deployed in protocols that leaked everything — predictable IVs, unauthenticated ciphertexts, deterministic encryption. Modern cryptography therefore starts from definitions: precise games that say what it means for a scheme to be secure, and proofs that the construction wins the game.",
+      "concepts": [
+        "IND-CPA — indistinguishability under chosen-plaintext attack: an adversary who can ask for encryptions of messages of her choice still cannot tell which of two messages a challenge ciphertext encrypts, except with negligible advantage. Deterministic encryption fails it: encrypting the same message twice gives the same ciphertext, which the adversary detects.",
+        "ECB fails IND-CPA — the adversary submits m_0 = A||A (two identical blocks) and m_1 = A||B (different blocks). Under ECB, the encryption of m_0 has two identical ciphertext blocks while m_1's do not, so she distinguishes with probability 1. ECB leaks equality of blocks by design.",
+        "IND-CCA and AEAD — chosen-ciphertext security also gives the adversary a decryption oracle (except on the challenge itself). Authenticated encryption with associated data (AEAD), like AES-GCM, provides both confidentiality and integrity: tampered ciphertexts are rejected, not decrypted.",
+        "Security parameter and negligible advantage — security is measured in a parameter lambda (say 128): an attack needing about 2^lambda operations is infeasible, and an advantage like 2^-80 is negligible. An 80-bit key at 10^12 operations per second takes 2^80 / 10^12 = 1.2 x 10^12 seconds, about 38,330 years, to brute-force.",
+        "Protocols in practice — TLS 1.3 combines authenticated Diffie-Hellman (or ML-KEM) for key agreement with AEAD for the session, and certificates for authentication. Each piece has a definition and a proof; the composition is analyzed as a whole, because a secure cipher in a sloppy protocol is still broken."
+      ],
+      "example": {
+        "q": "Show that ECB mode fails IND-CPA, and estimate how long brute-forcing an 80-bit key takes at 10^12 operations per second.",
+        "steps": [
+          "Adversary's messages: m_0 = A||A and m_1 = A||B, where A and B are distinct blocks.",
+          "Under ECB, encrypting m_0 yields C||C for some block C (both halves equal), while encrypting m_1 yields C||D with D different from C. The adversary looks at the two ciphertext blocks: equal means m_0, different means m_1.",
+          "She distinguishes with probability 1 — advantage 1, not negligible. ECB is not IND-CPA secure.",
+          "Brute force: 2^80 = 1,208,925,819,614,629,174,706,176 operations. At 10^12 per second that is 1.2 x 10^12 seconds, about 38,330 years (1.2 x 10^12 / 31,540,000 seconds per year)."
+        ],
+        "a": "ECB leaks block equality, so the adversary distinguishes with probability 1. An 80-bit key resists brute force for about 38,330 years at 10^12 ops/s."
+      },
+      "practice": [
+        {
+          "q": "CBC mode with a predictable IV is not IND-CPA secure. Why does the adversary win?",
+          "a": "With a predictable IV, the adversary asks for the encryption of a chosen message under the next known IV and XORs out the IV herself: she can predict the ciphertext of a message she chooses, which lets her test guesses against the challenge ciphertext. A random, unpredictable IV (or a nonce-based mode) is essential."
+        },
+        {
+          "q": "A scheme claims 128-bit security. Roughly how many operations must the best attack need, and why is a 2^-40 advantage considered insecure?",
+          "a": "About 2^128 operations — infeasible by definition. An advantage of 2^-40 is not negligible: an attacker repeating the attack about 2^40 times (feasible for a well-funded adversary) would succeed, so the scheme fails its security definition."
+        }
+      ],
+      "takeaway": "Security is a definition, not a feeling: IND-CPA, IND-CCA, and negligible advantage turn 'hard to break' into a testable claim — and ECB fails the very first test.",
+      "module": "Modern Topics"
+    }
+  }
+}
