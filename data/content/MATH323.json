@@ -1,0 +1,506 @@
+{
+  "course_id": "MATH323",
+  "title": "Coding Theory",
+  "lesson_count": 16,
+  "lessons": {
+    "The Coding Problem and Hamming Distance": {
+      "intro": "Every message sent over a noisy channel risks arriving corrupted: a scratch on a CD, static on a phone call, a cosmic ray flipping a bit in deep space. Coding theory asks how to add redundancy cleverly enough that the receiver can detect and even fix the errors. The story starts with a ruler: the Hamming distance between two words is the number of positions where they differ, and it turns the set of all binary words into a metric space where 'close' means 'easily confused'.",
+      "concepts": [
+        "Hamming distance — for words x and y of the same length over an alphabet, d(x, y) counts the positions where they differ. Example: d(10110, 10011) = 2, since they differ only in positions 3 and 5.",
+        "Hamming weight — wt(x) is the number of nonzero entries in x, and d(x, y) = wt(x - y) over GF(2). The weight of 10110 is 3.",
+        "A metric — Hamming distance satisfies d(x, x) = 0, symmetry, and the triangle inequality d(x, z) <= d(x, y) + d(y, z). For example, d(000, 111) = 3 <= d(000, 101) + d(101, 111) = 2 + 1 = 3.",
+        "Spheres — the sphere of radius r around a word contains all words within distance r. Over the binary alphabet, a radius-1 sphere around a length-7 word holds 1 + 7 = 8 words: the center plus its 7 one-bit neighbors.",
+        "The coding problem — choose a set of codewords (the code) spread far apart, so that a few errors cannot turn one codeword into another; the receiver decodes by nearest neighbor."
+      ],
+      "example": {
+        "q": "Compute d(10110, 10011), the weight of 10110, and the number of binary words of length 7 at distance at most 1 from 0000000.",
+        "steps": [
+          "Compare position by position: positions 1, 2, 4 agree (1, 0, 1); positions 3 and 5 differ (1 vs 0, 0 vs 1). So d(10110, 10011) = 2.",
+          "Weight counts the ones: 10110 has ones in positions 1, 3, 4, so wt(10110) = 3. Check: d(x, y) = wt(x + y mod 2), and 10110 + 10011 = 00101, which has weight 2.",
+          "The radius-1 sphere around a length-7 word contains the word itself (1 word) plus the 7 words at distance exactly 1, for a total of 1 + 7 = 8 words."
+        ],
+        "a": "d(10110, 10011) = 2, wt(10110) = 3, and 8 binary words lie within distance 1 of any length-7 word."
+      },
+      "practice": [
+        {
+          "q": "Compute d(110010, 101011) and the number of binary words of length 5 at distance exactly 2 from 00000.",
+          "a": "d = 3 (positions 2, 3, 6 differ). Words at distance exactly 2 must flip exactly 2 of the 5 positions: C(5, 2) = 10 words."
+        },
+        {
+          "q": "A code has codewords 0000 and 1111. What is their Hamming distance, and how many errors can the receiver detect?",
+          "a": "d = 4. Any error pattern of up to 3 bits leaves a word that is not a codeword, so it is detected; the code detects up to d - 1 = 3 errors (but corrects none)."
+        }
+      ],
+      "takeaway": "Hamming distance turns words into a metric space: it counts differing positions, gives spheres a computable volume, and makes 'far apart' the design goal of every code.",
+      "module": "Error-Correcting Codes"
+    },
+    "Minimum Distance and Error Correction": {
+      "intro": "A code is only as strong as its two closest codewords. The minimum distance d of a code is the smallest Hamming distance between any two distinct codewords, and it alone decides how many errors the code can detect and correct. This lesson turns that one number into the two fundamental guarantees of coding theory, and shows them at work on the simplest codes of all.",
+      "concepts": [
+        "Minimum distance — d_min of a code is the smallest distance between two distinct codewords. A code with minimum distance d can detect any pattern of up to d - 1 errors and correct any pattern of up to floor((d - 1)/2) errors.",
+        "The even-weight code — the length-3 code {000, 011, 101, 110} has d_min = 2: every pair differs in exactly 2 positions. It detects 1 error but corrects none.",
+        "Repetition code — {000, 111} has d_min = 3 and corrects 1 error by majority vote. Receiving 101, the nearest codeword is 111 (distance 1) versus 000 (distance 2), so the decoder outputs 111.",
+        "Detection vs correction — detection only needs an error to move off a codeword; correction needs the received word to stay closer to the true codeword than to any other, which is why correction costs twice the distance of detection.",
+        "Nearest-neighbor decoding — decode a received word to the closest codeword. It is optimal (maximum-likelihood) when errors are independent and each bit flips with probability below 1/2."
+      ],
+      "example": {
+        "q": "A code has minimum distance 5. How many errors can it correct and detect? If the repetition code {00000, 11111} receives 11010, what does it decode to?",
+        "steps": [
+          "Correction radius t = floor((5 - 1)/2) = 2 errors; detection capacity is d - 1 = 4 errors.",
+          "For the received word 11010: d(11010, 11111) = 2 (positions 3 and 5 differ), while d(11010, 00000) = 3 (the weight of 11010).",
+          "The nearest codeword is 11111, at distance 2, so nearest-neighbor decoding outputs 11111."
+        ],
+        "a": "A distance-5 code corrects 2 errors and detects 4. The word 11010 decodes to 11111."
+      },
+      "practice": [
+        {
+          "q": "A code with d_min = 7 corrects how many errors? If it receives a word with 3 errors, is correction guaranteed?",
+          "a": "t = floor((7 - 1)/2) = 3 errors. Yes — 3 errors are within the guaranteed correction radius, so decoding is correct."
+        },
+        {
+          "q": "The even-weight code {000, 011, 101, 110} receives 010. What happens under nearest-neighbor decoding, and why does this show d = 2 corrects nothing?",
+          "a": "d(010, 000) = 1 and d(010, 011) = 1 — a tie between two codewords, so there is no unique decode. One error is detected (010 is not a codeword) but not corrected."
+        }
+      ],
+      "takeaway": "Minimum distance is the whole ballgame: d detects d - 1 errors and corrects floor((d - 1)/2); detection is cheap, correction costs double.",
+      "module": "Error-Correcting Codes"
+    },
+    "Singleton, Hamming, and Plotkin Bounds": {
+      "intro": "How good can a code possibly be? Given a length n and a required minimum distance d, there is a ceiling on how many codewords any code can hold — and three classical bounds take turns being the tightest ceiling. Each bound comes from a different counting idea, and comparing them is the first step toward knowing when a code is optimal.",
+      "concepts": [
+        "A_q(n, d) — the largest possible number of codewords in a code of length n over an alphabet of size q with minimum distance d. The great bounds of coding theory upper-bound this number, telling us when to stop searching for a better code.",
+        "Singleton bound — A_q(n, d) <= q^(n - d + 1). Proof idea: delete the first d - 1 coordinates; codewords stay distinct, so at most q^(n - d + 1) remain. For binary n = 7, d = 3: A_2(7, 3) <= 2^5 = 32.",
+        "Hamming (sphere-packing) bound — spheres of radius t = floor((d - 1)/2) around codewords are disjoint, so A_q(n, d) <= q^n / V_q(n, t), where V_q(n, t) counts words within distance t. For binary n = 7, d = 3: t = 1, V = 1 + 7 = 8, so A_2(7, 3) <= 128/8 = 16 — stronger than Singleton's 32 here.",
+        "Plotkin bound — when d > n/2, distances are so large that A_2(n, d) <= 2 * floor(d / (2d - n)). For n = 7, d = 5: A_2(7, 5) <= 2 * floor(5/3) = 2.",
+        "Comparing bounds — no single bound wins everywhere: Singleton is simple and tight for MDS codes, Hamming is strong at small d, and Plotkin bites when d exceeds half the length."
+      ],
+      "example": {
+        "q": "Bound A_2(7, 3) with the Singleton and Hamming bounds, and A_2(7, 5) with the Plotkin bound. Which bound is strongest for (7, 3)?",
+        "steps": [
+          "Singleton: A_2(7, 3) <= 2^(7 - 3 + 1) = 2^5 = 32.",
+          "Hamming: t = floor((3 - 1)/2) = 1, V_2(7, 1) = 1 + 7 = 8, so A_2(7, 3) <= 2^7 / 8 = 128/8 = 16.",
+          "Plotkin for d = 5: A_2(7, 5) <= 2 * floor(5 / (10 - 7)) = 2 * floor(5/3) = 2 * 1 = 2.",
+          "The Hamming bound (16) beats Singleton (32) for (7, 3)."
+        ],
+        "a": "Singleton gives 32, Hamming gives 16 (stronger), and Plotkin gives A_2(7, 5) <= 2."
+      },
+      "practice": [
+        {
+          "q": "Bound A_2(10, 5) with the Singleton and Hamming bounds.",
+          "a": "Singleton: 2^(10 - 5 + 1) = 2^6 = 64. Hamming: t = 2, V = 1 + 10 + C(10, 2) = 1 + 10 + 45 = 56, so A <= 1024/56 = 18.28..., i.e., at most 18 codewords."
+        },
+        {
+          "q": "Use the Plotkin bound for A_2(8, 6).",
+          "a": "d = 6 > 4 = n/2, so A <= 2 * floor(6 / (12 - 8)) = 2 * floor(6/4) = 2 * 1 = 2."
+        }
+      ],
+      "takeaway": "Three counting arguments cap every code: Singleton (puncture d - 1 coordinates), Hamming (pack disjoint spheres), Plotkin (average the distances when d > n/2).",
+      "module": "Error-Correcting Codes"
+    },
+    "Perfect Codes": {
+      "intro": "A perfect code is a tiling: the error-correcting spheres around its codewords fit together with no gaps and no overlaps, covering the whole space exactly. Perfection is so demanding that, over any alphabet, only two nontrivial families achieve it — the Hamming codes and the Golay codes. This lesson verifies both tilings by counting.",
+      "concepts": [
+        "Perfect code — a code whose radius-t spheres exactly tile the whole space: M * V_q(n, t) = q^n, where t = floor((d - 1)/2) and M is the number of codewords. Every received word lies within distance t of exactly one codeword.",
+        "Hamming (7, 4) is perfect — 16 codewords, t = 1, each sphere holds 8 words: 16 x 8 = 128 = 2^7. The spheres partition all 7-bit words.",
+        "Binary Golay (23, 12) is perfect — 4096 codewords, t = 3, V(23, 3) = 1 + 23 + 253 + 1771 = 2048, and 4096 x 2048 = 8,388,608 = 2^23.",
+        "Ternary Golay (11, 6) is perfect — 729 codewords, t = 2, V_3(11, 2) = 1 + 22 + 220 = 243, and 729 x 243 = 177,147 = 3^11.",
+        "A theorem of Tietavainen — the Hamming and Golay codes are the ONLY nontrivial perfect codes over any prime-power alphabet: perfection is extraordinarily rare."
+      ],
+      "example": {
+        "q": "Verify the Hamming (7, 4) code is perfect, and show no perfect binary code with n = 5, d = 3 exists.",
+        "steps": [
+          "Hamming (7, 4): M = 2^4 = 16 codewords, t = 1, V = 1 + 7 = 8, and 16 x 8 = 128 = 2^7. The spheres tile the space exactly, so the code is perfect.",
+          "For n = 5, d = 3: t = 1, V = 1 + 5 = 6, and perfection would need M x 6 = 32, so M = 32/6, which is not an integer.",
+          "Since M must be an integer, no perfect binary (5, 3) code can exist."
+        ],
+        "a": "The (7, 4) code tiles the space exactly; no perfect binary (5, 3) code exists because 6 does not divide 32."
+      },
+      "practice": [
+        {
+          "q": "Verify the Hamming (15, 11) code is perfect.",
+          "a": "M = 2^11 = 2048 codewords, t = 1, V = 1 + 15 = 16, and 2048 x 16 = 32,768 = 2^15. Perfect."
+        },
+        {
+          "q": "The binary Golay code has n = 23 and corrects 3 errors. How many codewords does it have, and what is the volume of a radius-3 sphere?",
+          "a": "M = 2^12 = 4096 codewords; V(23, 3) = 1 + 23 + C(23, 2) + C(23, 3) = 1 + 23 + 253 + 1771 = 2048. The product 4096 x 2048 = 2^23 confirms perfection."
+        }
+      ],
+      "takeaway": "Perfect means the spheres tile the space with no waste: Hamming and Golay codes do it, and Tietavainen proved nothing else ever can.",
+      "module": "Error-Correcting Codes"
+    },
+    "Generator and Parity-Check Matrices": {
+      "intro": "Linear codes turn coding theory into linear algebra. A linear code is a subspace, so encoding is a matrix multiplication and error detection is a single matrix-vector product. The two matrices of a code — the generator, which builds codewords, and the parity-check, which tests them — are two views of the same object, and the Hamming (7, 4) code is the perfect place to meet them.",
+      "concepts": [
+        "Linear code — a subspace of F_q^n; an [n, k] linear code has dimension k and q^k codewords (binary: 2^k). Linearity makes encoding a matrix multiplication and decoding a syndrome computation.",
+        "Generator matrix — a k x n matrix G whose rows span the code; encoding is c = uG. In systematic form G = [I_k | P], so the first k coordinates of the codeword are the message itself.",
+        "Parity-check matrix — an (n - k) x n matrix H with G H^T = 0; a word c is a codeword if and only if H c^T = 0. In systematic form H = [P^T | I_{n-k}] over GF(2).",
+        "The Hamming (7, 4) matrices — G has rows 1000110, 0100101, 0010011, 0001111; H has rows 1101100, 1011010, 0111001. Every row of G is orthogonal to every row of H, so G H^T = 0.",
+        "Dimension counting — an [n, k] code has q^k codewords and q^(n - k) syndromes; the parity-check matrix has n - k rows and n columns."
+      ],
+      "example": {
+        "q": "With the Hamming (7, 4) generator above, encode the message 1011 and verify the result is a codeword using H.",
+        "steps": [
+          "Encode: c = row1 + row3 + row4 = 1000110 + 0010011 + 0001111 = 1011010 (add mod 2, position by position).",
+          "Check with H row 1 (1101100): 1*1 + 1*0 + 0*1 + 1*1 + 1*0 + 0*1 + 0*0 = 1 + 1 = 0 mod 2.",
+          "Check with H row 2 (1011010): 1 + 0 + 1 + 1 + 0 + 1 + 0 = 4 = 0 mod 2. Check with H row 3 (0111001): 0 + 0 + 1 + 1 + 0 + 0 + 0 = 2 = 0 mod 2.",
+          "Syndrome 000 means 1011010 is a codeword."
+        ],
+        "a": "1011 encodes to 1011010, and H(1011010)^T = 000, confirming it is a codeword."
+      },
+      "practice": [
+        {
+          "q": "Encode 0110 with the same G.",
+          "a": "Rows 2 + 3: 0100101 + 0010011 = 0110110. Its syndrome is 000 (H row 1 gives 0 + 1 + 0 + 0 + 1 = 0 mod 2, row 2 gives 0 + 0 + 1 + 0 + 0 + 1 = 0, row 3 gives 0 + 1 + 1 + 0 + 0 + 0 = 0), so it is a codeword."
+        },
+        {
+          "q": "How many codewords does the [7, 4] Hamming code have, and what are the dimensions of H?",
+          "a": "2^4 = 16 codewords; H is 3 x 7 (n - k = 3 parity checks, n = 7 columns)."
+        }
+      ],
+      "takeaway": "G builds codewords (c = uG) and H tests them (H c^T = 0); for the Hamming code, both matrices fit on a napkin and G H^T = 0 ties them together.",
+      "module": "Linear Block Codes"
+    },
+    "Syndrome Decoding": {
+      "intro": "The parity-check matrix does more than test codewords: applied to any received word, it produces a syndrome that depends only on the error, never on the message sent. For the Hamming code, the syndrome is literally the address of the flipped bit. Syndrome decoding turns error correction into a table lookup.",
+      "concepts": [
+        "Syndrome — for received word y, the syndrome is s = H y^T, an (n - k)-bit vector. If y = c + e, then s = H e^T: the syndrome depends only on the error, never on the codeword sent.",
+        "Single-error location — a single error in position i produces syndrome equal to column i of H. In the Hamming (7, 4) code the columns of H are all 7 nonzero 3-bit vectors, so every single error has a distinct syndrome.",
+        "Cosets — words with the same syndrome form a coset of the code; there are 2^(n - k) cosets (8 for Hamming (7, 4)), each with a coset leader = the most likely error pattern.",
+        "Decoding table — syndrome decoding looks up the coset leader e for the syndrome and returns y - e. It is maximum-likelihood decoding for a binary symmetric channel.",
+        "Zero syndrome — s = 0 means y is a codeword (or an undetectable error pattern that is itself a nonzero codeword)."
+      ],
+      "example": {
+        "q": "Using the Hamming (7, 4) H from Lesson 5, the receiver gets y = 1011011. Compute its syndrome, locate the error, and correct it.",
+        "steps": [
+          "H rows are 1101100, 1011010, 0111001. s1 = 1*1 + 1*0 + 0*1 + 1*1 + 1*0 + 0*1 + 0*1 = 1 + 1 = 0 mod 2.",
+          "s2 = 1*1 + 0*0 + 1*1 + 1*1 + 0*0 + 1*1 + 0*1 = 1 + 1 + 1 + 1 = 0 mod 2.",
+          "s3 = 0*1 + 1*0 + 1*1 + 1*1 + 0*0 + 0*1 + 1*1 = 1 + 1 + 1 = 1 mod 2.",
+          "Syndrome (0, 0, 1) is column 7 of H, so the error is in position 7. Flip it: 1011010, the codeword for message 1011."
+        ],
+        "a": "Syndrome (0, 0, 1) points to position 7; correcting gives 1011010."
+      },
+      "practice": [
+        {
+          "q": "The receiver gets y = 1111010. Find the syndrome and the corrected codeword.",
+          "a": "s1 = 1 + 1 + 1 = 1, s2 = 1 + 1 + 1 + 1 = 0, s3 = 1 + 1 + 1 = 1 (mod 2), so the syndrome is (1, 0, 1) = column 2 of H. The error is in position 2; correcting gives 1011010."
+        },
+        {
+          "q": "How many distinct syndromes does the Hamming (7, 4) code have, and what does syndrome 000 mean?",
+          "a": "2^3 = 8 syndromes. 000 means the received word is a codeword (no detectable error)."
+        }
+      ],
+      "takeaway": "The syndrome is the error's fingerprint: s = H e^T, and in a Hamming code it names the flipped bit outright.",
+      "module": "Linear Block Codes"
+    },
+    "Hamming Codes": {
+      "intro": "Richard Hamming invented his codes in 1950 after one too many weekends lost to a punch-card machine that halted on every error. The construction is beautifully simple: take as the columns of H every nonzero binary vector of length r, and the code practically decodes itself. The family it generates — (7, 4), (15, 11), (31, 26) — is still the backbone of error-correcting memory.",
+      "concepts": [
+        "Construction — the binary Hamming code with redundancy r has length n = 2^r - 1, dimension k = n - r, and minimum distance 3. Its parity-check matrix H has as columns all nonzero binary vectors of length r.",
+        "The family — r = 2: the (3, 1) repetition code; r = 3: (7, 4); r = 4: (15, 11); r = 5: (31, 26). The rate k/n rises toward 1: 4/7 = 0.571, 11/15 = 0.733, 26/31 = 0.839.",
+        "Single-error correction — d = 3 corrects exactly one error per block; two errors in one block cause a miscorrection (the decoder 'fixes' the wrong bit).",
+        "Extended Hamming / SECDED — adding an overall parity bit gives the (8, 4) extended Hamming code with d = 4: it corrects 1 error and detects 2 (single-error-correct, double-error-detect), the workhorse of ECC memory.",
+        "Why they matter — Hamming codes are perfect, easy to decode via syndromes, and the (7, 4) code is the smallest nontrivial example; ECC RAM in servers still uses SECDED Hamming codes."
+      ],
+      "example": {
+        "q": "To send 1100 data bits with a Hamming (15, 11) code, how many blocks and transmitted bits are needed? What is the rate of the (31, 26) code?",
+        "steps": [
+          "Each block carries 11 data bits, so 1100/11 = 100 blocks are needed.",
+          "Each block transmits 15 bits, so 100 x 15 = 1500 bits go over the channel (400 of them parity).",
+          "The (31, 26) code has rate 26/31 = 0.8387..., about 0.839."
+        ],
+        "a": "100 blocks, 1500 bits transmitted; the (31, 26) code has rate about 0.839."
+      },
+      "practice": [
+        {
+          "q": "How many parity bits does the Hamming (31, 26) code have, and how many codewords?",
+          "a": "r = 5 parity bits (31 - 26); 2^26 = 67,108,864 codewords."
+        },
+        {
+          "q": "The extended Hamming (8, 4) code has minimum distance 4. How many errors can it correct and detect?",
+          "a": "It corrects floor((4 - 1)/2) = 1 error and detects up to 3 errors; in practice it corrects 1 while detecting 2 simultaneously (SECDED)."
+        }
+      ],
+      "takeaway": "Hamming codes take every nonzero vector as a parity-check column: length 2^r - 1, distance 3, perfect, and still guarding server memory as SECDED.",
+      "module": "Linear Block Codes"
+    },
+    "Dual Codes": {
+      "intro": "Every linear code has a mirror image: its dual, the set of all vectors orthogonal to every codeword. The dual swaps the roles of generator and parity-check matrices, turns the Hamming code into the simplex code, and links a code's weight distribution to its mirror's through the MacWilliams identities.",
+      "concepts": [
+        "Dual code — C-perp = {x in F_q^n : x . c = 0 for all c in C}. If C is [n, k], then C-perp is [n, n - k]; the generator matrix of C-perp is the parity-check matrix of C and vice versa.",
+        "Hamming dual = simplex — the dual of the Hamming (7, 4) code is the [7, 3] simplex code: 8 codewords, every nonzero one of weight 4 = 2^(3 - 1). In general the dual of Hamming (2^r - 1, 2^r - 1 - r) is the [2^r - 1, r] simplex code with all nonzero weights 2^(r - 1).",
+        "Repetition vs even-weight — the [3, 1] repetition code {000, 111} has dual the [3, 2] even-weight code {000, 011, 101, 110}: a word is orthogonal to 111 exactly when it has even weight.",
+        "Self-dual codes — C = C-perp requires n = 2k. The extended Hamming (8, 4) code and the extended Golay (24, 12) code are self-dual.",
+        "MacWilliams identities — the weight distribution of C determines that of C-perp (and vice versa): a deep duality linking a code to its orthogonal complement."
+      ],
+      "example": {
+        "q": "Find the dual of the [3, 1] repetition code and verify its dimension and codewords. Also give the parameters of the dual of the Hamming (15, 11) code.",
+        "steps": [
+          "The dual is {x : x . 111 = 0}: a word is orthogonal to 111 exactly when it has an even number of ones. The even-weight words of length 3 are {000, 011, 101, 110}, a [3, 2] code.",
+          "Dimension check: 1 + 2 = 3 = n, as required for duals.",
+          "The dual of Hamming (15, 11) is the [15, 4] simplex code: 2^4 = 16 codewords, every nonzero one of weight 2^(4 - 1) = 8."
+        ],
+        "a": "The dual is the [3, 2] even-weight code; the dual of Hamming (15, 11) is the [15, 4] simplex code with all nonzero codewords of weight 8."
+      },
+      "practice": [
+        {
+          "q": "The even-weight code of length 4 is [4, 3]. What is its dual?",
+          "a": "The repetition code [4, 1] = {0000, 1111}: x is orthogonal to every even-weight word if and only if x is 0000 or 1111."
+        },
+        {
+          "q": "A code C is [10, 6]. What are the parameters of C-perp, and how many codewords does each have?",
+          "a": "C-perp is [10, 4]; C has 2^6 = 64 codewords and C-perp has 2^4 = 16."
+        }
+      ],
+      "takeaway": "The dual swaps generator and parity-check: dimensions add to n, Hamming dualizes to simplex, and self-dual codes sit exactly at n = 2k.",
+      "module": "Linear Block Codes"
+    },
+    "Polynomials over Finite Fields": {
+      "intro": "Cyclic codes, BCH codes, and Reed–Solomon codes are all built from polynomials — but polynomials whose coefficients live in a finite field, where 1 + 1 = 0. This lesson builds the arithmetic of GF(2)[x]: multiplication, division with remainder, irreducible polynomials, and the construction of GF(4) — the smallest field that is not just integers mod p.",
+      "concepts": [
+        "GF(2)[x] — polynomials with coefficients in {0, 1}; addition is XOR of coefficients (1 + 1 = 0), multiplication is ordinary polynomial multiplication mod 2. Example: (x^2 + 1)(x + 1) = x^3 + x^2 + x + 1.",
+        "Division algorithm — for any f and nonzero g there are unique q, r with f = qg + r and deg r < deg g. Example: x^3 + x + 1 = x * (x^2 + 1) + 1, quotient x, remainder 1.",
+        "Irreducible polynomials — the primes of GF(2)[x]. x^2 + x + 1 is irreducible: it has no root in GF(2) (0 maps to 1, 1 maps to 1) and degree 2, so it cannot factor into linears.",
+        "Building GF(4) — quotient by the irreducible x^2 + x + 1 gives GF(4) = {0, 1, a, a + 1} with a^2 = a + 1 and a^3 = 1: the nonzero elements form a cyclic group of order 3.",
+        "Finite fields exist exactly for prime powers — GF(q) exists if and only if q = p^m; GF(256) = GF(2^8) is the alphabet of Reed-Solomon codes on CDs and QR codes."
+      ],
+      "example": {
+        "q": "Multiply (x^2 + 1)(x + 1) over GF(2), divide x^3 + x + 1 by x^2 + 1, and factor x^3 + 1 over GF(2).",
+        "steps": [
+          "(x^2 + 1)(x + 1) = x^3 + x^2 + x + 1: every cross term survives mod 2.",
+          "Division: x * (x^2 + 1) = x^3 + x; subtracting (adding, mod 2) from x^3 + x + 1 leaves remainder 1. So quotient x, remainder 1.",
+          "x^3 + 1 = (x + 1)(x^2 + x + 1): expanding gives x^3 + x^2 + x + x^2 + x + 1 = x^3 + 1, since the doubled terms cancel mod 2."
+        ],
+        "a": "Product x^3 + x^2 + x + 1; quotient x, remainder 1; x^3 + 1 = (x + 1)(x^2 + x + 1)."
+      },
+      "practice": [
+        {
+          "q": "Compute (x^2 + x)(x + 1) over GF(2).",
+          "a": "x^3 + x^2 + x^2 + x = x^3 + x (the x^2 terms cancel mod 2)."
+        },
+        {
+          "q": "Show x^2 + x + 1 is irreducible over GF(2).",
+          "a": "Any factorization would need a linear factor, i.e., a root; but 0^2 + 0 + 1 = 1 and 1^2 + 1 + 1 = 1 (mod 2), so it has no root in GF(2) and is irreducible."
+        }
+      ],
+      "takeaway": "In GF(2)[x], 1 + 1 = 0 changes everything: division still works, irreducibles play the role of primes, and quotienting by one builds new finite fields.",
+      "module": "Cyclic Codes"
+    },
+    "Cyclic Codes and Generator Polynomials": {
+      "intro": "A cyclic code is unchanged when you rotate every codeword — and that symmetry makes encoding a single polynomial multiplication. The generator polynomial divides x^n - 1, and the code is all its multiples of low degree. Cyclic codes encode in hardware with a shift register, which is why they dominated the first generations of practical error correction.",
+      "concepts": [
+        "Cyclic code — a linear code closed under cyclic shifts: if (c_0, ..., c_{n-1}) is a codeword, so is (c_{n-1}, c_0, ..., c_{n-2}). Cyclic codes are ideals in the ring GF(q)[x] / (x^n - 1).",
+        "Generator polynomial — every cyclic code has a unique monic generator g(x) of degree n - k dividing x^n - 1; the code is {m(x) g(x) : deg m < k}. Encoding is polynomial multiplication.",
+        "The (7, 4) Hamming code is cyclic — g(x) = x^3 + x + 1 divides x^7 - 1 = (x + 1)(x^3 + x + 1)(x^3 + x^2 + 1) over GF(2).",
+        "Systematic encoding — divide x^(n - k) m(x) by g(x); the remainder is the parity part. Equivalently, the codeword is x^(n - k) m(x) - remainder.",
+        "Shift-register encoders — multiplication by g(x) is a linear-feedback shift register, so cyclic codes encode in hardware with a handful of gates: a key reason for their practical success."
+      ],
+      "example": {
+        "q": "Encode the message polynomial m(x) = 1 + x + x^2 with the cyclic Hamming generator g(x) = x^3 + x + 1.",
+        "steps": [
+          "c(x) = m(x) g(x) = (1 + x + x^2)(x^3 + x + 1).",
+          "Multiply term by term: 1 * g = x^3 + x + 1; x * g = x^4 + x^2 + x; x^2 * g = x^5 + x^3 + x^2.",
+          "Sum mod 2: x^5 + x^4 + (x^3 + x^3) + (x + x) + (x^2 + x^2) + 1 = x^5 + x^4 + 1.",
+          "As a 7-bit word (coefficients of x^6 down to x^0): 0110001."
+        ],
+        "a": "The codeword is x^5 + x^4 + 1, i.e., 0110001."
+      },
+      "practice": [
+        {
+          "q": "Encode m(x) = 1 with g(x) = x^3 + x^2 + 1 (the other (7, 4) Hamming generator).",
+          "a": "c(x) = g(x) = x^3 + x^2 + 1, the word 0001101."
+        },
+        {
+          "q": "A cyclic codeword 0001101 is shifted once to the right (cyclically). What word results, and what is its weight?",
+          "a": "1000110, still weight 3 — cyclic shifts preserve weight."
+        }
+      ],
+      "takeaway": "Cyclic codes are polynomial multiples: g(x) divides x^n - 1, encoding is multiplication by g(x), and rotation preserves codewords.",
+      "module": "Cyclic Codes"
+    },
+    "BCH Codes": {
+      "intro": "Hamming codes correct one error. What if you need two, or three? BCH codes answer by design: pick the number of errors you want to survive, and the generator polynomial is built to guarantee it. The BCH bound turns a wish about minimum distance into a concrete polynomial — and the construction behind it also produces the Reed–Solomon codes of the next lesson.",
+      "concepts": [
+        "Designed distance — a BCH code is built to guarantee a minimum distance d (delta): its generator is the least common multiple of the minimal polynomials of a^b, a^(b+1), ..., a^(b+d-2), where a is a primitive n-th root of unity in some extension field.",
+        "BCH bound — the resulting code has d_min >= d, so it corrects floor((d - 1)/2) errors. The bound is often not tight: the true distance can exceed d.",
+        "Binary BCH (15, 7) — with d = 5, g(x) = lcm(m_1, m_3) where m_1(x) = x^4 + x + 1 and m_3(x) = x^4 + x^3 + x^2 + x + 1, so deg g = 8, k = 7, d >= 5: a double-error-correcting code.",
+        "Narrow-sense BCH — b = 1, consecutive powers starting at a. The (31, 21) narrow-sense BCH with d = 5 has g = lcm(m_1, m_3), each of degree 5, so k = 31 - 10 = 21 and d >= 5.",
+        "Hamming codes are BCH codes — the (15, 11) Hamming code is the BCH code with d = 3: g = m_1 has degree 4, k = 11. Reed-Solomon codes are the q-ary BCH codes with n = q - 1."
+      ],
+      "example": {
+        "q": "Find the parameters of the binary narrow-sense BCH code of length 31 with designed distance 5.",
+        "steps": [
+          "We need the minimal polynomials of a and a^3 over GF(2), where a is a primitive 31st root of unity in GF(32).",
+          "The cyclotomic cosets are {1, 2, 4, 8, 16} and {3, 6, 12, 24, 17}, each of size 5, so deg m_1 = deg m_3 = 5.",
+          "deg g = 5 + 5 = 10, so k = 31 - 10 = 21, d >= 5, and the code corrects 2 errors."
+        ],
+        "a": "A [31, 21] code with d >= 5, correcting 2 errors."
+      },
+      "practice": [
+        {
+          "q": "What BCH code is the binary Hamming (15, 11) code, and what is its designed distance?",
+          "a": "Narrow-sense BCH with d = 3: g(x) = m_1(x) = x^4 + x + 1, degree 4, k = 11, d = 3."
+        },
+        {
+          "q": "A binary BCH code of length 31 has designed distance 7. What are its dimension and error-correction capability?",
+          "a": "g = lcm(m_1, m_3, m_5); the three cosets {1,2,4,8,16}, {3,6,12,24,17}, {5,10,20,9,18} each have size 5, so deg g = 15, k = 31 - 15 = 16, d >= 7, correcting 3 errors."
+        }
+      ],
+      "takeaway": "BCH codes are distance by design: consecutive powers of a root force d_min >= d, and the generator is the lcm of the matching minimal polynomials.",
+      "module": "Cyclic Codes"
+    },
+    "Reed-Solomon Codes and CD/DVD/QR Applications": {
+      "intro": "Reed–Solomon codes are the most widely deployed codes in history: they guard every CD, DVD, and QR code, and they carried Voyager's pictures home. They are the best possible codes in one precise sense — they meet the Singleton bound with equality — and they correct whole damaged symbols, not just single bits, which is exactly what a scratch does.",
+      "concepts": [
+        "Reed-Solomon codes — over GF(q), the RS code of length n = q - 1 and dimension k evaluates polynomials of degree < k at all nonzero field elements. Its generator is g(x) = (x - a)(x - a^2)...(x - a^(n - k)).",
+        "MDS — RS codes meet the Singleton bound with equality: d = n - k + 1, the largest possible for given n and k. They correct (n - k)/2 symbol errors (or n - k erasures, where the positions are known).",
+        "RS(255, 223) — over GF(256): 32 parity symbols, corrects 16 symbol errors per block; data rate 223/255 = 0.875. The workhorse of CDs, DVDs, and deep-space links.",
+        "CDs — the Cross-Interleaved Reed-Solomon Code (CIRC) interleaves two RS codes, C1(32, 28) and C2(28, 24), spreading burst errors (scratches) across many blocks so each block sees only a few errors.",
+        "QR codes — every QR symbol is a short RS code over GF(256): Version 1-M has 26 codewords, 16 data + 10 error-correction, correcting 5 damaged codewords — which is why a QR code still scans with a chunk torn off."
+      ],
+      "example": {
+        "q": "An RS(7, 3) code over GF(8) has length 7 and dimension 3. What is its minimum distance, how many symbol errors can it correct, and how many erasures?",
+        "steps": [
+          "Minimum distance d = n - k + 1 = 7 - 3 + 1 = 5 (MDS: the Singleton bound with equality).",
+          "Symbol errors corrected: floor((d - 1)/2) = floor(4/2) = 2.",
+          "Erasures corrected: up to d - 1 = 4 (positions known, values unknown — twice as many as errors, since no searching is needed)."
+        ],
+        "a": "d = 5; corrects 2 symbol errors, or 4 erasures."
+      },
+      "practice": [
+        {
+          "q": "RS(255, 223) has how many parity symbols, corrects how many symbol errors, and what is its rate?",
+          "a": "255 - 223 = 32 parity symbols; corrects 16 symbol errors; rate 223/255 = 0.8745..., about 0.875."
+        },
+        {
+          "q": "A Version 1-M QR code has 26 codewords, 10 of them error-correction. How many codeword errors can it correct?",
+          "a": "t = 10/2 = 5 codeword errors."
+        }
+      ],
+      "takeaway": "Reed–Solomon codes are MDS — d = n - k + 1, the best possible — and they correct burst damage symbol by symbol, which is why they guard discs and QR codes.",
+      "module": "Cyclic Codes"
+    },
+    "Convolutional Codes and Viterbi Decoding": {
+      "intro": "Block codes chop messages into independent chunks. Convolutional codes do the opposite: the encoder has memory, so each output bit depends on the current input and the previous few inputs, smearing redundancy across time. Decoding becomes a shortest-path problem on a trellis — solved by the Viterbi algorithm, one of the most consequential algorithms of the twentieth century.",
+      "concepts": [
+        "Convolutional codes — unlike block codes, the encoder has memory: each output block depends on the current input and the previous m inputs. A rate-1/2 code outputs 2 bits per input bit.",
+        "The (7, 5) code — constraint length K = 3 (memory m = 2), generators g_1 = 111 and g_2 = 101 (octal 7, 5): out_1 = u + s_1 + s_2, out_2 = u + s_2. Its free distance d_free = 5.",
+        "Trellis — the encoder's state (the previous m bits) evolves along a trellis with 2^m states (4 for K = 3, 64 for K = 7). Each path through the trellis is a possible codeword.",
+        "Viterbi algorithm — dynamic programming over the trellis finds the maximum-likelihood path in time linear in the message length: at each step keep only the best path into each state (add-compare-select). Complexity per step is proportional to the number of states.",
+        "Why it matters — convolutional codes with Viterbi decoding powered deep-space communication (Voyager's K = 7, rate-1/2 code) and early mobile and satellite links."
+      ],
+      "example": {
+        "q": "Encode the input 101 with the rate-1/2, K = 3 code with generators 111 and 101, starting in state 00.",
+        "steps": [
+          "Bit 1, state 00: out_1 = 1 + 0 + 0 = 1, out_2 = 1 + 0 = 1, so output 11; state becomes 10.",
+          "Bit 0, state 10: out_1 = 0 + 1 + 0 = 1, out_2 = 0 + 0 = 0, so output 10; state becomes 01.",
+          "Bit 1, state 01: out_1 = 1 + 0 + 1 = 0, out_2 = 1 + 1 = 0, so output 00.",
+          "Concatenating: 11 10 00 = 111000."
+        ],
+        "a": "101 encodes to 111000."
+      },
+      "practice": [
+        {
+          "q": "A rate-1/2 convolutional code encodes 100 input bits. How many output bits are produced (ignoring tail bits)? With 2 tail bits to flush the encoder, how many?",
+          "a": "200 output bits; with 2 tail bits, 102 input bits are encoded, giving 204 output bits."
+        },
+        {
+          "q": "How many states does the trellis of a K = 7 convolutional code have?",
+          "a": "2^(K - 1) = 2^6 = 64 states."
+        }
+      ],
+      "takeaway": "Convolutional codes remember: the encoder is a finite-state machine, the trellis lists its paths, and Viterbi finds the best one in linear time.",
+      "module": "Modern Codes"
+    },
+    "LDPC Codes (Introduction)": {
+      "intro": "Low-density parity-check codes were invented by Robert Gallager in 1962, ignored for thirty years, and then rediscovered as codes that practically touch the Shannon limit. Their secret is sparsity: a parity-check matrix that is almost all zeros, decoded by neighbors gossiping probabilities until they agree on the message.",
+      "concepts": [
+        "LDPC codes — low-density parity-check codes have a sparse parity-check matrix: few ones per row and column. Invented by Gallager (1962), ignored for decades, rediscovered in the 1990s as codes that approach the Shannon limit.",
+        "Tanner graph — a bipartite graph with variable nodes (codeword positions) and check nodes (parity equations); an edge joins a variable to each check it participates in. Decoding passes messages along the edges.",
+        "Regular (d_v, d_c) codes — each variable node has degree d_v and each check node degree d_c. A (3, 6)-regular LDPC code has rate 1 - d_v/d_c = 1/2. Example: n = 12, m = 6: total ones = 12 x 3 = 36 = 6 x 6.",
+        "Iterative (belief-propagation) decoding — variable and check nodes exchange probabilities ('beliefs') about each bit; after enough rounds the beliefs converge to the transmitted codeword, in time linear in n.",
+        "Near-capacity performance — irregular LDPC codes come within about 0.0045 dB of the Shannon limit on the AWGN channel; LDPC is the data-channel code of 5G, Wi-Fi, and modern hard drives and SSDs."
+      ],
+      "example": {
+        "q": "A (3, 6)-regular LDPC code has block length n = 1000. How many parity checks does it have, what is its rate, and how many ones are in its parity-check matrix?",
+        "steps": [
+          "Number of checks m = n * d_v / d_c = 1000 x 3/6 = 500.",
+          "Rate = 1 - m/n = 1 - 500/1000 = 1/2.",
+          "Ones in H = n * d_v = 1000 x 3 = 3000. Check: m * d_c = 500 x 6 = 3000. In a 500 x 1000 matrix that is a density of 3000/500000 = 0.006, i.e., 0.6%."
+        ],
+        "a": "500 parity checks, rate 1/2, and 3000 ones in a 500 x 1000 matrix (density 0.6%)."
+      },
+      "practice": [
+        {
+          "q": "A (4, 8)-regular LDPC code has n = 2000. Find m and the rate.",
+          "a": "m = 2000 x 4/8 = 1000 checks; rate 1 - 1000/2000 = 1/2. Ones: 2000 x 4 = 8000."
+        },
+        {
+          "q": "Why do 4-cycles in the Tanner graph hurt iterative decoding?",
+          "a": "A 4-cycle makes two nodes exchange messages that loop back after two steps, so the 'independent evidence' assumption of belief propagation breaks and the decoder can lock onto wrong beliefs."
+        }
+      ],
+      "takeaway": "LDPC codes are sparse graphs, not dense matrices: few ones, message-passing decoding, and performance a hair from the Shannon limit.",
+      "module": "Modern Codes"
+    },
+    "Turbo and Polar Codes (Survey)": {
+      "intro": "In 1993, turbo codes shocked the field by coming within half a decibel of the Shannon limit — a result so good that many researchers first assumed a mistake. Sixteen years later, polar codes became the first codes proven to achieve capacity. Together they mark the end of the classical era: the limit Shannon proved in 1948 was finally, practically, reached.",
+      "concepts": [
+        "Turbo codes (1993) — Berrou, Glavieux, and Thitimajshima concatenated two recursive systematic convolutional encoders in parallel, separated by an interleaver, and decoded iteratively. They approached the Shannon limit within about 0.5 dB at bit-error rate 10^-5: a result so good it was initially disbelieved.",
+        "Iterative decoding — each component decoder refines soft estimates (log-likelihood ratios) and passes 'extrinsic' information to the other; after several iterations the estimates converge. The interleaver makes the two decoders see nearly independent error patterns.",
+        "Rate-1/3 turbo code — one systematic stream plus two parity streams; puncturing raises the rate (e.g., to 1/2) by deleting some parity bits.",
+        "Polar codes (2009) — Arikan's channel polarization: recursively combining channels creates some nearly perfect and some nearly useless synthetic channels; send data on the good ones, freeze the bad ones to 0. Polar codes are the first codes provably achieving channel capacity with an explicit construction.",
+        "5G — polar codes carry 5G control channels (e.g., N = 512, K = 256, rate 1/2: 256 information bits, 256 frozen bits); LDPC carries the data channels. Turbo codes carried 3G/4G data."
+      ],
+      "example": {
+        "q": "A 5G polar code has block length N = 512 and rate 1/2. How many information bits and how many frozen bits does it carry? If a turbo code has interleaver size 1000 and rate 1/3, how many coded bits per block?",
+        "steps": [
+          "Polar: K = N x rate = 512 x 1/2 = 256 information bits; frozen bits = 512 - 256 = 256.",
+          "Turbo: 1000 information bits produce 1000 systematic bits + 1000 parity bits from encoder 1 + 1000 parity bits from encoder 2 = 3000 coded bits."
+        ],
+        "a": "Polar: 256 information bits, 256 frozen bits. Turbo: 3000 coded bits per 1000-bit block."
+      },
+      "practice": [
+        {
+          "q": "A polar code has N = 1024 and K = 512. What is its rate, and how many channels are frozen?",
+          "a": "Rate 512/1024 = 1/2; frozen = 1024 - 512 = 512."
+        },
+        {
+          "q": "Why does a turbo decoder iterate between two component decoders instead of decoding once?",
+          "a": "Each decoder's soft output improves the other's input; the interleaver decorrelates their errors, so iterations progressively clean up the estimate — one pass leaves most of the gain on the table."
+        }
+      ],
+      "takeaway": "Turbo codes iterate two decoders around an interleaver; polar codes polarize channels into perfect and useless — both land within a whisper of capacity.",
+      "module": "Modern Codes"
+    },
+    "Codes in Storage and Deep Space": {
+      "intro": "Coding theory leaves the textbook in this final lesson and goes to work: across billions of miles of vacuum to Voyager, and into the disk array under your desk. The same ideas — nearest codewords, syndromes, interleaving — protect humanity's most distant pictures and its most ordinary files, and the price is always measured the same way: rate against reliability.",
+      "concepts": [
+        "Deep space — Voyager's images crossed billions of miles at signal powers weaker than a trillionth of a watt. Coding is what made the pictures legible: early Voyager imaging used the extended Golay (24, 12) code; later links used concatenated Reed-Solomon (255, 223) with a rate-1/2, K = 7 convolutional code and Viterbi decoding.",
+        "Coding gain — a good code buys decibels: Voyager's K = 7 convolutional code gives roughly 5 dB of coding gain at bit-error rate 10^-5, equivalent to more than tripling the transmitter power.",
+        "RAID — disk arrays are codes: RAID-6 stores two parity disks computed like Reed-Solomon syndromes, so any two disks can fail without data loss. With 8 disks (6 data + 2 parity), efficiency is 6/8 = 75%.",
+        "Modern storage — hard drives and SSDs use LDPC codes; flash memory uses BCH or LDPC; CDs and DVDs use interleaved Reed-Solomon. Every stored bit you own is protected by a code from this course.",
+        "The through-line — from Hamming's single-error correction to capacity-approaching LDPC and polar codes, the same idea scales: add structured redundancy, decode to the nearest codeword, and measure the price in rate against the gain in reliability."
+      ],
+      "example": {
+        "q": "A RAID-6 array has 8 disks. How many can fail without data loss, and what fraction of the raw capacity holds user data? A Voyager-style link uses RS(255, 223) followed by a rate-1/2 convolutional code: what is the overall rate?",
+        "steps": [
+          "RAID-6 tolerates any 2 disk failures; user data fraction is 6/8 = 0.75.",
+          "RS rate is 223/255 = 0.8745...; the concatenated overall rate is 0.8745 x 0.5 = 0.437, about 0.44."
+        ],
+        "a": "Any 2 disks may fail; 75% of capacity is user data. The concatenated deep-space code has overall rate about 0.44."
+      },
+      "practice": [
+        {
+          "q": "A CD's CIRC can correct a burst error of about 4000 bits. Why does interleaving make long scratches correctable?",
+          "a": "Interleaving spreads the consecutive damaged bits across many RS blocks, so each block sees only a few errors — within its correction capability — instead of one block being overwhelmed."
+        },
+        {
+          "q": "The extended Golay (24, 12) code corrects 3 errors. What is its rate, and how many codewords does it have?",
+          "a": "Rate 12/24 = 1/2; 2^12 = 4096 codewords."
+        }
+      ],
+      "takeaway": "Codes go to space and to storage: Golay and RS carried Voyager's pictures, RAID-6 and LDPC guard your disks — redundancy is the price of reliability everywhere.",
+      "module": "Modern Codes"
+    }
+  }
+}
