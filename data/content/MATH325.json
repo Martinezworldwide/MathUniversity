@@ -1,0 +1,519 @@
+{
+  "course_id": "MATH325",
+  "title": "Harmonic Analysis",
+  "lesson_count": 16,
+  "lessons": {
+    "Trigonometric Series and Coefficients": {
+      "intro": "In 1807 Joseph Fourier made a scandalous claim: any reasonable periodic function can be written as a sum of sines and cosines. His contemporaries balked — how could smooth waves add up to a jagged sawtooth? — but the claim was right, and it launched harmonic analysis, the mathematics of breaking signals into frequencies. This lesson computes Fourier coefficients by hand for the sawtooth, the prototype that shows the whole machine working.",
+      "concepts": [
+        "Fourier series — for a 2pi-periodic function f, f(x) ~ a_0/2 + sum_{n>=1} (a_n cos nx + b_n sin nx), with a_n = (1/pi) integral_{-pi}^{pi} f(x) cos nx dx and b_n = (1/pi) integral_{-pi}^{pi} f(x) sin nx dx.",
+        "Orthogonality — the trig functions are orthogonal on [-pi, pi]: integral sin nx sin mx dx = pi when n = m and 0 otherwise, and integral sin nx cos mx dx = 0 always. Orthogonality is what lets each coefficient be read off independently.",
+        "Sawtooth coefficients — for f(x) = x on (-pi, pi), f is odd, so every a_n = 0. Integration by parts gives b_n = 2(-1)^{n+1}/n: b_1 = 2, b_2 = -1, b_3 = 2/3, b_4 = -1/2, and so on.",
+        "Partial sums — S_N(x) = sum_{n=1}^{N} b_n sin nx. At x = pi/2, S_3(pi/2) = 2 sin(pi/2) - sin(pi) + (2/3) sin(3 pi/2) = 2 - 0 - 2/3 = 4/3, about 1.333, still short of f(pi/2) = pi/2, about 1.571.",
+        "Parseval's identity — energy is preserved: (1/pi) integral_{-pi}^{pi} f(x)^2 dx = a_0^2/2 + sum (a_n^2 + b_n^2). For the sawtooth, (1/pi) integral x^2 dx = 2 pi^2/3, so sum_{n>=1} 4/n^2 = 2 pi^2/3, giving the famous sum 1 + 1/4 + 1/9 + ... = pi^2/6, about 1.6449."
+      ],
+      "example": {
+        "q": "Find the first three Fourier coefficients of the sawtooth f(x) = x on (-pi, pi), evaluate S_3(pi/2), and use Parseval to find the sum of 1/n^2.",
+        "steps": [
+          "f is odd and sin nx is odd, so b_n = (2/pi) integral_0^{pi} x sin nx dx. Integrating by parts: integral x sin nx dx = -x cos nx / n + sin nx / n^2, evaluated 0 to pi gives -pi (-1)^n / n, so b_n = (2/pi)(pi (-1)^{n+1}/n) = 2(-1)^{n+1}/n.",
+          "Hence b_1 = 2, b_2 = -1, b_3 = 2/3. The cosine coefficients vanish: a_n = 0 for all n, and a_0 = 0.",
+          "S_3(pi/2) = 2 sin(pi/2) - sin(pi) + (2/3) sin(3 pi/2) = 2(1) - 0 + (2/3)(-1) = 4/3, about 1.333, versus the true value pi/2, about 1.571.",
+          "Parseval: (1/pi) integral_{-pi}^{pi} x^2 dx = (1/pi)(2 pi^3/3) = 2 pi^2/3. The coefficient side is sum b_n^2 = sum 4/n^2, so sum 1/n^2 = pi^2/6."
+        ],
+        "a": "b_1 = 2, b_2 = -1, b_3 = 2/3; S_3(pi/2) = 4/3; sum 1/n^2 = pi^2/6, about 1.6449."
+      },
+      "practice": [
+        {
+          "q": "What is S_1(pi/2) for the sawtooth, and how large is its error at that point?",
+          "a": "S_1(pi/2) = 2 sin(pi/2) = 2. The true value is pi/2, about 1.571, so the one-term approximation overshoots by about 0.429."
+        },
+        {
+          "q": "Use Parseval on the sawtooth to estimate sum 1/n^2 using only the first three terms, and compare with pi^2/6.",
+          "a": "1 + 1/4 + 1/9 = 49/36, about 1.3611, versus pi^2/6, about 1.6449. The tail 1/16 + 1/25 + ... contributes the remaining 0.2838."
+        }
+      ],
+      "takeaway": "Orthogonality turns a function into a list of numbers — its frequencies — and Parseval says the list preserves the function's energy exactly.",
+      "module": "Fourier Series"
+    },
+    "Pointwise and L2 Convergence": {
+      "intro": "A Fourier series can converge in several different senses, and they do not always agree: a series can converge in energy (L2) while misbehaving at individual points, and it can converge at every point yet fail to converge uniformly. The theorems of Dirichlet, Fejer, and Carleson sort out exactly when each kind of convergence holds. This lesson works the triangle wave |x|, whose series converges beautifully, against the sawtooth, whose series has a jump to negotiate.",
+      "concepts": [
+        "Dirichlet conditions — if f is piecewise smooth on [-pi, pi], its Fourier series converges at every x to (f(x+) + f(x-))/2, the average of the left and right limits. At a jump, the series lands exactly in the middle.",
+        "Jump midpoint — the sawtooth jumps from pi down to -pi at x = pi, so its series converges there to (pi + (-pi))/2 = 0, even though the function itself has no single value at the jump.",
+        "Riemann-Lebesgue lemma — the Fourier coefficients of any integrable function tend to zero: a_n, b_n -> 0 as n -> infinity. High frequencies carry vanishingly little of an ordinary function.",
+        "Bessel's inequality and Parseval — the partial sums of squares of coefficients never exceed the energy, and for square-integrable f they equal it: convergence in L2 always holds, even when pointwise convergence is delicate.",
+        "Triangle wave — for f(x) = |x| on (-pi, pi), a_0 = pi and a_n = 2((-1)^n - 1)/(pi n^2): even n give 0, odd n give -4/(pi n^2). The coefficients decay like 1/n^2, so the series converges absolutely and uniformly."
+      ],
+      "example": {
+        "q": "Write the Fourier series of f(x) = |x| on (-pi, pi), evaluate it at x = 0, and deduce the sum of 1/n^2 over odd n.",
+        "steps": [
+          "f is even, so b_n = 0. a_0 = (1/pi) integral_{-pi}^{pi} |x| dx = (2/pi)(pi^2/2) = pi, so the constant term is a_0/2 = pi/2.",
+          "For n >= 1, a_n = (2/pi) integral_0^{pi} x cos nx dx = (2/pi)(((-1)^n - 1)/n^2) = 2((-1)^n - 1)/(pi n^2). For even n this is 0; for odd n it is -4/(pi n^2).",
+          "So |x| = pi/2 - (4/pi)(cos x + cos 3x/9 + cos 5x/25 + ...). At x = 0, cos nx = 1 and f(0) = 0, giving 0 = pi/2 - (4/pi) sum_{odd n} 1/n^2.",
+          "Rearranging: sum_{odd n} 1/n^2 = pi^2/8, about 1.2337. The first four odd terms give 1 + 1/9 + 1/25 + 1/49, about 1.1715, already within 0.0622 of the limit."
+        ],
+        "a": "|x| = pi/2 - (4/pi) sum_{odd n} cos nx / n^2, and sum_{odd n} 1/n^2 = pi^2/8, about 1.2337."
+      },
+      "practice": [
+        {
+          "q": "To what does the sawtooth series converge at x = pi, and why?",
+          "a": "To 0: at the jump the series converges to the average of the left limit pi and the right limit -pi, which is (pi + (-pi))/2 = 0."
+        },
+        {
+          "q": "For f(x) = x^2 on (-pi, pi), the series is pi^2/3 + 4 sum (-1)^n cos nx / n^2. Evaluate at x = 0 to find sum (-1)^{n+1}/n^2.",
+          "a": "At x = 0, cos nx = 1 and f(0) = 0, so 0 = pi^2/3 + 4 sum (-1)^n/n^2, giving sum (-1)^{n+1}/n^2 = pi^2/12, about 0.8225."
+        }
+      ],
+      "takeaway": "L2 convergence is automatic; pointwise convergence follows Dirichlet's rule and lands mid-jump; uniform convergence needs the coefficients to decay fast enough.",
+      "module": "Fourier Series"
+    },
+    "Fejer's Theorem and Summability": {
+      "intro": "Fourier partial sums can oscillate wildly near a jump — that is the Gibbs phenomenon, next lesson. Fejer's fix is disarmingly simple: instead of the partial sums S_N, average them. The Cesaro means sigma_N = (S_0 + ... + S_N)/(N+1) smooth out the oscillations, and for every continuous periodic function they converge uniformly. Averaging turns a conditionally convergent process into a well-behaved one.",
+      "concepts": [
+        "Cesaro means — sigma_N = (S_0 + S_1 + ... + S_N)/(N+1). Each sigma_N is still a trigonometric polynomial, but the averaging damps the high-frequency ringing.",
+        "Fejer kernel — sigma_N is convolution with the Fejer kernel K_N(t) = (1/(N+1))(sin((N+1)t/2)/sin(t/2))^2. Unlike the Dirichlet kernel, K_N is everywhere nonnegative, which is why averaging cannot overshoot.",
+        "Kernel facts — K_N(0) = N + 1, and (1/2pi) integral_{-pi}^{pi} K_N(t) dt = 1, so K_N is an approximate identity: a tall, narrow, positive bump of total mass 1.",
+        "Fejer's theorem — if f is continuous and 2pi-periodic, sigma_N -> f uniformly. Combined with Weierstrass's theorem, this proves trigonometric polynomials are dense in the continuous functions.",
+        "Sawtooth check — at x = pi/2, S_0 = 0, S_1 = 2, S_2 = 2, S_3 = 4/3, so sigma_1 = (0+2)/2 = 1 and sigma_2 = (0+2+2)/3 = 4/3, about 1.333, and sigma_N(pi/2) -> pi/2, about 1.571."
+      ],
+      "example": {
+        "q": "Compute sigma_1(pi/2), sigma_2(pi/2), and sigma_3(pi/2) for the sawtooth, and explain why the Cesaro means have no Gibbs overshoot at the jump x = pi.",
+        "steps": [
+          "Partial sums at pi/2: S_0 = 0; S_1 = 2 sin(pi/2) = 2; S_2 = 2 - sin(pi) = 2; S_3 = 2 - 0 + (2/3) sin(3 pi/2) = 4/3.",
+          "sigma_1 = (S_0 + S_1)/2 = (0 + 2)/2 = 1. sigma_2 = (0 + 2 + 2)/3 = 4/3. sigma_3 = (0 + 2 + 2 + 4/3)/4 = (16/3)/4 = 4/3.",
+          "At the jump x = pi, every S_N(pi) = 0 (all sin n pi = 0), so every sigma_N(pi) = 0 as well — the average of zeros is zero, and 0 is exactly the midpoint value the series should converge to.",
+          "The Fejer kernel is nonnegative, so sigma_N(x) is a weighted average of values of f near x; a weighted average can never exceed the largest nearby value of f, so no overshoot is possible."
+        ],
+        "a": "sigma_1(pi/2) = 1, sigma_2(pi/2) = sigma_3(pi/2) = 4/3, tending to pi/2; at the jump the Cesaro means are exactly 0, with no overshoot, because the Fejer kernel is nonnegative."
+      },
+      "practice": [
+        {
+          "q": "What is K_2(0), and what is (1/2pi) times the integral of K_N over [-pi, pi]?",
+          "a": "K_2(0) = 2 + 1 = 3. The normalized integral (1/2pi) integral K_N = 1 for every N: the kernel has total mass 1."
+        },
+        {
+          "q": "What is sigma_0(pi/2) for the sawtooth, and what does Fejer's theorem say sigma_N(pi/2) tends to?",
+          "a": "sigma_0 = S_0 = 0. Fejer's theorem says sigma_N(pi/2) -> f(pi/2) = pi/2, about 1.571, since the sawtooth is continuous at pi/2."
+        }
+      ],
+      "takeaway": "Averaging the partial sums cures the ringing: Fejer's nonnegative kernel makes Cesaro means converge uniformly for every continuous function.",
+      "module": "Fourier Series"
+    },
+    "Gibbs Phenomenon": {
+      "intro": "Add more and more terms to the sawtooth's Fourier series and watch near the jump at x = pi: the approximation climbs toward pi, overshoots it, and the overshoot never goes away — no matter how many terms you take. The overshoot shrinks in width but not in height, settling at about 8.95% of the jump. This is the Gibbs phenomenon, and it is why Fourier approximations of sharp edges always ring.",
+      "concepts": [
+        "The overshoot — near a jump of height J, the Fourier partial sums overshoot by about 0.08949 x J, roughly 8.95% of the jump, on each side. The fraction is universal: it does not depend on the function, only on the size of the jump.",
+        "Sine integral — the constant comes from the sine integral Si(x) = integral_0^x (sin t)/t dt. Si(pi) is about 1.8519, and the peak value is (2/pi) Si(pi), about 1.1790, times half the jump — so the overshoot is ((2/pi) Si(pi) - 1)/2, about 0.08949, of the jump.",
+        "Sawtooth numbers — the sawtooth jumps by 2 pi at x = pi, so the overshoot is about 0.08949 x 2 pi, about 0.5623, and the partial sums peak near 2 Si(pi), about 3.7039, just past pi, about 3.1416.",
+        "Width shrinks, height stays — the first overshoot peak sits at x = pi - pi/N, so as N grows the overshoot squeezes closer to the jump but keeps the same height. Pointwise convergence still holds at every fixed x, but not uniformly.",
+        "Square wave — a square wave jumping from -1 to 1 has jump height 2, so its overshoot is about 0.08949 x 2, about 0.1790, peaking near 1.1790."
+      ],
+      "example": {
+        "q": "For the sawtooth, estimate S_200 at x = pi - pi/200 and compare with the limiting overshoot value 2 Si(pi).",
+        "steps": [
+          "The first overshoot peak of S_N sits near x = pi - pi/N. For N = 200, that is x = pi - pi/200, about 3.1259.",
+          "Computing the sum directly, S_200(pi - pi/200) is about 3.688, already close to the limit 2 Si(pi), about 3.7039.",
+          "The overshoot above pi is about 3.688 - 3.1416 = 0.546, which is about 8.70% of the jump 2 pi, about 6.2832, and it tends to 8.949% as N grows.",
+          "The remaining gap, 3.7039 - 3.688 = 0.0159, shrinks as N increases, but the overshoot itself never disappears."
+        ],
+        "a": "S_200(pi - pi/200) is about 3.688, overshooting pi by about 0.546 (about 8.70% of the jump), tending to the limit 2 Si(pi), about 3.7039."
+      },
+      "practice": [
+        {
+          "q": "A square wave jumps from -1 to 1. How high do its Fourier partial sums overshoot, and near what value do they peak?",
+          "a": "The jump is 2, so the overshoot is about 0.08949 x 2, about 0.1790, and the partial sums peak near 1 + 0.1790 = 1.1790."
+        },
+        {
+          "q": "Why does Fejer's Cesaro averaging eliminate the Gibbs overshoot while ordinary partial sums keep it?",
+          "a": "The Gibbs overshoot comes from the Dirichlet kernel, which takes negative values and so is not a weighted average. The Fejer kernel is everywhere nonnegative, so a Cesaro mean is a genuine weighted average of nearby values of f and cannot exceed them."
+        }
+      ],
+      "takeaway": "Fourier series overshoot every jump by a universal 8.95% of the jump height — the price of approximating a discontinuity with smooth waves.",
+      "module": "Fourier Series"
+    },
+    "The Fourier Transform on R": {
+      "intro": "Fourier series handle periodic functions by decomposing them into discrete frequencies. For a function on the whole real line, the frequencies become a continuum, and the sum becomes an integral: the Fourier transform. It turns differentiation into multiplication, convolution into products, and it is the engine behind signal processing, PDE, and quantum mechanics.",
+      "concepts": [
+        "Definition — with the convention used here, f-hat(xi) = integral_{-infty}^{infty} f(x) e^{-2 pi i x xi} dx. The 2 pi in the exponent makes the inversion formula symmetric: f(x) = integral f-hat(xi) e^{2 pi i x xi} d xi.",
+        "Exponential decay — for f(x) = e^{-|x|}, the transform is f-hat(xi) = 2/(1 + 4 pi^2 xi^2). At xi = 0 it is 2, the total area under f, and at xi = 1/(2 pi) it has fallen to 1.",
+        "Gaussian self-duality — the Gaussian e^{-pi x^2} is its own Fourier transform: its transform is e^{-pi xi^2}. Gaussians are the only functions (up to scaling) with this property, and they sit at the heart of the uncertainty principle.",
+        "Rectangle and sinc — the box function, 1 on [-1/2, 1/2] and 0 elsewhere, transforms to sinc xi = sin(pi xi)/(pi xi). Its first zero is at xi = 1: a sharp cutoff in time spreads the frequencies out without bound.",
+        "Scaling — squeezing a function in time stretches its transform in frequency: if g(x) = f(2x) then g-hat(xi) = (1/2) f-hat(xi/2). Narrow in time means wide in frequency."
+      ],
+      "example": {
+        "q": "Compute the Fourier transform of f(x) = e^{-|x|} at xi = 0 and at xi = 1/(2 pi), and find the first zero of the transform of the box function on [-1/2, 1/2].",
+        "steps": [
+          "f-hat(0) = integral_{-infty}^{infty} e^{-|x|} dx = 2 integral_0^{infty} e^{-x} dx = 2. This matches the formula 2/(1 + 0) = 2.",
+          "At xi = 1/(2 pi), the formula gives f-hat = 2/(1 + 4 pi^2 (1/(2 pi))^2) = 2/(1 + 1) = 1: the spectrum has halved at that frequency.",
+          "The box function has transform sinc xi = sin(pi xi)/(pi xi). sinc xi = 0 when sin(pi xi) = 0 with xi != 0, i.e. at xi = +-1, +-2, ... The first zero is at xi = 1.",
+          "At xi = 1/2, sinc(1/2) = sin(pi/2)/(pi/2) = 2/pi, about 0.6366."
+        ],
+        "a": "For e^{-|x|}: f-hat(0) = 2 and f-hat(1/(2 pi)) = 1. The box transform sinc xi first vanishes at xi = 1, and sinc(1/2) = 2/pi, about 0.6366."
+      },
+      "practice": [
+        {
+          "q": "Find the Fourier transform of g(x) = e^{-2|x|} and evaluate it at xi = 0.",
+          "a": "Scaling f(x) = e^{-|x|} by 2 gives g-hat(xi) = (1/2) f-hat(xi/2) = 1/(1 + pi^2 xi^2). At xi = 0, g-hat(0) = 1, which is the area integral_{-infty}^{infty} e^{-2|x|} dx = 1."
+        },
+        {
+          "q": "If h(x) = f(2x) where f-hat(1) = 3, what is h-hat(2)?",
+          "a": "h-hat(xi) = (1/2) f-hat(xi/2), so h-hat(2) = (1/2) f-hat(1) = 3/2."
+        }
+      ],
+      "takeaway": "The Fourier transform trades a function for its frequency spectrum: smooth, spread-out functions have concentrated spectra, and sharp cutoffs have spectra that ring forever.",
+      "module": "Fourier Transforms"
+    },
+    "Inversion and Plancherel Theorems": {
+      "intro": "The Fourier transform is not a one-way street: the inversion formula recovers f from its transform, and Plancherel's theorem says the transform preserves energy exactly — the L2 norm of a function equals the L2 norm of its transform. This isometry is what makes the Fourier transform a unitary operator on L2, the foundation of quantum mechanics and signal theory.",
+      "concepts": [
+        "Inversion — if f and f-hat are both integrable, f(x) = integral_{-infty}^{infty} f-hat(xi) e^{2 pi i x xi} d xi (at points of continuity). The transform is its own inverse up to a sign flip in the exponent.",
+        "Plancherel — integral_{-infty}^{infty} |f(x)|^2 dx = integral_{-infty}^{infty} |f-hat(xi)|^2 d xi. Energy in time equals energy in frequency.",
+        "Check on e^{-|x|} — the time side is integral e^{-2|x|} dx = 1. The frequency side is integral 4/(1 + 4 pi^2 xi^2)^2 d xi: substituting u = 2 pi xi gives (4/(2 pi)) integral du/(1 + u^2)^2 = (2/pi)(pi/2) = 1. Both sides equal 1.",
+        "Gaussian check — for f(x) = e^{-pi x^2}, both f and f-hat equal e^{-pi x^2}, and integral |f|^2 dx = integral e^{-2 pi x^2} dx = 1/sqrt(2), about 0.7071, on both sides.",
+        "Unitary picture — with this normalization the Fourier transform is a unitary map L2(R) -> L2(R): it preserves inner products, not just norms, so orthogonal signals stay orthogonal after transforming."
+      ],
+      "example": {
+        "q": "Verify Plancherel's theorem for f(x) = e^{-|x|} by computing both integrals.",
+        "steps": [
+          "Time side: integral_{-infty}^{infty} |f(x)|^2 dx = integral e^{-2|x|} dx = 2 integral_0^{infty} e^{-2x} dx = 2 (1/2) = 1.",
+          "Frequency side: f-hat(xi) = 2/(1 + 4 pi^2 xi^2), so |f-hat(xi)|^2 = 4/(1 + 4 pi^2 xi^2)^2.",
+          "Substitute u = 2 pi xi, so d xi = du/(2 pi): the integral becomes (4/(2 pi)) integral_{-infty}^{infty} du/(1 + u^2)^2 = (2/pi)(pi/2) = 1, since integral du/(1+u^2)^2 = pi/2.",
+          "Both sides equal 1, confirming Plancherel for this function."
+        ],
+        "a": "Both the time integral and the frequency integral equal 1, verifying Plancherel for e^{-|x|}."
+      },
+      "practice": [
+        {
+          "q": "Verify Plancherel for the Gaussian f(x) = e^{-pi x^2}.",
+          "a": "f-hat = f, and integral e^{-2 pi x^2} dx = 1/sqrt(2), about 0.7071, on both sides — the integrals are identical, so Plancherel holds trivially."
+        },
+        {
+          "q": "The box function on [-1/2, 1/2] has transform sinc xi. What does Plancherel say about integral sinc^2 xi d xi?",
+          "a": "The time-side energy is integral |f|^2 = 1 (the box has area 1 and height 1), so integral_{-infty}^{infty} sinc^2 xi d xi = 1."
+        }
+      ],
+      "takeaway": "Inversion undoes the transform, and Plancherel says it loses no energy: the Fourier transform is a rotation of the infinite-dimensional space L2.",
+      "module": "Fourier Transforms"
+    },
+    "Convolution and Uncertainty Principle": {
+      "intro": "Convolution smears one function against another — it is how a system responds to an input, how a blur works, and how a filter shapes a signal. The Fourier transform turns this complicated integral into plain multiplication, which is why convolution is the workhorse of signal processing. And the same mathematics forces a tradeoff: a signal cannot be both sharply localized in time and sharply localized in frequency. That is the uncertainty principle.",
+      "concepts": [
+        "Convolution — (f * g)(x) = integral f(y) g(x - y) dy. It is commutative and associative, and it models every linear time-invariant system: the output is the input convolved with the system's impulse response.",
+        "Convolution theorem — the Fourier transform of a convolution is the product of the transforms: (f * g)-hat = f-hat times g-hat. Convolution in time is multiplication in frequency, and vice versa.",
+        "Box convolved with itself — the box function on [-1/2, 1/2] convolved with itself is the triangle function: 1 - |x| on [-1, 1], 0 outside. Its transform is sinc^2 xi, the square of the box's transform, as the theorem requires.",
+        "Uncertainty principle — for a signal f, let (Delta x)^2 be the variance of |f|^2/||f||^2 and (Delta xi)^2 the variance of |f-hat|^2/||f-hat||^2. Then Delta x times Delta xi >= 1/(4 pi). Narrowing a pulse in time necessarily widens its spectrum.",
+        "Gaussians are optimal — the Gaussian e^{-pi x^2} attains equality: Delta x = 1/(2 sqrt(pi)), Delta xi = 1/(2 sqrt(pi)), and their product is exactly 1/(4 pi), about 0.0796. No signal can beat the Gaussian's joint localization."
+      ],
+      "example": {
+        "q": "Show the Gaussian f(x) = e^{-pi x^2} attains equality in the uncertainty principle, and find the convolution of f with itself.",
+        "steps": [
+          "|f|^2 = e^{-2 pi x^2} is a Gaussian density with variance 1/(4 pi), so Delta x = 1/(2 sqrt(pi)), about 0.2821. Its transform f-hat = f has the same spread, so Delta xi = 1/(2 sqrt(pi)) as well.",
+          "The product is Delta x Delta xi = 1/(4 pi), about 0.0796 — exactly the uncertainty bound. The Gaussian is the most concentrated signal possible in both domains at once.",
+          "For the convolution, use the theorem: (f * f)-hat = f-hat times f-hat = e^{-pi xi^2} times e^{-pi xi^2} = e^{-2 pi xi^2}.",
+          "The inverse transform of e^{-2 pi xi^2} is (1/sqrt(2)) e^{-pi x^2/2}, so (f * f)(x) = (1/sqrt(2)) e^{-pi x^2/2}. Check at x = 0: (f * f)(0) = integral e^{-2 pi t^2} dt = 1/sqrt(2), about 0.7071, matching the formula."
+        ],
+        "a": "Delta x = Delta xi = 1/(2 sqrt(pi)), so Delta x Delta xi = 1/(4 pi), about 0.0796 — equality. And (f * f)(x) = (1/sqrt(2)) e^{-pi x^2/2}."
+      },
+      "practice": [
+        {
+          "q": "If a signal is localized to Delta x = 1, what is the smallest its frequency spread Delta xi can be?",
+          "a": "By the uncertainty principle, Delta xi >= 1/(4 pi Delta x) = 1/(4 pi), about 0.0796."
+        },
+        {
+          "q": "The triangle function is the box convolved with itself. What is its Fourier transform, and what is its value at xi = 0?",
+          "a": "By the convolution theorem it is sinc^2 xi. At xi = 0, sinc^2(0) = 1, which is the area of the triangle: base 2, height 1, area 1."
+        }
+      ],
+      "takeaway": "Convolution becomes multiplication under the Fourier transform — and the same transform forces every signal to choose between sharpness in time and sharpness in frequency.",
+      "module": "Fourier Transforms"
+    },
+    "Distributions and Tempered Fourier Analysis (Introduction)": {
+      "intro": "The Fourier transform of a constant is not a function: a pure tone e^{2 pi i xi_0 x} has all its energy at a single frequency, which is a spike, not a curve. Distributions — generalized functions — make this rigorous. The Dirac delta and its friends extend the Fourier transform to signals that never decay, including the pure tones, combs, and derivatives that real engineering runs on.",
+      "concepts": [
+        "Dirac delta — the delta distribution delta(x) is defined by integral delta(x) phi(x) dx = phi(0) for test functions phi. Its Fourier transform is the constant function 1: delta-hat(xi) = 1.",
+        "Constants and tones — the transform of the constant function 1 is delta(xi), and the transform of the pure tone e^{2 pi i xi_0 x} is delta(xi - xi_0): a single spike at the tone's frequency.",
+        "Cosine and sine — cos(2 pi x) = (e^{2 pi i x} + e^{-2 pi i x})/2, so its transform is (delta(xi - 1) + delta(xi + 1))/2: two spikes of height 1/2 at xi = +-1. Similarly, sin(2 pi x) transforms to (delta(xi - 1) - delta(xi + 1))/(2i).",
+        "Derivative rule — differentiation becomes multiplication: (f')-hat(xi) = 2 pi i xi f-hat(xi). For the delta itself, (delta')-hat(xi) = 2 pi i xi.",
+        "Poisson summation — for a nice function f, sum_{n} f(n) = sum_{n} f-hat(n). With f(x) = e^{-pi x^2}, which is its own transform, both sides equal sum_{n} e^{-pi n^2}, about 1.0864348: 1 + 2(e^{-pi} + e^{-4 pi} + ...) = 1 + 2(0.0432139 + 0.0000035 + ...) = 1.0864348."
+      ],
+      "example": {
+        "q": "Use Poisson summation with f(x) = e^{-pi x^2} to evaluate sum_{n=-infty}^{infty} e^{-pi n^2} to seven decimal places.",
+        "steps": [
+          "Poisson summation says sum_n f(n) = sum_n f-hat(n). Since f(x) = e^{-pi x^2} is its own Fourier transform, both sums are the same series, but the point is that the series is rapidly convergent.",
+          "The n = 0 term is 1. The n = +-1 terms are e^{-pi}, about 0.0432139 each, contributing 0.0864278.",
+          "The n = +-2 terms are e^{-4 pi}, about 0.0000035 each, contributing about 0.0000070. The n = +-3 terms are e^{-9 pi}, about 5.3 x 10^{-13}, negligible.",
+          "Total: 1 + 0.0864278 + 0.0000070 = 1.0864348, correct to seven decimal places."
+        ],
+        "a": "sum_{n} e^{-pi n^2} is about 1.0864348."
+      },
+      "practice": [
+        {
+          "q": "What is the Fourier transform of sin(2 pi x), expressed with deltas?",
+          "a": "(delta(xi - 1) - delta(xi + 1))/(2i): two spikes at xi = +-1 with opposite imaginary weights."
+        },
+        {
+          "q": "What is the Fourier transform of the derivative of the delta, delta'(x)?",
+          "a": "By the derivative rule, (delta')-hat(xi) = 2 pi i xi times delta-hat(xi) = 2 pi i xi."
+        }
+      ],
+      "takeaway": "Distributions let the Fourier transform handle pure tones and impulses: a tone is a spike in frequency, and Poisson summation ties sums over integers to sums over spectra.",
+      "module": "Fourier Transforms"
+    },
+    "Fourier Methods for PDEs: Heat and Wave": {
+      "intro": "The Fourier transform turns differential equations into algebra: derivatives become multiplications, and a PDE becomes an ODE in frequency space. The heat equation smooths everything out, the wave equation propagates signals at finite speed, and both are solved cleanly by transforming, solving, and transforming back. These are the first serious applications of harmonic analysis to physics.",
+      "concepts": [
+        "Heat equation — u_t = u_xx on the line, with initial data u(x, 0) = f(x). Transforming in x gives d/dt u-hat = -4 pi^2 xi^2 u-hat, so u-hat(xi, t) = f-hat(xi) e^{-4 pi^2 xi^2 t}: each frequency decays at a rate proportional to xi^2.",
+        "Heat kernel — for a point source f = delta, the solution is the heat kernel u(x, t) = (4 pi t)^{-1/2} e^{-x^2/(4t)}. At t = 1 and x = 0 it is 1/sqrt(4 pi), about 0.2821; at x = 2 it is e^{-1}/sqrt(4 pi), about 0.1038.",
+        "Frequency decay — a mode sin(2 pi x) has xi = 1, so it decays as e^{-4 pi^2 t}: after t = 0.01 it is e^{-0.3948}, about 0.6738, of its initial size. High frequencies die fastest, which is why heat flow smooths.",
+        "Wave equation — u_tt = c^2 u_xx with u(x, 0) = F(x) and u_t(x, 0) = 0 has d'Alembert's solution u(x, t) = (F(x - c t) + F(x + c t))/2: the initial shape splits into two copies travelling left and right at speed c.",
+        "Finite speed — unlike heat, waves propagate at exactly speed c: a disturbance at the origin cannot reach x before time |x|/c. The Fourier view explains this as the interference of modes, not as decay."
+      ],
+      "example": {
+        "q": "Solve the wave equation u_tt = u_xx with u(x, 0) = e^{-x^2} and u_t(x, 0) = 0, and find u(0, 1).",
+        "steps": [
+          "With c = 1, d'Alembert's formula gives u(x, t) = (F(x - t) + F(x + t))/2 where F(x) = e^{-x^2}.",
+          "At x = 0 and t = 1: u(0, 1) = (F(-1) + F(1))/2 = (e^{-1} + e^{-1})/2 = e^{-1}, about 0.3679.",
+          "The two travelling copies of the bump meet at the origin at t = 1, each contributing e^{-1}/2... in fact each contributes e^{-1}, halved by the formula, so the value at the centre is e^{-1}.",
+          "The maximum of u at t = 1 is at x = +-1, where one copy is at its peak: u(1, 1) = (F(0) + F(2))/2 = (1 + e^{-4})/2, about 0.5092."
+        ],
+        "a": "u(x, t) = (e^{-(x-t)^2} + e^{-(x+t)^2})/2, and u(0, 1) = e^{-1}, about 0.3679."
+      },
+      "practice": [
+        {
+          "q": "For the heat equation with initial data sin(2 pi x), what is u(x, 0.01)?",
+          "a": "u(x, 0.01) = e^{-4 pi^2 (0.01)} sin(2 pi x) = e^{-0.3948} sin(2 pi x), about 0.6738 sin(2 pi x)."
+        },
+        {
+          "q": "For the heat kernel at t = 1, what is u(2, 1)?",
+          "a": "u(2, 1) = (4 pi)^{-1/2} e^{-4/4} = e^{-1}/sqrt(4 pi), about 0.2821 x 0.3679 = 0.1038."
+        }
+      ],
+      "takeaway": "Fourier turns PDEs into algebra: heat kills high frequencies exponentially, and waves split initial data into left- and right-travelling copies.",
+      "module": "Applications"
+    },
+    "Signal Sampling: Shannon-Nyquist Theorem": {
+      "intro": "Every digital recording, every MP3, every phone call rests on one theorem: a signal whose frequencies stop at B hertz is completely determined by samples taken faster than 2B per second. Sample slower and the frequencies fold back on themselves — aliasing — and a high note masquerades as a low one. Shannon and Nyquist made the analog-to-digital world possible.",
+      "concepts": [
+        "Bandlimited signals — a signal is bandlimited to B hertz if its Fourier transform vanishes for |xi| > B. Real signals are only approximately bandlimited, but the theorem is the ideal they are engineered toward.",
+        "Nyquist rate — samples must be taken at f_s > 2B samples per second. The number 2B is the Nyquist rate; sampling at exactly 2B is the boundary case and is not enough in practice.",
+        "Reconstruction — a bandlimited signal is rebuilt from its samples by sinc interpolation: f(t) = sum_n f(n/f_s) sinc(f_s t - n). Each sample contributes a sinc pulse, and they add up to the original exactly.",
+        "Aliasing — a frequency f sampled at f_s appears at |f - k f_s| for the integer k that lands in [0, f_s/2]. A 1000 Hz sine sampled at 800 Hz appears at |1000 - 800| = 200 Hz: the high tone pretends to be a low one.",
+        "Everyday numbers — a 440 Hz concert-A tone needs more than 880 samples per second. CD audio samples at 44,100 Hz, so it can represent frequencies up to 22,050 Hz, just above the limit of human hearing."
+      ],
+      "example": {
+        "q": "A 1000 Hz sine wave is sampled at 800 Hz. What frequency does it appear to be? And what does cos(2 pi 100 t) sampled at 150 Hz alias to?",
+        "steps": [
+          "Aliasing folds frequencies by multiples of the sampling rate: the apparent frequency is |f - k f_s| for the k that lands in [0, f_s/2] = [0, 400].",
+          "For f = 1000 and f_s = 800, k = 1 gives |1000 - 800| = 200 Hz, which is in range. The 1000 Hz tone appears as a 200 Hz tone.",
+          "For f = 100 and f_s = 150, the range is [0, 75]; k = 1 gives |100 - 150| = 50 Hz, which is in range. cos(2 pi 100 t) sampled at 150 Hz is indistinguishable from cos(2 pi 50 t).",
+          "This is why anti-aliasing filters cut off frequencies above f_s/2 before sampling: once folded, the true frequency can never be recovered."
+        ],
+        "a": "The 1000 Hz tone aliases to 200 Hz at an 800 Hz sample rate; cos(2 pi 100 t) aliases to 50 Hz at a 150 Hz sample rate."
+      },
+      "practice": [
+        {
+          "q": "How fast must you sample to capture a 440 Hz tone without aliasing?",
+          "a": "Faster than 2 x 440 = 880 samples per second — the Nyquist rate for a 440 Hz bandlimit."
+        },
+        {
+          "q": "A 60 Hz hum is sampled at 100 Hz. What frequency does it appear to be?",
+          "a": "|60 - 100| = 40 Hz: the 60 Hz hum masquerades as a 40 Hz tone."
+        }
+      ],
+      "takeaway": "Sample faster than twice the highest frequency or the signal lies to you: aliasing folds high frequencies down into the range you can see.",
+      "module": "Applications"
+    },
+    "Fast Fourier Transform": {
+      "intro": "The discrete Fourier transform of N points costs N^2 operations by definition — a million points would take a trillion operations. In 1965 Cooley and Tukey showed how to split the computation in half, recursively, until the cost is N log N. The FFT is arguably the most important numerical algorithm ever discovered: it made digital signal processing, medical imaging, and modern audio possible.",
+      "concepts": [
+        "DFT definition — for a sequence x_0, ..., x_{N-1}, the discrete Fourier transform is X_k = sum_{n=0}^{N-1} x_n e^{-2 pi i k n / N}, for k = 0, ..., N-1.",
+        "Small examples — the DFT of [1, 0, 0, 0] is [1, 1, 1, 1]: a single impulse contains all frequencies equally. The DFT of [1, 1, 1, 1] is [4, 0, 0, 0]: a constant contains only the zero frequency.",
+        "Cooley-Tukey split — split x into its even and odd entries, transform each half (size N/2), and combine with N/2 multiplications by roots of unity. Recursing gives cost N log_2 N instead of N^2.",
+        "Speedup — for N = 1024, the naive DFT costs N^2 = 1,048,576 operations, while the FFT costs N log_2 N = 1024 x 10 = 10,240: about 102 times faster. For N = 1,048,576, the FFT costs about 20,971,520 operations versus N^2, about 1.1 x 10^12: roughly 52,000 times faster.",
+        "Radix-2 requirement — the simplest FFT needs N to be a power of 2; other sizes are handled by mixed-radix or Bluestein's algorithm, and zero-padding a signal to the next power of 2 is standard practice."
+      ],
+      "example": {
+        "q": "Compute the 4-point DFT of x = [1, 2, 3, 4] by hand.",
+        "steps": [
+          "X_0 = 1 + 2 + 3 + 4 = 10: the zero-frequency component is the sum of the samples.",
+          "X_1 = 1 + 2 e^{-i pi/2} + 3 e^{-i pi} + 4 e^{-3 i pi/2} = 1 + 2(-i) + 3(-1) + 4(i) = 1 - 2i - 3 + 4i = -2 + 2i.",
+          "X_2 = 1 + 2 e^{-i pi} + 3 e^{-2 i pi} + 4 e^{-3 i pi} = 1 - 2 + 3 - 4 = -2.",
+          "X_3 = 1 + 2 e^{-3 i pi/2} + 3 e^{-3 i pi} + 4 e^{-9 i pi/2} = 1 + 2i - 3 - 4i = -2 - 2i. Note X_3 is the complex conjugate of X_1, as it must be for a real signal."
+        ],
+        "a": "The DFT of [1, 2, 3, 4] is [10, -2 + 2i, -2, -2 - 2i]."
+      },
+      "practice": [
+        {
+          "q": "What is the 4-point DFT of [0, 1, 0, 0]?",
+          "a": "X_k = e^{-2 pi i k/4}: X_0 = 1, X_1 = -i, X_2 = -1, X_3 = i, so the DFT is [1, -i, -1, i]."
+        },
+        {
+          "q": "For N = 1,048,576 = 2^20, how many operations do the naive DFT and the FFT take?",
+          "a": "Naive: N^2 is about 1.1 x 10^12. FFT: N log_2 N = 1,048,576 x 20 = 20,971,520 — about 52,000 times fewer."
+        }
+      ],
+      "takeaway": "The FFT turns an N^2 computation into N log N by splitting even and odd — the trick that made the digital signal age possible.",
+      "module": "Applications"
+    },
+    "Spectral Methods (Overview)": {
+      "intro": "If a function is smooth and periodic, its Fourier coefficients decay faster than any power — and that makes Fourier the most accurate differentiation tool in existence. Spectral methods differentiate by multiplying Fourier coefficients, solve differential equations by dividing them, and reach machine precision with a handful of modes where finite differences need thousands of grid points. This lesson shows the idea on the simplest elliptic equation.",
+      "concepts": [
+        "Differentiation in frequency — the Fourier coefficients of f' are 2 pi i xi times those of f: differentiation is multiplication by 2 pi i xi. For f(x) = sin(5x), the frequency is xi = 5/(2 pi), the multiplier is 5i, and indeed f' = 5 cos(5x).",
+        "Solving by division — for -u'' = g with periodic boundary conditions, the Fourier coefficients satisfy 4 pi^2 xi^2 u-hat = g-hat, so u-hat = g-hat/(4 pi^2 xi^2): solving the PDE is one division per frequency.",
+        "Worked Poisson problem — for -u'' = sin(2x) on [0, 2 pi], try u = A sin(2x): -u'' = 4A sin(2x), so A = 1/4 and u = sin(2x)/4. The zero frequency needs care: a constant forcing has no periodic solution, since the average of -u'' over a period is 0.",
+        "Spectral accuracy — for an analytic periodic function, the Fourier series converges geometrically: doubling the number of modes squares the accuracy. Finite differences converge only algebraically, so spectral methods win overwhelmingly on smooth problems.",
+        "Aliasing — on a grid of N points, frequencies above N/2 fold back onto lower ones, exactly as in sampling theory. Spectral codes use dealiasing (the 3/2 rule) to keep the folded modes from corrupting the solution."
+      ],
+      "example": {
+        "q": "Solve -u'' = sin(2x) with periodic boundary conditions on [0, 2 pi] by Fourier coefficients.",
+        "steps": [
+          "Write u and g = sin(2x) as Fourier series. The mode sin(2x) has frequency xi = 2/(2 pi) = 1/pi, since sin(2x) = sin(2 pi xi x) with xi = 1/pi.",
+          "Differentiation multiplies the coefficient by (2 pi i xi)^2 = (2i)^2 = -4 for this mode, so -u'' has coefficient 4 times the coefficient of u.",
+          "Setting -u'' = sin(2x) means 4A = 1 for u = A sin(2x), so A = 1/4.",
+          "Hence u(x) = sin(2x)/4. Check: u' = cos(2x)/2, u'' = -sin(2x), so -u'' = sin(2x), as required."
+        ],
+        "a": "u(x) = sin(2x)/4."
+      },
+      "practice": [
+        {
+          "q": "Solve -u'' = cos(3x) with periodic boundary conditions.",
+          "a": "Try u = A cos(3x): -u'' = 9A cos(3x), so A = 1/9 and u = cos(3x)/9."
+        },
+        {
+          "q": "Why is there no periodic solution to -u'' = 1?",
+          "a": "The constant 1 has only the zero frequency, where the multiplier 4 pi^2 xi^2 is 0: dividing by 0 is impossible. Equivalently, the average of -u'' over a period is always 0, never 1."
+        }
+      ],
+      "takeaway": "In frequency space, differentiation is multiplication and solving a PDE is division — which is why spectral methods are the most accurate tool for smooth periodic problems.",
+      "module": "Applications"
+    },
+    "Fourier Analysis on Finite Groups": {
+      "intro": "Fourier analysis is not just for circles and lines: every finite abelian group has its own Fourier transform, built from its characters. The discrete Fourier transform is the special case for the cyclic group Z_N, and the same ideas — orthogonality, inversion, convolution theorem — work for any finite group. This is the mathematics behind the DFT, error-correcting codes, and fast algorithms on groups.",
+      "concepts": [
+        "Characters — a character of a finite abelian group G is a homomorphism chi: G -> {complex numbers of modulus 1}. For Z_N, the characters are chi_k(j) = e^{2 pi i j k / N}, for k = 0, ..., N-1.",
+        "Orthogonality — distinct characters are orthogonal: (1/N) sum_{j} chi_k(j) conjugate(chi_l(j)) = 1 if k = l and 0 otherwise. The characters form an orthonormal basis of the functions on G.",
+        "Fourier transform — for f on Z_N, f-hat(k) = (1/sqrt(N)) sum_j f(j) e^{-2 pi i j k / N}. The 1/sqrt(N) makes the transform unitary: it preserves norms exactly.",
+        "Example on Z_3 — let omega = e^{2 pi i/3} = -1/2 + i sqrt(3)/2. The characters are chi_0 = (1, 1, 1), chi_1 = (1, omega, omega^2), chi_2 = (1, omega^2, omega). Multiplying characters adds indices: chi_1 times chi_1 = chi_2, since omega times omega = omega^2.",
+        "Convolution theorem — the transform of a convolution is the pointwise product of the transforms, exactly as on the line. This is what makes Fourier methods fast on groups: convolution, an O(N^2) operation, becomes O(N) after transforming."
+      ],
+      "example": {
+        "q": "Compute the (unitary) Fourier transform of f = (1, 0, 0) on Z_3, and verify chi_1 times chi_1 = chi_2.",
+        "steps": [
+          "f-hat(k) = (1/sqrt(3)) sum_j f(j) e^{-2 pi i j k/3}. Only j = 0 contributes, with f(0) = 1 and e^0 = 1, so f-hat(k) = 1/sqrt(3) for every k.",
+          "Hence f-hat = (1/sqrt(3))(1, 1, 1). Its norm squared is (1/3)(1 + 1 + 1) = 1, matching ||f||^2 = 1: the transform is unitary.",
+          "chi_1 = (1, omega, omega^2). Squaring entrywise: (1, omega^2, omega^4). Since omega^3 = 1, omega^4 = omega, so the product is (1, omega^2, omega) = chi_2.",
+          "So chi_1 times chi_1 = chi_2, as the index arithmetic 1 + 1 = 2 mod 3 predicts."
+        ],
+        "a": "The transform of (1, 0, 0) on Z_3 is (1, 1, 1)/sqrt(3), and chi_1^2 = chi_2."
+      },
+      "practice": [
+        {
+          "q": "On Z_4, chi_2 = (1, -1, 1, -1). What is chi_2 times chi_2?",
+          "a": "Squaring entrywise gives (1, 1, 1, 1) = chi_0, as 2 + 2 = 4 = 0 mod 4 predicts."
+        },
+        {
+          "q": "How many characters does Z_12 have?",
+          "a": "12: one character chi_k for each k = 0, ..., 11. A finite abelian group has exactly as many characters as elements."
+        }
+      ],
+      "takeaway": "Every finite abelian group has a Fourier transform built from its characters, with the same orthogonality, inversion, and convolution theorems as the classical case.",
+      "module": "Beyond Euclidean Space"
+    },
+    "Characters and Representations (Preview)": {
+      "intro": "For non-abelian groups, one-dimensional characters are not enough: the group S_3, the symmetries of a triangle, needs a two-dimensional representation to be fully described. Representation theory is Fourier analysis for non-abelian groups, and its character table is the group's fingerprint. This lesson previews the subject with the smallest non-abelian group.",
+      "concepts": [
+        "Representations — a representation of a group G assigns to each group element a matrix, respecting multiplication. The dimension of the representation is the size of the matrices.",
+        "S_3 — the symmetric group on 3 letters has 6 elements in 3 conjugacy classes: the identity (1 element), the transpositions (3 elements), and the 3-cycles (2 elements). It has exactly 3 irreducible representations, one per class.",
+        "Character table — the character chi(g) is the trace of the representing matrix. For S_3: the trivial representation has chi = (1, 1, 1); the sign representation has chi = (1, -1, 1); the standard 2-dimensional representation has chi = (2, 0, -1).",
+        "Orthogonality — distinct irreducible characters are orthogonal: the inner product (1/|G|) sum_g chi(g) conjugate(psi(g)) is 0 for distinct irreducibles and 1 for an irreducible with itself. For example, the trivial and sign characters pair as (1/6)(1 - 3 + 2) = 0, and the standard character has norm squared (1/6)(4 + 0 + 2) = 1.",
+        "Dimension formula — the squares of the irreducible dimensions sum to the order of the group: 1^2 + 1^2 + 2^2 = 6 = |S_3|. This is the finite-group analogue of Parseval."
+      ],
+      "example": {
+        "q": "Verify the orthogonality of the trivial and sign characters of S_3, and check that the standard character is irreducible.",
+        "steps": [
+          "The classes are: identity (size 1), transpositions (size 3), 3-cycles (size 2). The trivial character is (1, 1, 1) and the sign character is (1, -1, 1).",
+          "Their inner product is (1/6)(1 x 1 x 1 + 3 x 1 x (-1) + 2 x 1 x 1) = (1/6)(1 - 3 + 2) = 0. They are orthogonal, as distinct irreducibles must be.",
+          "The standard character is (2, 0, -1). Its norm squared is (1/6)(1 x 2^2 + 3 x 0^2 + 2 x (-1)^2) = (1/6)(4 + 0 + 2) = 1.",
+          "A norm of 1 characterizes irreducible characters, so the standard representation is irreducible."
+        ],
+        "a": "The trivial-sign inner product is (1/6)(1 - 3 + 2) = 0, and the standard character has norm squared (1/6)(4 + 0 + 2) = 1, so it is irreducible."
+      },
+      "practice": [
+        {
+          "q": "The regular representation of S_3 has character (6, 0, 0). Show it contains each irreducible with multiplicity equal to its dimension.",
+          "a": "1 x (1,1,1) + 1 x (1,-1,1) + 2 x (2,0,-1) = (1+1+4, 1-1+0, 1+1-2) = (6, 0, 0). The multiplicities 1, 1, 2 are exactly the dimensions."
+        },
+        {
+          "q": "How many irreducible representations does S_3 have, and why?",
+          "a": "3: the number of irreducible representations equals the number of conjugacy classes, and S_3 has 3 classes."
+        }
+      ],
+      "takeaway": "A finite group's character table is its Fourier transform: orthogonal characters, a Parseval-style dimension formula, and one irreducible per conjugacy class.",
+      "module": "Beyond Euclidean Space"
+    },
+    "Time-Frequency Analysis and the Gabor Transform": {
+      "intro": "The Fourier transform tells you which frequencies a signal contains, but not when they occur. A musical note has a pitch and a time; a chirp sweeps upward; a word has consonants that arrive in order. Time-frequency analysis — the short-time Fourier transform, the Gabor transform, the spectrogram — localizes frequency in time, at a price set by the uncertainty principle.",
+      "concepts": [
+        "Short-time Fourier transform — multiply the signal by a window centred at time tau, then transform: G(tau, xi) = integral f(t) g(t - tau) e^{-2 pi i xi t} dt. The window g localizes the analysis in time.",
+        "Gabor transform — the STFT with a Gaussian window g(t) = e^{-pi t^2}. Gaussians are optimal windows: they attain the uncertainty bound, so the Gabor transform has the best possible joint time-frequency resolution.",
+        "Example: a pure tone — for f(t) = cos(2 pi 5 t) with the Gaussian window at tau = 0, G(0, xi) = (1/2)(e^{-pi (xi - 5)^2} + e^{-pi (xi + 5)^2}). At xi = 5 this is about 1/2 (the second term is e^{-100 pi}, about 0): the transform peaks exactly at the tone's frequency.",
+        "Resolution tradeoff — a narrow window locates events sharply in time but smears frequencies; a wide window resolves frequencies sharply but smears time. The product of the time and frequency resolutions cannot beat 1/(4 pi).",
+        "Spectrogram — |G(tau, xi)|^2 is the spectrogram: a picture of energy in the time-frequency plane. A chirp sweeping upward shows a rising ridge; a drum hit shows a vertical stripe, wide in frequency and narrow in time."
+      ],
+      "example": {
+        "q": "Compute the Gabor transform at tau = 0 of the tone f(t) = cos(2 pi 5 t) with Gaussian window e^{-pi t^2}, and evaluate it at xi = 5.",
+        "steps": [
+          "G(0, xi) = integral cos(2 pi 5 t) e^{-pi t^2} e^{-2 pi i xi t} dt. Write cos(2 pi 5 t) = (e^{2 pi i 5 t} + e^{-2 pi i 5 t})/2.",
+          "The first term gives (1/2) integral e^{-pi t^2} e^{-2 pi i (xi - 5) t} dt = (1/2) e^{-pi (xi - 5)^2}, since the Gaussian is its own Fourier transform.",
+          "The second term similarly gives (1/2) e^{-pi (xi + 5)^2}. So G(0, xi) = (1/2)(e^{-pi (xi - 5)^2} + e^{-pi (xi + 5)^2}).",
+          "At xi = 5: G(0, 5) = (1/2)(1 + e^{-100 pi}) = 1/2 to within 10^{-136}. The transform peaks at the tone's true frequency, 5 Hz."
+        ],
+        "a": "G(0, xi) = (1/2)(e^{-pi (xi - 5)^2} + e^{-pi (xi + 5)^2}), and G(0, 5) is 1/2."
+      },
+      "practice": [
+        {
+          "q": "What is the time spread Delta t of the Gaussian window e^{-pi t^2}?",
+          "a": "Delta t = 1/(2 sqrt(pi)), about 0.2821 — the same as its frequency spread, since the Gaussian is self-dual."
+        },
+        {
+          "q": "A chirp's frequency rises linearly with time. What does its spectrogram look like?",
+          "a": "A rising ridge in the time-frequency plane: at each time tau, the energy is concentrated near the instantaneous frequency at that time."
+        }
+      ],
+      "takeaway": "Windowing the Fourier transform trades global frequency information for local time-frequency pictures — and the Gaussian window does it optimally.",
+      "module": "Beyond Euclidean Space"
+    },
+    "Introduction to Wavelets": {
+      "intro": "Fourier waves oscillate forever; wavelets are little waves — localized bumps that live on a short interval and vanish elsewhere. Where Fourier spreads a sharp edge across infinitely many frequencies, a wavelet basis captures it with a few large coefficients at the right place and scale. That is why JPEG 2000, FBI fingerprint compression, and modern denoising all run on wavelets.",
+      "concepts": [
+        "Haar wavelet — the simplest wavelet: psi(x) = 1 on [0, 1/2), -1 on [1/2, 1), 0 elsewhere. It has mean zero (integral psi = 0) and unit energy (integral psi^2 = 1/2 + 1/2 = 1), and its scaled, shifted copies form an orthonormal basis of L2.",
+        "Haar transform — for a pair (a, b), the Haar step records the average (a + b)/2 and the difference (a - b)/2. Repeating on the averages builds a multiresolution pyramid: coarse averages plus fine details at every scale.",
+        "Example — the signal [4, 2, 5, 1] transforms as follows: level 1 gives averages (3, 3) and differences (1, 2); level 2 gives average 3 and difference 0. The full coefficient list is [3, 0, 1, 2], and inverting recovers [4, 2, 5, 1] exactly.",
+        "Localization — a jump in the signal produces large wavelet coefficients only at the scales and positions near the jump; smooth regions give tiny coefficients. Fourier coefficients of a jump, by contrast, decay slowly everywhere.",
+        "Daubechies wavelets — smoother wavelets with more vanishing moments, like the D4 wavelet with 4 taps, give better compression of smooth signals. The Haar wavelet is D2, the first of the family."
+      ],
+      "example": {
+        "q": "Compute the Haar transform of [4, 2, 5, 1] and invert it to check the result.",
+        "steps": [
+          "Level 1: pair (4, 2) gives average (4+2)/2 = 3 and difference (4-2)/2 = 1; pair (5, 1) gives average 3 and difference 2. So far: averages [3, 3], differences [1, 2].",
+          "Level 2: pair (3, 3) gives average 3 and difference 0. The coefficient list is [3, 0, 1, 2]: the overall average, then the coarse difference, then the fine differences.",
+          "Invert level 2: from average 3 and difference 0, recover (3, 3). Invert level 1: from average 3 and difference 1, recover (3+1, 3-1) = (4, 2); from average 3 and difference 2, recover (3+2, 3-2) = (5, 1).",
+          "The reconstruction is [4, 2, 5, 1], exactly the original signal."
+        ],
+        "a": "The Haar coefficients of [4, 2, 5, 1] are [3, 0, 1, 2], and inverting gives [4, 2, 5, 1] back."
+      },
+      "practice": [
+        {
+          "q": "What is the Haar transform of [8, 4]?",
+          "a": "Average (8+4)/2 = 6, difference (8-4)/2 = 2, so the coefficients are [6, 2]."
+        },
+        {
+          "q": "Verify that the Haar wavelet has mean zero and unit energy.",
+          "a": "integral psi = (1/2)(1) + (1/2)(-1) = 0, and integral psi^2 = (1/2)(1) + (1/2)(1) = 1."
+        }
+      ],
+      "takeaway": "Wavelets are Fourier's localized cousins: a few coefficients capture a sharp edge exactly where it is, at every scale from coarse to fine.",
+      "module": "Beyond Euclidean Space"
+    }
+  }
+}
