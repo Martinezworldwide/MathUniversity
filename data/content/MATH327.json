@@ -1,0 +1,519 @@
+{
+  "course_id": "MATH327",
+  "title": "Wavelets and Signal Analysis",
+  "lesson_count": 16,
+  "lessons": {
+    "Limits of Fourier for Localized Signals": {
+      "intro": "The Fourier transform is superb at answering 'which frequencies are present?' and silent on 'when did they occur?' A click, a chirp, or a note that starts halfway through a recording is smeared over the whole spectrum. This lesson makes that limitation precise with shifted pulses and tone bursts, and states the uncertainty principle that no transform can evade — the motivation for everything that follows in this course on wavelets.",
+      "concepts": [
+        "Global basis — Fourier atoms e^{2 pi i xi t} extend over all time, so each coefficient f-hat(xi) = integral f(t) e^{-2 pi i xi t} dt mixes every moment of the signal. Nothing in f-hat is labeled by time.",
+        "Shift blindness — delaying a signal only rotates phase: if g(t) = f(t - t_0), then g-hat(xi) = e^{-2 pi i xi t_0} f-hat(xi), so |g-hat| = |f-hat|. A pulse at t = 0 and at t = 5 s have identical magnitude spectra.",
+        "Rectangular pulse — for f = 1 on an interval of length T, |f-hat(xi)| = |sin(pi xi T)/(pi xi)|, with first zeros at xi = +/- 1/T. A T = 0.1 s pulse has f-hat(0) = 0.1 and first zero at 10 Hz; shortening the pulse widens its spectrum.",
+        "Tone bursts — a 100 Hz tone lasting only T = 0.05 s (5 cycles) is not a spectral line: its transform is a sinc centered at 100 Hz with main lobe from 80 to 120 Hz, half-width 1/T = 20 Hz. Brief events are necessarily broadband.",
+        "Heisenberg uncertainty — with sigma_t, sigma_xi the RMS spreads in time and frequency, sigma_t sigma_xi >= 1/(4 pi), about 0.0796. A Gaussian with sigma_t = 0.01 s must have sigma_xi >= 7.96 Hz; perfect localization in both is impossible."
+      ],
+      "example": {
+        "q": "A signal is a rectangular pulse f(t) = 1 for 5 <= t <= 5.1 and 0 elsewhere. Find |f-hat(xi)|, its value at xi = 0 and xi = 5 Hz, its first zero, and say what changes if the pulse moves to [0, 0.1].",
+        "steps": [
+          "The pulse has length T = 0.1 s. Integrating, f-hat(xi) = integral_5^{5.1} e^{-2 pi i xi t} dt = e^{-2 pi i xi (5.05)} sin(pi xi T)/(pi xi), the phase factor recording the center time 5.05 s.",
+          "Taking magnitudes kills the phase: |f-hat(xi)| = |sin(0.1 pi xi)/(pi xi)|. At xi = 0 the limit is T = 0.1, the area of the pulse.",
+          "At xi = 5 Hz: |sin(pi/2)/(5 pi)| = 1/(5 pi), about 0.0637. The first zero is where 0.1 pi xi = pi, i.e. xi = 10 Hz = 1/T.",
+          "Moving the pulse to [0, 0.1] changes only the phase factor (center 0.05 s instead of 5.05 s). The magnitude spectrum is identical — Fourier magnitude cannot say when the pulse happened."
+        ],
+        "a": "|f-hat(xi)| = |sin(0.1 pi xi)/(pi xi)|; |f-hat(0)| = 0.1, |f-hat(5)| is about 0.0637, first zero at 10 Hz; shifting the pulse changes phase only."
+      },
+      "practice": [
+        {
+          "q": "A 200 Hz tone burst lasts 0.02 s. How many cycles is that, and where are the edges of its spectral main lobe?",
+          "a": "200 x 0.02 = 4 cycles. The main-lobe half-width is 1/T = 50 Hz, so the lobe runs roughly from 150 to 250 Hz — far from a pure 200 Hz line."
+        },
+        {
+          "q": "A Gaussian pulse has sigma_t = 0.002 s. What is the smallest possible sigma_xi, and which signals achieve it?",
+          "a": "sigma_xi >= 1/(4 pi sigma_t) = 1/(4 pi x 0.002), about 39.8 Hz. Equality holds exactly for Gaussians (possibly modulated), which are the optimally concentrated atoms."
+        }
+      ],
+      "takeaway": "Fourier analysis trades all time information for frequency information; localized events need atoms that are localized too — but uncertainty caps how localized any atom can be.",
+      "module": "From Fourier to Wavelets"
+    },
+    "Short-Time Fourier Transform": {
+      "intro": "The obvious fix for Fourier's time blindness is to chop the signal into short pieces and Fourier-transform each piece: slide a window along the signal and record how the spectrum evolves. That is the short-time Fourier transform (STFT), the engine behind spectrograms of speech and music. Its one structural flaw — fixed window length, hence fixed resolution everywhere — is what wavelets will repair in the lessons ahead of us here.",
+      "concepts": [
+        "Definition — with window w and hop position tau, STFT(tau, xi) = integral f(t) w(t - tau) e^{-2 pi i xi t} dt. Each coefficient measures frequency xi near time tau; |STFT|^2 over (tau, xi) is the spectrogram.",
+        "Windows — a rectangular window leaks spectrally (sinc sidelobes); tapered windows such as Hann, w(t) = 0.5(1 + cos(2 pi t/T)) on [-T/2, T/2], suppress leakage at the cost of a wider main lobe. The Gaussian window attains the uncertainty bound.",
+        "Fixed resolution — a window of duration T resolves frequencies only to about 1/T and times only to about T, at every frequency. T = 0.032 s gives frequency resolution near 31.25 Hz whether xi is 50 Hz or 5000 Hz.",
+        "Discrete STFT — at sample rate f_s with window length N, frames last N/f_s seconds and bins are spaced f_s/N Hz apart. Overlap (hop H < N) samples time more finely; H = N/4 is 75% overlap.",
+        "Trade-off in action — separating tones 10 Hz apart needs T of order 1/10 = 0.1 s, but then events 0.02 s apart blur together. No single T serves both."
+      ],
+      "example": {
+        "q": "Speech sampled at f_s = 8000 Hz is analyzed with a Hann window. Compare N = 256 and N = 1024: frame duration, bin spacing, and which better separates 100 Hz from 110 Hz while tracking a 20 ms consonant burst.",
+        "steps": [
+          "N = 256: duration 256/8000 = 0.032 s = 32 ms; bin spacing 8000/256 = 31.25 Hz. So 100 and 110 Hz fall in the same bin region — not separable.",
+          "N = 1024: duration 1024/8000 = 0.128 s = 128 ms; bin spacing 8000/1024 = 7.8125 Hz, fine enough to put 100 and 110 Hz in different bins.",
+          "But a 128 ms window smears a 20 ms burst across the whole frame: its onset time is uncertain by roughly the window length, so the burst's timing is lost.",
+          "Conclusion: N = 1024 wins on frequency, N = 256 wins on time, neither wins both — the fixed-resolution dilemma in numbers. (Their products agree: 0.032 x 31.25 = 0.128 x 7.8125 = 1.)"
+        ],
+        "a": "N = 256: 32 ms frames, 31.25 Hz bins; N = 1024: 128 ms frames, 7.8125 Hz bins. Frequency separation needs the long window, burst timing the short one."
+      },
+      "practice": [
+        {
+          "q": "Audio at f_s = 44100 Hz uses N = 2048 and hop H = 512. Find the frame duration, bin spacing, overlap, and number of frames in 1 s.",
+          "a": "Duration 2048/44100, about 46.4 ms; bin spacing 44100/2048, about 21.5 Hz; overlap 1 - 512/2048 = 75%. Frames: floor((44100 - 2048)/512) + 1 = 82 + 1 = 83."
+        },
+        {
+          "q": "A chirp sweeps upward at 1000 Hz/s. With a 32 ms window, how much does its frequency change within one frame, and why does that matter?",
+          "a": "1000 x 0.032 = 32 Hz per frame, comparable to the 31.25 Hz bin spacing of that window, so energy smears across bins and the spectrogram ridge thickens and blurs."
+        }
+      ],
+      "takeaway": "The STFT buys time localization with a sliding window, but one fixed window means one fixed time-frequency resolution — too coarse in time for high frequencies, too coarse in frequency for low ones.",
+      "module": "From Fourier to Wavelets"
+    },
+    "Continuous Wavelet Transform": {
+      "intro": "Wavelets replace the STFT's fixed window with a single oscillating, decaying 'mother wavelet' that is stretched for low frequencies and squeezed for high ones, then slid along the signal. The continuous wavelet transform (CWT) correlates the signal with every stretch and shift, producing a time-scale map in which brief high-frequency events and slow low-frequency trends are each seen at their own natural resolution in the analysis, without any window size being chosen in advance.",
+      "concepts": [
+        "Mother wavelet — a function psi with zero mean, integral psi(t) dt = 0, and finite energy, typically normalized so integral |psi|^2 = 1. Zero mean means psi oscillates, so it responds to change, not constant level.",
+        "Admissibility — reconstruction needs C_psi = integral |psi-hat(xi)|^2/|xi| dxi < infinity, which forces psi-hat(0) = 0, i.e. zero mean. Then f(t) = (1/C_psi) integral integral W(a,b) psi_{a,b}(t) da db / a^2 exactly.",
+        "Dilation and translation — psi_{a,b}(t) = (1/sqrt(|a|)) psi((t - b)/a): b shifts the wavelet to time b, scale a stretches it (a > 1) or compresses it (a < 1). The 1/sqrt(|a|) factor keeps ||psi_{a,b}|| = ||psi|| at every scale.",
+        "CWT — W(a, b) = integral f(t) conj(psi_{a,b}(t)) dt, the inner product of f with the wavelet at scale a, position b. Large |W| means f locally resembles psi stretched by a near b.",
+        "Examples — Haar: psi = 1 on [0, 1/2), -1 on [1/2, 1), mean 0, norm 1. Mexican hat: psi(t) proportional to (1 - t^2)e^{-t^2/2}. Morlet: a Gaussian-windowed complex exponential with omega_0 = 6, whose mean is e^{-18}, about 1.5e-8, effectively zero."
+      ],
+      "example": {
+        "q": "Using the Haar wavelet psi = 1 on [0, 1/2), -1 on [1/2, 1), compute W(a, b) for f(t) = t at (a, b) = (1, 0) and (a, b) = (1/2, 0), and interpret the signs.",
+        "steps": [
+          "At a = 1, b = 0: psi_{1,0} = psi, so W = integral_0^{1/2} t dt - integral_{1/2}^1 t dt = [t^2/2]_0^{1/2} - [t^2/2]_{1/2}^1 = 0.125 - 0.375 = -0.25.",
+          "At a = 1/2, b = 0: psi_{1/2,0}(t) = sqrt(2) psi(2t), equal to sqrt(2) on [0, 1/4) and -sqrt(2) on [1/4, 1/2), zero elsewhere.",
+          "W = sqrt(2)(integral_0^{1/4} t dt - integral_{1/4}^{1/2} t dt) = sqrt(2)(0.03125 - 0.09375) = -0.0625 sqrt(2), about -0.0884.",
+          "Both are negative because f increases: the wavelet's positive half sees smaller f values than its negative half. The magnitude shrinks at finer scale: wavelets respond weakly to smooth trends."
+        ],
+        "a": "W(1, 0) = -0.25 and W(1/2, 0) = -0.0625 sqrt(2), about -0.0884; negative because f is increasing across the wavelet."
+      },
+      "practice": [
+        {
+          "q": "Show the Haar wavelet has zero mean and unit norm, and find psi_{a,b} support and height for a = 0.25, b = 3.",
+          "a": "Mean: (1)(1/2) + (-1)(1/2) = 0. Norm squared: (1)(1/2) + (1)(1/2) = 1. psi_{0.25,3}(t) = 2 psi(4(t - 3)): height +/-2, supported on [3, 3.25), positive on [3, 3.125), negative on [3.125, 3.25)."
+        },
+        {
+          "q": "If f equals the Haar wavelet itself, what is W(1, 0)? What does W(a, b) = 0 for a constant signal f(t) = c tell you?",
+          "a": "W(1, 0) = integral psi^2 = 1, a perfect match. For f = c, W(a, b) = c sqrt(|a|) integral psi = 0 at every scale and position: wavelets are blind to constant level, by design."
+        }
+      ],
+      "takeaway": "The CWT matches a signal against one zero-mean wavelet at every scale and shift, with energy-preserving normalization and exact reconstruction under the admissibility condition.",
+      "module": "From Fourier to Wavelets"
+    },
+    "Time-Scale Analysis": {
+      "intro": "Scale is frequency turned upside down: stretching a wavelet by a divides its center frequency by a, so a time-scale map is a time-frequency map whose resolution adapts — long, frequency-sharp atoms at low frequencies and short, time-sharp atoms at high frequencies. This constant-Q tiling matches musical pitch (octaves) and transient detection, and sets up the dyadic grids of the discrete transform that comes later in this course.",
+      "concepts": [
+        "Scale-frequency relation — if psi has center frequency xi_0, then psi_{a,b} has center frequency xi_0/a and duration proportional to a. Doubling a halves the frequency and doubles the duration: one octave down, twice as long.",
+        "Constant-Q — bandwidth also scales as 1/a, so Q = center frequency / bandwidth is the same at every scale. A wavelet with Q = 4 at 100 Hz has bandwidth 25 Hz; scaled to 400 Hz its bandwidth is 100 Hz, and 400/100 = 4 again.",
+        "Heisenberg tiling — each atom occupies a time-frequency box of the same area (sigma_t sigma_xi fixed) but different shape: tall and narrow in time at high frequency, short and wide at low frequency. The STFT instead uses identical boxes everywhere.",
+        "Dyadic scales — sampling a = 2^j for integer j gives one scale per octave. Center frequencies xi_0, xi_0/2, xi_0/4, ... tile frequency logarithmically, as pitch does.",
+        "Reading a scalogram — |W(a, b)|^2 over (b, a), usually with log a vertical: a click is a vertical ridge across small scales at its instant; a sustained low tone is a horizontal band at large a."
+      ],
+      "example": {
+        "q": "A mother wavelet has center frequency 100 Hz, duration 0.04 s, and bandwidth 25 Hz at a = 1. Tabulate center frequency, duration, and bandwidth at a = 0.25 and a = 4, and verify constant-Q.",
+        "steps": [
+          "Scaling laws: center frequency 100/a Hz, duration 0.04 a s, bandwidth 25/a Hz.",
+          "At a = 0.25: frequency 100/0.25 = 400 Hz, duration 0.04 x 0.25 = 0.01 s, bandwidth 25/0.25 = 100 Hz. The atom holds 400 x 0.01 = 4 cycles.",
+          "At a = 4: frequency 100/4 = 25 Hz, duration 0.04 x 4 = 0.16 s, bandwidth 25/4 = 6.25 Hz. Cycles: 25 x 0.16 = 4, the same count — scaling preserves shape.",
+          "Q values: 100/25 = 4, 400/100 = 4, 25/6.25 = 4. Q is scale-invariant, and duration x bandwidth = 0.04 x 25 = 0.01 x 100 = 0.16 x 6.25 = 1 at every scale."
+        ],
+        "a": "a = 0.25: 400 Hz, 0.01 s, 100 Hz bandwidth. a = 4: 25 Hz, 0.16 s, 6.25 Hz bandwidth. Q = 4 throughout; each atom contains 4 cycles."
+      },
+      "practice": [
+        {
+          "q": "With mother center frequency 800 Hz, list center frequencies at dyadic scales a = 1, 2, 4, 8 and the relative durations.",
+          "a": "Frequencies 800, 400, 200, 100 Hz — successive octaves. Durations scale with a, so relative durations are 1, 2, 4, 8 times the a = 1 duration."
+        },
+        {
+          "q": "An STFT uses 32 ms windows; a wavelet atom lasts 0.16 s at 50 Hz and 0.01 s at 800 Hz. Which times an 800 Hz click better, and which resolves 50 from 55 Hz better?",
+          "a": "The wavelet: 0.01 s at 800 Hz beats 32 ms for the click, and 0.16 s at low frequency gives bandwidth near 6.25 Hz, separating 50 from 55 Hz where the STFT's 31.25 Hz cannot."
+        }
+      ],
+      "takeaway": "Time-scale analysis tiles the time-frequency plane with equal-area, constant-Q boxes — short and broadband up high, long and narrowband down low — adapting resolution to the signal instead of fixing it.",
+      "module": "From Fourier to Wavelets"
+    },
+    "Scaling Functions and the Dilation Equation": {
+      "intro": "A scaling function is a function that contains a shrunken copy of itself: it can be rebuilt exactly from half-width copies shifted by whole steps. That self-similarity, the dilation equation, is the seed from which a whole wavelet basis grows — choose the coefficients and you choose the family, from blocky Haar to smooth Daubechies. This lesson states the equation, derives the conditions on its coefficients, and checks them on the four-tap Daubechies filter.",
+      "concepts": [
+        "Dilation equation — phi(x) = sqrt(2) sum_k h_k phi(2x - k), with filter coefficients h_k, nonzero for finitely many k. The sqrt(2) normalizes energy: phi(2x - k) has L2 norm 1/sqrt(2) if phi has norm 1.",
+        "Haar case — phi = 1 on [0, 1), 0 elsewhere, with h_0 = h_1 = 1/sqrt(2), about 0.7071. Check: sqrt(2)[(1/sqrt(2)) phi(2x) + (1/sqrt(2)) phi(2x - 1)] = phi(2x) + phi(2x - 1), which is 1 on [0, 1/2) plus 1 on [1/2, 1) — exactly phi.",
+        "Sum condition — integrating both sides, with integral phi = 1, gives 1 = sqrt(2) sum_k h_k (1/2), so sum_k h_k = sqrt(2), about 1.4142. This says the filter passes constants (DC) unchanged, as a low-pass filter should.",
+        "Orthonormality conditions — the integer translates phi(x - k) are orthonormal exactly when sum_k h_k h_{k+2m} = 1 if m = 0 and 0 otherwise. In particular sum h_k^2 = 1. Haar: 1/2 + 1/2 = 1, and no even-shift overlap exists.",
+        "Daubechies D4 — h = [(1+sqrt(3))/(4 sqrt(2)), (3+sqrt(3))/(4 sqrt(2)), (3-sqrt(3))/(4 sqrt(2)), (1-sqrt(3))/(4 sqrt(2))], about [0.4830, 0.8365, 0.2241, -0.1294]. Its phi is continuous, supported on [0, 3] (support [0, L-1] for L taps), found by iterating the equation (cascade algorithm)."
+      ],
+      "example": {
+        "q": "Verify the D4 coefficients above satisfy the sum and orthonormality conditions.",
+        "steps": [
+          "Sum: the numerators add to (1+sqrt(3)) + (3+sqrt(3)) + (3-sqrt(3)) + (1-sqrt(3)) = 8, the sqrt(3) terms canceling. So sum h_k = 8/(4 sqrt(2)) = 2/sqrt(2) = sqrt(2), as required.",
+          "Energy: sum h_k^2, about 0.2333 + 0.6998 + 0.0502 + 0.0167 = 1.0000. (Exactly: squared numerators sum to 32, and 32/32 = 1.)",
+          "Even-shift condition, m = 1: h_0 h_2 + h_1 h_3. Now h_0 h_2 = ((1+sqrt(3))(3-sqrt(3)))/32 = (2 sqrt(3))/32 = sqrt(3)/16, about 0.1083.",
+          "And h_1 h_3 = ((3+sqrt(3))(1-sqrt(3)))/32 = (-2 sqrt(3))/32 = -sqrt(3)/16, about -0.1083. The two cancel: h_0 h_2 + h_1 h_3 = 0, so translates two apart are orthogonal."
+        ],
+        "a": "sum h_k = sqrt(2), sum h_k^2 = 1, and h_0 h_2 + h_1 h_3 = 0 — D4 passes all three tests, so its translates are orthonormal."
+      },
+      "practice": [
+        {
+          "q": "A proposed two-tap filter is h = [0.8, 0.6]. Does it satisfy the scaling-function conditions?",
+          "a": "sum h_k = 1.4, but sqrt(2) is about 1.4142, so the sum condition fails. Yet sum h_k^2 = 0.64 + 0.36 = 1 passes — both are needed, and only Haar h = [1/sqrt(2), 1/sqrt(2)] passes both with two taps."
+        },
+        {
+          "q": "If a scaling function is built from a filter with L = 6 nonzero taps h_0 through h_5, what is the support of phi, and why?",
+          "a": "Support [0, 5]. If phi lives on [0, S], copies phi(2x - k) occupy [k/2, (k+S)/2], k = 0..5, so S = (5 + S)/2, giving S = 5 = L - 1."
+        }
+      ],
+      "takeaway": "The dilation equation phi(x) = sqrt(2) sum h_k phi(2x - k) plus two algebraic tests on h — sum sqrt(2), even-shift orthogonality — completely determine a wavelet family.",
+      "module": "Multiresolution Analysis"
+    },
+    "Wavelet Spaces and Orthonormal Bases": {
+      "intro": "Multiresolution analysis organizes functions by resolution: coarse approximations live in a small space V_0, finer ones in V_1, V_2, and so on, each space nested inside the next. The wavelet space W_j is exactly the detail you gain when stepping from resolution j to j+1, and those detail spaces, at all scales and positions, assemble into an orthonormal basis of all of L2. This lesson builds that structure and splits a concrete function into its coarse part plus detail.",
+      "concepts": [
+        "Multiresolution ladder — ... subset V_{-1} subset V_0 subset V_1 subset ... with f(x) in V_j exactly when f(2x) in V_{j+1} (dilation doubles resolution), the union dense in L2(R), the intersection just {0}.",
+        "Scaling basis — V_0 has orthonormal basis {phi(x - k) : k integer}, so V_j has basis {2^{j/2} phi(2^j x - k)}. For Haar, V_j is exactly the functions constant on dyadic intervals of length 2^{-j}.",
+        "Wavelet space — W_j is the orthogonal complement of V_j inside V_{j+1}: V_{j+1} = V_j direct-sum W_j. The mother wavelet psi is built from the same filter via g_k = (-1)^k h_{1-k} and psi(x) = sqrt(2) sum g_k phi(2x - k).",
+        "Haar wavelet — h = [1/sqrt(2), 1/sqrt(2)] gives g = [1/sqrt(2), -1/sqrt(2)], so psi(x) = phi(2x) - phi(2x - 1): psi = +1 on [0, 1/2), -1 on [1/2, 1), 0 elsewhere. It has norm 1 and integral 0 — pure detail, no average.",
+        "Orthonormal basis of L2 — {2^{j/2} psi(2^j x - k) : all integers j, k} is an orthonormal basis. Finite version: a length-8 signal splits as V_3 = V_0 + W_0 + W_1 + W_2 with dimensions 8 = 1 + 1 + 2 + 4: one average, then 1, 2, 4 details."
+      ],
+      "example": {
+        "q": "Let f = 3 on [0, 1/2) and f = 1 on [1/2, 1), zero elsewhere (Haar system). Find its V_0 coefficient c_0 = <f, phi>, its W_0 coefficient d_0 = <f, psi>, and verify Parseval.",
+        "steps": [
+          "c_0 = integral f(x) phi(x) dx = integral_0^1 f = 3(1/2) + 1(1/2) = 2. So the coarse approximation in V_0 is 2 phi, the constant 2 on [0, 1) — the average of f.",
+          "d_0 = integral f(x) psi(x) dx = 3(1/2) - 1(1/2) = 1, since psi = +1 on the first half and -1 on the second.",
+          "Reconstruction: c_0 phi + d_0 psi = 2 + 1 = 3 on [0, 1/2) and 2 - 1 = 1 on [1/2, 1). Exactly f, as V_1 = V_0 direct-sum W_0 promises.",
+          "Parseval: ||f||^2 = 9(1/2) + 1(1/2) = 5, and c_0^2 + d_0^2 = 4 + 1 = 5. Energy splits cleanly between average and detail."
+        ],
+        "a": "c_0 = 2 (the average), d_0 = 1 (the detail); f = 2 phi + psi and 5 = 4 + 1, so energy is preserved."
+      },
+      "practice": [
+        {
+          "q": "Repeat the example with f = 5 on [0, 1/2) and f = -1 on [1/2, 1): find c_0, d_0, and check Parseval.",
+          "a": "c_0 = 5(1/2) + (-1)(1/2) = 2. d_0 = 5(1/2) - (-1)(1/2) = 3. Check: 2 phi + 3 psi gives 2 + 3 = 5 and 2 - 3 = -1, correct. Energy: ||f||^2 = 25/2 + 1/2 = 13 and c_0^2 + d_0^2 = 4 + 9 = 13."
+        },
+        {
+          "q": "A signal has length 16. How many coefficients sit at each level of its full Haar decomposition, and what is the total?",
+          "a": "One V_0 average plus details: W_0 has 1, W_1 has 2, W_2 has 4, W_3 has 8. Total 1 + 1 + 2 + 4 + 8 = 16 — the transform neither creates nor destroys coefficients, it only reorganizes them by scale."
+        }
+      ],
+      "takeaway": "V_{j+1} = V_j + W_j at every scale, so any signal is one coarse average plus details at doubling resolutions — an orthonormal basis built from a single psi.",
+      "module": "Multiresolution Analysis"
+    },
+    "Haar Wavelets in Detail": {
+      "intro": "The Haar wavelet, from Alfred Haar's 1910 thesis, is the simplest wavelet that exists: one step up, one step down. It is discontinuous and crude on smooth signals, yet exactly right for piecewise-constant data and the clearest window into how wavelet transforms work. This lesson computes a full Haar transform by hand, checks its vanishing moment, and measures its error on a ramp. It remains the default first example in every textbook, for good reason.",
+      "concepts": [
+        "Definition — psi(x) = +1 on [0, 1/2), -1 on [1/2, 1), 0 elsewhere; phi(x) = 1 on [0, 1). Both have L2 norm 1, and psi is orthogonal to phi and to all its integer translates.",
+        "Vanishing moments — integral psi = 1/2 - 1/2 = 0, so Haar annihilates constants: a flat signal has zero details. But integral x psi(x) dx = 1/8 - 3/8 = -1/4, not 0, so Haar has exactly one vanishing moment and does not annihilate ramps.",
+        "Pair step (orthonormal convention) — pair (x, y) becomes a = (x + y)/sqrt(2), d = (x - y)/sqrt(2). The sqrt(2) makes it a rotation: a^2 + d^2 = x^2 + y^2, energy preserved. (Some texts drop the sqrt(2); we keep it.)",
+        "Recursion — repeat the pair step on the averages until one remains. Length N (a power of 2) ends with 1 average and N - 1 details, grouped by scale.",
+        "Approximation rate — Haar (piecewise-constant) approximation of f(x) = x on [0, 1] with N intervals has squared L2 error 1/(12 N^2): N = 2 gives 1/48, about 0.0208 (error 0.144); N = 4 gives 1/192, about 0.00521 (error 0.0722). Error halves when N doubles — first-order, the price of discontinuity."
+      ],
+      "example": {
+        "q": "Compute the full orthonormal Haar transform of x = [4, 2, 5, 1], and verify energy preservation.",
+        "steps": [
+          "Level 1: (4, 2) gives a_1 = 6/sqrt(2) = 3 sqrt(2), about 4.2426, d_1 = 2/sqrt(2) = sqrt(2), about 1.4142. (5, 1) gives a_2 = 3 sqrt(2), d_2 = 4/sqrt(2) = 2 sqrt(2), about 2.8284.",
+          "Level 2 on the averages (3 sqrt(2), 3 sqrt(2)): A = 6 sqrt(2)/sqrt(2) = 6 and D = 0/sqrt(2) = 0. The two halves have equal averages, so the coarse detail vanishes.",
+          "Transform coefficients: [6, 0, sqrt(2), 2 sqrt(2)] — one average, then details coarse to fine. The zero says the signal's left and right halves match on average.",
+          "Energy check: ||x||^2 = 16 + 4 + 25 + 1 = 46. Coefficients: 36 + 0 + 2 + 8 = 46. Exact match, as the orthonormal convention guarantees."
+        ],
+        "a": "Haar transform [6, 0, sqrt(2), 2 sqrt(2)], about [6, 0, 1.414, 2.828]; energy 46 before and after."
+      },
+      "practice": [
+        {
+          "q": "Threshold the transform of [4, 2, 5, 1] by deleting details with magnitude below 2, reconstruct, and find the error energy.",
+          "a": "Delete sqrt(2), about 1.414; keep 2 sqrt(2). Inverse: averages 3 sqrt(2) twice, then (3 sqrt(2) +/- 0)/sqrt(2) = 3, 3 and (3 sqrt(2) +/- 2 sqrt(2))/sqrt(2) = 5, 1. Reconstruction [3, 3, 5, 1]; error energy 1 + 1 = 2 = (sqrt(2))^2, the deleted coefficient squared."
+        },
+        {
+          "q": "Compute the Haar transform of the pair [1, 3] and check energy.",
+          "a": "a = (1 + 3)/sqrt(2) = 2 sqrt(2), about 2.828; d = (1 - 3)/sqrt(2) = -sqrt(2), about -1.414. Energy: 1 + 9 = 10 and (2 sqrt(2))^2 + (sqrt(2))^2 = 8 + 2 = 10. The negative detail records that the signal rises across the pair."
+        }
+      ],
+      "takeaway": "Haar is averaging plus differencing, recursively, with sqrt(2) normalization — one vanishing moment, exact energy bookkeeping, and details that vanish wherever the signal is flat.",
+      "module": "Multiresolution Analysis"
+    },
+    "Filter Banks and the Fast Wavelet Transform": {
+      "intro": "Mallat's 1989 insight: stepping from V_{j+1} to V_j plus W_j is just filtering with low-pass h and high-pass g and discarding every other sample. Repeating that bank on the low-pass output is the fast wavelet transform, an O(N) algorithm that made wavelets practical. This lesson runs it on eight samples and counts the cost. That simple recursion is why wavelet compression can run in real time on ordinary hardware today.",
+      "concepts": [
+        "Two-channel filter bank — analysis: convolve with h (low-pass) and g (high-pass, g_k = (-1)^k h_{1-k}), then downsample each by 2. Each output has half the bandwidth, so no information is lost and total samples are unchanged.",
+        "Perfect reconstruction — synthesis upsamples by 2, filters with the time-reversed h and g, and adds. Reconstruction is exact when |H(xi)|^2 + |H(xi + 1/2)|^2 = 2 for all xi, where H is the filter's frequency response — the frequency-domain face of the orthonormality conditions.",
+        "Fast wavelet transform (Mallat) — iterate the bank on the low-pass branch only: N samples become N/2 averages + N/2 details, then N/4 + N/4, and so on, ending in one V_0 average.",
+        "Cost — total samples processed: N + N/2 + N/4 + ... < 2N. For N = 1024 that is 2046 sample-steps, versus about N^2 = 1,048,576 for a naive matrix transform and N log2 N = 10,240 for an FFT. Wavelets are the cheapest exact transform of the three.",
+        "Why it compresses — smooth stretches give near-zero details (Haar kills constants; D4 also ramps), concentrating energy in few coefficients; thresholding the rest, as in JPEG 2000, costs little quality."
+      ],
+      "example": {
+        "q": "Run the full Haar fast wavelet transform on x = [8, 6, 4, 2, 1, 3, 5, 7] and verify energy preservation.",
+        "steps": [
+          "Level 1: (8,6) -> a = 7 sqrt(2), d = sqrt(2); (4,2) -> 3 sqrt(2), sqrt(2); (1,3) -> 2 sqrt(2), -sqrt(2); (5,7) -> 6 sqrt(2), -sqrt(2).",
+          "Level 2 on averages: (7 sqrt(2), 3 sqrt(2)) -> A = 10 sqrt(2)/sqrt(2) = 10, D = 4 sqrt(2)/sqrt(2) = 4. And (2 sqrt(2), 6 sqrt(2)) -> A = 8, D = -4.",
+          "Level 3: (10, 8) -> A = 18/sqrt(2) = 9 sqrt(2), about 12.728, and D = 2/sqrt(2) = sqrt(2), about 1.414. Final coefficients: [9 sqrt(2), sqrt(2), 4, -4, sqrt(2), sqrt(2), -sqrt(2), -sqrt(2)].",
+          "Energy: ||x||^2 = 64+36+16+4+1+9+25+49 = 204. Coefficients: 162 + 2 + 16 + 16 + 2+2+2+2 = 204. Exact, and note the single average 9 sqrt(2) already holds 162/204, about 79% of the energy."
+        ],
+        "a": "Coefficients [9 sqrt(2), sqrt(2), 4, -4, sqrt(2), sqrt(2), -sqrt(2), -sqrt(2)]; energy 204 preserved, 79% in the one average."
+      },
+      "practice": [
+        {
+          "q": "Invert one Haar level: given averages [3 sqrt(2), 3 sqrt(2)] and details [sqrt(2), 2 sqrt(2)], reconstruct the signal.",
+          "a": "Undo each pair: x = (a + d)/sqrt(2), y = (a - d)/sqrt(2). First: 4 sqrt(2)/sqrt(2) = 4, 2 sqrt(2)/sqrt(2) = 2. Second: 5 sqrt(2)/sqrt(2) = 5, sqrt(2)/sqrt(2) = 1. Signal [4, 2, 5, 1] recovered."
+        },
+        {
+          "q": "Compare the cost of the FWT and a naive matrix transform for N = 512.",
+          "a": "FWT processes 512 + 256 + ... + 2 = 1022 sample-steps, under 2N = 1024. A matrix transform costs N^2 = 262,144 multiply-adds — about 257 times more. Even the FFT's N log2 N = 4608 is over 4 times the FWT count."
+        }
+      ],
+      "takeaway": "Filter, downsample, repeat on the averages: the Mallat filter bank computes the full wavelet decomposition in under 2N steps with exact reconstruction.",
+      "module": "Multiresolution Analysis"
+    },
+    "Daubechies Wavelets": {
+      "intro": "Haar wavelets are perfectly local but discontinuous, so they represent smooth signals inefficiently and leave blocky artifacts. Ingrid Daubechies solved a problem many thought impossible: compactly supported orthonormal wavelets that are also smooth, with several vanishing moments. Her dbN family trades filter length for smoothness and polynomial cancellation. This lesson builds db2 (D4) from its four coefficients and checks its orthonormality and vanishing moments numerically, step by step, by hand.",
+      "concepts": [
+        "dbN parameters — dbN has a scaling filter of length 2N, support [0, 2N-1], and N vanishing moments: integral x^p psi(x) dx = 0 for p = 0, ..., N-1. Thus db1 is Haar (2 taps, 1 moment), db2 has 4 taps and 2 moments, and db4 has 8 taps and 4 moments. More moments mean smaller details on smooth stretches.",
+        "db2 scaling filter — h = [(1+sqrt3)/(4 sqrt2), (3+sqrt3)/(4 sqrt2), (3-sqrt3)/(4 sqrt2), (1-sqrt3)/(4 sqrt2)], about [0.4830, 0.8365, 0.2241, -0.1294]. The entries sum to sqrt2, about 1.4142, as a scaling filter must: a constant signal passes to the coarse scale multiplied by sqrt2.",
+        "Orthonormality checks — sum h_k^2 = 0.2333 + 0.6998 + 0.0502 + 0.0167 = 1.0000, and the shift-by-2 overlap vanishes: h_0 h_2 + h_1 h_3 = 0.1083 - 0.1083 = 0. Together with sum h_k = sqrt2, these make the transform orthonormal and energy-preserving.",
+        "Wavelet filter — g_k = (-1)^k h_{3-k} gives g about [-0.1294, -0.2241, 0.8365, -0.4830]. Its entries sum to 0 and sum k g_k = 0, the two vanishing moments in discrete form: g annihilates constant and linear stretches exactly, so details appear only where the signal curves or jumps.",
+        "Asymmetry cost — db2 is not symmetric: h reversed is [-0.1294, 0.2241, 0.8365, 0.4830], not h. Except for Haar, no such wavelet is symmetric, so dbN has nonlinear phase and can shift image edges slightly; the next lesson fixes this."
+      ],
+      "example": {
+        "q": "Verify that the db2 wavelet filter g = [-0.1294, -0.2241, 0.8365, -0.4830] annihilates the linear signal x = [0, 1, 2, 3], and find the detail coefficient for x = [0, 1, 2, 4].",
+        "steps": [
+          "Detail coefficient d = sum g_k x_k = (-0.1294)(0) + (-0.2241)(1) + (0.8365)(2) + (-0.4830)(3).",
+          "Compute term by term: 0 - 0.2241 + 1.6730 - 1.4490 = -0.0001, which is 0 up to rounding of the four-decimal coefficients.",
+          "This is the second vanishing moment: db2 kills degree-1 polynomials.",
+          "For x = [0, 1, 2, 4], only the last term changes: d = 0 - 0.2241 + 1.6730 - 1.9320 = -0.4831. The kink at the last sample is exactly what the detail detects."
+        ],
+        "a": "The linear ramp gives d = 0 (two vanishing moments); bending the last sample to 4 gives d about -0.483."
+      },
+      "practice": [
+        {
+          "q": "How many taps, vanishing moments, and what support does db3 have?",
+          "a": "db3 has 2N = 6 taps, N = 3 vanishing moments (it annihilates constants, linears, and quadratics), and support [0, 2N-1] = [0, 5]."
+        },
+        {
+          "q": "A constant signal x_k = 5 is filtered with db2 h. What is one scaling coefficient, and what is the matching detail coefficient?",
+          "a": "Scaling: 5 sum h_k = 5 sqrt2, about 7.071. Detail: 5 sum g_k = 5 x 0 = 0. All the energy goes to the coarse scale, as it should."
+        }
+      ],
+      "takeaway": "Daubechies wavelets buy smoothness and vanishing moments with longer, asymmetric filters — db2's four taps already kill linear trends while preserving energy exactly.",
+      "module": "Wavelet Families and Construction"
+    },
+    "Biorthogonal Wavelets": {
+      "intro": "Daubechies wavelets force a choice: orthonormal and compact, or symmetric — never both, except Haar. For images, symmetry means linear phase, so edges are not shifted. Biorthogonal wavelets use two filter banks — analysis and a dual synthesis bank — orthogonal to each other, not themselves. JPEG 2000's 5/3 and 9/7 are this idea, and this lesson verifies the 5/3 filters on constant and linear test signals by direct computation.",
+      "concepts": [
+        "Two bases — analysis uses filters (h, g) and synthesis uses dual filters (h-tilde, g-tilde). Reconstruction is exact when sum_k h_k h-tilde_{k+2m} = delta_{m0}, with matching cross-conditions. Neither bank alone need be orthonormal.",
+        "What symmetry buys — with both banks symmetric, the transform has linear phase: features keep their position across scales, and symmetric extension at image borders is clean. Hence their dominance in image coding.",
+        "CDF 5/3 filters — the Cohen-Daubechies-Feauveau 5/3 pair (JPEG 2000 lossless) has analysis low-pass [-1, 2, 6, 2, -1]/8, summing to 8/8 = 1, and analysis high-pass [-1, 2, -1]/2, summing to 0. The names count taps: 5 low-pass, 3 high-pass; both are symmetric.",
+        "Vanishing moments split — the 5/3 analysis high-pass [-1, 2, -1]/2 annihilates linears: (-1)(0) + 2(1) + (-1)(2) = 0, so 2 analysis vanishing moments. Moments can be allocated differently to analysis and synthesis, unlike the orthonormal case.",
+        "Energy is not preserved — because the bases are not orthonormal, coefficient energy only approximates signal energy, within frame bounds. A coefficient of size 2 need not carry 4 units of energy, so quantization must use per-subband gains, as JPEG 2000 does."
+      ],
+      "example": {
+        "q": "Apply the CDF 5/3 analysis filters to a constant stretch x_k = 8 and to a linear stretch [0, 1, 2, 3, 4] centered at the middle sample. What coefficients result?",
+        "steps": [
+          "Low-pass on the constant: ((-1) + 2 + 6 + 2 + (-1))/8 x 8 = (8/8) x 8 = 8. The average level passes through unchanged under this normalization.",
+          "High-pass on the constant, using [-1, 2, -1]/2 on any three 8s: (-8 + 16 - 8)/2 = 0. No detail, as expected.",
+          "High-pass centered at x = 2 uses samples [1, 2, 3]: (-1 + 4 - 3)/2 = 0. The linear ramp gives no detail — the 2 vanishing moments at work.",
+          "Low-pass centered at x = 2 uses all five samples: (-0 + 2 + 12 + 6 - 4)/8 = 16/8 = 2, exactly the center value — a symmetric averaging filter reproduces a linear ramp at its center."
+        ],
+        "a": "Constant 8 gives low-pass 8 and high-pass 0; the linear ramp gives high-pass 0 and low-pass 2 at its center."
+      },
+      "practice": [
+        {
+          "q": "Why can a biorthogonal wavelet be symmetric when a Daubechies wavelet (beyond Haar) cannot?",
+          "a": "The theorem assumes one orthonormal basis, forcing orthogonality to its own shifts, which symmetric compact filters cannot satisfy. Dropping self-orthogonality lets both banks be symmetric while the pair reconstructs exactly."
+        },
+        {
+          "q": "The 5/3 high-pass [-1, 2, -1]/2 sees samples [10, 13, 10]. What is the detail, and what does it detect?",
+          "a": "Detail = (-10 + 26 - 10)/2 = 3. It detects the bump: the center sits 3 above the average of its neighbors, (10+10)/2 = 10, and 13 - 10 = 3."
+        }
+      ],
+      "takeaway": "Biorthogonal wavelets trade exact energy preservation for symmetry and linear phase — the right trade for images, and the basis of JPEG 2000.",
+      "module": "Wavelet Families and Construction"
+    },
+    "Wavelet Packets": {
+      "intro": "The ordinary wavelet transform splits only the low-pass branch at each level, giving fine time resolution at high frequencies and fine frequency resolution at low frequencies. But textures, speech, and oscillatory bursts carry structure in high-frequency bands too. Wavelet packets split both branches into a full binary tree, then choose the best basis for the signal at hand from exponentially many candidates using a simple bottom-up cost comparison search.",
+      "concepts": [
+        "Full binary tree — level 0 has 1 node (the signal, N coefficients), level 1 has 2 nodes, level 2 has 4, and level j has 2^j nodes of N/2^j coefficients each. For N = 8 the tree has 1 + 2 + 4 + 8 = 15 nodes, and every level still totals 8 coefficients.",
+        "Packet subspaces — each node (j, n) is split by the same low/high filters into children (j+1, 2n) and (j+1, 2n+1). The DWT keeps only the leftmost path; packets let any node split, resolving high bands as finely as low ones.",
+        "How many bases — a basis tiles the frequency axis with nodes. The count satisfies B_0 = 1 and B_{j+1} = 1 + B_j^2 (keep the node, or split and choose bases for both children): B_1 = 2, B_2 = 5, B_3 = 26, B_4 = 677. Depth 4 already offers 677 bases.",
+        "Best-basis search — assign each node an additive cost (typically coefficient entropy) and work bottom-up: split only if the children cost less. If a parent costs 10 and its children cost 4 and 3, splitting wins (7 < 10); if children cost 6 and 6, keep the parent (10 < 12).",
+        "Entropy rewards concentration — for coefficients with energy fractions p_i, entropy is -sum p_i log p_i. Energy in one coefficient, p = [1, 0, 0, 0], gives entropy 0; spread evenly, p = [1/4, 1/4, 1/4, 1/4], gives log 4, about 1.386 nats (2 bits). The best basis concentrates energy into fewest coefficients."
+      ],
+      "example": {
+        "q": "A depth-2 packet tree has node costs: root 20; level-1 nodes A = 9 (low) and B = 8 (high); A's children cost 4 and 3, B's children cost 5 and 4. Find the best basis and its cost.",
+        "steps": [
+          "Evaluate A: children total 4 + 3 = 7, which beats keeping A at 9, so split A; the A-branch contributes cost 7.",
+          "Evaluate B: children total 5 + 4 = 9, which loses to keeping B at 8, so do not split B; the B-branch contributes cost 8.",
+          "At the root, splitting gives 7 + 8 = 15, beating the unsplit cost 20, so split the root.",
+          "The best basis is {A's two children, B}, cost 15, versus 20 unsplit and 16 for full level 2 (4+3+5+4)."
+        ],
+        "a": "Best basis: split the root and A, keep B whole; total cost 15, better than both the root alone (20) and full splitting (16)."
+      },
+      "practice": [
+        {
+          "q": "For a signal of length 64, how many nodes are at packet level 4, and how many coefficients does each hold?",
+          "a": "Level 4 has 2^4 = 16 nodes, each with 64/16 = 4 coefficients. The level still totals 16 x 4 = 64 coefficients, as every level must."
+        },
+        {
+          "q": "Coefficients [6, 8] have energies 36 and 64. Compute the entropy cost and compare with coefficients [10, 0].",
+          "a": "Total energy is 100 either way. For [6, 8], p = [0.36, 0.64], entropy = -(0.36 log 0.36 + 0.64 log 0.64), about 0.653 nats. For [10, 0], p = [1, 0], entropy 0. Same energy, but the concentrated version is cheaper to code."
+        }
+      ],
+      "takeaway": "Wavelet packets grow the full splitting tree and let a bottom-up entropy search pick the basis that concentrates this signal's energy best.",
+      "module": "Wavelet Families and Construction"
+    },
+    "Lifting Scheme (Introduction)": {
+      "intro": "Wim Sweldens' lifting scheme rebuilds the wavelet transform without Fourier theory, as a sequence of simple in-place steps: split the signal into even and odd samples, predict the odds from the evens, and update the evens using the prediction errors. Every step is trivially invertible, integer versions give lossless compression, and the framework generates JPEG 2000's 5/3. This lesson runs Haar and 5/3 lifting by hand, forward and inverse, on short explicit signals.",
+      "concepts": [
+        "Split, predict, update — separate x into evens e and odds o. Predict: d = o - P(e), the detail as prediction error. Update: s = e + U(d), a smoothed coarse signal. Reconstruction is automatic: undo update, undo predict, merge.",
+        "Haar lifting — predict each odd by its left even neighbor: d_i = o_i - e_i; update s_i = e_i + d_i/2, the pair average. For x = [6, 10, 14, 18]: e = [6, 14], o = [10, 18], d = [4, 4], s = [8, 16]. The averages 8 and 16 and half-differences encode everything.",
+        "5/3 lifting — predict each odd by the average of its two neighboring evens: d_i = o_i - (e_i + e_{i+1})/2; update s_i = e_i + (d_{i-1} + d_i)/4. This is exactly the CDF 5/3 wavelet, computed in place with no convolutions.",
+        "Integer lifting — insert rounding: d_i = o_i - floor((e_i + e_{i+1})/2) and s_i = e_i + floor((d_{i-1} + d_i + 2)/4). The inverse subtracts the same rounded quantities, so integers map to integers bit-exactly — JPEG 2000's lossless mode.",
+        "Why lifting wins — in-place computation needs no extra memory, boundaries are natural, and designing a wavelet means designing a predictor: better prediction, smaller details. Any FIR wavelet factors into lifting steps."
+      ],
+      "example": {
+        "q": "Run one level of 5/3 lifting on x = [10, 11, 14, 17, 20, 21], using symmetric extension (repeat the last even) at the right edge, then invert it.",
+        "steps": [
+          "Split: evens e = [10, 14, 20], odds o = [11, 17, 21].",
+          "Predict: d_0 = 11 - (10+14)/2 = -1; d_1 = 17 - (14+20)/2 = 0; d_2 = 21 - (20+20)/2 = 1, using the repeated edge even. Details d = [-1, 0, 1]: the signal is nearly linear, so details are tiny.",
+          "Update with d extended symmetrically (d_{-1} = d_0 = -1): s_0 = 10 + (-1 + -1)/4 = 9.5; s_1 = 14 + (-1 + 0)/4 = 13.75; s_2 = 20 + (0 + 1)/4 = 20.25.",
+          "Invert: e_i = s_i - (d_{i-1} + d_i)/4 recovers [10, 14, 20]; then o_i = d_i + (e_i + e_{i+1})/2 recovers [11, 17, 21]. Merging gives back [10, 11, 14, 17, 20, 21] exactly."
+        ],
+        "a": "Details d = [-1, 0, 1], coarse s = [9.5, 13.75, 20.25], and the inverse steps reconstruct x exactly."
+      },
+      "practice": [
+        {
+          "q": "Run Haar lifting on x = [4, 8, 10, 6] and invert it.",
+          "a": "e = [4, 10], o = [8, 6]; d = [8-4, 6-10] = [4, -4]; s = [4+2, 10-2] = [6, 8]. Inverse: e = s - d/2 = [4, 10], o = e + d = [8, 6], merge to [4, 8, 10, 6]."
+        },
+        {
+          "q": "With integer 5/3 lifting, evens are e = [10, 15] and the odd between them is o = 13. Compute the integer detail and show exact recovery.",
+          "a": "d = 13 - floor((10+15)/2) = 13 - floor(12.5) = 13 - 12 = 1. Inverse: o = d + floor((10+15)/2) = 1 + 12 = 13, exact, because both sides use the same rounded prediction."
+        }
+      ],
+      "takeaway": "Lifting turns wavelet transforms into split-predict-update steps that are in-place, exactly invertible, and — with rounding — lossless on integers.",
+      "module": "Wavelet Families and Construction"
+    },
+    "Signal Denoising by Thresholding": {
+      "intro": "Wavelet denoising exploits a happy asymmetry: a structured signal concentrates its energy into a few large wavelet coefficients, while white noise spreads its energy thinly over all of them. Donoho and Johnstone turned this into a recipe — transform, shrink the small coefficients, invert — that adapts to unknown smoothness without being told where the features are. This lesson computes the universal threshold and compares hard and soft shrinkage numerically.",
+      "concepts": [
+        "Model — observe y_i = f_i + epsilon_i, epsilon_i independent N(0, sigma^2). An orthonormal wavelet transform preserves white noise (coefficient noise stays independent N(0, sigma^2) at every scale), while a piecewise-smooth f yields mostly near-zero details and a few large ones near its features.",
+        "Hard vs soft — hard: eta_H(w) = w if |w| > lambda, else 0. Soft: eta_S(w) = sign(w) max(|w| - lambda, 0). With lambda = 0.30, w = 0.85 maps to 0.85 (hard) or 0.55 (soft); w = -0.12 and w = 0.22 map to 0 under both.",
+        "Universal threshold — lambda = sigma sqrt(2 ln n), calibrated so pure noise almost never exceeds it: the maximum of n standard Gaussians is about sqrt(2 ln n). For n = 1024, sqrt(2 ln 1024) = 3.72, so sigma = 0.2 gives lambda = 0.745. Safe, but often conservative.",
+        "Estimating sigma — finest-scale details d_i are mostly noise, so sigma-hat = median(|d_i|)/0.6745, where 0.6745 is the median of |N(0,1)|. Median absolute detail 0.1349 gives sigma-hat = 0.1349/0.6745 = 0.20. The median ignores the few large signal coefficients.",
+        "Choosing lambda — SURE (Stein's unbiased risk estimate) estimates MSE for each lambda and minimizes it; cross-validation is another option. Soft usually wins on MSE by shrinking noise on large coefficients, at the cost of bias lambda; hard is unbiased for large coefficients but noisier near the threshold."
+      ],
+      "example": {
+        "q": "A length n = 128 signal has sigma = 0.1. Observed coefficients w = (2.10, 0.18, -0.25, 0.72), true coefficients (2, 0, 0, 0.5). Compute the universal threshold, apply soft and hard thresholding, and compare MSE on these four coefficients.",
+        "steps": [
+          "lambda = 0.1 sqrt(2 ln 128) = 0.1(3.115) = 0.3115, about 0.31.",
+          "Soft subtracts lambda from survivors: 2.10 -> 1.7885, 0.18 -> 0, -0.25 -> 0, 0.72 -> 0.4085.",
+          "Hard keeps survivors: 2.10 -> 2.10, 0.18 -> 0, -0.25 -> 0, 0.72 -> 0.72.",
+          "Soft errors (-0.2115, 0, 0, -0.0915): MSE = (0.0447 + 0.0084)/4 = 0.0133. Hard errors (0.10, 0, 0, 0.22): MSE = (0.0100 + 0.0484)/4 = 0.0146. Soft wins despite bias, because shrinkage also shrinks noise on large coefficients."
+        ],
+        "a": "lambda about 0.31; soft (1.79, 0, 0, 0.41), MSE 0.0133; hard (2.10, 0, 0, 0.72), MSE 0.0146."
+      },
+      "practice": [
+        {
+          "q": "Compute the universal threshold for n = 4096, sigma = 0.5.",
+          "a": "lambda = 0.5 sqrt(2 ln 4096) = 0.5(4.079) = 2.04 — over four noise standard deviations, so only genuinely large coefficients survive."
+        },
+        {
+          "q": "Apply hard and soft thresholding with lambda = 0.4 to w = -1.2.",
+          "a": "Hard keeps -1.2 since |-1.2| > 0.4. Soft gives -(1.2 - 0.4) = -0.8, biased toward zero by exactly lambda."
+        }
+      ],
+      "takeaway": "Signal is sparse, noise is not: kill or shrink small coefficients, keep large ones, and let lambda = sigma sqrt(2 ln n) set the noise floor.",
+      "module": "Applications"
+    },
+    "Image Compression: JPEG 2000": {
+      "intro": "JPEG 2000 replaced classic JPEG's 8x8 block DCT with a full-image wavelet transform, and the payoff is visible: at high compression JPEG breaks into blocks while JPEG 2000 blurs gracefully. Quantization plus embedded entropy coding let one file decode at many resolutions and quality levels. This lesson walks the pipeline, from transform to codestream, and does the rate arithmetic that defines compression in practice.",
+      "concepts": [
+        "Two wavelets — lossy mode uses the biorthogonal CDF 9/7 wavelet, chosen for energy compaction and smooth basis functions. Lossless mode uses the reversible integer CDF 5/3 wavelet, whose lifting steps keep integers exact so pixels are recovered bit-for-bit.",
+        "Subbands — each 2D level splits the image into LL (smooth), LH, HL, HH details, then recurses on LL. After 5 levels on 512x512, LL is 512/32 = 16 pixels square: 256 coefficients carry the coarse picture, details add edges and texture scale by scale.",
+        "Quantization — detail coefficients pass through a deadzone quantizer, so the many small coefficients in smooth regions become exactly zero and cost almost nothing. This sparsity is where compression happens; at moderate quality only a few percent of coefficients stay nonzero.",
+        "EBCOT coding — quantized coefficients are coded in independent code-blocks (often 64x64) by embedded bit-plane arithmetic coding, producing a truncatable stream. A rate-distortion optimizer picks truncation points across blocks to hit a target size at minimum distortion.",
+        "Scalability and rates — the codestream's resolution/quality layers let a decoder extract a thumbnail or region of interest without recompressing. Rates use bits per pixel (bpp): a 24 bpp color original at 0.5 bpp is 48:1 compression."
+      ],
+      "example": {
+        "q": "A 512x512 grayscale image (8 bpp) is compressed 20:1. Find the file size and bpp. Then size a 1024x1024 color image at 0.5 bpp, and find PSNR when MSE = 25.",
+        "steps": [
+          "Original: 512 x 512 = 262,144 bytes. At 20:1, the file is 262,144/20 = 13,107 bytes, about 12.8 KiB.",
+          "Rate: 8/20 = 0.4 bpp (check: 13,107 x 8 / 262,144 = 0.4).",
+          "Color: 1024 x 1024 = 1,048,576 pixels at 0.5 bpp gives 1,048,576 x 0.5/8 = 65,536 bytes = 64 KiB, a 48:1 ratio vs 24 bpp.",
+          "PSNR = 10 log10(255^2/25) = 10 log10(2,601) = 34.2 dB, typical good quality."
+        ],
+        "a": "Grayscale about 13,107 bytes at 0.4 bpp; color 65,536 bytes (48:1); MSE 25 gives PSNR about 34.2 dB."
+      },
+      "practice": [
+        {
+          "q": "After 4 decomposition levels on a 1024x1024 image, how large is LL and how many coefficients has it?",
+          "a": "Each level halves both dimensions: LL is 1024/16 = 64 square, 64 x 64 = 4,096 coefficients, under 0.4% of the 1,048,576 total."
+        },
+        {
+          "q": "Color coded at 1.5 bpp from 24 bpp: ratio and quality regime?",
+          "a": "24/1.5 = 16:1. At 1-2 bpp JPEG 2000 is visually near-lossless for most photos; artifacts show mainly below about 0.5 bpp."
+        }
+      ],
+      "takeaway": "JPEG 2000 = wavelet subbands, deadzone quantization for sparsity, EBCOT for a scalable codestream; compression ratio is original bpp over coded bpp.",
+      "module": "Applications"
+    },
+    "Edge and Transient Detection": {
+      "intro": "Edges, spikes, and onsets carry a signal's information, and they are exactly what Fourier analysis smears across all frequencies. Wavelets ask a local question at every scale: how much does the signal change here, at this width? The answers across scales locate a singularity and measure its type — jump, corner, cusp, and noise each leave a different, measurable fingerprint as the scale shrinks toward zero.",
+      "concepts": [
+        "Derivative wavelets — if psi is the derivative of a smoothing function theta, W_s f(x) is proportional to s times the derivative of f smoothed at width s. Its local maxima in x (modulus maxima) mark inflection points of the smoothed signal: edges.",
+        "Maxima lines — as s decreases, maxima trace curves in the (x, s) plane converging to singularity locations. A singularity at x_0 affects only a cone |x - x_0| <= C s, so lines funnel into x_0 and can be followed from coarse, robust scales to fine, precise ones.",
+        "Lipschitz decay — if f has Lipschitz exponent alpha at x_0 (0 = jump, 1 = corner like |x|), L2-normalized wavelets obey |W_s f| <= C s^{alpha + 1/2} along the line. Halving s multiplies a jump by 2^{-1/2} = 0.707, a corner by 2^{-3/2} = 0.354; white noise (alpha about -1/2) barely decays — that separates noise maxima from edges.",
+        "Haar step — for (0, 0, 8, 8) with orthonormal Haar, detail = (a - b)/sqrt(2): fine details (0, 0), averages (0, 11.31), coarse detail (0 - 11.31)/sqrt(2) = -8, average 8. Edge energy sits in one coarse coefficient; check: 8^2 + 8^2 = 128 = signal energy.",
+        "Transients vs edges — a spike (0, 8, 0, 0) gives fine details (-5.66, 0), averages (5.66, 0), coarse detail 4: energy at every scale. A step concentrates at the scale matching its transition width. Audio onsets, ECG QRS complexes, and seismic arrivals are detected by this multiscale signature."
+      ],
+      "example": {
+        "q": "A modulus maximum is 6.0 at s = 0.08 and 3.0 at s = 0.04, following |W_s f| = C s^{alpha + 1/2}. Estimate alpha, interpret the singularity, and locate it given maxima at x = 0.500 (s = 0.08) and x = 0.495 (s = 0.04).",
+        "steps": [
+          "Halving s multiplies response by 3.0/6.0 = 0.5, so (1/2)^{alpha + 1/2} = 1/2.",
+          "Log base 2: alpha + 1/2 = 1, hence alpha = 0.5.",
+          "Alpha 0.5 lies between jump (0, ratio 0.707) and corner (1, ratio 0.354): a continuous cusp like sqrt(|x - x_0|). Not noise, whose response stays roughly constant.",
+          "Maxima positions converge (0.500, then 0.495) as s shrinks; extrapolating the line to s = 0 puts x_0 near 0.49-0.50, within about one scale width by the cone bound."
+        ],
+        "a": "alpha = 0.5, a cusp-like singularity near x = 0.49-0.50; decay rules out a pure jump and noise."
+      },
+      "practice": [
+        {
+          "q": "Maxima magnitudes 4.0 at s = 0.16, 2.83 at s = 0.08: find alpha and the singularity type.",
+          "a": "Ratio 2.83/4.0 = 0.707 = 2^{-1/2}, so alpha + 1/2 = 1/2, alpha = 0: a jump discontinuity (step edge)."
+        },
+        {
+          "q": "Compute the orthonormal Haar transform of the spike (0, 8, 0, 0), detail = (a - b)/sqrt(2), and verify energy.",
+          "a": "Pairs (0,8), (0,0): details (-5.66, 0), averages (5.66, 0). Coarse detail (5.66-0)/sqrt(2) = 4, average 4. Energy 5.66^2 + 4^2 + 4^2 = 32 + 16 + 16 = 64 = 8^2. Checks."
+        }
+      ],
+      "takeaway": "Follow modulus-maxima lines down in scale: the limit point locates the singularity, and decay s^{alpha + 1/2} classifies it — jump, corner, cusp, or noise.",
+      "module": "Applications"
+    },
+    "Wavelets in Data Science (Survey)": {
+      "intro": "Wavelets earn their keep wherever data have structure at several scales at once: ECG traces with sharp beats on slow drift, financial series with jumps inside trends, images with texture inside objects. The transform is fast, invertible, and interpretable, serving as feature extractor, denoiser, compressor, and anomaly detector. This survey maps the main uses, the numbers behind them, and the practical pitfalls that recur in real pipelines.",
+      "concepts": [
+        "Multiscale features — detail energies per scale summarize a signal compactly. Keeping the top 128 of 4096 coefficients retains 128/4096 = 3.125% of coordinates and, for smooth signals, typically over 99% of energy — a strong feature set for classifiers.",
+        "Compression as preprocessing — 128 coefficients at 4-byte value + 2-byte index cost 768 bytes vs 4096 x 4 = 16,384 raw: 21.3:1. For 10,000 signals the matrix shrinks from 40,960,000 to 1,280,000 entries, changing which models are feasible.",
+        "Anomaly detection — transients create large fine-scale details where normal data create small ones, so thresholding windowed detail energy flags spikes and regime changes, using a robust noise floor (median absolute deviation) as in denoising.",
+        "Scattering transform — cascading |W f| and transforming again gives translation-invariant features stable to small deformations, keeping high-frequency information plain averaging destroys. A fixed cousin of a CNN's first layers; strong on audio/texture with little training data.",
+        "Pitfalls — decimated DWT is shift-variant: a one-sample shift can move energy between scales, so use undecimated transforms or scattering when alignment is arbitrary. Mind boundaries on short series, match the wavelet to feature shape, and in forecasting avoid filters that leak future data."
+      ],
+      "example": {
+        "q": "Vibration windows of length 4096 have baseline finest-scale detail energy mean 0.04, sd 0.01. A new window has 0.09 — flag it? Also compute storage for top-128 coefficients (4-byte value + 2-byte index) vs raw float32.",
+        "steps": [
+          "Standardize: z = (0.09 - 0.04)/0.01 = 5 standard deviations above baseline.",
+          "z = 5 far exceeds a z > 3 rule (flags about 0.1% of Gaussian windows), so flag it as a likely transient.",
+          "Raw: 4096 x 4 = 16,384 bytes. Top-128: 128 x 6 = 768 bytes.",
+          "Ratio 16,384/768 = 21.3, about 21:1, keeping 3.125% of coefficients — but verify reconstruction error on flagged windows, since truncation can erase exactly the anomaly you flagged."
+        ],
+        "a": "z = 5, flag it; top-128 storage is about 21:1 (768 vs 16,384 bytes)."
+      },
+      "practice": [
+        {
+          "q": "Show DWT shift variance: orthonormal Haar (detail = (a-b)/sqrt(2)) on (8, 8, 0, 0) vs its shift (0, 8, 8, 0).",
+          "a": "(8,8,0,0): fine details (0,0), averages (11.31, 0), coarse detail 8 — detail energy all coarse. (0,8,8,0): fine details (-5.66, 5.66), averages (5.66, 5.66), coarse detail 0 — detail energy all fine. Same shape and energy 128, different pattern."
+        },
+        {
+          "q": "10,000 signals of length 4096: raw matrix entries vs top-128 per signal?",
+          "a": "Raw 10,000 x 4096 = 40,960,000 entries; reduced 10,000 x 128 = 1,280,000 — 32:1 fewer entries before index overhead."
+        }
+      ],
+      "takeaway": "Wavelets give fast multiscale features, principled denoising/compression, and transient detection — if you respect shift variance, boundaries, and leakage.",
+      "module": "Applications"
+    }
+  }
+}
