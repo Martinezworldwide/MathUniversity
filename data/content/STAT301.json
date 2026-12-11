@@ -1,0 +1,615 @@
+{
+  "course_id": "STAT301",
+  "title": "Probability Theory",
+  "lesson_count": 19,
+  "lessons": {
+    "Sample Spaces and Events": {
+      "intro": "Probability starts by naming every outcome that could occur, then grouping outcomes into the events we care about. This bookkeeping sounds trivial, but most probability errors are really modelling errors: the wrong sample space, or an event described loosely enough to count the wrong outcomes. This lesson sets up the language used throughout the course.",
+      "concepts": [
+        "Sample space — the set S of all possible outcomes of an experiment. Two dice give ordered pairs (i, j) with 1 <= i, j <= 6, so |S| = 36; ordered pairs matter because (2, 5) and (5, 2) are distinct, equally likely outcomes.",
+        "Event — any subset of S. 'The sum is at least 10' is the set {(4,6), (5,5), (6,4), (5,6), (6,5), (6,6)}; 'doubles' is {(1,1), (2,2), ..., (6,6)}. An event occurs when the realized outcome lies in it.",
+        "Set operations are logic — A union B is 'A or B', A intersect B is 'A and B', the complement A^c is 'not A', and A minus B is 'A but not B'. De Morgan's laws, (A union B)^c = A^c intersect B^c and (A intersect B)^c = A^c union B^c, translate 'neither' and 'not both' correctly.",
+        "Mutually exclusive — A and B are disjoint when A intersect B is empty: they cannot both occur. Disjointness is a statement about sets, not about probabilities, and it is different from independence.",
+        "Equally likely outcomes — when every outcome in a finite S is equally likely, P(A) = |A| / |S|. This counting formula is a special case, not the definition of probability; the axioms in the next lesson cover loaded dice and continuous outcomes too."
+      ],
+      "example": {
+        "q": "Two fair dice are rolled. Find the probability that the sum is at least 10, and the probability that the sum is at least 10 or the roll is doubles.",
+        "steps": [
+          "The sample space has 36 equally likely ordered pairs. The sum is at least 10 for (4,6), (5,5), (6,4), (5,6), (6,5), (6,6): 6 outcomes.",
+          "So P(sum >= 10) = 6/36 = 1/6, about 0.167.",
+          "Doubles has 6 outcomes: (1,1) through (6,6). The overlap with sum >= 10 is {(5,5), (6,6)}, 2 outcomes.",
+          "By inclusion-exclusion, |A union B| = 6 + 6 - 2 = 10, so the probability is 10/36 = 5/18, about 0.278."
+        ],
+        "a": "P(sum >= 10) = 1/6 (about 0.167); P(sum >= 10 or doubles) = 5/18 (about 0.278)."
+      },
+      "practice": [
+        {
+          "q": "A fair coin is tossed three times. What is the probability of exactly two heads?",
+          "a": "There are 8 equally likely sequences and C(3,2) = 3 of them have exactly two heads (HHT, HTH, THH), so the probability is 3/8 = 0.375."
+        },
+        {
+          "q": "One card is drawn from a standard 52-card deck. What is the probability it is an ace or a king?",
+          "a": "There are 4 aces and 4 kings and no card is both, so 8 favourable cards out of 52: 8/52 = 2/13, about 0.154."
+        }
+      ],
+      "takeaway": "Name the sample space first and write events as explicit sets; then 'or', 'and', and 'not' become union, intersection, and complement, and counting does the rest.",
+      "module": "Basic Probability Concepts"
+    },
+    "Axioms of Probability": {
+      "intro": "Kolmogorov's three axioms turn probability into mathematics: assign numbers to events so that the whole sample space has probability 1 and disjoint events add. Everything else — complements, inclusion-exclusion, monotonicity — is derived, not assumed. The axioms say nothing about where the numbers come from; frequencies, symmetry, or judgement can supply them.",
+      "concepts": [
+        "The axioms — (1) P(A) >= 0 for every event A; (2) P(S) = 1; (3) if A_1, A_2, ... are pairwise disjoint, P(A_1 union A_2 union ...) = P(A_1) + P(A_2) + ... . Countable additivity is what makes continuous models work.",
+        "Complement rule — A and A^c are disjoint and fill S, so P(A^c) = 1 - P(A). 'At least one success' is usually easiest as 1 minus 'no successes'.",
+        "Inclusion-exclusion — P(A union B) = P(A) + P(B) - P(A intersect B), because the overlap is counted twice. For three events, add singles, subtract pairwise overlaps, add back the triple overlap.",
+        "Monotonicity and bounds — if A is contained in B then P(A) <= P(B), since B is A plus a disjoint remainder. In particular 0 <= P(A) <= 1, and P(empty set) = 0.",
+        "Continuity — if events increase to A (A_1 contained in A_2 contained in ... with union A), then P(A_n) -> P(A); similarly for decreasing sequences. This licenses limit arguments such as P(X < x) = limit of P(X <= x - 1/n)."
+      ],
+      "example": {
+        "q": "Events A and B have P(A) = 0.4, P(B) = 0.5, and P(A intersect B) = 0.2. Find P(A union B), P(neither A nor B), and P(A but not B).",
+        "steps": [
+          "Inclusion-exclusion: P(A union B) = 0.4 + 0.5 - 0.2 = 0.7.",
+          "'Neither' is the complement of the union: 1 - 0.7 = 0.3.",
+          "A splits into the disjoint pieces 'A and B' and 'A but not B', so P(A but not B) = P(A) - P(A intersect B) = 0.4 - 0.2 = 0.2.",
+          "Check with a Venn diagram: A only 0.2, both 0.2, B only 0.3, neither 0.3; the four regions sum to 1.0."
+        ],
+        "a": "P(A union B) = 0.7, P(neither) = 0.3, P(A but not B) = 0.2."
+      },
+      "practice": [
+        {
+          "q": "A factory part is defective with probability 0.03. Assuming independence between parts, what is the probability that at least one of 10 parts is defective?",
+          "a": "Use the complement: P(none defective) = 0.97^10, about 0.737, so P(at least one) = 1 - 0.737, about 0.263."
+        },
+        {
+          "q": "If P(A) = 0.6 and P(B) = 0.7, what are the smallest and largest possible values of P(A intersect B)?",
+          "a": "P(A union B) = 1.3 - P(A intersect B) must lie between max(0.6, 0.7) = 0.7 and 1, so P(A intersect B) lies between 0.3 and 0.6. The extremes occur when one event contains the other (0.6) or the union is everything (0.3)."
+        }
+      ],
+      "takeaway": "Three axioms — non-negativity, P(S) = 1, and additivity over disjoint events — generate every probability rule; complements and inclusion-exclusion do most of the daily work.",
+      "module": "Basic Probability Concepts"
+    },
+    "Counting Techniques (Permutations, Combinations)": {
+      "intro": "When outcomes are equally likely, probability is counting, and counting well means choosing the right scheme: order matters or it does not, repetition allowed or not. This lesson collects the standard tools — the multiplication principle, permutations, combinations, and stars and bars — that feed the discrete distributions later.",
+      "concepts": [
+        "Multiplication principle — if a procedure has stages with n_1, n_2, ..., n_k options (the counts not depending on earlier choices), there are n_1 n_2 ... n_k outcomes. A 4-digit PIN with repetition allowed has 10^4 = 10,000 possibilities.",
+        "Permutations — ordered arrangements of r distinct items chosen from n: P(n, r) = n! / (n - r)!. There are P(8, 3) = 8 x 7 x 6 = 336 ways to award gold, silver, and bronze among 8 runners.",
+        "Combinations — unordered selections: C(n, r) = n! / (r! (n - r)!), the permutation count divided by the r! orders of the chosen items. C(52, 5) = 2,598,960 five-card poker hands.",
+        "Arrangements with repeated items — the number of distinct strings using counts n_1, ..., n_k of each symbol (total n) is n! / (n_1! ... n_k!). BANANA has 6! / (3! 2! 1!) = 60 distinct arrangements.",
+        "Stars and bars — the number of ways to choose r items from n types with repetition allowed (equivalently, nonnegative integer solutions of x_1 + ... + x_n = r) is C(n + r - 1, r). Ten identical candies split among 4 children: C(13, 3) = 286 ways."
+      ],
+      "example": {
+        "q": "A committee of 5 is chosen at random from 12 people, 4 of whom are engineers. What is the probability that exactly 2 committee members are engineers?",
+        "steps": [
+          "Total committees: C(12, 5) = 792, all equally likely.",
+          "Favourable committees choose 2 of the 4 engineers and 3 of the 8 non-engineers: C(4, 2) x C(8, 3) = 6 x 56 = 336.",
+          "The probability is 336/792; dividing by 24 gives 14/33.",
+          "As a decimal, 14/33 is about 0.424 — plausible, since the expected number of engineers is 5 x 4/12 = 1.67, so 2 is a typical value."
+        ],
+        "a": "336/792 = 14/33, about 0.424."
+      },
+      "practice": [
+        {
+          "q": "How many 3-letter codes can be formed from the letters A-H if no letter repeats? What if repetition is allowed?",
+          "a": "Without repetition: P(8, 3) = 8 x 7 x 6 = 336. With repetition: 8^3 = 512 by the multiplication principle."
+        },
+        {
+          "q": "In how many ways can 7 identical books be placed on 3 shelves (a shelf may be empty)?",
+          "a": "Stars and bars with n = 3 shelves and r = 7 books: C(3 + 7 - 1, 7) = C(9, 7) = 36 ways."
+        }
+      ],
+      "takeaway": "Decide whether order matters and whether repetition is allowed; those two choices select among multiplication, permutations, combinations, and stars and bars.",
+      "module": "Basic Probability Concepts"
+    },
+    "Conditional Probability and Independence": {
+      "intro": "New information changes probabilities: learning that B occurred restricts attention to B and rescales. Conditional probability formalizes this, Bayes' theorem reverses the direction of conditioning, and independence is the special case where information changes nothing. These ideas run screening tests, spam filters, and every sequential experiment.",
+      "concepts": [
+        "Conditional probability — P(A | B) = P(A intersect B) / P(B) for P(B) > 0. It is a probability in its own right (in A), and the multiplication rule P(A intersect B) = P(B) P(A | B) extends to chains: P(A_1 ... A_n) = P(A_1) P(A_2 | A_1) ... .",
+        "Law of total probability — if B_1, ..., B_k partition S, then P(A) = sum_i P(A | B_i) P(B_i). Condition on the cases, weight by how likely each case is.",
+        "Bayes' theorem — P(B_j | A) = P(A | B_j) P(B_j) / sum_i P(A | B_i) P(B_i). The prior P(B_j) is updated by the likelihood P(A | B_j); rare conditions stay unlikely even after a positive test.",
+        "Independence — A and B are independent when P(A intersect B) = P(A) P(B), equivalently P(A | B) = P(A). Independence is about information, disjointness about overlap; two events with positive probability cannot be both.",
+        "Mutual vs pairwise independence — mutual independence requires the product rule for every subcollection. Two fair coins: 'first heads', 'second heads', and 'coins agree' are pairwise independent but not mutually independent, since any two determine the third."
+      ],
+      "example": {
+        "q": "A disease affects 1% of a population. A test detects it with probability 0.99 when present and gives a false positive with probability 0.05 when absent. Given a positive test, what is the probability the person has the disease?",
+        "steps": [
+          "Let D be 'disease' and + be 'positive'. Priors: P(D) = 0.01, P(D^c) = 0.99. Likelihoods: P(+ | D) = 0.99, P(+ | D^c) = 0.05.",
+          "Total probability of a positive: P(+) = 0.99 x 0.01 + 0.05 x 0.99 = 0.0099 + 0.0495 = 0.0594.",
+          "Bayes: P(D | +) = 0.0099 / 0.0594 = 1/6, about 0.167.",
+          "Interpretation: false positives from the healthy 99% outnumber true positives five to one, so most positives are false alarms despite a '99% accurate' test."
+        ],
+        "a": "P(D | +) = 1/6, about 16.7%."
+      },
+      "practice": [
+        {
+          "q": "Two cards are drawn without replacement from a 52-card deck. What is the probability both are aces?",
+          "a": "Multiplication rule: P(first ace) x P(second ace | first ace) = (4/52) x (3/51) = 12/2652 = 1/221, about 0.00452."
+        },
+        {
+          "q": "Events A and B are independent with P(A) = 0.3 and P(B) = 0.4. Find P(A union B).",
+          "a": "P(A intersect B) = 0.3 x 0.4 = 0.12, so P(A union B) = 0.3 + 0.4 - 0.12 = 0.58."
+        }
+      ],
+      "takeaway": "Conditioning restricts and rescales; Bayes' theorem updates priors by likelihoods; independence means the restriction changes nothing.",
+      "module": "Basic Probability Concepts"
+    },
+    "Random Variables and Probability Mass Functions": {
+      "intro": "A random variable turns outcomes into numbers, so we can ask about sums, averages, and thresholds instead of raw outcomes. For discrete variables the probability mass function lists the probability of each value. Almost every question in this course is phrased in this language, so the definitions deserve care.",
+      "concepts": [
+        "Random variable — a function X from the sample space S to the real numbers. Rolling two dice, X = sum of the faces; tossing coins until heads, X = number of tosses. Events become statements like {X >= 10} or {X = 3}.",
+        "Probability mass function — for a discrete X, p(x) = P(X = x). A valid pmf satisfies p(x) >= 0 for all x and sum over all values of p(x) = 1. Probabilities are sums: P(X in A) = sum of p(x) over x in A.",
+        "Support — the set of values with p(x) > 0. Finite support (a die), countably infinite support (number of trials until success), or a shifted set (number of failures before success, starting at 0) all occur; stating the support prevents off-by-one errors.",
+        "Indicator variables — for an event A, 1_A equals 1 when A occurs and 0 otherwise. Its pmf is Bernoulli with p = P(A), and sums of indicators count occurrences — the workhorse behind the binomial distribution and linearity of expectation.",
+        "Distribution vs variable — different experiments can give variables with the same pmf; what matters for calculations is the distribution. Two variables with the same pmf need not be equal, or even defined on the same sample space."
+      ],
+      "example": {
+        "q": "A discrete random variable X takes values 0, 1, 2, 3 with probabilities 0.1, 0.3, 0.4, 0.2. Verify it is a valid pmf and find P(X >= 2) and P(1 <= X < 3).",
+        "steps": [
+          "All probabilities are nonnegative and 0.1 + 0.3 + 0.4 + 0.2 = 1.0, so the pmf is valid.",
+          "P(X >= 2) = p(2) + p(3) = 0.4 + 0.2 = 0.6.",
+          "P(1 <= X < 3) = p(1) + p(2) = 0.3 + 0.4 = 0.7; note X = 3 is excluded and X = 1 included.",
+          "The complement check: P(X < 2) = 0.1 + 0.3 = 0.4 = 1 - 0.6, consistent."
+        ],
+        "a": "Valid pmf; P(X >= 2) = 0.6 and P(1 <= X < 3) = 0.7."
+      },
+      "practice": [
+        {
+          "q": "Let p(x) = c x for x = 1, 2, 3, 4 and 0 elsewhere. Find c and P(X >= 3).",
+          "a": "Normalization: c(1 + 2 + 3 + 4) = 10c = 1, so c = 0.1. Then P(X >= 3) = 0.3 + 0.4 = 0.7."
+        },
+        {
+          "q": "A fair die is rolled and X is 1 if the roll is even, 0 otherwise. Give the pmf of X.",
+          "a": "P(X = 1) = 3/6 = 0.5 and P(X = 0) = 0.5: a Bernoulli(0.5) indicator of the event 'even'."
+        }
+      ],
+      "takeaway": "A random variable numbers the outcomes; its pmf assigns nonnegative probabilities summing to 1, and every event probability is a sum of masses.",
+      "module": "Discrete Random Variables"
+    },
+    "Expected Value of Discrete Random Variables": {
+      "intro": "The expected value is the long-run average of a random variable, the balance point of its distribution. It is not necessarily a likely value — or even a possible one — but it is the right summary for repeated play, pricing, and decisions under uncertainty. Linearity makes it the easiest quantity in probability to compute.",
+      "concepts": [
+        "Definition — E[X] = sum over x of x p(x), provided the sum converges absolutely. A fair die has E[X] = (1 + 2 + 3 + 4 + 5 + 6)/6 = 3.5, a value the die never shows.",
+        "Law of the unconscious statistician — E[g(X)] = sum g(x) p(x): no need to find the pmf of g(X) first. This gives E[X^2], E[|X|], and moment generating functions directly.",
+        "Linearity — E[aX + bY] = a E[X] + b E[Y] always, with no independence assumption. The expected sum of two dice is 3.5 + 3.5 = 7 even though the dice could be glued together.",
+        "Indicators — E[1_A] = P(A). Writing a count as a sum of indicators turns expectations into sums of probabilities: the expected number of heads in n tosses is n/2, and a Binomial(n, p) mean is np.",
+        "Existence — expectation can fail to exist: the St. Petersburg game (win 2^k with probability 2^{-k}) has infinite expectation, which is why no finite entry fee is 'fair' in the naive sense and utility enters the story."
+      ],
+      "example": {
+        "q": "A game pays $10 if a fair die shows 6 and costs you $1 otherwise. What is the expected net gain per play, and what entry adjustment would make the game fair?",
+        "steps": [
+          "Let X be the net gain: X = 10 with probability 1/6, X = -1 with probability 5/6.",
+          "E[X] = 10 x (1/6) + (-1) x (5/6) = (10 - 5)/6 = 5/6, about $0.83 per play.",
+          "The game favours the player: over 600 plays the expected total gain is 600 x 5/6 = $500.",
+          "Charging an extra $5/6 (about 83 cents) per play, or reducing the prize to $5, makes the expectation zero — a fair game."
+        ],
+        "a": "E[X] = 5/6 dollar, about $0.83 per play in the player's favour; an 83-cent fee makes it fair."
+      },
+      "practice": [
+        {
+          "q": "A variable takes values 0, 1, 2, 3 with probabilities 0.1, 0.3, 0.4, 0.2. Find E[X].",
+          "a": "E[X] = 0(0.1) + 1(0.3) + 2(0.4) + 3(0.2) = 0.3 + 0.8 + 0.6 = 1.7."
+        },
+        {
+          "q": "Each of 20 students independently passes an exam with probability 0.8. What is the expected number who pass?",
+          "a": "Write the count as a sum of 20 indicators each with expectation 0.8: the expected number passing is 20 x 0.8 = 16, by linearity — independence is not even needed."
+        }
+      ],
+      "takeaway": "Expectation is the probability-weighted average; linearity and indicators compute it without ever finding a joint distribution.",
+      "module": "Discrete Random Variables"
+    },
+    "Variance and Standard Deviation": {
+      "intro": "Expectation locates a distribution; variance measures its spread. Two investments with the same mean but different variances are very different propositions, and variance — unlike standard deviation — adds over independent summands, which is why it drives the limit theorems at the end of the course.",
+      "concepts": [
+        "Definition — Var(X) = E[(X - mu)^2] where mu = E[X], the expected squared distance from the mean. Squaring penalizes large deviations and makes the algebra smooth.",
+        "Computational formula — Var(X) = E[X^2] - (E[X])^2. For a fair die, E[X^2] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6, so Var = 91/6 - 12.25 = 35/12, about 2.917.",
+        "Standard deviation — SD(X) = sqrt(Var(X)), back in the original units: a die has SD about 1.708 pips. Report SD for interpretation, compute with variance.",
+        "Scaling and shifting — Var(aX + b) = a^2 Var(X): shifting changes nothing, scaling multiplies variance by the square. SD(aX + b) = |a| SD(X).",
+        "Sums — Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y); for independent (or merely uncorrelated) variables the covariance term vanishes and variances add. Chebyshev's inequality, P(|X - mu| >= k) <= Var(X)/k^2, turns variance into a universal tail bound."
+      ],
+      "example": {
+        "q": "For X taking values 0, 1, 2, 3 with probabilities 0.1, 0.3, 0.4, 0.2, find Var(X) and SD(X).",
+        "steps": [
+          "From earlier, mu = E[X] = 1.7.",
+          "E[X^2] = 0(0.1) + 1(0.3) + 4(0.4) + 9(0.2) = 0.3 + 1.6 + 1.8 = 3.7.",
+          "Var(X) = E[X^2] - mu^2 = 3.7 - 2.89 = 0.81.",
+          "SD(X) = sqrt(0.81) = 0.9, in the same units as X; typical values lie within about 0.9 of the mean 1.7."
+        ],
+        "a": "Var(X) = 0.81 and SD(X) = 0.9."
+      },
+      "practice": [
+        {
+          "q": "If Var(X) = 4, find Var(2X + 3) and SD(2X + 3).",
+          "a": "Var(2X + 3) = 4 Var(X) = 16; the shift by 3 is irrelevant. SD = sqrt(16) = 4, which is |2| x SD(X) = 2 x 2."
+        },
+        {
+          "q": "Use Chebyshev's inequality to bound P(|X - 1.7| >= 1.8) for the variable in the worked example.",
+          "a": "P(|X - mu| >= 1.8) <= Var(X)/1.8^2 = 0.81/3.24 = 0.25. In fact X ranges only over 0..3, so |X - 1.7| >= 1.8 never happens and the true probability is 0 — Chebyshev is a universal bound, not a sharp one."
+        }
+      ],
+      "takeaway": "Variance is expected squared deviation, computed as E[X^2] - (E[X])^2; it scales by a^2, ignores shifts, and adds over independent summands.",
+      "module": "Discrete Random Variables"
+    },
+    "Common Discrete Distributions (Binomial, Poisson, Geometric)": {
+      "intro": "A handful of discrete distributions model most counting experiments: successes in fixed trials, events in a time window, trials until first success. Recognizing which model fits — and its mean and variance — replaces long calculations with a formula. Each arises from Bernoulli trials or their limit.",
+      "concepts": [
+        "Bernoulli and binomial — one trial with success probability p is Bernoulli(p), mean p, variance p(1 - p). The count of successes in n independent trials is Binomial(n, p): P(X = k) = C(n, k) p^k (1 - p)^{n-k}, mean np, variance np(1 - p).",
+        "Poisson — counts of rare events in a fixed interval: P(X = k) = e^{-lambda} lambda^k / k!, mean and variance both lambda. It is the limit of Binomial(n, lambda/n) as n grows, and models calls per hour, typos per page, decays per second.",
+        "Geometric — trials until the first success (support 1, 2, ...): P(X = k) = (1 - p)^{k-1} p, mean 1/p, variance (1 - p)/p^2. It is memoryless: P(X > m + n | X > m) = P(X > n), the past failures buy nothing.",
+        "Negative binomial and hypergeometric — trials until the r-th success generalizes the geometric (mean r/p). Sampling without replacement from a finite population gives the hypergeometric, which the binomial approximates when the sample is small relative to the population.",
+        "Choosing the model — fixed n and count successes: binomial. Rate per interval, no fixed n: Poisson. Wait for first (or r-th) success: geometric (negative binomial). Draw without replacement: hypergeometric. The story, not the numbers, selects the distribution."
+      ],
+      "example": {
+        "q": "A multiple-choice quiz has 10 questions; a guessing student answers each correctly with probability 0.3, independently. Find the probability of exactly 3 correct, and the mean and variance of the score.",
+        "steps": [
+          "The score X is Binomial(10, 0.3). P(X = 3) = C(10, 3) (0.3)^3 (0.7)^7.",
+          "C(10, 3) = 120 and (0.3)^3 = 0.027, so the first factors give 120 x 0.027 = 3.24.",
+          "(0.7)^7 is about 0.08235, so P(X = 3) is about 3.24 x 0.08235 = 0.267.",
+          "Mean = np = 3 and variance = np(1 - p) = 10 x 0.3 x 0.7 = 2.1 (SD about 1.45). Exactly the mean is also the single most likely score here."
+        ],
+        "a": "P(X = 3) is about 0.267; mean 3, variance 2.1."
+      },
+      "practice": [
+        {
+          "q": "Calls arrive as a Poisson process at rate 2 per hour. What is the probability of no calls in an hour?",
+          "a": "X is Poisson(2): P(X = 0) = e^{-2} 2^0 / 0! = e^{-2}, about 0.135."
+        },
+        {
+          "q": "A biased coin lands heads with probability 0.25. What is the expected number of tosses to get the first heads, and the probability it takes exactly 3 tosses?",
+          "a": "Geometric with p = 0.25: mean 1/0.25 = 4 tosses. P(X = 3) = (0.75)^2 x 0.25 = 0.140625, about 0.141."
+        }
+      ],
+      "takeaway": "Binomial counts successes in fixed trials, Poisson counts rare events per interval, geometric waits for the first success — match the story to the model and read off mean and variance.",
+      "module": "Discrete Random Variables"
+    },
+    "Probability Density Functions": {
+      "intro": "Continuous quantities — heights, waiting times, measurement errors — take values in intervals, and any single exact value has probability zero. The density function replaces the mass function: probability is area under the density curve. This shift from sums to integrals is the main step from discrete to continuous probability.",
+      "concepts": [
+        "Density — a pdf f satisfies f(x) >= 0 and integral over the whole line of f = 1, and P(a <= X <= b) = integral from a to b of f(x) dx. Probability is area, so f itself is not a probability and can exceed 1 (Uniform(0, 0.5) has f = 2).",
+        "Point probabilities vanish — P(X = c) = integral from c to c of f = 0 for every c. Consequently P(a <= X <= b) = P(a < X < b): endpoints do not matter for continuous variables, unlike discrete ones.",
+        "Finding the constant — an unnormalized shape g(x) becomes a density after dividing by its total integral. The shape 2x on [0, 1] already integrates to 1; the shape x on [0, 2] integrates to 2, so f(x) = x/2 there.",
+        "Density as local likelihood — for small h, P(x <= X <= x + h) is about f(x) h. Comparing f values compares the relative likelihood of nearby values, which is how likelihood-based inference works.",
+        "Mixed distributions exist — a variable can have both atoms and a density (insurance payouts: probability 0.9 of exactly 0, else continuous). The cdf in a later lesson handles all cases uniformly."
+      ],
+      "example": {
+        "q": "Let X have density f(x) = 2x for 0 <= x <= 1, and 0 elsewhere. Verify f is a valid density and find P(0.25 < X < 0.75) and P(X = 0.5).",
+        "steps": [
+          "f(x) = 2x >= 0 on [0, 1], and the integral from 0 to 1 of 2x dx = [x^2] from 0 to 1 = 1. Valid density.",
+          "P(0.25 < X < 0.75) = integral from 0.25 to 0.75 of 2x dx = 0.75^2 - 0.25^2 = 0.5625 - 0.0625 = 0.5.",
+          "P(X = 0.5) = 0, as for every single point of a continuous variable, even though f(0.5) = 1.",
+          "The density rises toward 1, so values near 1 are more likely than values near 0 — half the probability lies above about 0.707, the median."
+        ],
+        "a": "Valid density; P(0.25 < X < 0.75) = 0.5 and P(X = 0.5) = 0."
+      },
+      "practice": [
+        {
+          "q": "Find c so that f(x) = c(1 - x) for 0 <= x <= 1 is a density, and compute P(X > 0.5).",
+          "a": "The integral of (1 - x) from 0 to 1 is 1/2, so c = 2. Then P(X > 0.5) = integral from 0.5 to 1 of 2(1 - x) dx = (1 - 0.5)^2 = 0.25."
+        },
+        {
+          "q": "X is Uniform(2, 6). What is its density, and P(3 < X < 5)?",
+          "a": "f(x) = 1/(6 - 2) = 1/4 on [2, 6]. P(3 < X < 5) = (5 - 3)/4 = 0.5: probability is proportional to interval length."
+        }
+      ],
+      "takeaway": "For continuous variables probability is area under a nonnegative density integrating to 1; single points have probability zero and endpoints never matter.",
+      "module": "Continuous Random Variables"
+    },
+    "Expected Value of Continuous Random Variables": {
+      "intro": "Expectation and variance carry over to continuous variables with integrals in place of sums. The same formulas — E[g(X)] by weighting with the density, Var = E[X^2] - (E[X])^2, linearity — hold verbatim, which is why probability treats discrete and continuous in one framework.",
+      "concepts": [
+        "Definition — E[X] = integral of x f(x) dx over the whole line, when the integral converges absolutely. It is the balance point of the density viewed as a mass distribution.",
+        "Functions of X — E[g(X)] = integral of g(x) f(x) dx (the continuous LOTUS). In particular E[X^2] = integral of x^2 f(x) dx feeds the variance formula Var(X) = E[X^2] - (E[X])^2.",
+        "Linearity and scaling — E[aX + b] = a E[X] + b and Var(aX + b) = a^2 Var(X), exactly as in the discrete case; sums of independent variables add means and variances.",
+        "Median and quantiles — the median m satisfies P(X <= m) = 0.5; the q-quantile has probability q below it. For skewed distributions the median and mean differ: an exponential with mean 1 has median ln 2, about 0.693.",
+        "Survival formula — for nonnegative X, E[X] = integral from 0 to infinity of P(X > x) dx. Expected waiting time is the area under the survival curve, a formula used throughout reliability and actuarial work."
+      ],
+      "example": {
+        "q": "Let X have density f(x) = 2x on [0, 1]. Find E[X], Var(X), and SD(X).",
+        "steps": [
+          "E[X] = integral from 0 to 1 of x(2x) dx = integral of 2x^2 dx = 2/3, about 0.667 — above 0.5, since the density favours larger values.",
+          "E[X^2] = integral from 0 to 1 of x^2(2x) dx = integral of 2x^3 dx = 1/2.",
+          "Var(X) = 1/2 - (2/3)^2 = 1/2 - 4/9 = 1/18, about 0.0556.",
+          "SD(X) = sqrt(1/18), about 0.236. The median sqrt(0.5), about 0.707, exceeds the mean slightly because the density piles up near 1 with a tail toward 0."
+        ],
+        "a": "E[X] = 2/3 (about 0.667), Var(X) = 1/18 (about 0.0556), SD(X) about 0.236."
+      },
+      "practice": [
+        {
+          "q": "X is Uniform(0, 4). Find E[X] and Var(X).",
+          "a": "For Uniform(a, b), E[X] = (a + b)/2 = 2 and Var(X) = (b - a)^2/12 = 16/12 = 4/3, about 1.333."
+        },
+        {
+          "q": "X is exponential with rate 2 (density 2e^{-2x} for x >= 0). Find E[X] and P(X > E[X]).",
+          "a": "E[X] = 1/rate = 0.5. P(X > 0.5) = e^{-2 x 0.5} = e^{-1}, about 0.368 — for any exponential, the chance of exceeding the mean is e^{-1}."
+        }
+      ],
+      "takeaway": "Continuous expectation is the density-weighted average; E[X], E[X^2], and Var = E[X^2] - (E[X])^2 work exactly as in the discrete case, with integrals for sums.",
+      "module": "Continuous Random Variables"
+    },
+    "Common Continuous Distributions (Uniform, Exponential, Normal)": {
+      "intro": "Three continuous distributions cover a remarkable share of modelling: uniform for 'anywhere in an interval', exponential for waiting times, and normal for accumulated small effects. Knowing their densities, means, variances, and special properties — memorylessness for the exponential, standardization for the normal — is core statistical literacy.",
+      "concepts": [
+        "Uniform(a, b) — f(x) = 1/(b - a) on [a, b], mean (a + b)/2, variance (b - a)^2/12. Probability is proportional to length; it models rounding errors and random arrival within an interval.",
+        "Exponential(rate lambda) — f(x) = lambda e^{-lambda x} for x >= 0, mean 1/lambda, variance 1/lambda^2. It is the waiting time between Poisson events and the only memoryless continuous distribution: P(X > s + t | X > s) = P(X > t).",
+        "Normal(mu, sigma^2) — the bell curve f(x) = (1/(sigma sqrt(2 pi))) e^{-(x - mu)^2/(2 sigma^2)}, mean mu, variance sigma^2. Standardizing, Z = (X - mu)/sigma is standard normal, and tables or software give P(Z <= z).",
+        "The 68-95-99.7 rule — about 68% of normal probability lies within 1 SD of the mean, 95% within 2 SD, 99.7% within 3 SD. More precisely P(|Z| <= 1.96) = 0.95, the source of the 1.96 in confidence intervals.",
+        "Relatives — gamma distributions sum exponentials (waiting for the r-th event), beta distributions live on [0, 1] and model proportions, and the lognormal exponentiates a normal. Each is built from the basic three."
+      ],
+      "example": {
+        "q": "Test scores are Normal with mean 100 and SD 15. Find the probability a score exceeds 130, and the probability it lies between 85 and 115.",
+        "steps": [
+          "Standardize: X = 130 corresponds to Z = (130 - 100)/15 = 2.",
+          "P(X > 130) = P(Z > 2) = 1 - 0.9772 = 0.0228, about 2.3% of scores.",
+          "85 and 115 are mu - sigma and mu + sigma, so P(85 < X < 115) = P(-1 < Z < 1), about 0.6827.",
+          "So roughly two-thirds of scores fall in [85, 115], and scores above 130 are about as rare as the top 2.3%."
+        ],
+        "a": "P(X > 130) is about 0.0228; P(85 < X < 115) is about 0.6827."
+      },
+      "practice": [
+        {
+          "q": "Waiting time X is exponential with mean 5 minutes. Find P(X > 10), and P(X > 15 | X > 5).",
+          "a": "Rate lambda = 1/5 = 0.2. P(X > 10) = e^{-0.2 x 10} = e^{-2}, about 0.135. By memorylessness, P(X > 15 | X > 5) = P(X > 10), the same 0.135 — five elapsed minutes change nothing."
+        },
+        {
+          "q": "X is Uniform(2, 6). Find P(X > 5) and the mean of X.",
+          "a": "P(X > 5) = (6 - 5)/(6 - 2) = 0.25. Mean = (2 + 6)/2 = 4."
+        }
+      ],
+      "takeaway": "Uniform spreads evenly, exponential waits memorylessly, normal accumulates small effects — standardize the normal and use 68-95-99.7 for quick answers.",
+      "module": "Continuous Random Variables"
+    },
+    "Cumulative Distribution Functions": {
+      "intro": "The cumulative distribution function F(x) = P(X <= x) describes every random variable — discrete, continuous, or mixed — in one object. Probabilities become differences of F, quantiles are its inverse, and sampling from any distribution reduces to inverting F on a uniform input. It is the unifying definition behind pmfs and pdfs.",
+      "concepts": [
+        "Definition and shape — F(x) = P(X <= x) is nondecreasing, right-continuous, with limits 0 as x -> -infinity and 1 as x -> +infinity. Every such function is the cdf of some random variable.",
+        "Interval probabilities — P(a < X <= b) = F(b) - F(a) always. For continuous X endpoints are irrelevant; for discrete X, F is a step function with a jump of size p(x) at each value x, and P(X = x) = F(x) - F(x-), the jump size.",
+        "Recovering the density — where F is differentiable, f(x) = F'(x); conversely F(x) = integral from -infinity to x of f. Flat stretches of F mean zero density there; jumps mean atoms.",
+        "Quantiles — the q-quantile is the smallest x with F(x) >= q, written F^{-1}(q). Median q = 0.5, quartiles q = 0.25 and 0.75, and value-at-risk in finance is a high quantile of losses.",
+        "Inverse transform sampling — if U is Uniform(0, 1), then X = F^{-1}(U) has cdf F. This one theorem generates exponentials, normals (via approximations), and arbitrary custom distributions from uniform random numbers."
+      ],
+      "example": {
+        "q": "Let X have density f(x) = 2x on [0, 1]. Find its cdf, P(0.3 < X <= 0.8), and its median.",
+        "steps": [
+          "For 0 <= x <= 1, F(x) = integral from 0 to x of 2t dt = x^2. Also F(x) = 0 for x < 0 and F(x) = 1 for x > 1.",
+          "P(0.3 < X <= 0.8) = F(0.8) - F(0.3) = 0.64 - 0.09 = 0.55.",
+          "The median m solves F(m) = m^2 = 0.5, so m = sqrt(0.5), about 0.707.",
+          "Consistency: F'(x) = 2x = f(x), and F rises from 0 to 1, steepest near x = 1 where the density is largest."
+        ],
+        "a": "F(x) = x^2 on [0, 1] (0 below, 1 above); P(0.3 < X <= 0.8) = 0.55; median about 0.707."
+      },
+      "practice": [
+        {
+          "q": "X takes values 0, 1, 2, 3 with probabilities 0.1, 0.3, 0.4, 0.2. Give F(1), F(1.5), and the jump at x = 2.",
+          "a": "F(1) = 0.1 + 0.3 = 0.4. F(1.5) = 0.4 as well — no mass between 1 and 2. The jump at 2 is p(2) = 0.4, taking F from 0.4 to 0.8."
+        },
+        {
+          "q": "U is Uniform(0, 1). Show that X = -ln(1 - U) is exponential with rate 1.",
+          "a": "P(X <= x) = P(-ln(1 - U) <= x) = P(U <= 1 - e^{-x}) = 1 - e^{-x} for x >= 0, which is the Exp(1) cdf. This is inverse transform sampling."
+        }
+      ],
+      "takeaway": "F(x) = P(X <= x) unifies discrete and continuous: interval probabilities are differences of F, densities are its derivative, quantiles its inverse.",
+      "module": "Continuous Random Variables"
+    },
+    "Joint Probability Distributions (Discrete and Continuous)": {
+      "intro": "Real problems involve several random variables at once — height and weight, two dice, demand and price. Joint distributions describe them together; marginals recover each variable alone; independence says the joint factors. This lesson builds the two-variable machinery the rest of the course uses.",
+      "concepts": [
+        "Joint pmf and pdf — discrete: p(x, y) = P(X = x, Y = y), nonnegative, summing to 1 over all pairs. Continuous: f(x, y) >= 0 with double integral 1, and P((X, Y) in A) is the double integral of f over the region A.",
+        "Marginals — sum (or integrate) out the other variable: p_X(x) = sum over y of p(x, y), f_X(x) = integral of f(x, y) dy. The marginal is the distribution of X alone, forgetting Y.",
+        "Independence — X and Y are independent when the joint factors: p(x, y) = p_X(x) p_Y(y) for all x, y (likewise f). Then P(X in A, Y in B) = P(X in A) P(Y in B), and E[g(X) h(Y)] = E[g(X)] E[h(Y)].",
+        "Joint cdf — F(x, y) = P(X <= x, Y <= y). Independence is F(x, y) = F_X(x) F_Y(y) for all x, y; rectangle probabilities come from inclusion-exclusion on F's corners.",
+        "Sums of independent variables — the pmf/pdf of X + Y is the convolution of the marginals. Binomials with the same p, Poissons, and normals are closed under independent sums: parameters simply add."
+      ],
+      "example": {
+        "q": "Binary X and Y have joint probabilities p(0,0) = 0.1, p(0,1) = 0.2, p(1,0) = 0.3, p(1,1) = 0.4. Find the marginals, P(X = Y), and decide whether X and Y are independent.",
+        "steps": [
+          "Marginal of X: P(X = 0) = 0.1 + 0.2 = 0.3, P(X = 1) = 0.3 + 0.4 = 0.7.",
+          "Marginal of Y: P(Y = 0) = 0.1 + 0.3 = 0.4, P(Y = 1) = 0.2 + 0.4 = 0.6.",
+          "P(X = Y) = p(0,0) + p(1,1) = 0.1 + 0.4 = 0.5.",
+          "Independence would need p(0,0) = P(X = 0) P(Y = 0) = 0.3 x 0.4 = 0.12, but p(0,0) = 0.1. Not independent — knowing X shifts the odds for Y."
+        ],
+        "a": "X is Bernoulli(0.7), Y is Bernoulli(0.6), P(X = Y) = 0.5, and X and Y are not independent."
+      },
+      "practice": [
+        {
+          "q": "(X, Y) is uniform over the unit square [0,1] x [0,1]. Find P(X + Y < 1) and the marginal density of X.",
+          "a": "The region is a right triangle of area 1/2 inside a square of area 1, so the probability is 0.5. The marginal f_X(x) = integral from 0 to 1 of 1 dy = 1 on [0, 1]: X is Uniform(0, 1), and likewise Y, and they are independent since f(x, y) = 1 = f_X(x) f_Y(y)."
+        },
+        {
+          "q": "X and Y are independent Poisson with means 2 and 3. What is the distribution of X + Y, and P(X + Y = 0)?",
+          "a": "Independent Poissons add: X + Y is Poisson(5). P(X + Y = 0) = e^{-5}, about 0.0067 — equivalently e^{-2} e^{-3}."
+        }
+      ],
+      "takeaway": "Joint distributions describe variables together; marginals sum the other variable away, and independence is exactly factorization of the joint.",
+      "module": "Joint Distributions and Transformations"
+    },
+    "Conditional Distributions": {
+      "intro": "Conditioning one variable on another gives a whole distribution, not just a number: the distribution of Y among cases where X = x. Conditional expectation E[Y | X] is then itself a random variable, and the tower law says averaging it recovers E[Y]. This is the mathematics behind regression and prediction.",
+      "concepts": [
+        "Conditional pmf/pdf — p(y | x) = p(x, y) / p_X(x) and f(y | x) = f(x, y) / f_X(x): renormalize the slice of the joint at the given x so it sums/integrates to 1 in y. Independence is the case where the conditional equals the marginal for every x.",
+        "Conditional expectation — E[Y | X = x] = sum y p(y | x) (or the integral version). As a function of x it becomes the random variable E[Y | X], the best mean-square predictor of Y from X.",
+        "Tower law — E[E[Y | X]] = E[Y]: average the conditional means over the distribution of X. More generally E[E[g(Y) | X]] = E[g(Y)], and E[Y] can be computed by conditioning on cases.",
+        "Law of total variance — Var(Y) = E[Var(Y | X)] + Var(E[Y | X]): total spread splits into average within-group spread plus spread of group means — the identity behind ANOVA.",
+        "Conditioning on events — for an event B, the conditional distribution given B restricts and renormalizes, exactly as in P(A | B). Bayes' theorem in distribution form updates a prior density by a likelihood."
+      ],
+      "example": {
+        "q": "Using the joint table p(0,0) = 0.1, p(0,1) = 0.2, p(1,0) = 0.3, p(1,1) = 0.4, find the conditional distribution of Y given X = 1, E[Y | X = 1], and verify the tower law.",
+        "steps": [
+          "P(X = 1) = 0.7. Conditional: P(Y = 0 | X = 1) = 0.3/0.7 = 3/7, about 0.429; P(Y = 1 | X = 1) = 0.4/0.7 = 4/7, about 0.571. They sum to 1.",
+          "E[Y | X = 1] = 0 x (3/7) + 1 x (4/7) = 4/7, about 0.571 — below the unconditional E[Y] = 0.6, reflecting the slight negative association.",
+          "Similarly E[Y | X = 0] = P(Y = 1 | X = 0) = 0.2/0.3 = 2/3, about 0.667.",
+          "Tower law: E[E[Y | X]] = 0.3 x (2/3) + 0.7 x (4/7) = 0.2 + 0.4 = 0.6 = E[Y]. Verified."
+        ],
+        "a": "Y given X = 1 is Bernoulli(4/7) with mean 4/7 (about 0.571); averaging conditional means over X returns E[Y] = 0.6."
+      },
+      "practice": [
+        {
+          "q": "From the same table, find P(X = 1 | Y = 0).",
+          "a": "P(Y = 0) = 0.4, so P(X = 1 | Y = 0) = p(1,0)/0.4 = 0.3/0.4 = 0.75."
+        },
+        {
+          "q": "(X, Y) is uniform over the triangle x >= 0, y >= 0, x + y <= 1, so f(x, y) = 2 there. Find the conditional density of Y given X = x.",
+          "a": "The marginal f_X(x) = integral from 0 to 1 - x of 2 dy = 2(1 - x) for 0 <= x <= 1. Then f(y | x) = 2 / (2(1 - x)) = 1/(1 - x) for 0 <= y <= 1 - x: Y given X = x is Uniform(0, 1 - x), with conditional mean (1 - x)/2."
+        }
+      ],
+      "takeaway": "Conditional distributions renormalize a slice of the joint; E[Y | X] predicts Y from X, and the tower law E[E[Y | X]] = E[Y] ties it together.",
+      "module": "Joint Distributions and Transformations"
+    },
+    "Covariance and Correlation": {
+      "intro": "Covariance measures whether two variables move together, and correlation rescales it to a unit-free number between -1 and 1. They govern the variance of sums and portfolios, and their limits matter as much as their uses: zero correlation does not mean independence, and correlation sees only linear association.",
+      "concepts": [
+        "Definition — Cov(X, Y) = E[(X - mu_X)(Y - mu_Y)] = E[XY] - E[X] E[Y]. Positive when large X tends to accompany large Y, negative when large X accompanies small Y.",
+        "Correlation — rho = Cov(X, Y) / (SD(X) SD(Y)), always in [-1, 1] by Cauchy-Schwarz. rho = +/-1 exactly when Y is a linear function of X (with matching sign); units cancel, so correlations compare across scales.",
+        "Variance of sums — Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y), and Var(X - Y) flips the covariance sign. Diversification works because imperfectly correlated risks partially cancel.",
+        "Independence implies zero covariance — if X, Y independent then E[XY] = E[X] E[Y], so Cov = 0. The converse fails: dependence can be purely nonlinear and invisible to covariance.",
+        "Bilinearity — Cov(aX + b, cY + d) = a c Cov(X, Y), and Cov(X, X) = Var(X). Covariance with a constant is 0. These rules compute portfolio variance from a covariance matrix: Var(w'X) = w' Sigma w."
+      ],
+      "example": {
+        "q": "For the joint table p(0,0) = 0.1, p(0,1) = 0.2, p(1,0) = 0.3, p(1,1) = 0.4, compute Cov(X, Y) and the correlation.",
+        "steps": [
+          "Means: E[X] = 0.7 and E[Y] = 0.6 from the marginals.",
+          "E[XY] is nonzero only at (1,1): E[XY] = 1 x 0.4 = 0.4.",
+          "Cov(X, Y) = 0.4 - 0.7 x 0.6 = 0.4 - 0.42 = -0.02: a slight negative association, matching E[Y | X = 1] < E[Y].",
+          "Var(X) = 0.7 x 0.3 = 0.21 and Var(Y) = 0.6 x 0.4 = 0.24, so rho = -0.02 / sqrt(0.21 x 0.24) = -0.02 / 0.2245, about -0.089 — very weak linear association."
+        ],
+        "a": "Cov(X, Y) = -0.02 and correlation about -0.089."
+      },
+      "practice": [
+        {
+          "q": "X is uniform on {-1, 0, 1} and Y = X^2. Show Cov(X, Y) = 0 although X and Y are dependent.",
+          "a": "E[X] = 0, E[Y] = (1 + 0 + 1)/3 = 2/3, E[XY] = E[X^3] = (-1 + 0 + 1)/3 = 0. So Cov = 0 - 0 x 2/3 = 0. Yet Y is determined by X — maximal dependence with zero correlation, because the relationship is nonlinear and symmetric."
+        },
+        {
+          "q": "Var(X) = 9, Var(Y) = 16, Cov(X, Y) = 6. Find Var(X + Y) and the correlation.",
+          "a": "Var(X + Y) = 9 + 16 + 2 x 6 = 37. Correlation = 6 / (3 x 4) = 0.5."
+        }
+      ],
+      "takeaway": "Covariance E[XY] - E[X]E[Y] and its rescaling, correlation in [-1, 1], measure linear association and control the variance of sums — but zero correlation is not independence.",
+      "module": "Joint Distributions and Transformations"
+    },
+    "Transformations of Random Variables": {
+      "intro": "Squaring a measurement, exponentiating a log-return, taking the maximum of bids: applied probability constantly transforms variables. Three methods cover most cases — work through the cdf, use the density Jacobian for monotone maps, and use moment generating functions or convolution for sums of independent variables.",
+      "concepts": [
+        "CDF method — to find the distribution of Y = g(X), write P(Y <= y) as a statement about X and evaluate with F_X, then differentiate if a density is needed. It always works, including non-monotone g like squaring, where the event becomes an interval.",
+        "Density (Jacobian) method — if g is strictly monotone with inverse h, then f_Y(y) = f_X(h(y)) |h'(y)|. The derivative factor accounts for stretching: where g stretches space, density thins out.",
+        "Linear transforms — Y = aX + b has mean a mu + b and variance a^2 sigma^2; normals stay normal, uniforms stay uniform. Standardization Z = (X - mu)/sigma is the everyday example.",
+        "Sums and convolution — for independent X, Y, f_{X+Y}(z) = integral of f_X(x) f_Y(z - x) dx. Closed families (normal, Poisson, gamma with common rate) make this painless; otherwise compute numerically or simulate.",
+        "Moment generating functions — M_X(t) = E[e^{tX}] determines the distribution and multiplies over independent sums: M_{X+Y} = M_X M_Y. Recognizing the product as a known mgf identifies the sum's distribution without integrating."
+      ],
+      "example": {
+        "q": "Let X be Uniform(0, 1) and Y = -ln X. Find the cdf and density of Y and identify its distribution.",
+        "steps": [
+          "For y >= 0, P(Y <= y) = P(-ln X <= y) = P(ln X >= -y) = P(X >= e^{-y}).",
+          "Since X is Uniform(0, 1), P(X >= e^{-y}) = 1 - e^{-y}. For y < 0 the probability is 0.",
+          "Differentiate: f_Y(y) = e^{-y} for y >= 0.",
+          "That is the exponential density with rate 1: mean 1, variance 1. This is exactly how software generates exponential random variables from uniforms."
+        ],
+        "a": "F_Y(y) = 1 - e^{-y} for y >= 0 and f_Y(y) = e^{-y}: Y is Exp(1)."
+      },
+      "practice": [
+        {
+          "q": "X is Uniform(0, 1) and Y = X^2. Find the density of Y.",
+          "a": "F_Y(y) = P(X^2 <= y) = P(X <= sqrt(y)) = sqrt(y) for 0 <= y <= 1. Differentiate: f_Y(y) = 1/(2 sqrt(y)) on (0, 1), which integrates to 1 despite blowing up at 0."
+        },
+        {
+          "q": "X has mean 10 and variance 4. Find the mean and variance of Y = 3X - 5, and the distribution if X is normal.",
+          "a": "E[Y] = 3 x 10 - 5 = 25; Var(Y) = 9 x 4 = 36. If X is Normal(10, 4), Y is Normal(25, 36)."
+        }
+      ],
+      "takeaway": "Transform via the cdf always works; monotone maps use the Jacobian factor |h'(y)|; independent sums convolve, with mgfs turning convolution into multiplication.",
+      "module": "Joint Distributions and Transformations"
+    },
+    "Law of Large Numbers": {
+      "intro": "The law of large numbers is why probability predicts frequencies: averages of many independent repetitions settle near the expected value. It justifies simulation, insurance pooling, and the frequentist reading of probability — and its hypotheses explain when averaging fails, as with heavy tails or dependence.",
+      "concepts": [
+        "Weak law — if X_1, X_2, ... are iid with mean mu and finite variance, the sample mean X-bar_n converges in probability to mu: for any epsilon > 0, P(|X-bar_n - mu| >= epsilon) -> 0. Chebyshev gives the rate: the bound is sigma^2/(n epsilon^2).",
+        "Strong law — with only E|X| finite, X-bar_n -> mu almost surely: with probability 1, the running average eventually stays near mu forever. This is the precise sense in which long-run frequencies equal probabilities.",
+        "Standard error — SD(X-bar_n) = sigma/sqrt(n): quadrupling the sample halves the typical error. Precision is bought at square-root prices, the fundamental economics of sampling and simulation.",
+        "Frequencies — applying the law to indicators, the observed proportion of successes converges to p. A fair coin's proportion of heads tends to 0.5 even though the absolute difference |heads - tails| typically grows like sqrt(n).",
+        "Failure modes — infinite mean (Cauchy, St. Petersburg) breaks the law: averages keep jumping. Strong dependence (all X_i equal) breaks it too: X-bar_n = X_1 forever. The gambler's fallacy — expecting compensation after a run — is not the law; independence means no memory."
+      ],
+      "example": {
+        "q": "A fair coin is tossed 10,000 times. Find the standard error of the proportion of heads, and use Chebyshev to bound the probability that the proportion differs from 0.5 by at least 0.02.",
+        "steps": [
+          "Each toss is Bernoulli(0.5) with variance 0.25. The proportion p-hat is a sample mean, so Var(p-hat) = 0.25/10000 = 0.000025.",
+          "Standard error = sqrt(0.000025) = 0.005: typically p-hat is within about half a percentage point of 0.5.",
+          "Chebyshev: P(|p-hat - 0.5| >= 0.02) <= Var(p-hat)/0.02^2 = 0.000025/0.0004 = 0.0625.",
+          "So at most 6.25% by this universal bound; the central limit theorem will sharpen it to about 0.00006, since 0.02 is 4 standard errors."
+        ],
+        "a": "Standard error 0.005; Chebyshev bounds P(|p-hat - 0.5| >= 0.02) by 0.0625."
+      },
+      "practice": [
+        {
+          "q": "A fair die is rolled 3,600 times. What are the mean and standard error of the average roll?",
+          "a": "Mean 3.5. One roll has variance 35/12, about 2.917, so the average has variance 2.917/3600, about 0.00081, and standard error about 0.0285."
+        },
+        {
+          "q": "How many coin tosses are needed for a standard error of 0.001 in the proportion of heads?",
+          "a": "Need sqrt(0.25/n) = 0.001, so n = 0.25/10^{-6} = 250,000 tosses — the square-root law in action."
+        }
+      ],
+      "takeaway": "Sample means of iid variables converge to the expectation, with typical error sigma/sqrt(n); that is why frequencies stabilize and precision costs quadratically.",
+      "module": "Limit Theorems"
+    },
+    "Central Limit Theorem": {
+      "intro": "The central limit theorem is the deepest everyday result in probability: sums and averages of many independent contributions are approximately normal, whatever the individual distribution. It explains the ubiquity of the bell curve and underwrites confidence intervals, significance tests, and error analysis.",
+      "concepts": [
+        "Statement — if X_1, ..., X_n are iid with mean mu and finite variance sigma^2, then (X-bar_n - mu)/(sigma/sqrt(n)) converges in distribution to standard normal. Equivalently the sum is approximately Normal(n mu, n sigma^2) for large n.",
+        "Why it matters — the limit does not depend on the shape of the original distribution: dice, exponentials, Bernoulli trials all average toward normality. Skewness slows convergence; n = 30 is a rough rule, not a guarantee.",
+        "Continuity correction — approximating a discrete count by a continuous normal, shift by 0.5: P(S >= 380) for integer S becomes P(N >= 379.5). The correction matters when the SD is small relative to 1.",
+        "De Moivre-Laplace — the binomial special case: Binomial(n, p) is approximately Normal(np, np(1-p)), good when np and n(1-p) are both at least about 10. This was the first central limit theorem, proved in the 1730s.",
+        "Limits — infinite variance (Pareto with tail index below 2) gives non-normal stable limits; strong dependence changes the scaling. The theorem describes the centre of the distribution well and far tails poorly — large deviations theory handles those."
+      ],
+      "example": {
+        "q": "A fair die is rolled 100 times. Approximate the probability that the total exceeds 380.",
+        "steps": [
+          "One roll: mean 3.5, variance 35/12, about 2.917. The sum S of 100 independent rolls has mean 350 and variance 100 x 35/12, about 291.67, so SD is about 17.08.",
+          "By the CLT, S is approximately Normal(350, 291.67).",
+          "With continuity correction, P(S > 380) = P(S >= 381) is about P(N >= 380.5), giving z = (380.5 - 350)/17.08, about 1.79.",
+          "P(Z >= 1.79) is about 0.037: roughly a 3.7% chance the total beats 380."
+        ],
+        "a": "Approximately 0.037 (z about 1.79 with continuity correction)."
+      },
+      "practice": [
+        {
+          "q": "X is Binomial(400, 0.5). Approximate P(X >= 220).",
+          "a": "Mean 200, variance 100, SD 10. With continuity correction z = (219.5 - 200)/10 = 1.95, so P(X >= 220) is about P(Z >= 1.95) = 0.0256."
+        },
+        {
+          "q": "Waiting times are exponential with mean 2 and SD 2. For a sample of 64, approximate P(sample mean > 2.5).",
+          "a": "The sample mean has mean 2 and standard error 2/sqrt(64) = 0.25. z = (2.5 - 2)/0.25 = 2, so the probability is about P(Z > 2) = 0.0228, even though individual waiting times are strongly skewed."
+        }
+      ],
+      "takeaway": "Averages of many iid variables are approximately normal with mean mu and SD sigma/sqrt(n), regardless of the original shape — standardize, apply a continuity correction for counts, and read the normal table.",
+      "module": "Limit Theorems"
+    },
+    "Applications of Limit Theorems": {
+      "intro": "Limit theorems become tools: margins of error in polling, Monte Carlo integration, quality control limits, and aggregate insurance risk all run on the law of large numbers plus the central limit theorem. This lesson works the standard applications and marks where the approximations can mislead.",
+      "concepts": [
+        "Polling and margins of error — a sample proportion p-hat from n respondents has standard error sqrt(p(1-p)/n), worst case 0.5/sqrt(n) at p = 0.5. The 95% margin of error is 1.96 standard errors; n = 1067 gives about +/- 3 percentage points.",
+        "Confidence intervals — X-bar +/- 1.96 sigma/sqrt(n) captures the true mean in about 95% of repeated samples. The interval is random, the parameter fixed: 95% is a property of the procedure, the frequentist reading the LLN and CLT justify.",
+        "Monte Carlo — estimate an integral or probability by averaging simulated values; error shrinks like sigma/sqrt(n) regardless of dimension, beating grid methods in high dimensions. Estimating pi by random points in a square: proportion inside the quarter circle tends to pi/4.",
+        "Aggregate risk — total claims from many independent policies are approximately normal by the CLT, so reserves and ruin probabilities come from normal quantiles. Correlation between policies (a hurricane) breaks independence and fattens the tail — the classic modelling failure.",
+        "Quality control — sample means of measurements are plotted against limits mu +/- 3 sigma/sqrt(n); points outside signal a process shift. The 3-sigma rule is the CLT plus the 99.7% normal fact."
+      ],
+      "example": {
+        "q": "A poll of 1,067 voters finds 52% support for a candidate. Compute the 95% margin of error (worst case) and say whether the lead over 50% is statistically clear.",
+        "steps": [
+          "Worst-case standard error at p = 0.5: sqrt(0.25/1067) = sqrt(0.000234), about 0.0153.",
+          "Margin of error = 1.96 x 0.0153, about 0.0300 — the familiar +/- 3 percentage points.",
+          "The interval is 52% +/- 3%, i.e. roughly 49% to 55%.",
+          "It includes 50%, so the lead is not statistically clear at the 95% level: sampling noise alone could produce 52% from a tied race."
+        ],
+        "a": "Margin of error about 3.0 percentage points; the 49%-55% interval includes 50%, so the lead is not conclusive."
+      },
+      "practice": [
+        {
+          "q": "Monte Carlo estimates a probability p = 0.25 by simulation. How many runs give a standard error of 0.001?",
+          "a": "SE = sqrt(p(1-p)/n) = sqrt(0.1875/n). Setting this to 0.001 gives n = 0.1875/10^{-6} = 187,500 runs."
+        },
+        {
+          "q": "1,000 independent policies each have expected claim $100 with SD $400. Approximate the probability total claims exceed $112,000.",
+          "a": "Total mean = 100,000; total variance = 1000 x 400^2 = 160,000,000, so SD is about 12,649. z = (112,000 - 100,000)/12,649, about 0.95, so by the CLT the probability is about P(Z > 0.95) = 0.171."
+        }
+      ],
+      "takeaway": "Polling margins, confidence intervals, Monte Carlo, control charts, and aggregate risk are the LLN and CLT at work — with independence and finite variance as the assumptions to check.",
+      "module": "Limit Theorems"
+    }
+  }
+}
