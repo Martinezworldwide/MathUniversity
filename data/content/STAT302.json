@@ -1,0 +1,647 @@
+{
+  "course_id": "STAT302",
+  "title": "Mathematical Statistics",
+  "lesson_count": 20,
+  "lessons": {
+    "Populations and Samples": {
+      "intro": "Statistical inference reasons backwards: from a sample we can see to a population we cannot fully observe. Probability theory (STAT301) goes the other way, from a known model to the likely data. Keeping the two directions straight — and naming exactly what is a fixed unknown and what is random — is the foundation for everything in this course.",
+      "concepts": [
+        "Population and parameter — the population is the whole collection of interest (all voters, all bulbs from a production line). A parameter is a fixed numerical summary of it, written with Greek letters: mean mu, variance sigma^2, proportion p. Parameters are unknown constants, not random variables.",
+        "Sample and statistic — a sample X_1, ..., X_n is drawn from the population, ideally independently and identically distributed (iid). A statistic is any function of the sample, such as the sample mean x-bar = (X_1 + ... + X_n)/n or the sample variance s^2 = sum (X_i - x-bar)^2/(n - 1). Before sampling, a statistic is a random variable; after sampling it is a number.",
+        "Why n - 1 in s^2 — deviations from x-bar always sum to zero, so only n - 1 of them are free. Dividing by n - 1 (Bessel's correction) makes E[s^2] = sigma^2 exactly; dividing by n would systematically underestimate sigma^2.",
+        "Random sampling matters — inference formulas assume a probability sample. A convenience sample (whoever clicks a link) can be huge and still badly biased, because the selection mechanism, not the sample size, is the problem. No formula in this course repairs a biased sample.",
+        "Descriptive vs inferential — describing the sample itself (its mean, median, spread) is descriptive statistics. Using it to estimate or test claims about mu, sigma, or p, with quantified uncertainty, is inference — the subject of this course."
+      ],
+      "example": {
+        "q": "A sample of five measurements is 2, 4, 6, 8, 10. Compute the sample mean, sample variance, and sample standard deviation, and say which of these are statistics and what parameters they estimate.",
+        "steps": [
+          "Sum = 2 + 4 + 6 + 8 + 10 = 30, so x-bar = 30/5 = 6. This estimates the population mean mu.",
+          "Deviations from 6 are -4, -2, 0, 2, 4, with squares 16, 4, 0, 4, 16 summing to 40.",
+          "s^2 = 40/(5 - 1) = 10, estimating sigma^2. (Dividing by 5 would give 8, a downward-biased estimate.)",
+          "s = sqrt(10) is about 3.162, estimating sigma. All three numbers are statistics: computed from the sample, estimating fixed parameters."
+        ],
+        "a": "x-bar = 6 (estimates mu); s^2 = 10 (estimates sigma^2); s = sqrt(10), about 3.162 (estimates sigma)."
+      },
+      "practice": [
+        {
+          "q": "A poll of 400 voters finds 52% support a measure. Identify the parameter and the statistic.",
+          "a": "The parameter is p, the true support proportion among all voters (unknown). The statistic is p-hat = 0.52, computed from the sample of 400."
+        },
+        {
+          "q": "A sample is 3, 5, 7, 9. Compute x-bar and s^2.",
+          "a": "x-bar = 24/4 = 6. Deviations -3, -1, 1, 3 have squares 9, 1, 1, 9 summing to 20, so s^2 = 20/3, about 6.67."
+        }
+      ],
+      "takeaway": "Parameters (mu, sigma^2, p) are fixed unknowns about the population; statistics (x-bar, s^2, p-hat) are random before sampling and estimate them. Inference is honest only when the sample is a genuine probability sample.",
+      "module": "Sampling Distributions"
+    },
+    "Sampling Distributions of the Mean and Proportion": {
+      "intro": "If we repeated the sampling many times, x-bar would vary from sample to sample. The distribution of that variation — the sampling distribution — is what lets us attach error bars and probabilities to an estimate. Its centre tells us about bias; its spread, the standard error, shrinks like 1/sqrt(n).",
+      "concepts": [
+        "Mean of x-bar — for iid samples with population mean mu, E[x-bar] = mu: the sample mean is unbiased, centred on the truth no matter the sample size.",
+        "Variance of x-bar — Var(x-bar) = sigma^2/n, so the standard error is SE = sigma/sqrt(n). Quadrupling n only halves the error; precision is bought at a square-root rate.",
+        "Sample proportion — p-hat = X/n where X is binomial(n, p). Then E[p-hat] = p and Var(p-hat) = p(1-p)/n, so SE = sqrt(p(1-p)/n), largest at p = 0.5.",
+        "Exact vs approximate — if the population is normal, x-bar is exactly normal for every n. For non-normal populations, the central limit theorem (next lesson) makes x-bar approximately normal for large n. p-hat is approximately normal when np and n(1-p) are both at least about 10.",
+        "Finite population correction — sampling without replacement from a population of size N multiplies the SE by sqrt((N - n)/(N - 1)), which matters only when the sample is a large fraction (say over 5%) of the population."
+      ],
+      "example": {
+        "q": "Test scores have mu = 100 and sigma = 15. For a random sample of n = 25 students, find the mean and standard error of x-bar, and P(x-bar > 106) assuming x-bar is (approximately) normal.",
+        "steps": [
+          "E[x-bar] = mu = 100: samples average out to the population mean.",
+          "SE = sigma/sqrt(n) = 15/sqrt(25) = 15/5 = 3 points.",
+          "Standardize: z = (106 - 100)/3 = 2.0.",
+          "P(x-bar > 106) = P(Z > 2) = 0.0228, about 2.3% of samples of 25 would average above 106 by chance alone."
+        ],
+        "a": "E[x-bar] = 100, SE = 3, and P(x-bar > 106) is about 0.023."
+      },
+      "practice": [
+        {
+          "q": "A process produces 40% defectives. In a sample of n = 100, find the SE of p-hat and P(p-hat > 0.50) approximately.",
+          "a": "SE = sqrt(0.4 x 0.6/100) = sqrt(0.0024), about 0.049. z = (0.50 - 0.40)/0.049 is about 2.04, so P(p-hat > 0.50) is about 0.021."
+        },
+        {
+          "q": "How large must n be for the SE of x-bar to be at most 1 when sigma = 15?",
+          "a": "Need 15/sqrt(n) <= 1, so sqrt(n) >= 15 and n >= 225."
+        }
+      ],
+      "takeaway": "x-bar and p-hat are centred on mu and p with standard errors sigma/sqrt(n) and sqrt(p(1-p)/n). The 1/sqrt(n) law governs every precision calculation in the course.",
+      "module": "Sampling Distributions"
+    },
+    "Central Limit Theorem Revisited": {
+      "intro": "The central limit theorem is the engine of classical inference: whatever the population shape, the sample mean of a large sample is approximately normal. This lesson revisits it from the inference side — when the approximation is trustworthy, how fast it improves, and where it fails.",
+      "concepts": [
+        "Statement — if X_1, ..., X_n are iid with mean mu and finite variance sigma^2, then (x-bar - mu)/(sigma/sqrt(n)) converges in distribution to standard normal as n grows. Equivalently x-bar is approximately N(mu, sigma^2/n).",
+        "How large is large — n >= 30 is a rough rule for mildly skewed populations. Strong skewness or heavy tails (incomes, insurance claims) can need n in the hundreds; symmetric light-tailed populations (a die roll) are nearly normal by n = 10.",
+        "What the CLT does not do — it describes the mean, not individual observations, and it needs finite variance. For a Cauchy population the sample mean has the same distribution as a single observation, however large n is: averaging does not help.",
+        "Sums and proportions — the same theorem covers sums (mean n mu, variance n sigma^2) and proportions (p-hat is a mean of 0/1 variables), which is why one z-table serves the whole course.",
+        "Continuity correction — for discrete counts approximated by a normal curve, shifting the boundary by 0.5 (P(X >= 60) becomes P(Y > 59.5)) noticeably improves accuracy at moderate n."
+      ],
+      "example": {
+        "q": "A fair die has mu = 3.5 and sigma = sqrt(35/12), about 1.708. The die is rolled 100 times. Approximate the probability that the average roll exceeds 3.8.",
+        "steps": [
+          "By the CLT, x-bar is approximately normal with mean 3.5.",
+          "SE = sigma/sqrt(n) = 1.708/10 = 0.1708.",
+          "z = (3.8 - 3.5)/0.1708 is about 1.76.",
+          "P(x-bar > 3.8) is about P(Z > 1.76) = 0.039, roughly 4%. The exact distribution is discrete, but at n = 100 the normal approximation is excellent."
+        ],
+        "a": "P(average of 100 rolls > 3.8) is about 0.039."
+      },
+      "practice": [
+        {
+          "q": "Waiting times are exponential with mean 10 minutes (sigma = 10). For n = 64 customers, approximate P(x-bar > 12.5).",
+          "a": "SE = 10/sqrt(64) = 1.25. z = (12.5 - 10)/1.25 = 2, so the probability is about P(Z > 2) = 0.0228, despite the skewed population."
+        },
+        {
+          "q": "A population is strongly right-skewed. Is n = 30 automatically enough for the CLT?",
+          "a": "No. The n >= 30 rule is only a guideline for mild skewness. Strongly skewed or heavy-tailed data may need much larger n, a transformation (such as log), or a method that does not rely on normality of x-bar."
+        }
+      ],
+      "takeaway": "Averages become normal as n grows, with spread sigma/sqrt(n) — provided the variance is finite and n is large relative to the population's skewness. That single fact powers confidence intervals and z-tests.",
+      "module": "Sampling Distributions"
+    },
+    "Properties of Point Estimators (Unbiasedness, Efficiency)": {
+      "intro": "A point estimator is a recipe that turns data into a single guess for a parameter. Many recipes can target the same parameter, so we need criteria to choose: unbiasedness (right on average), efficiency (small variance), consistency (converges to the truth), and mean squared error, which trades bias against variance.",
+      "concepts": [
+        "Bias — bias(theta-hat) = E[theta-hat] - theta. x-bar is unbiased for mu and s^2 (with n - 1) is unbiased for sigma^2, but s is slightly biased for sigma, and the MLE of sigma^2 (dividing by n) is biased downward.",
+        "Efficiency — among unbiased estimators, the one with smaller variance is more efficient. For normal data x-bar beats the sample median: the median's variance is about pi/2 times larger, so it needs roughly 57% more data for the same precision.",
+        "Mean squared error — MSE = Var(theta-hat) + bias^2. A slightly biased estimator with much smaller variance can win on MSE, which is the logic behind shrinkage estimators.",
+        "Consistency — theta-hat is consistent if it converges in probability to theta as n grows. x-bar is consistent by the law of large numbers; an estimator that ignores most of the data (say X_1 alone) is unbiased but not consistent.",
+        "Sufficiency and completeness (preview) — a sufficient statistic captures all the sample's information about theta (for normal data, x-bar and s^2 together). The Rao-Blackwell and Lehmann-Scheffe theorems use sufficiency to construct best unbiased estimators."
+      ],
+      "example": {
+        "q": "Three estimators of a parameter theta have: A unbiased with variance 4; B bias 1 with variance 1; C unbiased with variance 9. Rank them by MSE and say which you would prefer.",
+        "steps": [
+          "MSE(A) = Var + bias^2 = 4 + 0 = 4.",
+          "MSE(B) = 1 + 1^2 = 2.",
+          "MSE(C) = 9 + 0 = 9.",
+          "B has the smallest MSE despite its bias, because its variance is so much smaller. Among the unbiased pair, A is more efficient than C."
+        ],
+        "a": "MSE: B = 2 < A = 4 < C = 9, so B is preferred overall; A beats C on efficiency among unbiased estimators."
+      },
+      "practice": [
+        {
+          "q": "Show that the estimator theta-hat = (X_1 + X_n)/2 (midrange of first and last only) can be unbiased for mu yet is a poor estimator.",
+          "a": "E[(X_1 + X_n)/2] = (mu + mu)/2 = mu, so it is unbiased. But its variance is sigma^2/2 regardless of n: it never improves as data accumulate, so it is not consistent and is very inefficient compared with x-bar (variance sigma^2/n)."
+        },
+        {
+          "q": "An estimator has bias 0.5 and variance 3. What is its MSE, and how does it compare with an unbiased estimator of variance 4?",
+          "a": "MSE = 3 + 0.25 = 3.25, which is less than 4, so the biased estimator is better by MSE."
+        }
+      ],
+      "takeaway": "Judge estimators by MSE = variance + bias^2, preferring unbiasedness and efficiency but accepting a little bias when it buys a lot of variance reduction. Consistency is the minimum requirement as n grows.",
+      "module": "Point Estimation"
+    },
+    "Method of Moments": {
+      "intro": "The method of moments is the oldest systematic way to build estimators: match population moments to sample moments and solve. It is simple and often gives sensible answers, and it provides starting values for harder methods — but it can be inefficient and occasionally produces impossible parameter values.",
+      "concepts": [
+        "Population vs sample moments — the k-th population moment is E[X^k]; the k-th sample moment is m_k = (X_1^k + ... + X_n^k)/n. Note m_1 = x-bar.",
+        "The recipe — if a distribution has r unknown parameters, write the first r population moments as functions of the parameters, set them equal to m_1, ..., m_r, and solve.",
+        "One-parameter examples — Poisson(lambda): E[X] = lambda, so lambda-hat = x-bar. Exponential with mean theta: theta-hat = x-bar. Bernoulli(p): p-hat = x-bar. Uniform(0, theta): E[X] = theta/2, so theta-hat = 2 x-bar.",
+        "Two-parameter example — Normal(mu, sigma^2): matching m_1 and m_2 gives mu-hat = x-bar and sigma^2-hat = m_2 - x-bar^2 = sum (X_i - x-bar)^2/n, the divide-by-n variance.",
+        "Strengths and weaknesses — moments estimators are consistent under mild conditions and trivial to compute, but they ignore the shape of the distribution beyond a few moments, so they can be much less efficient than maximum likelihood, and 2 x-bar for Uniform(0, theta) can even fall below the largest observation, an impossible value."
+      ],
+      "example": {
+        "q": "Counts of arrivals per hour in 50 hours average x-bar = 3.2. Assuming a Poisson model, find the method-of-moments estimate of lambda, and the estimated probability of zero arrivals in an hour.",
+        "steps": [
+          "For Poisson, E[X] = lambda, so matching m_1 = x-bar gives lambda-hat = 3.2 arrivals per hour.",
+          "P(X = 0) = e^{-lambda}, estimated by e^{-3.2}.",
+          "e^{-3.2} is about 0.0408.",
+          "So about 4.1% of hours are estimated to have no arrivals."
+        ],
+        "a": "lambda-hat = 3.2; estimated P(no arrivals) = e^{-3.2}, about 0.041."
+      },
+      "practice": [
+        {
+          "q": "Lifetimes are exponential with unknown mean theta, and a sample has x-bar = 500 hours. Estimate theta and P(lifetime > 1000).",
+          "a": "theta-hat = x-bar = 500. P(X > 1000) = e^{-1000/500} = e^{-2}, about 0.135."
+        },
+        {
+          "q": "A sample from Uniform(0, theta) is 2, 5, 9. Find the moments estimate of theta and comment.",
+          "a": "x-bar = 16/3, about 5.33, so theta-hat = 2 x-bar, about 10.67. This exceeds the maximum 9, so it is at least possible here; with a different sample 2 x-bar could fall below the maximum, which would be impossible — a known weakness of moments."
+        }
+      ],
+      "takeaway": "Match sample moments to population moments and solve. Quick and consistent, but it uses only a few summaries of the data, so maximum likelihood usually beats it on efficiency.",
+      "module": "Point Estimation"
+    },
+    "Maximum Likelihood Estimation": {
+      "intro": "Maximum likelihood asks: which parameter value makes the data we actually saw most probable? That value is the MLE. Under regularity conditions MLEs are consistent, asymptotically normal, and asymptotically efficient — no estimator can systematically beat them in large samples — which is why likelihood dominates modern statistics.",
+      "concepts": [
+        "Likelihood function — for iid data with density or pmf f(x; theta), L(theta) = f(x_1; theta) x ... x f(x_n; theta), viewed as a function of theta with the data fixed. Maximizing L is the same as maximizing the log-likelihood l(theta) = sum log f(x_i; theta), which turns products into sums.",
+        "Score equation — at an interior maximum, l'(theta) = 0. Solving the score equation, then checking the second derivative (or the boundaries), gives the MLE in most textbook models.",
+        "Standard MLEs — Bernoulli(p) and Binomial: p-hat = x-bar. Poisson(lambda): lambda-hat = x-bar. Exponential(mean theta): theta-hat = x-bar. Normal: mu-hat = x-bar and sigma^2-hat = sum (X_i - x-bar)^2/n (divide by n, slightly biased). Uniform(0, theta): theta-hat = max(X_i), the smallest value consistent with the data.",
+        "Invariance — if theta-hat is the MLE of theta, then g(theta-hat) is the MLE of g(theta) for any function g. So the MLE of sigma is the square root of the MLE of sigma^2, and the MLE of P(X = 0) for Poisson is e^{-x-bar}.",
+        "Large-sample behaviour — sqrt(n)(theta-hat - theta) is approximately normal with variance 1/I(theta), where I is the Fisher information. This gives standard errors and Wald confidence intervals for almost any model, and the Cramer-Rao bound says no unbiased estimator can have smaller variance."
+      ],
+      "example": {
+        "q": "In 10 independent trials, 7 are successes. Find the MLE of the success probability p by differentiating the log-likelihood.",
+        "steps": [
+          "Likelihood: L(p) = p^7 (1 - p)^3 (up to a binomial coefficient that does not depend on p).",
+          "Log-likelihood: l(p) = 7 log p + 3 log(1 - p).",
+          "Derivative: l'(p) = 7/p - 3/(1 - p). Setting it to zero: 7(1 - p) = 3p, so 7 = 10p.",
+          "p-hat = 0.7 = 7/10 = x-bar, and l''(p) = -7/p^2 - 3/(1-p)^2 < 0, confirming a maximum."
+        ],
+        "a": "The MLE is p-hat = 0.7, the sample proportion."
+      },
+      "practice": [
+        {
+          "q": "A sample from Uniform(0, theta) is 2, 5, 9. Find the MLE of theta and compare with the moments estimate 10.67.",
+          "a": "L(theta) = (1/theta)^3 for theta >= 9 and 0 for theta < 9, so L is maximized at the smallest allowed value, theta-hat = 9 = max(X_i). It uses the data's boundary information that moments ignores."
+        },
+        {
+          "q": "Normal data have sum (X_i - x-bar)^2 = 40 with n = 5. Give the MLE of sigma^2 and the unbiased estimate.",
+          "a": "MLE: 40/5 = 8. Unbiased s^2: 40/4 = 10. The MLE divides by n and is biased downward; multiplying by n/(n - 1) removes the bias."
+        }
+      ],
+      "takeaway": "Choose the parameter that makes the observed data most likely; differentiate the log-likelihood and check boundaries. MLEs are invariant under reparameterization and asymptotically efficient.",
+      "module": "Point Estimation"
+    },
+    "Confidence Intervals for Means": {
+      "intro": "A point estimate without an error bar is only half an answer. A confidence interval reports a range of plausible parameter values, built so that the procedure captures the true parameter in a stated percentage of repeated samples. The interpretation is subtle and routinely garbled, so this lesson is careful about what '95% confident' means.",
+      "concepts": [
+        "Construction — start from a pivot: (x-bar - mu)/(sigma/sqrt(n)) is standard normal (exactly if the population is normal or sigma known and n large). Rearranging P(-1.96 <= Z <= 1.96) = 0.95 gives the interval x-bar +/- 1.96 sigma/sqrt(n).",
+        "Unknown sigma: the t interval — replacing sigma by s gives a t distribution with n - 1 degrees of freedom (for normal data), with heavier tails that widen the interval to pay for estimating sigma. Interval: x-bar +/- t* s/sqrt(n), where t* is the critical value, e.g. t* = 2.131 for 95% confidence with 15 df, approaching 1.96 as df grows.",
+        "Correct interpretation — 95% confidence describes the procedure: in repeated sampling, 95% of intervals so constructed contain the fixed true mu. Once computed, a specific interval either contains mu or not; 'there is a 95% probability mu is in this interval' is not the frequentist statement.",
+        "Margin of error and sample size — margin E = (critical value) x sigma/sqrt(n), so n = (z* sigma/E)^2. Halving the margin quadruples the required sample size.",
+        "Trade-offs — higher confidence means a wider interval; larger n means a narrower one. A 99% interval is wider than a 95% interval from the same data, because it must succeed more often."
+      ],
+      "example": {
+        "q": "A sample of n = 25 has x-bar = 50 from a population with known sigma = 10. Construct a 95% confidence interval for mu. Then, if instead s = 8 with n = 16 and x-bar = 50, construct the 95% t interval (t* = 2.131 for 15 df).",
+        "steps": [
+          "Known sigma: SE = 10/sqrt(25) = 2. Margin = 1.96 x 2 = 3.92.",
+          "Interval: 50 +/- 3.92, i.e. (46.08, 53.92).",
+          "Unknown sigma: SE = s/sqrt(n) = 8/4 = 2. Margin = 2.131 x 2 = 4.262.",
+          "t interval: 50 +/- 4.262, i.e. (45.74, 54.26) — wider, because s itself is estimated from only 16 observations."
+        ],
+        "a": "95% CI with known sigma: (46.08, 53.92). 95% t interval: (45.74, 54.26)."
+      },
+      "practice": [
+        {
+          "q": "With sigma = 15, how large a sample gives a 95% margin of error of at most 3?",
+          "a": "n = (1.96 x 15/3)^2 = (9.8)^2 = 96.04, so round up to n = 97."
+        },
+        {
+          "q": "A 95% CI for mu is (46.08, 53.92). A student says 'P(mu is between 46.08 and 53.92) = 0.95.' Correct the statement.",
+          "a": "mu is a fixed constant, so it is either in this realized interval or not. The 0.95 is the long-run success rate of the procedure that produced the interval: 95% of such intervals, over repeated samples, contain mu."
+        }
+      ],
+      "takeaway": "Interval = estimate +/- (critical value) x SE, using z when sigma is known and t_{n-1} when s replaces it. Confidence is a property of the procedure, not a probability about this one interval.",
+      "module": "Interval Estimation"
+    },
+    "Confidence Intervals for Proportions": {
+      "intro": "Polls report a percentage plus a margin of error: that is a confidence interval for a proportion. The textbook Wald interval is simple but misbehaves near 0 or 1 and for small samples; the Wilson score interval fixes most of the problems at almost no extra cost.",
+      "concepts": [
+        "Wald interval — p-hat +/- z* sqrt(p-hat(1-p-hat)/n). It plugs the estimate into the standard error, which is why it can overshoot below 0 or above 1 and has poor coverage when p is near the boundaries or n is small.",
+        "Wilson score interval — inverts the score test instead of plugging in, stays inside [0, 1], and has coverage close to nominal even for small n. For p-hat = 0.4, n = 100 it gives about (0.309, 0.498), slightly shifted toward 0.5 compared with Wald.",
+        "Plus-four rule — a handy approximation to Wilson for 95% confidence: add 2 successes and 2 failures, then use the Wald formula with n + 4. Good enough for most reporting.",
+        "Sample size for a poll — n = (z*)^2 p(1-p)/E^2, worst case p = 0.5. A margin of +/- 3 points at 95% confidence needs n = 1068, which is why national polls interview about a thousand people regardless of population size.",
+        "Conditions — the normal approximation behind these intervals needs np-hat and n(1-p-hat) both at least about 10 (for Wald). For rare events, exact (Clopper-Pearson) intervals based on the binomial distribution are the safe choice."
+      ],
+      "example": {
+        "q": "In a sample of n = 100, 40 people favour a proposal. Construct a 95% Wald confidence interval for the population proportion, and find the sample size needed for a margin of error of 0.03 at 95% confidence (worst case p = 0.5).",
+        "steps": [
+          "p-hat = 0.40. SE = sqrt(0.4 x 0.6/100) = sqrt(0.0024), about 0.049.",
+          "Margin = 1.96 x 0.049, about 0.096. Interval: 0.40 +/- 0.096 = (0.304, 0.496).",
+          "Sample size: n = 1.96^2 x 0.25/0.03^2 = 0.9604/0.0009, about 1067.1.",
+          "Round up: n = 1068. Note 0.5 lies just outside the interval, suggesting (at the 5% level) that support is below half."
+        ],
+        "a": "95% Wald interval: (0.304, 0.496). Sample size for +/- 0.03 margin: n = 1068."
+      },
+      "practice": [
+        {
+          "q": "A poll of n = 400 finds p-hat = 0.52. Give the approximate 95% margin of error.",
+          "a": "SE = sqrt(0.52 x 0.48/400) = sqrt(0.000624), about 0.025. Margin = 1.96 x 0.025, about 0.049, so roughly +/- 4.9 percentage points: (0.471, 0.569)."
+        },
+        {
+          "q": "Why can the Wald interval be misleading when p-hat = 0.01 with n = 100?",
+          "a": "np-hat = 1, far below the rule-of-thumb 10, so the normal approximation is poor and the plug-in SE sqrt(0.01 x 0.99/100), about 0.01, gives an interval reaching below 0. Wilson or exact intervals behave far better for rare events."
+        }
+      ],
+      "takeaway": "p-hat +/- z* sqrt(p-hat(1-p-hat)/n) is the quick interval; Wilson (or plus-four) is the trustworthy one. About 1068 respondents buy a +/- 3-point margin at 95% confidence.",
+      "module": "Interval Estimation"
+    },
+    "Confidence Intervals for Variances": {
+      "intro": "Sometimes spread itself is the question: is a process consistent enough, is a measurement precise enough? For normal data the sample variance follows a scaled chi-square distribution, giving exact confidence intervals for sigma^2 — but they are fragile: unlike intervals for means, they depend heavily on the normality assumption.",
+      "concepts": [
+        "The pivot — for normal data, (n - 1)s^2/sigma^2 follows a chi-square distribution with n - 1 degrees of freedom. This is exact for every n, not a large-sample approximation.",
+        "The interval — rearranging P(chi2_lower <= (n-1)s^2/sigma^2 <= chi2_upper) = 0.95 gives ((n-1)s^2/chi2_upper, (n-1)s^2/chi2_lower). Note the reversal: dividing flips the order, so the larger critical value goes in the denominator of the lower endpoint.",
+        "Asymmetry — chi-square distributions are right-skewed, so the interval for sigma^2 is not symmetric around s^2; it stretches further upward. Taking square roots of the endpoints gives the interval for sigma.",
+        "Degrees of freedom — estimating mu by x-bar costs one degree of freedom, hence n - 1. If mu were known, sum (X_i - mu)^2/sigma^2 would be chi-square with n df.",
+        "Fragility — heavy-tailed or skewed populations badly distort chi-square intervals for variance, even at large n, because Var(s^2) depends on the population's fourth moment. Robust alternatives (bootstrap intervals, Levene-type methods) are preferred when normality is doubtful."
+      ],
+      "example": {
+        "q": "A sample of n = 11 from a normal population has s^2 = 18. Using chi-square critical values with 10 df, 3.247 (2.5th percentile) and 20.483 (97.5th percentile), construct a 95% confidence interval for sigma^2 and for sigma.",
+        "steps": [
+          "(n - 1)s^2 = 10 x 18 = 180.",
+          "Lower endpoint: 180/20.483, about 8.79 (larger critical value in the denominator).",
+          "Upper endpoint: 180/3.247, about 55.44.",
+          "So sigma^2 is in (8.79, 55.44) with 95% confidence; taking square roots, sigma is in (2.96, 7.45). The interval is wide and asymmetric: n = 11 pins down a variance only loosely."
+        ],
+        "a": "95% CI for sigma^2: (8.79, 55.44); for sigma: (2.96, 7.45)."
+      },
+      "practice": [
+        {
+          "q": "Why is the interval for sigma^2 not of the form s^2 +/- margin?",
+          "a": "Because the chi-square pivot is skewed, not symmetric. Equal-tail probability (2.5% each side) translates into unequal distances from s^2, with a longer reach upward."
+        },
+        {
+          "q": "A sample of n = 21 has s^2 = 10. The 95% chi-square critical values with 20 df are 9.591 and 34.170. Find the CI for sigma^2.",
+          "a": "(n-1)s^2 = 200. Interval: (200/34.170, 200/9.591), about (5.85, 20.85)."
+        }
+      ],
+      "takeaway": "For normal data, (n-1)s^2/sigma^2 is chi-square with n - 1 df; invert it (mind the flipped endpoints) for an exact but normality-sensitive interval for sigma^2.",
+      "module": "Interval Estimation"
+    },
+    "Basic Concepts of Hypothesis Testing": {
+      "intro": "Hypothesis testing formalizes a courtroom logic: assume the null hypothesis, ask how surprising the data would be under that assumption, and reject the null only if the data are too surprising to be chance. It never proves the null true; it only finds evidence against it, or fails to.",
+      "concepts": [
+        "Null and alternative — H_0 is the default claim (mu = 100, p = 0.5, no effect), stated with an equality. H_a is the claim we seek evidence for: two-sided (mu != 100) or one-sided (mu > 100, mu < 100), chosen before seeing the data.",
+        "Test statistic — a standardized summary measuring distance from H_0 in standard-error units, e.g. z = (x-bar - mu_0)/(sigma/sqrt(n)). Under H_0 its distribution is known (standard normal here), which is what makes 'surprising' quantifiable.",
+        "Significance level alpha — the pre-chosen probability of rejecting H_0 when it is true (commonly 0.05). The rejection region is the set of test-statistic values extreme enough to reject, e.g. |z| > 1.96 for a two-sided 5% test.",
+        "Decision language — 'reject H_0' or 'fail to reject H_0'. Failing to reject is not accepting or proving H_0; the data may simply be too few to detect a real effect.",
+        "Statistical vs practical significance — with huge n, a trivially small effect can be statistically significant. Always report the effect size (and a confidence interval) alongside the test."
+      ],
+      "example": {
+        "q": "Scores are claimed to have mu = 100 with sigma = 15. A sample of n = 25 has x-bar = 106. Test H_0: mu = 100 against H_a: mu != 100 at alpha = 0.05.",
+        "steps": [
+          "SE = 15/sqrt(25) = 3.",
+          "Test statistic: z = (106 - 100)/3 = 2.0.",
+          "Two-sided 5% rejection region: |z| > 1.96. Since 2.0 > 1.96, the result falls in the rejection region.",
+          "Reject H_0: the sample mean is significantly different from 100 at the 5% level. (The two-sided p-value, next lessons, is about 0.0455.)"
+        ],
+        "a": "z = 2.0 exceeds 1.96, so reject H_0 at alpha = 0.05: evidence that mu differs from 100."
+      },
+      "practice": [
+        {
+          "q": "A drug trial tests H_0: no effect vs H_a: the drug helps. The result is not significant. What may be concluded?",
+          "a": "Only 'fail to reject H_0': the trial did not produce strong enough evidence of benefit. It does not prove the drug is useless; the trial may have been too small (low power) to detect a real effect."
+        },
+        {
+          "q": "For a one-sided test H_a: mu > mu_0 at alpha = 0.05, what is the rejection region for z?",
+          "a": "Reject when z > 1.645, since P(Z > 1.645) = 0.05. All of alpha sits in the upper tail, making the test more sensitive to increases but blind to decreases."
+        }
+      ],
+      "takeaway": "Assume H_0, standardize the data into a test statistic, and reject only if it lands in the pre-set alpha rejection region. 'Fail to reject' never proves H_0.",
+      "module": "Hypothesis Testing"
+    },
+    "Type I and Type II Errors": {
+      "intro": "Every test can err in two directions: crying wolf when nothing is wrong, or missing a real effect. The probabilities of these errors — alpha and beta — trade off against each other and against sample size, and designing a good test means balancing them deliberately rather than defaulting to alpha = 0.05.",
+      "concepts": [
+        "Type I error — rejecting H_0 when it is true. Its probability is alpha, the significance level, chosen in advance. In a trial: declaring an ineffective drug effective.",
+        "Type II error — failing to reject H_0 when a specific alternative is true. Its probability beta depends on how far the truth is from H_0: big effects are easy to catch (small beta), tiny effects are nearly invisible (beta near 1 - alpha).",
+        "Power — power = 1 - beta, the probability of correctly rejecting H_0 when the alternative holds. Power grows with sample size, effect size, and alpha, and shrinks with variability. Studies are typically designed for 80% power at the smallest effect worth detecting.",
+        "The trade-off — for fixed n, lowering alpha (demanding stronger evidence) raises beta. The only way to reduce both errors at once is more data (or less noisy measurement).",
+        "Choosing alpha — 0.05 is convention, not law. Screening for a dangerous disease tolerates more false alarms (higher alpha) to avoid misses; claiming a new particle in physics demands alpha around 3 x 10^{-7} (5 sigma) because false claims are so costly."
+      ],
+      "example": {
+        "q": "Test H_0: mu = 0 vs H_a: mu > 0 with sigma = 10, n = 25, alpha = 0.05. Find the rejection rule in terms of x-bar, then compute beta and power if the true mean is mu = 5.",
+        "steps": [
+          "SE = 10/sqrt(25) = 2. One-sided 5% critical value: z = 1.645.",
+          "Reject H_0 when x-bar > 0 + 1.645 x 2 = 3.29.",
+          "If mu = 5, beta = P(x-bar <= 3.29) = P(Z <= (3.29 - 5)/2) = P(Z <= -0.855), about 0.196.",
+          "Power = 1 - 0.196 = 0.804: about an 80% chance of detecting a true mean of 5 with this design."
+        ],
+        "a": "Reject when x-bar > 3.29; at mu = 5, beta is about 0.196 and power about 0.804."
+      },
+      "practice": [
+        {
+          "q": "In the same setup, what happens to beta if n increases to 100 (alpha still 0.05, true mu = 5)?",
+          "a": "SE = 10/10 = 1, so reject when x-bar > 1.645. beta = P(Z <= (1.645 - 5)/1) = P(Z <= -3.355), about 0.0004. Power rises to about 0.9996: more data cuts beta without touching alpha."
+        },
+        {
+          "q": "A smoke alarm that sounds when there is no fire, and one that stays silent during a fire: which is which error, treating H_0 as 'no fire'?",
+          "a": "Sounding with no fire is rejecting a true H_0: Type I. Staying silent during a fire is failing to reject a false H_0: Type II. Alarms are tuned with high alpha (frequent false alarms) because Type II errors are deadly."
+        }
+      ],
+      "takeaway": "Alpha is the false-alarm rate, beta the miss rate at a specific alternative, power = 1 - beta. Fixed n forces a trade-off; larger n is the only way to shrink both.",
+      "module": "Hypothesis Testing"
+    },
+    "Hypothesis Tests for Means (Z-test, T-test)": {
+      "intro": "Testing a mean is the workhorse procedure: z when sigma is known (rare in practice), t when sigma is estimated by s (the usual case). The two-sample versions compare groups, and the paired t-test exploits matching to remove between-subject variability.",
+      "concepts": [
+        "One-sample z-test — z = (x-bar - mu_0)/(sigma/sqrt(n)), standard normal under H_0. Valid exactly for normal data, approximately for large n by the CLT.",
+        "One-sample t-test — t = (x-bar - mu_0)/(s/sqrt(n)), t-distributed with n - 1 df under H_0 for normal data. Heavier tails than z reflect uncertainty in s; with large n the two coincide.",
+        "Two-sample tests — for independent groups, the statistic is ((x-bar_1 - x-bar_2) - 0)/sqrt(s_1^2/n_1 + s_2^2/n_2) (Welch's t, the safe default, does not assume equal variances). The pooled t assumes equal population variances and gains a little power when true.",
+        "Paired t-test — when observations come in matched pairs (before/after, twins), analyse the differences d_i with a one-sample t-test. Pairing removes subject-to-subject variation and can be dramatically more powerful.",
+        "Assumptions and robustness — t procedures assume roughly normal data (or large n) and independent observations. Mild non-normality is fine; strong skewness with small n calls for a transformation or a nonparametric test such as Wilcoxon."
+      ],
+      "example": {
+        "q": "A sample of n = 16 has x-bar = 52 and s = 8. Test H_0: mu = 50 against H_a: mu != 50 at alpha = 0.05 (t critical value with 15 df is 2.131).",
+        "steps": [
+          "SE = s/sqrt(n) = 8/4 = 2.",
+          "t = (52 - 50)/2 = 1.0, with 15 degrees of freedom.",
+          "Rejection region: |t| > 2.131. Since 1.0 < 2.131, the result is not in the rejection region.",
+          "Fail to reject H_0. The two-sided p-value is about 0.333: a sample mean this far from 50 would occur about a third of the time by chance if mu = 50."
+        ],
+        "a": "t = 1.0 on 15 df; fail to reject H_0 at alpha = 0.05 (p about 0.333)."
+      },
+      "practice": [
+        {
+          "q": "With sigma = 15 known, n = 36, x-bar = 105, test H_0: mu = 100 vs H_a: mu > 100 at alpha = 0.05.",
+          "a": "SE = 15/6 = 2.5. z = (105 - 100)/2.5 = 2.0 > 1.645, so reject H_0. One-sided p-value about 0.0228."
+        },
+        {
+          "q": "Why is a paired design often better than two independent groups for a before/after study?",
+          "a": "Differences within a subject cancel that subject's baseline level, so the variability of the differences is usually far smaller than the variability between subjects. Smaller SE means a more powerful test with the same number of subjects."
+        }
+      ],
+      "takeaway": "Standardize (estimate - null)/SE and compare with z or t_{n-1} critical values; use Welch for two groups and differences for paired data. The t-test is the default when sigma is unknown — which is almost always.",
+      "module": "Hypothesis Testing"
+    },
+    "Hypothesis Tests for Proportions": {
+      "intro": "Proportion tests answer questions like 'is support really above half?' or 'did the conversion rate change?' The subtlety is which standard error to use: under the null hypothesis the proportion is known, so the test uses the null value in the SE, unlike the confidence interval which plugs in p-hat.",
+      "concepts": [
+        "One-proportion z-test — z = (p-hat - p_0)/sqrt(p_0(1-p_0)/n). Using p_0 in the SE is correct because the sampling distribution is computed assuming H_0 is true. Conditions: np_0 and n(1-p_0) at least about 10.",
+        "Two-proportion z-test — compare p-hat_1 - p-hat_2 with SE built from the pooled proportion p-bar = (x_1 + x_2)/(n_1 + n_2), again because H_0 says the two proportions are equal.",
+        "Exact tests — for small counts, the binomial test (one proportion) and Fisher's exact test (2x2 table) avoid the normal approximation entirely.",
+        "Relation to intervals — a two-sided test at alpha = 0.05 and a 95% confidence interval usually agree about whether p_0 is plausible, but not exactly, because the test and the Wald interval use different standard errors. The Wilson interval matches the score test.",
+        "Effect size — report the difference in proportions (percentage points) or relative risk alongside significance; a change from 0.500 to 0.505 can be significant with huge n yet practically irrelevant."
+      ],
+      "example": {
+        "q": "In a sample of n = 100, 62 favour a proposal. Test H_0: p = 0.5 against H_a: p != 0.5 at alpha = 0.05.",
+        "steps": [
+          "p-hat = 0.62. Under H_0, SE = sqrt(0.5 x 0.5/100) = 0.05.",
+          "z = (0.62 - 0.50)/0.05 = 2.4.",
+          "Two-sided rejection region: |z| > 1.96. 2.4 exceeds it.",
+          "Reject H_0: support differs significantly from 50%. Two-sided p-value is about 0.0164."
+        ],
+        "a": "z = 2.4; reject H_0 at alpha = 0.05 (p about 0.016)."
+      },
+      "practice": [
+        {
+          "q": "Group A: 40 successes in 100. Group B: 30 in 100. Test equality of proportions at alpha = 0.05.",
+          "a": "Pooled p-bar = 70/200 = 0.35. SE = sqrt(0.35 x 0.65 x (1/100 + 1/100)) = sqrt(0.00455), about 0.0675. z = (0.40 - 0.30)/0.0675, about 1.48 < 1.96, so fail to reject: the 10-point gap could plausibly be chance at these sample sizes."
+        },
+        {
+          "q": "Why does the one-proportion test use p_0 rather than p-hat in the standard error?",
+          "a": "The test statistic's distribution is derived under H_0, where the true proportion is p_0, so the true SE there is sqrt(p_0(1-p_0)/n). Confidence intervals cannot assume a value, so they plug in p-hat (Wald) or invert the test (Wilson)."
+        }
+      ],
+      "takeaway": "z = (p-hat - p_0)/sqrt(p_0(1-p_0)/n) for one proportion, pooled SE for two. The null value, not the estimate, belongs in the test's standard error.",
+      "module": "Hypothesis Testing"
+    },
+    "Hypothesis Tests for Variances": {
+      "intro": "Tests for variances ask whether spread has changed: a filling machine drifting out of tolerance, a treatment making outcomes more variable. The chi-square test handles one variance and the F-test compares two — both exact under normality and both notoriously sensitive when normality fails.",
+      "concepts": [
+        "One-variance chi-square test — statistic (n - 1)s^2/sigma_0^2, chi-square with n - 1 df under H_0: sigma^2 = sigma_0^2. One-sided alternatives (sigma^2 > sigma_0^2) use the upper tail; two-sided tests split alpha between tails.",
+        "Two-variance F-test — F = s_1^2/s_2^2 follows an F distribution with (n_1 - 1, n_2 - 1) df when the population variances are equal (and data normal). Values far from 1 in either direction are evidence against equality.",
+        "Why normality matters so much — Var(s^2) depends on the fourth moment (kurtosis) of the population. Heavy tails inflate the true variability of s^2 far beyond the chi-square prediction, so nominal 5% tests can reject 20%+ of the time. Tests for means, protected by the CLT, have no such fragility.",
+        "Robust alternatives — Levene's test and the Brown-Forsythe test compare spreads using absolute deviations and tolerate non-normality far better. They are the recommended default for comparing group variances.",
+        "Variance tests as gatekeepers — older practice tested equal variances before choosing a pooled t-test; modern practice skips this and uses Welch's t by default, since the F pre-test itself is unreliable."
+      ],
+      "example": {
+        "q": "A sample of n = 11 from a normal population has s^2 = 36. Test H_0: sigma^2 = 16 against H_a: sigma^2 > 16 at alpha = 0.05 (chi-square critical value with 10 df: 18.307).",
+        "steps": [
+          "Test statistic: (n - 1)s^2/sigma_0^2 = 10 x 36/16 = 22.5.",
+          "Degrees of freedom: 10. Upper-tail 5% critical value: 18.307.",
+          "22.5 > 18.307, so the statistic is in the rejection region.",
+          "Reject H_0: the variance is significantly greater than 16 (sigma greater than 4). The p-value is about 0.0128."
+        ],
+        "a": "Chi-square statistic 22.5 on 10 df exceeds 18.307; reject H_0 (p about 0.013)."
+      },
+      "practice": [
+        {
+          "q": "Two normal samples have s_1^2 = 50 (n_1 = 11) and s_2^2 = 10 (n_2 = 11). Compute the F statistic for testing equal variances and interpret F = 5.",
+          "a": "F = 50/10 = 5 on (10, 10) df. The upper 2.5% critical value is about 3.72, so F = 5 is well into the rejection region for a two-sided 5% test: the variances differ significantly, assuming normality."
+        },
+        {
+          "q": "Data are strongly right-skewed. A chi-square variance test rejects at p = 0.01. How much do you trust it?",
+          "a": "Very little. The chi-square test's validity rests on normality; skewness and heavy tails inflate rejections even when variances are truly equal. Use a robust method such as Levene's test or a bootstrap instead."
+        }
+      ],
+      "takeaway": "Chi-square for one variance, F for two — exact under normality, misleading without it. Prefer robust spread tests (Levene, Brown-Forsythe) when normality is in doubt.",
+      "module": "Hypothesis Testing"
+    },
+    "P-values": {
+      "intro": "The p-value compresses a test into one number: how surprising the data are if the null hypothesis were true. It is also the most misinterpreted number in science. This lesson pins down the definition, the correct reading, and the failure modes — p-hacking, multiple testing, and confusing significance with importance.",
+      "concepts": [
+        "Definition — the p-value is the probability, computed assuming H_0 is true, of obtaining a test statistic at least as extreme (in the direction of H_a) as the one observed. Small p means the data would be surprising under H_0.",
+        "What p is not — p is not P(H_0 is true), not the probability the result is 'due to chance' in a posterior sense, and not the probability of replicating. Those require prior probabilities and a Bayesian calculation.",
+        "Decision rule — reject H_0 when p <= alpha, with alpha chosen in advance. Reporting the exact p (p = 0.032) is more informative than stars, but p = 0.049 and p = 0.051 are evidentially nearly identical; treat 0.05 as a guide, not a cliff.",
+        "Multiple testing — testing 20 true nulls at alpha = 0.05 gives P(at least one false rejection) = 1 - 0.95^20, about 0.64. Bonferroni (test each at alpha/m) controls the family-wise rate; false-discovery-rate methods are less conservative for large screens.",
+        "P-hacking and publication bias — trying many analyses and reporting only the significant one invalidates the p-value, because the reported statistic is the most extreme of many. Pre-registration and reporting all analyses are the antidotes."
+      ],
+      "example": {
+        "q": "A two-sided z-test gives z = 2.0. Compute the p-value, state the decision at alpha = 0.05 and at alpha = 0.01, and give a correct interpretation.",
+        "steps": [
+          "Two-sided p = 2 x P(Z > 2.0) = 2 x 0.0228 = 0.0455.",
+          "At alpha = 0.05: p <= alpha, reject H_0. At alpha = 0.01: p > alpha, fail to reject.",
+          "Correct interpretation: if H_0 were true, results at least this extreme would occur about 4.6% of the time.",
+          "It does not mean there is a 4.6% probability H_0 is true, nor a 95.4% probability the effect is real."
+        ],
+        "a": "p = 0.0455: reject at the 5% level, not at the 1% level. Under H_0, such extreme data occur about 4.6% of the time."
+      },
+      "practice": [
+        {
+          "q": "A researcher runs 20 independent tests, all nulls true, each at alpha = 0.05. What is the chance of at least one 'significant' result, and what per-test alpha does Bonferroni prescribe for family-wise 0.05?",
+          "a": "P(at least one) = 1 - 0.95^20, about 0.642. Bonferroni: alpha = 0.05/20 = 0.0025 per test."
+        },
+        {
+          "q": "A study reports p = 0.20 for a treatment effect with n = 12 per group. Does this show the treatment does not work?",
+          "a": "No. With tiny samples the test has low power, so even a real, useful effect often yields p > 0.05. The confidence interval for the effect size — likely wide, covering both zero and worthwhile benefits — is the informative summary. Absence of evidence is not evidence of absence."
+        }
+      ],
+      "takeaway": "p = P(data this extreme | H_0), nothing more. Compare it with a pre-set alpha, correct for multiple tests, and always pair it with an effect size and interval.",
+      "module": "Hypothesis Testing"
+    },
+    "Chi-Square Goodness-of-Fit Test": {
+      "intro": "Does a die roll fair? Do observed counts match a claimed distribution? The chi-square goodness-of-fit test compares observed category counts with the counts expected under a hypothesized distribution, summarizing the discrepancy in a single statistic whose null distribution is chi-square.",
+      "concepts": [
+        "The statistic — chi2 = sum over categories of (O - E)^2/E, where O is the observed count and E the expected count under H_0. Squaring removes sign; dividing by E scales each discrepancy by its natural variability.",
+        "Degrees of freedom — with k categories and no estimated parameters, df = k - 1 (counts must sum to n). Each parameter estimated from the data costs another degree of freedom: fitting a Poisson mean gives df = k - 2.",
+        "Decision — large chi2 means poor fit, so the test is always upper-tailed: reject H_0 when chi2 exceeds the alpha critical value, equivalently when the upper-tail p-value is below alpha.",
+        "Expected-count condition — the chi-square approximation needs expected counts not too small: a common rule is all E >= 5 (or most >= 5 and none below 1). Sparse categories should be merged, or an exact/simulated test used.",
+        "What rejection means — the data are inconsistent with the hypothesized distribution, but the test does not say how. Inspect standardized residuals (O - E)/sqrt(E) to see which categories drive the misfit."
+      ],
+      "example": {
+        "q": "A die is rolled 60 times with counts 8, 12, 9, 11, 10, 10 for faces 1-6. Test whether the die is fair at alpha = 0.05 (chi-square critical value with 5 df: 11.070).",
+        "steps": [
+          "Under fairness each face has probability 1/6, so E = 60/6 = 10 for every category.",
+          "chi2 = ((8-10)^2 + (12-10)^2 + (9-10)^2 + (11-10)^2 + 0 + 0)/10 = (4 + 4 + 1 + 1)/10 = 1.0.",
+          "df = 6 - 1 = 5; critical value 11.070. 1.0 is far below it.",
+          "Fail to reject fairness. The p-value is about 0.963: counts this close to uniform (or closer) are typical for a fair die."
+        ],
+        "a": "chi2 = 1.0 on 5 df (p about 0.963); no evidence against a fair die."
+      },
+      "practice": [
+        {
+          "q": "Observed counts in 3 categories are 30, 20, 10 (n = 60); H_0 claims probabilities 0.5, 0.25, 0.25. Compute chi2 and df.",
+          "a": "Expected counts: 30, 15, 15. chi2 = 0 + (20-15)^2/15 + (10-15)^2/15 = 25/15 + 25/15, about 3.33, on df = 2. The 5% critical value is 5.991, so fail to reject."
+        },
+        {
+          "q": "You fit a normal distribution to grouped data, estimating mu and sigma, with 8 categories. What df does the goodness-of-fit test use?",
+          "a": "df = k - 1 - (parameters estimated) = 8 - 1 - 2 = 5."
+        }
+      ],
+      "takeaway": "chi2 = sum (O - E)^2/E on k - 1 - (estimated parameters) degrees of freedom, upper-tailed. Check expected counts are adequate and inspect residuals to locate any misfit.",
+      "module": "Goodness-of-Fit and Contingency Tables"
+    },
+    "Chi-Square Test for Independence": {
+      "intro": "Are two categorical variables associated — does treatment relate to recovery, does major relate to first job? The chi-square test of independence compares a contingency table with the table expected if the variables were independent, using the same (O - E)^2/E machinery as goodness-of-fit.",
+      "concepts": [
+        "Expected counts under independence — E = (row total x column total)/grand total for each cell. This is the count predicted if the row proportions were the same in every column (and vice versa).",
+        "Statistic and df — chi2 = sum (O - E)^2/E over all cells, with df = (r - 1)(c - 1) for an r x c table. A 2x2 table has 1 df.",
+        "Conditions — independent observations and expected counts at least about 5 per cell. For sparse 2x2 tables Fisher's exact test is the standard alternative.",
+        "Effect size — significance alone does not measure strength. For 2x2 tables report the odds ratio or risk difference; generally, Cramer's V scales chi2 to [0, 1]. With huge n, trivial associations become significant.",
+        "Association is not causation — a significant chi2 shows the variables are associated in the sample beyond chance; confounding can easily produce association without causation. Randomized assignment, not the test, is what licenses causal claims."
+      ],
+      "example": {
+        "q": "A study cross-tabulates treatment (rows) vs recovery (columns): treated 30 recovered, 20 not; control 20 recovered, 30 not. Test independence at alpha = 0.05 (critical value, 1 df: 3.841).",
+        "steps": [
+          "Row totals are 50 and 50; column totals are 50 and 50; grand total 100.",
+          "Expected count per cell under independence: 50 x 50/100 = 25.",
+          "chi2 = 4 x (30 - 25)^2/25 = 4 x 25/25 = 4.0, on df = (2-1)(2-1) = 1.",
+          "4.0 > 3.841, so reject independence (p about 0.0455). Recovery rates are 60% treated vs 40% control; odds ratio = (30 x 30)/(20 x 20) = 2.25."
+        ],
+        "a": "chi2 = 4.0 on 1 df (p about 0.046); reject independence. Odds ratio 2.25."
+      },
+      "practice": [
+        {
+          "q": "A 3x4 table is tested for independence. How many degrees of freedom?",
+          "a": "df = (3 - 1)(4 - 1) = 6."
+        },
+        {
+          "q": "A chi-square test on n = 100,000 finds a highly significant association between two variables, with proportions 50.2% vs 49.8%. Interpret carefully.",
+          "a": "The association is real in the statistical sense (unlikely to be chance) but tiny in magnitude — 0.4 percentage points. Report the effect size and judge practical importance separately from the p-value; also consider confounding before any causal reading."
+        }
+      ],
+      "takeaway": "Expected counts are row total x column total / grand total; chi2 = sum (O - E)^2/E on (r-1)(c-1) df. Pair significance with an effect size, and never read association as causation.",
+      "module": "Goodness-of-Fit and Contingency Tables"
+    },
+    "Least Squares Estimation": {
+      "intro": "Simple linear regression models a response Y as a straight-line function of a predictor x plus noise: Y = beta_0 + beta_1 x + epsilon. Least squares chooses the line minimizing the sum of squared vertical residuals — a criterion with a closed-form solution and, under the Gauss-Markov conditions, optimal properties among linear unbiased estimators.",
+      "concepts": [
+        "The model — beta_0 is the intercept (mean Y at x = 0), beta_1 the slope (change in mean Y per unit x), epsilon random error with mean 0 and constant variance sigma^2. The fitted value is y-hat = b_0 + b_1 x; the residual e = y - y-hat.",
+        "Least squares solution — minimizing sum (y_i - b_0 - b_1 x_i)^2 gives b_1 = S_xy/S_xx and b_0 = y-bar - b_1 x-bar, where S_xx = sum (x_i - x-bar)^2 and S_xy = sum (x_i - x-bar)(y_i - y-bar). The fitted line always passes through (x-bar, y-bar).",
+        "Why squares — squaring makes the criterion differentiable (closed-form solution), penalizes large residuals heavily, and coincides with maximum likelihood when errors are normal. Alternatives like least absolute deviations are more robust to outliers but lack closed forms.",
+        "Gauss-Markov theorem — if errors have mean 0, constant variance, and are uncorrelated, least squares is BLUE: the best (minimum-variance) linear unbiased estimator of the coefficients. Normality is not needed for this optimality, only for exact t inference.",
+        "Cautions — residuals should be plotted against x: curvature means the straight line is wrong, funnel shape means non-constant variance, and a single high-leverage point can drag the line. Never extrapolate far beyond the observed x range."
+      ],
+      "example": {
+        "q": "Fit a least squares line to the points (1, 2), (2, 3), (3, 5), (4, 6) and compute the residuals and SSE.",
+        "steps": [
+          "x-bar = 2.5, y-bar = 4. S_xx = 2.25 + 0.25 + 0.25 + 2.25 = 5.",
+          "S_xy = (-1.5)(-2) + (-0.5)(-1) + (0.5)(1) + (1.5)(2) = 3 + 0.5 + 0.5 + 3 = 7.",
+          "b_1 = 7/5 = 1.4; b_0 = 4 - 1.4 x 2.5 = 0.5. Fitted line: y-hat = 0.5 + 1.4x.",
+          "Fitted values: 1.9, 3.3, 4.7, 6.1. Residuals: 0.1, -0.3, 0.3, -0.1. SSE = 0.01 + 0.09 + 0.09 + 0.01 = 0.2."
+        ],
+        "a": "y-hat = 0.5 + 1.4x; residuals 0.1, -0.3, 0.3, -0.1; SSE = 0.2."
+      },
+      "practice": [
+        {
+          "q": "For the same data, predict y at x = 5 and comment on the prediction.",
+          "a": "y-hat = 0.5 + 1.4 x 5 = 7.5. But x = 5 lies outside the observed range 1-4, so this is extrapolation: it assumes the linear pattern continues, which the data cannot verify."
+        },
+        {
+          "q": "What two properties do least squares residuals always have (when an intercept is fitted)?",
+          "a": "They sum to zero, and they are uncorrelated with x (sum x_i e_i = 0). Both follow from the normal equations obtained by differentiating the SSE."
+        }
+      ],
+      "takeaway": "b_1 = S_xy/S_xx, b_0 = y-bar - b_1 x-bar: the line through (x-bar, y-bar) minimizing squared residuals, and BLUE under Gauss-Markov conditions. Always plot residuals before trusting it.",
+      "module": "Simple Linear Regression"
+    },
+    "Inference for Regression Coefficients": {
+      "intro": "A fitted slope is an estimate, subject to sampling variation. With normal errors, t-tests and confidence intervals for beta_0 and beta_1 follow the same estimate +/- critical value x SE pattern as before, with the residual variance estimating sigma^2 on n - 2 degrees of freedom.",
+      "concepts": [
+        "Estimating sigma^2 — s^2 = SSE/(n - 2), dividing by n - 2 because two parameters (intercept and slope) were estimated. s is the residual standard error, the typical size of a residual.",
+        "Standard error of the slope — SE(b_1) = s/sqrt(S_xx). Precision improves with smaller noise (s), more data, and wider spread of x values (larger S_xx) — a design lesson: spread x out to pin down the slope.",
+        "t-test and interval for the slope — t = (b_1 - beta_1,0)/SE(b_1) on n - 2 df; CI: b_1 +/- t* SE(b_1). Testing beta_1 = 0 asks whether x has any linear relationship with Y at all.",
+        "Intercept inference — SE(b_0) = s sqrt(1/n + x-bar^2/S_xx), smallest when x-bar is near 0. The intercept is often an extrapolation and may have no practical meaning even when 'significant'.",
+        "Prediction vs confidence — a confidence interval estimates the mean response at a given x; a prediction interval for one new observation is wider because it adds the irreducible error variance sigma^2. Confusing the two understates uncertainty about individuals."
+      ],
+      "example": {
+        "q": "For the data (1, 2), (2, 3), (3, 5), (4, 6) the fitted line is y-hat = 0.5 + 1.4x with SSE = 0.2 and S_xx = 5. Test H_0: beta_1 = 0 at alpha = 0.05 and give a 95% CI for beta_1 (t critical value, 2 df: 4.303).",
+        "steps": [
+          "s^2 = SSE/(n - 2) = 0.2/2 = 0.1, so s is about 0.316.",
+          "SE(b_1) = s/sqrt(S_xx) = 0.316/sqrt(5), about 0.1414.",
+          "t = 1.4/0.1414, about 9.90 on 2 df, far beyond 4.303: reject H_0 (p about 0.010). The slope is significantly different from zero despite only 4 points, because the fit is so tight.",
+          "95% CI: 1.4 +/- 4.303 x 0.1414 = 1.4 +/- 0.609, i.e. about (0.79, 2.01). Wide, as expected with 2 df, but entirely positive."
+        ],
+        "a": "t about 9.90 on 2 df (p about 0.010): slope significantly nonzero. 95% CI for beta_1 about (0.79, 2.01)."
+      },
+      "practice": [
+        {
+          "q": "A regression with n = 27 gives b_1 = 2.0 and SE(b_1) = 0.5. Test beta_1 = 0 and approximate the 95% CI (t* about 2.06 on 25 df).",
+          "a": "t = 2.0/0.5 = 4.0 on 25 df, well beyond 2.06: reject H_0. CI: 2.0 +/- 2.06 x 0.5 = 2.0 +/- 1.03, i.e. (0.97, 3.03)."
+        },
+        {
+          "q": "How can an experimenter make SE(b_1) smaller without increasing n?",
+          "a": "Spread the x values wider apart, increasing S_xx, since SE(b_1) = s/sqrt(S_xx). Reducing measurement noise (smaller s) also helps. Clustering x near its mean is the worst design for estimating a slope."
+        }
+      ],
+      "takeaway": "s^2 = SSE/(n - 2) and SE(b_1) = s/sqrt(S_xx) drive t-tests and intervals for the slope on n - 2 df. Wider x-spread and less noise buy precision.",
+      "module": "Simple Linear Regression"
+    },
+    "Coefficient of Determination": {
+      "intro": "R^2 answers 'how much of the variation in Y does the regression explain?' It is the most quoted regression summary and one of the most abused: it measures fit within the sample, not correctness of the model, causation, or predictive value on new data.",
+      "concepts": [
+        "Decomposition — total variation SST = sum (y_i - y-bar)^2 splits into explained SSR = sum (y-hat_i - y-bar)^2 and residual SSE = sum (y_i - y-hat_i)^2, with SST = SSR + SSE when an intercept is fitted.",
+        "Definition — R^2 = SSR/SST = 1 - SSE/SST, between 0 and 1 for least squares with intercept. R^2 = 0.98 means 98% of the sample variation in Y is accounted for by the linear relationship with x.",
+        "Relation to correlation — in simple regression R^2 = r^2, the square of the sample correlation, and the sign of r matches the sign of the slope. r measures linear association symmetrically; regression treats x and Y asymmetrically.",
+        "Adjusted R^2 — adding predictors never decreases R^2, even useless ones. Adjusted R^2 = 1 - (1 - R^2)(n - 1)/(n - p - 1) penalizes extra predictors and can decrease when a predictor does not earn its place.",
+        "Abuses — high R^2 does not imply causation, correct functional form, or good extrapolation; low R^2 does not imply x is unimportant (noisy individual outcomes, like daily stock returns, cap attainable R^2). Compare R^2 only across models for the same response on the same data."
+      ],
+      "example": {
+        "q": "For the data (1, 2), (2, 3), (3, 5), (4, 6) with fitted line y-hat = 0.5 + 1.4x and SSE = 0.2, compute R^2, the correlation r, and adjusted R^2.",
+        "steps": [
+          "y-bar = 4, so SST = (2-4)^2 + (3-4)^2 + (5-4)^2 + (6-4)^2 = 4 + 1 + 1 + 4 = 10.",
+          "R^2 = 1 - SSE/SST = 1 - 0.2/10 = 0.98. The line explains 98% of the variation in y.",
+          "r = +sqrt(0.98), about 0.990 (positive because the slope is positive).",
+          "Adjusted R^2 = 1 - (1 - 0.98)(4 - 1)/(4 - 2) = 1 - 0.02 x 1.5 = 0.97."
+        ],
+        "a": "R^2 = 0.98, r about 0.990, adjusted R^2 = 0.97."
+      },
+      "practice": [
+        {
+          "q": "A regression has SST = 200 and SSE = 50. Find R^2 and interpret it.",
+          "a": "R^2 = 1 - 50/200 = 0.75: the model explains 75% of the sample variation in Y, leaving 25% as residual variation."
+        },
+        {
+          "q": "A model with R^2 = 0.99 is proposed as proof that x causes Y. Give two reasons for scepticism.",
+          "a": "First, association is not causation: a confounder could drive both x and Y. Second, R^2 is an in-sample fit measure — overfitting, a lurking trend over time, or a few leverage points can inflate it while the model predicts new data poorly. Causal claims need design (randomization) or strong assumptions, not R^2."
+        }
+      ],
+      "takeaway": "R^2 = 1 - SSE/SST is the fraction of Y's variation explained in-sample (r^2 in simple regression); adjusted R^2 penalizes extra predictors. It never by itself proves causation or predictive power.",
+      "module": "Simple Linear Regression"
+    }
+  }
+}
