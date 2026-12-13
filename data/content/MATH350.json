@@ -1,0 +1,740 @@
+{
+  "course_id": "MATH350",
+  "title": "Numerical Analysis I",
+  "lesson_count": 23,
+  "lessons": {
+    "Review of Calculus": {
+      "intro": "Numerical analysis approximates answers that calculus defines exactly: roots, derivatives, integrals, and solutions of linear systems. The theorems of calculus are the raw material — continuity guarantees a root exists, Taylor's theorem bounds an approximation error, and the Mean Value Theorem turns a difference into a derivative somewhere. This lesson refreshes the exact results every later error bound leans on.",
+      "concepts": [
+        "Limits and continuity — f is continuous at c when lim_{x->c} f(x) = f(c). Polynomials, exponentials, and trig functions are continuous everywhere; rational functions are continuous wherever the denominator is nonzero. Continuity on a closed interval is the hypothesis behind root-finding.",
+        "Intermediate Value Theorem — if f is continuous on [a,b] and f(a) and f(b) have opposite signs, some c in (a,b) has f(c) = 0. It proves a root exists inside a bracket but does not say where; bisection (later) exploits exactly this.",
+        "Mean Value Theorem — if f is continuous on [a,b] and differentiable on (a,b), some c in (a,b) satisfies f'(c) = (f(b)-f(a))/(b-a). Rearranged, f(b)-f(a) = f'(c)(b-a), so a bound on |f'| bounds how much f can change — the engine of error propagation.",
+        "Taylor's theorem with remainder — f(x) = f(a) + f'(a)(x-a) + ... + f^(n)(a)(x-a)^n/n! + f^(n+1)(xi)(x-a)^(n+1)/(n+1)! for some xi between a and x. The remainder term is what makes an approximation honest: it says how wrong the polynomial can be.",
+        "Fundamental Theorem of Calculus — if F' = f then the integral of f from a to b equals F(b)-F(a). Numerical integration is needed precisely when no usable antiderivative F exists, as for e^(-x^2)."
+      ],
+      "example": {
+        "q": "Let f(x) = x^3 on [0,2]. Find the point c promised by the Mean Value Theorem, and use the IVT to show x^3 - 2 = 0 has a root in (1,2).",
+        "steps": [
+          "f is a polynomial, so continuous on [0,2] and differentiable on (0,2): both theorems apply.",
+          "Mean slope: (f(2)-f(0))/(2-0) = (8-0)/2 = 4. Set f'(c) = 3c^2 = 4, so c = 2/sqrt(3), about 1.155, which lies in (0,2) as promised.",
+          "For g(x) = x^3 - 2: g(1) = -1 < 0 and g(2) = 6 > 0, and g is continuous, so the IVT gives a root in (1,2) — it is the cube root of 2, about 1.260."
+        ],
+        "a": "c = 2/sqrt(3) is about 1.155; g(1) = -1 and g(2) = 6 have opposite signs, so a root of x^3 - 2 lies in (1,2)."
+      },
+      "practice": [
+        {
+          "q": "Show e^x = 2 has a solution in (0,1).",
+          "a": "h(x) = e^x - 2 is continuous, h(0) = -1 < 0 and h(1) = e - 2 is about 0.718 > 0, so the IVT gives a root in (0,1): it is ln 2, about 0.693."
+        },
+        {
+          "q": "Use the MVT to bound |sqrt(101) - sqrt(100)|.",
+          "a": "f(x) = sqrt(x), f'(x) = 1/(2 sqrt(x)) <= 1/20 on [100,101]. So |sqrt(101)-10| = f'(c)*1 <= 0.05; in fact sqrt(101) is about 10.0499."
+        }
+      ],
+      "takeaway": "Continuity brackets roots (IVT), the MVT converts differences into derivatives, and Taylor's remainder prices an approximation. Every method in this course is one of these theorems made computational.",
+      "module": "Mathematical Preliminaries and Error Analysis"
+    },
+    "Round-off Errors and Computer Arithmetic": {
+      "intro": "A computer stores only finitely many numbers, so almost every real number is rounded before any arithmetic happens. That initial rounding — and the rounding after each operation — is round-off error, distinct from the truncation error of an approximation method. Understanding its size is the difference between trusting 15 digits and trusting 3.",
+      "concepts": [
+        "Absolute and relative error — if x-hat approximates x, the absolute error is |x - x-hat| and the relative error is |x - x-hat|/|x|. Relative error measures significant digits: relative error below 0.5 x 10^(-k) means roughly k correct significant digits.",
+        "Floating-point representation — numbers are stored as +/- m x 2^e with a fixed number of mantissa bits (53 in double precision). Consecutive representable numbers near 1 are spaced by machine epsilon, about 2.2 x 10^(-16) in double precision, giving about 15-16 decimal digits.",
+        "Rounding vs chopping — rounding to nearest keeps the error at most half a unit in the last place; chopping (truncating digits) can err by a full unit and always biases toward zero. Rounding is the standard.",
+        "Catastrophic cancellation — subtracting two nearly equal numbers destroys significant digits: the result is small but inherits the absolute errors of the operands, so its relative error explodes. The cure is algebraic rearrangement so the subtraction never happens.",
+        "Overflow and underflow — exponents have a finite range; results too large overflow to infinity, results too small underflow to zero. Scaling a computation (dividing through by a large factor) avoids both."
+      ],
+      "example": {
+        "q": "Compute sqrt(10001) - 100 accurately, explaining why direct subtraction in 6-digit arithmetic fails.",
+        "steps": [
+          "sqrt(10001) is about 100.00500 (more precisely 100.00499988), so the difference is about 0.00499988.",
+          "In 6-significant-digit arithmetic sqrt(10001) rounds to 100.005 and subtracting 100 gives 0.00500000 — only about 3 significant digits survive, because the leading 100 cancelled.",
+          "Rationalize instead: sqrt(10001) - 100 = (10001 - 10000)/(sqrt(10001) + 100) = 1/(sqrt(10001) + 100).",
+          "The denominator is about 200.005, so the value is 1/200.005, about 0.00499988, with no cancellation and full accuracy."
+        ],
+        "a": "sqrt(10001) - 100 = 1/(sqrt(10001)+100) is about 0.00499988; direct subtraction cancels the leading digits and loses relative accuracy."
+      },
+      "practice": [
+        {
+          "q": "Round pi = 3.14159265... to 4 significant digits and give the absolute and relative errors.",
+          "a": "Rounded: 3.142. Absolute error = |3.14159265 - 3.142| is about 0.000407. Relative error is about 0.000407/3.14159, about 0.000130, i.e. about 0.013%."
+        },
+        {
+          "q": "Why is (1 - cos x)/x^2 inaccurate for tiny x, and what fixes it?",
+          "a": "For x near 0, cos x is near 1, so 1 - cos x cancels. Use the identity 1 - cos x = 2 sin^2(x/2), giving 2(sin(x/2)/x)^2, which tends to 1/2 with no subtraction."
+        }
+      ],
+      "takeaway": "Finite storage means relative error, not absolute, counts digits; cancellation is the main way digits are lost, and rearranging the algebra to avoid subtracting near-equal numbers is the standard cure.",
+      "module": "Mathematical Preliminaries and Error Analysis"
+    },
+    "Error Propagation": {
+      "intro": "Errors rarely stay where they are born: an input error passes through each operation and can grow, shrink, or change character. Error propagation analysis tracks this with derivatives — a small input error dx produces an output error of about f'(x) dx — and with rules for how relative errors combine under arithmetic.",
+      "concepts": [
+        "First-order propagation — if y = f(x) and x carries error dx, then dy is about f'(x) dx (the MVT made quantitative). The relative form is dy/y about (x f'(x)/f(x)) (dx/x); the factor in parentheses previews the condition number.",
+        "Addition and subtraction — absolute errors add: the error in x +/- y is at most |dx| + |dy|. For subtraction of near-equal numbers the absolute error stays while the result shrinks, which is exactly catastrophic cancellation in relative terms.",
+        "Multiplication and division — relative errors add (to first order): the relative error of xy or x/y is about |dx/x| + |dy/y|. A product of many factors accumulates the sum of their relative errors.",
+        "Powers and roots — the relative error of x^n is about n times the relative error of x; a square root halves relative error, which is why sqrt computations are forgiving.",
+        "Accumulation over many steps — in a long computation, worst-case bounds add up pessimistically, while random round-off errors typically grow like the square root of the number of operations. Either way, fewer operations usually means less error."
+      ],
+      "example": {
+        "q": "A square has side x = 10.0 measured to within 0.1. Estimate the error in its area A = x^2, absolutely and relatively.",
+        "steps": [
+          "A = 100. With dx = 0.1, first-order propagation gives dA about 2x dx = 2(10)(0.1) = 2.",
+          "Check exactly: 10.1^2 = 102.01 and 9.9^2 = 98.01, so the area lies in [98.01, 102.01], an error of about +/-2 as predicted.",
+          "Relative error in x is 0.1/10 = 1%; relative error in A is about 2/100 = 2% — doubled, as the power rule says."
+        ],
+        "a": "Area is 100 with absolute error about 2 (exact range 98.01 to 102.01); 1% side error becomes 2% area error."
+      },
+      "practice": [
+        {
+          "q": "x = 50 +/- 0.5 and y = 20 +/- 0.2. Estimate the relative error of xy.",
+          "a": "Relative errors are 0.5/50 = 1% and 0.2/20 = 1%; for a product they add, so xy = 1000 carries about 2% relative error, about +/-20."
+        },
+        {
+          "q": "If x has 4% relative error, what is the relative error of sqrt(x)?",
+          "a": "About half: 2%. The power rule multiplies relative error by the exponent 1/2."
+        }
+      ],
+      "takeaway": "Derivatives propagate absolute error, relative errors add under multiplication and scale by the exponent under powers — and subtraction is where relative error goes to die.",
+      "module": "Mathematical Preliminaries and Error Analysis"
+    },
+    "Stability and Conditioning": {
+      "intro": "Two different questions decide whether a computed answer can be trusted. Conditioning asks how sensitive the exact answer is to small changes in the data — a property of the problem. Stability asks whether the algorithm itself amplifies errors along the way — a property of the method. A stable algorithm on a well-conditioned problem gives a trustworthy answer; the other combinations need care.",
+      "concepts": [
+        "Condition number of a function — kappa = |x f'(x)/f(x)| measures relative-error amplification: relative output error is about kappa times relative input error. kappa near 1 is well conditioned; kappa of 10^k costs about k digits.",
+        "Well- vs ill-conditioned problems — evaluating sqrt(x) has kappa = 1/2 everywhere (very well conditioned); evaluating e^x at large x has kappa = x, so at x = 20 a relative input error is amplified 20-fold. No algorithm can fix an ill-conditioned problem; only better data helps.",
+        "Stability of an algorithm — a stable algorithm produces the exact answer to a slightly perturbed problem (backward stability). An unstable one lets intermediate errors grow, e.g. a recurrence whose unwanted solution component grows exponentially and swamps the wanted one.",
+        "Ill-conditioned linear systems — nearly parallel equations: a tiny change in the right-hand side moves the solution a lot. The matrix condition number (last lesson) quantifies this; Hilbert matrices are the classic bad example.",
+        "The practical test — perturb the input by about the size of its uncertainty and recompute. If the output moves more than you can tolerate, the problem is ill-conditioned for your data, whatever the algorithm."
+      ],
+      "example": {
+        "q": "Solve x + y = 2, x + 1.01y = 2.01. Then perturb the second right-hand side to 2.02 and solve again. What does this say about conditioning?",
+        "steps": [
+          "Subtract the first equation from the second: 0.01y = 0.01, so y = 1 and x = 1.",
+          "With 2.02 instead: 0.01y = 0.02, so y = 2 and x = 0.",
+          "A change of 0.01 in one datum (relative change about 0.5%) moved y from 1 to 2 (100% change) and x from 1 to 0.",
+          "The lines are nearly parallel (slopes -1 and about -0.99), so their intersection is extremely sensitive: the system is ill-conditioned, and any solver will produce an answer hostage to data accuracy."
+        ],
+        "a": "Original solution (1,1); perturbed solution (0,2). A 0.5% data change caused a 100% solution change — the problem is ill-conditioned."
+      },
+      "practice": [
+        {
+          "q": "Compute the condition number of f(x) = ln x at x = e.",
+          "a": "kappa = |x f'(x)/f(x)| = |e x (1/e)/1| = 1. Well conditioned there. (Near x = 1, f(x) near 0 makes kappa blow up.)"
+        },
+        {
+          "q": "Compute kappa for f(x) = x^3 and interpret.",
+          "a": "kappa = |x x 3x^2/x^3| = 3: relative errors triple, so about half a digit (log10 3 is about 0.48) is lost."
+        }
+      ],
+      "takeaway": "Conditioning is the problem's sensitivity, stability is the algorithm's behaviour. Diagnose which one is hurting before blaming the computation.",
+      "module": "Mathematical Preliminaries and Error Analysis"
+    },
+    "Bisection Method": {
+      "intro": "Bisection is the simplest root-finder and the most reliable: start with a bracket where f changes sign, halve it, keep the half that still brackets a root, and repeat. It is slow — one binary digit per iteration — but it cannot diverge, and its error bound is known before you start.",
+      "concepts": [
+        "The bracket — need f continuous on [a,b] with f(a) and f(b) of opposite signs; the IVT then guarantees a root inside. Maintain the sign-change invariant at every step.",
+        "The iteration — midpoint m = (a+b)/2; if f(m) has the same sign as f(a), replace a by m, else replace b by m. If f(m) = 0 exactly, stop: m is the root.",
+        "Error bound — after n halvings the interval has width (b-a)/2^n, so the midpoint errs by at most (b-a)/2^(n+1). To reach tolerance tol need n >= log2((b-a)/tol) - 1 iterations, computable in advance.",
+        "Linear convergence — the error roughly halves each step: convergence order 1 with rate 1/2, about 3.3 iterations per decimal digit. Slow but certain.",
+        "Limitations — needs a sign change, so it misses roots of even multiplicity (where f touches zero and turns around), and it finds only one root per bracket. It is often used to safeguard faster methods."
+      ],
+      "example": {
+        "q": "Apply three bisection steps to f(x) = x^2 - 2 on [1,2] and bound the error of the final midpoint.",
+        "steps": [
+          "f(1) = -1, f(2) = 2: opposite signs, root (sqrt 2) bracketed. Midpoint 1.5: f(1.5) = 0.25 > 0, so keep [1, 1.5].",
+          "Midpoint 1.25: f(1.25) = 1.5625 - 2 = -0.4375 < 0, so keep [1.25, 1.5].",
+          "Midpoint 1.375: f(1.375) = 1.890625 - 2 = -0.109375 < 0, so keep [1.375, 1.5].",
+          "The bracket width is now 0.125; its midpoint 1.4375 errs by at most 0.0625. True sqrt 2 is about 1.41421, so the actual error is about 0.0233, inside the bound."
+        ],
+        "a": "Brackets: [1,1.5], [1.25,1.5], [1.375,1.5]; midpoint 1.4375 with error at most 0.0625 (actual about 0.0233)."
+      },
+      "practice": [
+        {
+          "q": "How many bisection iterations guarantee error below 10^(-6) starting from [0,1]?",
+          "a": "Need (1)/2^(n+1) < 10^(-6), i.e. 2^(n+1) > 10^6. Since 2^20 = 1,048,576, n+1 = 20 suffices: 19 iterations."
+        },
+        {
+          "q": "Why can bisection not find the root of f(x) = (x-1)^2 on [0,2]?",
+          "a": "f(0) = f(2) = 1: no sign change, because the double root at x = 1 touches zero without crossing. The IVT bracket does not exist."
+        }
+      ],
+      "takeaway": "Bisection trades speed for certainty: a guaranteed bracket, a halving error, and an iteration count known in advance.",
+      "module": "Solutions of Equations in One Variable"
+    },
+    "Fixed-Point Iteration": {
+      "intro": "Rewriting f(x) = 0 as x = g(x) turns root-finding into iteration: guess, apply g, repeat. When g is a contraction near the fixed point, the iterates march in geometrically; when it is not, they march away. The derivative g' at the fixed point decides everything.",
+      "concepts": [
+        "Fixed point — p with p = g(p). Every root of f(x) = 0 can be written as a fixed point of many different g, and the choice of g determines whether iteration works.",
+        "The iteration — x_{n+1} = g(x_n). Geometrically, alternate between the curve y = g(x) and the line y = x (cobweb diagram): steps shrink toward the intersection if the curve is flatter than the line there.",
+        "Contraction condition — if |g'(x)| <= k < 1 on an interval that g maps into itself, there is a unique fixed point and iteration converges from any start in the interval, with error shrinking by about k each step (Banach fixed-point theorem).",
+        "Error bound — |x_n - p| <= k^n/(1-k) |x_1 - x_0|, and practically |x_n - p| is about |x_{n+1} - x_n|/(1-k). Small successive differences mean closeness only when k is not near 1.",
+        "Choosing g — for x^2 = 2, g(x) = (x + 2/x)/2 converges beautifully (it is Newton's method in disguise), while g(x) = 2/x oscillates forever and g(x) = x^2 + x - 2 diverges. Same equation, three fates."
+      ],
+      "example": {
+        "q": "Iterate x_{n+1} = (x_n + 2/x_n)/2 from x_0 = 1 to approximate sqrt 2, three steps.",
+        "steps": [
+          "x_1 = (1 + 2/1)/2 = 1.5.",
+          "x_2 = (1.5 + 2/1.5)/2 = (1.5 + 1.33333)/2 = 1.41667 (exactly 17/12).",
+          "x_3 = (17/12 + 24/17)/2 = 577/408, about 1.414216.",
+          "sqrt 2 is about 1.414214, so x_3 errs by about 2 x 10^(-6). The errors 0.414, 0.086, 0.00245, 0.000002 roughly square each time — this g has g'(sqrt 2) = 0, giving quadratic convergence."
+        ],
+        "a": "x_1 = 1.5, x_2 = 17/12 is about 1.41667, x_3 = 577/408 is about 1.414216, within about 2 x 10^(-6) of sqrt 2."
+      },
+      "practice": [
+        {
+          "q": "Iterate x_{n+1} = 0.5 x_n + 1 from x_0 = 0. What is the fixed point and the error pattern?",
+          "a": "Fixed point: p = 0.5p + 1 gives p = 2. Iterates: 1, 1.5, 1.75, 1.875, ... errors 1, 0.5, 0.25, ... halving each step since g' = 0.5."
+        },
+        {
+          "q": "Does x_{n+1} = x_n^2 - 2 converge to sqrt 2 from x_0 = 1.4?",
+          "a": "No: g'(x) = 2x is about 2.8 at the root, |g'| > 1, so the fixed point repels. Indeed 1.4 -> -0.04 -> -1.9984 -> ... diverges from sqrt 2."
+        }
+      ],
+      "takeaway": "Fixed-point iteration converges exactly when |g'| < 1 at the solution, at a geometric rate set by |g'|; the art is choosing a g that contracts.",
+      "module": "Solutions of Equations in One Variable"
+    },
+    "Newton's Method": {
+      "intro": "Newton's method replaces the curve by its tangent line and jumps to where the tangent crosses zero. Near a simple root it converges quadratically — correct digits roughly double each iteration — which makes it the workhorse of root-finding, provided the start is close enough and the derivative behaves.",
+      "concepts": [
+        "The iteration — x_{n+1} = x_n - f(x_n)/f'(x_n). It is fixed-point iteration with g(x) = x - f(x)/f'(x), engineered so g'(p) = 0 at a simple root p, which is why convergence is quadratic.",
+        "Quadratic convergence — the error satisfies e_{n+1} about (f''(p)/(2 f'(p))) e_n^2. Once close, 2 correct digits become 4, then 8, then 16: a handful of iterations exhausts double precision.",
+        "Failure modes — f'(x_n) = 0 (horizontal tangent: division by zero), cycling between two points, or a start so far away that the tangent jump overshoots into another basin. Safeguards: bracket the root and fall back to bisection when a Newton step leaves the bracket.",
+        "Multiple roots — at a root of multiplicity m > 1, f'(p) = 0 too and convergence drops to linear with rate (m-1)/m. The modified step x - m f(x)/f'(x) restores quadratic convergence if m is known.",
+        "Cost per step — one f and one f' evaluation. When f' is unavailable or expensive, the secant method (next lesson) trades a little convergence order for derivative-free steps."
+      ],
+      "example": {
+        "q": "Use Newton's method for f(x) = x^2 - 2 from x_0 = 1, three iterations.",
+        "steps": [
+          "f'(x) = 2x, so x_{n+1} = x_n - (x_n^2 - 2)/(2 x_n) = (x_n + 2/x_n)/2 — the same iteration as the fixed-point lesson.",
+          "x_1 = 1 - (1-2)/2 = 1.5. Error: 1.5 - 1.414214 = 0.085786.",
+          "x_2 = 1.5 - 0.25/3 = 1.416667. Error about 0.002453.",
+          "x_3 = 577/408 is about 1.414216. Error about 2.1 x 10^(-6). Each error is roughly the square of the previous (0.0858^2 = 0.00736, same order as 0.00245 with constant 1/(2 sqrt 2) about 0.354: 0.354 x 0.00736 = 0.00260, close)."
+        ],
+        "a": "x_1 = 1.5, x_2 = 1.416667, x_3 = 1.414216; errors 0.0858, 0.00245, 0.0000021 — quadratic convergence."
+      },
+      "practice": [
+        {
+          "q": "One Newton step for x^2 - 3 = 0 from x_0 = 2.",
+          "a": "x_1 = 2 - (4-3)/4 = 1.75. sqrt 3 is about 1.732, so the error drops from 0.268 to 0.018 in one step."
+        },
+        {
+          "q": "Newton on f(x) = x^3 - 2x + 2 from x_0 = 0: what happens?",
+          "a": "f(0) = 2, f'(0) = -2, so x_1 = 0 - 2/(-2) = 1. f(1) = 1, f'(1) = 1, so x_2 = 1 - 1 = 0. It cycles 0, 1, 0, 1, ... forever — a classic Newton failure; bisection on [-2,0] would find the root near -1.769."
+        }
+      ],
+      "takeaway": "Newton's tangent-line jump converges quadratically near simple roots but can cycle or overshoot from bad starts; bracket safeguards make it robust.",
+      "module": "Solutions of Equations in One Variable"
+    },
+    "Secant Method": {
+      "intro": "The secant method is Newton's method with the derivative replaced by a slope through the last two points. It needs no derivative, costs one function evaluation per step, and converges with order about 1.618 — the golden ratio — faster than linear, a little slower than quadratic.",
+      "concepts": [
+        "The iteration — x_{n+1} = x_n - f(x_n)(x_n - x_{n-1})/(f(x_n) - f(x_{n-1})). Geometrically, draw the secant line through the last two points on the graph and take its x-intercept.",
+        "Two starting values — unlike Newton it needs x_0 and x_1, but they need not bracket the root (that variant is false position / regula falsi, which keeps a bracket and converges more slowly but safely).",
+        "Order of convergence — errors satisfy e_{n+1} about C e_n e_{n-1}, giving order p = (1 + sqrt 5)/2, about 1.618. Per function evaluation it is actually more efficient than Newton when f' costs as much as f.",
+        "Failure modes — if f(x_n) = f(x_{n-1}) the denominator vanishes (horizontal secant); far from the root it can diverge like Newton. Bracket safeguards apply here too.",
+        "Relation to Newton — as x_{n-1} approaches x_n the secant slope approaches f'(x_n) and the method approaches Newton; it is Newton with a finite-difference derivative that reuses old evaluations."
+      ],
+      "example": {
+        "q": "Apply one secant step to f(x) = x^2 - 2 from x_0 = 1.4 and x_1 = 1.5.",
+        "steps": [
+          "f(1.4) = 1.96 - 2 = -0.04 and f(1.5) = 0.25.",
+          "Secant slope: (0.25 - (-0.04))/(1.5 - 1.4) = 0.29/0.1 = 2.9 (compare f'(sqrt 2) = 2.828).",
+          "x_2 = 1.5 - 0.25/2.9 = 1.5 - 0.086207 = 1.413793.",
+          "sqrt 2 is about 1.414214, so one secant step from errors 0.0142 and 0.0858 lands with error about 0.00042 — already better than either start, with no derivative used."
+        ],
+        "a": "x_2 = 1.5 - 0.25/2.9 is about 1.413793, error about 0.00042, from one derivative-free step."
+      },
+      "practice": [
+        {
+          "q": "One secant step for x^2 - 3 from x_0 = 1.7, x_1 = 1.8.",
+          "a": "f(1.7) = -0.11, f(1.8) = 0.24. Slope = 0.35/0.1 = 3.5. x_2 = 1.8 - 0.24/3.5 is about 1.731429; sqrt 3 is about 1.732051, error about 0.00062."
+        },
+        {
+          "q": "When does the secant step break down algebraically?",
+          "a": "When f(x_n) = f(x_{n-1}): the secant line is horizontal and has no x-intercept, so the formula divides by zero. Perturbing one point or falling back to bisection fixes it."
+        }
+      ],
+      "takeaway": "Secant replaces the tangent by a chord through the last two points: order 1.618, one evaluation per step, no derivative required.",
+      "module": "Solutions of Equations in One Variable"
+    },
+    "Rate of Convergence": {
+      "intro": "Comparing methods fairly means measuring how fast their errors shrink. The order of convergence p and the asymptotic error constant C in e_{n+1} about C e_n^p summarize a method's speed in two numbers, and explain why quadratic methods finish in a few steps once they get going.",
+      "concepts": [
+        "Order and constant — a sequence converging to p with errors e_n has order alpha if |e_{n+1}|/|e_n|^alpha tends to a constant C > 0. Alpha = 1 is linear (with C < 1 the rate), alpha = 2 quadratic, alpha between is superlinear.",
+        "What the orders feel like — linear with rate 0.5 (bisection) gains about one binary digit per step, steady but slow. Quadratic doubles correct digits per step: errors 10^(-1), 10^(-2), 10^(-4), 10^(-8), 10^(-16).",
+        "Estimating order from data — with three consecutive errors, alpha is about ln(e_{n+1}/e_n)/ln(e_n/e_{n-1}). This is how one verifies a method's order experimentally.",
+        "Method scorecard — bisection: order 1, rate 1/2, guaranteed. Fixed-point: order 1, rate |g'(p)|. Secant: order 1.618. Newton: order 2 at simple roots, order 1 at multiple roots.",
+        "Efficiency — order per unit cost matters: Newton needs f and f' per step, secant one f. Measured by evaluations to reach a tolerance, secant's 1.618 per evaluation can beat Newton's 2 per two evaluations."
+      ],
+      "example": {
+        "q": "Errors of an iteration are e_0 = 0.1, e_1 = 0.01, e_2 = 0.0001. Estimate the order and predict e_3.",
+        "steps": [
+          "Ratios: e_1/e_0 = 0.1 and e_2/e_1 = 0.01. The ratio itself shrank by a factor 0.1, the signature of quadratic convergence.",
+          "Order estimate: alpha about ln(e_2/e_1)/ln(e_1/e_0) = ln(0.01)/ln(0.1) = (-4.605)/(-2.303) = 2.",
+          "With e_{n+1} about C e_n^2: C = e_2/e_1^2 = 0.0001/0.0001 = 1, so e_3 about e_2^2 = 10^(-8).",
+          "Correct digits: 1, 2, 4, then 8 — doubling, as quadratic convergence promises."
+        ],
+        "a": "Order alpha = 2 (quadratic) with C = 1; predicted e_3 is about 10^(-8)."
+      },
+      "practice": [
+        {
+          "q": "A method's errors are 0.4, 0.2, 0.1, 0.05. Order and rate?",
+          "a": "Each error is half the previous: order 1 (linear) with rate C = 0.5 — bisection-like behaviour."
+        },
+        {
+          "q": "Estimate the order from errors 0.08, 0.02, 0.00125.",
+          "a": "alpha about ln(0.00125/0.02)/ln(0.02/0.08) = ln(0.0625)/ln(0.25) = (-2.773)/(-1.386) = 2. Quadratic (check: C = 0.00125/0.0004 = 3.125, and 3.125 x 0.08^2 = 0.02, consistent)."
+        }
+      ],
+      "takeaway": "Order alpha and constant C in e_{n+1} about C e_n^alpha are the speedometer of iterative methods: 1 for bisection, 1.618 for secant, 2 for Newton.",
+      "module": "Solutions of Equations in One Variable"
+    },
+    "Taylor Polynomials": {
+      "intro": "A Taylor polynomial approximates a function near a point using its derivatives there, and Taylor's theorem prices the error exactly. It is the theoretical backbone of numerical differentiation, integration error formulas, and most local approximations in this course.",
+      "concepts": [
+        "Construction — the degree-n Taylor polynomial of f at a is P_n(x) = sum_{k=0}^n f^(k)(a)(x-a)^k/k!. It matches f and its first n derivatives at a, so it hugs f near a and typically drifts away far from a.",
+        "Remainder — f(x) - P_n(x) = f^(n+1)(xi)(x-a)^(n+1)/(n+1)! for some xi between a and x. Bounding |f^(n+1)| on the interval bounds the error; the (x-a)^(n+1) factor is why accuracy improves so fast near a.",
+        "Standard series — e^x = 1 + x + x^2/2 + x^3/6 + ...; sin x = x - x^3/6 + x^5/120 - ...; cos x = 1 - x^2/2 + x^4/24 - ...; ln(1+x) = x - x^2/2 + x^3/3 - ... for |x| < 1.",
+        "Alternating series bound — for alternating series with decreasing terms (sin, cos near 0), the error is at most the first omitted term and has its sign — a sharper, easy bound.",
+        "Truncation vs round-off — adding terms reduces truncation error but each term adds round-off; for large |x| the terms first grow huge and cancel (e^(-20) via its series is the classic disaster). Range reduction — evaluate near a convenient a — is how libraries cope."
+      ],
+      "example": {
+        "q": "Approximate e^1 by the degree-3 Taylor polynomial at a = 0 and bound the error.",
+        "steps": [
+          "P_3(1) = 1 + 1 + 1/2 + 1/6 = 2.666667.",
+          "Remainder: e^xi/4! for some xi in (0,1), so the error is at most e/24, about 0.1133, and positive (the series underestimates).",
+          "True value e is about 2.718282, so the actual error is about 0.0516 — inside the bound, as it must be.",
+          "One more term: P_4(1) = 2.666667 + 1/24 = 2.708333, error about 0.00995. Each term buys roughly a factor (n+1) here."
+        ],
+        "a": "P_3(1) = 2.666667, error bound e/24 is about 0.113, actual error about 0.0516; P_4(1) = 2.708333."
+      },
+      "practice": [
+        {
+          "q": "Approximate sin(0.5) with the degree-3 Taylor polynomial and bound the error.",
+          "a": "P_3(0.5) = 0.5 - 0.125/6 = 0.5 - 0.020833 = 0.479167. Alternating bound: error at most next term 0.5^5/120 = 0.000260. True sin(0.5) is about 0.479426, error about 0.000259."
+        },
+        {
+          "q": "How many terms of the e^x series at x = 1 guarantee error below 10^(-6)?",
+          "a": "Need e/(n+1)! < 10^(-6), i.e. (n+1)! > 2.72 x 10^6. 10! = 3,628,800, so n+1 = 10, i.e. degree 9 (10 terms) suffices."
+        }
+      ],
+      "takeaway": "Taylor polynomials match derivatives at a point and Taylor's remainder bounds the miss; they are the local-approximation engine behind the rest of the course.",
+      "module": "Interpolation and Polynomial Approximation"
+    },
+    "Lagrange Interpolating Polynomials": {
+      "intro": "Given n+1 points with distinct x-coordinates, exactly one polynomial of degree at most n passes through all of them. The Lagrange form writes it directly as a weighted sum of the y-values, with basis polynomials that are 1 at their own node and 0 at every other.",
+      "concepts": [
+        "Uniqueness — two degree-n polynomials agreeing at n+1 points differ by a degree-n polynomial with n+1 roots, hence are identical. So interpolation has one answer; Lagrange, Newton, and spline forms are different writings of related objects.",
+        "Lagrange basis — L_k(x) = product over j != k of (x - x_j)/(x_k - x_j). It satisfies L_k(x_j) = 1 if j = k and 0 otherwise, so P(x) = sum y_k L_k(x) automatically hits every point.",
+        "Error formula — f(x) - P(x) = f^(n+1)(xi)/(n+1)! times product (x - x_j). The product term is small near the nodes and grows outside the node interval: interpolation inside is safe, extrapolation is gambling.",
+        "Runge's phenomenon — equally spaced nodes of high degree can oscillate wildly near the ends (classic example f(x) = 1/(1+25x^2) on [-1,1]). More points can make it worse; clustered (Chebyshev) nodes or piecewise splines fix it.",
+        "Cost — evaluating the naive Lagrange form is O(n^2) per point and adding a data point restarts the computation; the barycentric form fixes evaluation cost, and Newton's divided differences (next) fix updating."
+      ],
+      "example": {
+        "q": "Find the interpolating polynomial through (0,1), (1,3), (2,9) in Lagrange form, simplify, and evaluate at x = 1.5.",
+        "steps": [
+          "Basis: L_0 = (x-1)(x-2)/((0-1)(0-2)) = (x-1)(x-2)/2; L_1 = x(x-2)/((1)( -1)) = -x(x-2); L_2 = x(x-1)/((2)(1)) = x(x-1)/2.",
+          "P(x) = 1*L_0 + 3*L_1 + 9*L_2. Expanding: L_0 = (x^2-3x+2)/2, 3L_1 = -3x^2+6x, 9L_2 = (9x^2-9x)/2.",
+          "Sum: x^2 coefficients 0.5 - 3 + 4.5 = 2; x coefficients -1.5 + 6 - 4.5 = 0; constant 1. So P(x) = 2x^2 + 1. Check: P(0)=1, P(1)=3, P(2)=9.",
+          "P(1.5) = 2(2.25) + 1 = 5.5."
+        ],
+        "a": "P(x) = 2x^2 + 1, and P(1.5) = 5.5."
+      },
+      "practice": [
+        {
+          "q": "Linear interpolation through (1,2) and (3,8): value at x = 2?",
+          "a": "Slope (8-2)/(3-1) = 3, line y = 2 + 3(x-1) = 3x - 1, so at x = 2 the value is 5 — the midpoint average, as linear interpolation must give."
+        },
+        {
+          "q": "Why is extrapolating a degree-10 interpolant beyond its nodes risky?",
+          "a": "The error product (x-x_0)...(x-x_10) grows rapidly outside the node interval, and high-degree polynomials swing violently there; small data errors are amplified too. Runge's phenomenon is the inside-interval warning sign."
+        }
+      ],
+      "takeaway": "The Lagrange form builds the unique interpolant from basis polynomials that pick out one node each; its error formula warns against extrapolation and high-degree equally spaced nodes.",
+      "module": "Interpolation and Polynomial Approximation"
+    },
+    "Newton's Divided Differences": {
+      "intro": "Newton's form writes the same unique interpolating polynomial as a nested sum whose coefficients are divided differences of the data. Its practical superpower: adding a new data point appends one term instead of rebuilding everything, and the table of differences doubles as an error indicator.",
+      "concepts": [
+        "Divided differences — f[x_i] = y_i; f[x_i,x_{i+1}] = (f[x_{i+1}] - f[x_i])/(x_{i+1} - x_i); in general f[x_i,...,x_{i+k}] = (f[x_{i+1},...,x_{i+k}] - f[x_i,...,x_{i+k-1}])/(x_{i+k} - x_i). They generalize slopes to higher orders.",
+        "Newton form — P(x) = f[x_0] + f[x_0,x_1](x-x_0) + f[x_0,x_1,x_2](x-x_0)(x-x_1) + ... Each new point adds one term, and nested (Horner) evaluation is O(n).",
+        "Same polynomial — Newton's form and Lagrange's form give the identical degree-n polynomial; only the bookkeeping differs. Divided differences are symmetric in their arguments, so node order does not change the final polynomial.",
+        "Error term — f(x) - P_n(x) = f[x_0,...,x_n,x] (x-x_0)...(x-x_n), and f[x_0,...,x_n,x] = f^(n+1)(xi)/(n+1)!. The next divided difference in the table estimates the error of the current interpolant.",
+        "Equally spaced data — divided differences become forward differences divided by k! h^k, leading to the Newton forward formula used in classical tables; the general form needs no equal spacing."
+      ],
+      "example": {
+        "q": "Build the divided-difference table for (0,1), (1,3), (2,9), write Newton's form, and evaluate at 1.5.",
+        "steps": [
+          "First differences: f[0,1] = (3-1)/(1-0) = 2; f[1,2] = (9-3)/(2-1) = 6.",
+          "Second difference: f[0,1,2] = (6-2)/(2-0) = 2.",
+          "Newton form: P(x) = 1 + 2(x-0) + 2(x-0)(x-1) = 1 + 2x + 2x^2 - 2x = 2x^2 + 1 — the same polynomial Lagrange gave, as uniqueness requires.",
+          "P(1.5) = 1 + 3 + 2(1.5)(0.5) = 1 + 3 + 1.5 = 5.5."
+        ],
+        "a": "Table: f[0,1] = 2, f[1,2] = 6, f[0,1,2] = 2; P(x) = 1 + 2x + 2x(x-1) = 2x^2+1; P(1.5) = 5.5."
+      },
+      "practice": [
+        {
+          "q": "Divided differences for (0,0), (1,1), (3,9) and the interpolant.",
+          "a": "f[0,1] = 1; f[1,3] = (9-1)/2 = 4; f[0,1,3] = (4-1)/3 = 1. P(x) = 0 + 1*x + 1*x(x-1) = x^2, recovering the underlying function."
+        },
+        {
+          "q": "A fourth point (3,19) is added to the worked example. What is the new term?",
+          "a": "Extend the table: f[2,3] = (19-9)/1 = 10; f[1,2,3] = (10-6)/2 = 2; f[0,1,2,3] = (2-2)/3 = 0. The new term is 0*(x)(x-1)(x-2): the points lie on the same quadratic (2*9+1 = 19), so nothing changes."
+        }
+      ],
+      "takeaway": "Divided differences build the interpolant incrementally — one new term per new point — and the next table entry estimates the error.",
+      "module": "Interpolation and Polynomial Approximation"
+    },
+    "Cubic Spline Interpolation": {
+      "intro": "Instead of one high-degree polynomial, a cubic spline fits a separate cubic between each pair of points and stitches them so smoothly that the result has continuous first and second derivatives. Splines are the standard cure for Runge's phenomenon: local, stable, and visually smooth.",
+      "concepts": [
+        "Piecewise cubics — on each interval [x_i, x_{i+1}] a cubic S_i with 4 coefficients; with n intervals there are 4n unknowns. Interpolation at both ends of each interval gives 2n conditions.",
+        "Smoothness conditions — matching first derivatives at interior knots gives n-1 conditions and matching second derivatives gives n-1 more: total 4n-2. Two conditions remain, supplied by an end condition choice.",
+        "End conditions — natural spline: S'' = 0 at both ends (the spline straightens out, like a physical ruler). Clamped: prescribe end slopes. Not-a-knot: third derivative continuous at the second and second-last knots (what most software defaults to).",
+        "Solving — writing M_i = S''(x_i), continuity of S' gives a tridiagonal linear system for the M_i, solvable in O(n). Between knots, S is then an explicit cubic in terms of M_i, M_{i+1} and the y-values.",
+        "Why splines win — error is O(h^4) for smooth f, adding points only affects nearby intervals, and there is no Runge oscillation. The natural spline also minimizes total curvature integral of (S'')^2 among all interpolants — the smoothest possible fit."
+      ],
+      "example": {
+        "q": "Find the natural cubic spline through (0,0), (1,1), (2,0) and evaluate it at x = 0.5.",
+        "steps": [
+          "Let M_i = S''(x_i). Natural ends: M_0 = M_2 = 0. One interior unknown M_1.",
+          "Continuity of S' at x = 1 with equal spacing h = 1 gives M_0 + 4M_1 + M_2 = 6[(y_2-y_1) - (y_1-y_0)] = 6[(0-1) - (1-0)] = -12, so M_1 = -3.",
+          "On [0,1] the spline formula gives S(x) = -0.5x^3 + 1.5x. Check: S(0) = 0, S(1) = 1, S''(x) = -3x so S''(0) = 0 and S''(1) = -3, matching M_0 and M_1.",
+          "By symmetry the right piece is the mirror image. S(0.5) = -0.5(0.125) + 1.5(0.5) = -0.0625 + 0.75 = 0.6875 — above the straight-line value 0.5, a smooth hump."
+        ],
+        "a": "M_1 = -3; on [0,1], S(x) = -0.5x^3 + 1.5x; S(0.5) = 0.6875."
+      },
+      "practice": [
+        {
+          "q": "How many conditions determine a cubic spline on 5 intervals, and how are they counted?",
+          "a": "4 x 5 = 20 coefficients. Interpolation: 10 conditions; C1 matching at 4 interior knots: 4; C2 matching: 4; total 18, leaving 2 for end conditions (natural, clamped, or not-a-knot)."
+        },
+        {
+          "q": "Why prefer a spline to a degree-20 interpolating polynomial for 21 data points?",
+          "a": "The degree-20 polynomial can oscillate wildly between equally spaced nodes (Runge) and every point affects the whole curve. The spline is local, C2-smooth, O(h^4) accurate, and stable under small data changes."
+        }
+      ],
+      "takeaway": "Cubic splines trade one global polynomial for smoothly stitched local cubics: C2 continuity, a tridiagonal solve, O(h^4) error, and no Runge oscillation.",
+      "module": "Interpolation and Polynomial Approximation"
+    },
+    "Numerical Differentiation Formulas": {
+      "intro": "Differentiating tabulated data means approximating f'(x) from nearby values. Finite-difference formulas do this with error terms from Taylor expansions — and they expose a tension: smaller step h reduces truncation error but amplifies round-off, so there is an optimal h below which answers get worse.",
+      "concepts": [
+        "Forward difference — f'(x) about (f(x+h) - f(x))/h, error about -(h/2) f''(xi): first-order accurate, O(h). Backward difference (f(x) - f(x-h))/h is its mirror, also O(h).",
+        "Central difference — f'(x) about (f(x+h) - f(x-h))/(2h), error about -(h^2/6) f'''(xi): second-order, O(h^2), because the even Taylor terms cancel. Always prefer central when data on both sides exist.",
+        "Second derivative — f''(x) about (f(x+h) - 2f(x) + f(x-h))/h^2, error O(h^2). Note the h^2 denominator: round-off is amplified far more than for first derivatives.",
+        "The optimal step — total error is about truncation C h^2 plus round-off eps/h (eps about 10^(-16) in double precision). Minimizing gives h about eps^(1/3), about 10^(-5) to 10^(-6), and best achievable error about eps^(2/3), about 10^(-11) — numerical differentiation cannot reach full machine precision.",
+        "Deriving formulas — Taylor-expand each f value, or differentiate the interpolating polynomial through the stencil points; both routes give the same formulas and error terms."
+      ],
+      "example": {
+        "q": "Approximate f'(2) for f(x) = x^3 with h = 0.1 by forward and central differences; compare with the exact 12.",
+        "steps": [
+          "f(2) = 8, f(2.1) = 9.261, f(1.9) = 6.859.",
+          "Forward: (9.261 - 8)/0.1 = 12.61. Error 0.61 — consistent with (h/2)f''(2) = 0.05 x 12 = 0.6.",
+          "Central: (9.261 - 6.859)/0.2 = 2.402/0.2 = 12.01. Error 0.01 — exactly (h^2/6)f''' = (0.01/6)(6) = 0.01.",
+          "Same data, same h: central is 61 times more accurate here because its error is O(h^2), not O(h)."
+        ],
+        "a": "Forward difference 12.61 (error 0.61); central difference 12.01 (error 0.01); exact f'(2) = 12."
+      },
+      "practice": [
+        {
+          "q": "Central difference for f(x) = x^2 at x = 3 with h = 0.1.",
+          "a": "(3.1^2 - 2.9^2)/0.2 = (9.61 - 8.41)/0.2 = 1.20/0.2 = 6.0 — exact, because f''' = 0 makes the O(h^2) error term vanish; central differences are exact for quadratics."
+        },
+        {
+          "q": "Why does taking h = 10^(-12) ruin a central difference in double precision?",
+          "a": "f(x+h) and f(x-h) agree to about 12 digits, so their difference keeps only about 4 significant digits (cancellation), and dividing by 2h = 2x10^(-12) scales that garbage up. Round-off eps/h dominates once h is far below eps^(1/3)."
+        }
+      ],
+      "takeaway": "Central differences are O(h^2) and beat one-sided O(h) formulas, but round-off sets a floor: optimal h is about eps^(1/3), never 'as small as possible'.",
+      "module": "Numerical Differentiation and Integration"
+    },
+    "Richardson Extrapolation": {
+      "intro": "If an approximation's error has a known form — say C h^2 plus higher terms — then computing it at two step sizes and combining them cancels the leading error term. Richardson extrapolation is this cancellation trick, and it powers Romberg integration and high-accuracy derivative estimates.",
+      "concepts": [
+        "The setup — suppose A(h) approximates the true value A with A(h) = A + C h^p + higher terms, with known order p. Compute A(h) and A(h/2).",
+        "The combination — eliminating C h^p gives A about (2^p A(h/2) - A(h))/(2^p - 1), with error now of the next order. For p = 2: (4A(h/2) - A(h))/3.",
+        "Error estimate for free — the difference between the extrapolated value and A(h/2) estimates the remaining error, which is how adaptive routines decide they are done.",
+        "Repeated extrapolation — if the error expands in even powers h^2, h^4, h^6, ... (true for central differences and the trapezoidal rule), a whole table of extrapolations successively cancels h^2, then h^4, then h^6 — this table is Romberg integration.",
+        "Requirements — the error expansion must genuinely have the assumed form; extrapolation of a method with irregular error (or data dominated by round-off) amplifies noise instead of cancelling error."
+      ],
+      "example": {
+        "q": "Central differences for f(x) = x^3 at x = 2 give D(0.2) = 12.04 and D(0.1) = 12.01. Extrapolate and compare with f'(2) = 12.",
+        "steps": [
+          "Central difference error is C h^2 + O(h^4), so p = 2 and the combination is (4D(h/2) - D(h))/3 with h = 0.2.",
+          "(4 x 12.01 - 12.04)/3 = (48.04 - 12.04)/3 = 36/3 = 12.0 exactly.",
+          "Exactness here is because for a cubic the central-difference error is purely C h^2 (f^(5) = 0 kills higher terms): D(h) = 12 + h^2, and extrapolation removes h^2 completely.",
+          "In general the extrapolated value has O(h^4) error from the same two evaluations — accuracy bought with algebra, not extra function calls."
+        ],
+        "a": "Extrapolated value (4(12.01) - 12.04)/3 = 12.0, exactly f'(2); in general O(h^4) from O(h^2) inputs."
+      },
+      "practice": [
+        {
+          "q": "Trapezoidal estimates of an integral: T(h) = 0.500, T(h/2) = 0.375, error O(h^2). Extrapolate.",
+          "a": "(4 x 0.375 - 0.500)/3 = (1.500 - 0.500)/3 = 0.3333. (These are the trapezoidal values for the integral of x^2 on [0,1], whose exact value is 1/3 — Romberg's first step.)"
+        },
+        {
+          "q": "An O(h) method gives A(h) = 3.10, A(h/2) = 3.05. Extrapolated value?",
+          "a": "p = 1: (2A(h/2) - A(h))/(2-1) = 2(3.05) - 3.10 = 3.00."
+        }
+      ],
+      "takeaway": "Richardson extrapolation cancels the leading error term by combining two step sizes: (2^p A(h/2) - A(h))/(2^p - 1), upgrading accuracy for free when the error expansion cooperates.",
+      "module": "Numerical Differentiation and Integration"
+    },
+    "Trapezoidal Rule": {
+      "intro": "The trapezoidal rule approximates an integral by replacing the curve with straight segments between sample points — literally summing trapezoid areas. It is second-order accurate, and for smooth periodic functions it is secretly spectacular, but its error formula explains both facts.",
+      "concepts": [
+        "Composite rule — with n subintervals of width h = (b-a)/n: integral about h[ (f(a)+f(b))/2 + f(a+h) + ... + f(b-h) ]. Interior points get weight 1, endpoints weight 1/2.",
+        "Error — composite error is -(b-a)h^2/12 f''(xi) for some xi: O(h^2), so halving h quarters the error. Sign: where f is convex (f'' > 0) the trapezoids overestimate, since chords lie above the curve.",
+        "Euler-Maclaurin secret — the error expands in even powers h^2, h^4, ... with coefficients involving endpoint derivatives. For smooth periodic integrands those endpoint terms cancel and convergence becomes faster than any power of h.",
+        "Refinement reuse — halving h reuses all old points: T(h/2) = T(h)/2 + (h/2)(sum of f at new midpoints). This nested structure is what Romberg integration extrapolates.",
+        "When it struggles — endpoint singularities (f'' unbounded, e.g. sqrt(x) at 0) degrade the order; graded meshes or a change of variables restore accuracy."
+      ],
+      "example": {
+        "q": "Approximate the integral of x^2 from 0 to 1 with the composite trapezoidal rule, n = 2 and n = 4; compare with 1/3.",
+        "steps": [
+          "n = 2, h = 0.5: T = 0.5[ (0 + 1)/2 + 0.25 ] = 0.5 x 0.75 = 0.375. Error 0.375 - 0.333333 = 0.041667 (overestimate, f convex).",
+          "n = 4, h = 0.25: values at 0, .25, .5, .75, 1 are 0, 0.0625, 0.25, 0.5625, 1. T = 0.25[ 0.5 + 0.0625 + 0.25 + 0.5625 ] = 0.25 x 1.375 = 0.34375. Error 0.010417.",
+          "Error ratio: 0.041667/0.010417 = 4 exactly — halving h quartered the error, confirming O(h^2) (for a quadratic f'' is constant, so the error formula is exact: (1)h^2/12 x 2 = h^2/6; h = 0.5 gives 0.041667)."
+        ],
+        "a": "T_2 = 0.375 (error 0.041667), T_4 = 0.34375 (error 0.010417); exact 1/3. Error quarters as h halves: O(h^2)."
+      },
+      "practice": [
+        {
+          "q": "Trapezoidal rule with n = 1 for the integral of x^3 from 0 to 1.",
+          "a": "h = 1: T = (0 + 1)/2 = 0.5. Exact value 0.25, so the single trapezoid overestimates by 0.25 (convex integrand)."
+        },
+        {
+          "q": "How many subintervals guarantee trapezoidal error below 10^(-4) for x^2 on [0,1]?",
+          "a": "Error = h^2/6 exactly here. Need h^2 < 6x10^(-4), h < 0.0245, so n >= 41 subintervals."
+        }
+      ],
+      "takeaway": "Trapezoidal rule: O(h^2), overestimates convex integrands, reuses points under refinement, and its even-power error expansion sets up Romberg.",
+      "module": "Numerical Differentiation and Integration"
+    },
+    "Simpson's Rule": {
+      "intro": "Simpson's rule fits parabolas instead of straight lines: over each pair of subintervals it integrates the quadratic through three points. The payoff is fourth-order accuracy — and the surprise that it integrates cubics exactly, one degree better than its construction suggests.",
+      "concepts": [
+        "The rule — n must be even. With h = (b-a)/n: integral about (h/3)[ f(a) + f(b) + 4(f at odd-index points) + 2(f at even-index interior points) ]. Weights pattern 1,4,2,4,...,2,4,1.",
+        "Error — composite error is -(b-a)h^4/180 f^(4)(xi): O(h^4), so halving h divides error by 16. For the same number of points Simpson is typically far more accurate than trapezoidal on smooth integrands.",
+        "Exact for cubics — although built from quadratics, the symmetric 1-4-1 weights make the error vanish for x^3 as well (the f^(4) in the error term is zero for any cubic). Degree of precision 3.",
+        "Relation to trapezoidal — Simpson is Richardson extrapolation of trapezoidal: S(h) = (4T(h) - T(2h))/3. This is why its error is O(h^4) and why Romberg's table contains it.",
+        "Caveats — needs equally spaced points and an even number of subintervals; for tabulated data with odd counts, apply Simpson to most of the range and a trapezoidal or Simpson-3/8 patch to the rest."
+      ],
+      "example": {
+        "q": "Apply Simpson's rule with n = 2 to the integral of x^4 from 0 to 1; compare with the exact 0.2.",
+        "steps": [
+          "h = 0.5; values f(0) = 0, f(0.5) = 0.0625, f(1) = 1.",
+          "S = (0.5/3)[ 0 + 4(0.0625) + 1 ] = (1/6)[ 0.25 + 1 ] = 1.25/6, about 0.208333.",
+          "Error 0.208333 - 0.2 = 0.008333. Check the formula: (b-a)h^4/180 f^(4) = (0.0625/180)(24) = 1.5/180 = 0.008333. Exact match since f^(4) is constant.",
+          "For comparison, trapezoidal with the same 3 points gave 0.375 for x^2-type behaviour — Simpson's O(h^4) is in another league on smooth functions."
+        ],
+        "a": "Simpson n = 2 gives 1.25/6, about 0.208333; exact 0.2; error 0.008333, matching (b-a)h^4 f^(4)/180."
+      },
+      "practice": [
+        {
+          "q": "Simpson's rule n = 2 for the integral of x^3 from 0 to 1.",
+          "a": "h = 0.5: S = (0.5/3)[0 + 4(0.125) + 1] = (1/6)(1.5) = 0.25 — exactly the true value, as degree of precision 3 promises."
+        },
+        {
+          "q": "Weights for Simpson with n = 6 subintervals?",
+          "a": "1, 4, 2, 4, 2, 4, 1 times h/3: endpoints 1, odd indices 4, even interior indices 2."
+        }
+      ],
+      "takeaway": "Simpson's 1-4-2-...-4-1 weights give O(h^4) accuracy and exactness for cubics; it is trapezoidal plus one Richardson step.",
+      "module": "Numerical Differentiation and Integration"
+    },
+    "Romberg Integration": {
+      "intro": "Romberg integration applies Richardson extrapolation repeatedly to trapezoidal estimates at halved step sizes. Each column of the Romberg table cancels another even power of h, turning a modest number of function evaluations into very high accuracy for smooth integrands.",
+      "concepts": [
+        "The table — R(k,1) is the trapezoidal rule with 2^(k-1) subintervals. Then R(k,j) = (4^(j-1) R(k,j-1) - R(k-1,j-1))/(4^(j-1) - 1): Richardson with p = 2(j-1), cancelling h^(2j-2).",
+        "Why it works — Euler-Maclaurin: trapezoidal error expands as c_1 h^2 + c_2 h^4 + c_3 h^6 + ..., only even powers, so successive extrapolation columns raise the order by 2 each time: column j is O(h^(2j)).",
+        "First column identities — R(2,2) is Simpson's rule; R(3,3) is Boole's rule. Romberg generalizes the Newton-Cotes family without their instability at high degree, because nodes stay nested and weights stay tame.",
+        "Stopping — when successive diagonal entries agree to the desired tolerance, stop; their difference estimates the error. Each new row costs only the new midpoint evaluations.",
+        "Limits — needs a smooth integrand on a closed interval; endpoint singularities break the even-power expansion and Romberg stalls, where adaptive quadrature or variable transformation does better."
+      ],
+      "example": {
+        "q": "Build the Romberg table for the integral of x^2 from 0 to 1 through R(3,3).",
+        "steps": [
+          "Trapezoidal column: R(1,1) with n = 1: (0+1)/2 = 0.5. R(2,1) with n = 2: 0.375. R(3,1) with n = 4: 0.34375.",
+          "Extrapolate (p = 2): R(2,2) = (4x0.375 - 0.5)/3 = 1/3, about 0.333333. R(3,2) = (4x0.34375 - 0.375)/3 = (1.375 - 0.375)/3 = 1/3.",
+          "Next column (p = 4): R(3,3) = (16x(1/3) - 1/3)/15 = 1/3.",
+          "Every extrapolated entry is exactly 1/3 because for a quadratic the trapezoidal error is purely c_1 h^2 — the first extrapolation already removes all of it, and later columns have nothing left to cancel."
+        ],
+        "a": "Table rows: [0.5], [0.375, 0.333333], [0.34375, 0.333333, 0.333333]; exact integral 1/3 reached at the first extrapolation."
+      },
+      "practice": [
+        {
+          "q": "Given R(1,1) = 2.0 and R(2,1) = 1.8 for some integral, compute R(2,2).",
+          "a": "R(2,2) = (4x1.8 - 2.0)/3 = (7.2 - 2.0)/3 = 5.2/3, about 1.7333."
+        },
+        {
+          "q": "Why does Romberg fail to accelerate for the integral of sqrt(x) on [0,1]?",
+          "a": "f''(x) blows up at 0, so the Euler-Maclaurin even-power error expansion does not hold; trapezoidal error decays like h^(3/2), not h^2 + h^4 + ..., and the extrapolation factors 4, 16, ... cancel nothing."
+        }
+      ],
+      "takeaway": "Romberg = trapezoidal estimates plus a triangle of Richardson extrapolations, each column two orders better, for smooth integrands.",
+      "module": "Numerical Differentiation and Integration"
+    },
+    "Gaussian Quadrature": {
+      "intro": "Newton-Cotes rules fix equally spaced nodes and solve for weights; Gaussian quadrature chooses both nodes and weights optimally. With n points it integrates polynomials up to degree 2n-1 exactly — double the degree per point — which is why it underlies most high-accuracy integration software.",
+      "concepts": [
+        "Degree of precision — an n-point rule has 2n free parameters (n nodes, n weights), so it can be exact for degrees 0 through 2n-1. Gauss-Legendre rules achieve this bound; Simpson (3 points, degree 3) versus 3-point Gauss (degree 5) shows the gain.",
+        "Nodes are Legendre roots — on [-1,1] the n nodes are the roots of the Legendre polynomial P_n. n = 1: node 0, weight 2 (midpoint rule). n = 2: nodes +/-1/sqrt(3), weights 1, 1. n = 3: nodes 0, +/-sqrt(3/5), weights 8/9, 5/9, 5/9.",
+        "Change of interval — map [a,b] to [-1,1] by x = ((b-a)t + (a+b))/2, dx = (b-a)/2 dt, then apply nodes and weights in t.",
+        "Error — proportional to f^(2n)(xi) times a small constant; for smooth f, modest n (5-10) often reaches near machine precision. Composite Gauss applies the rule panel by panel for less smooth integrands.",
+        "Variants — Gauss-Chebyshev (weight 1/sqrt(1-x^2)), Gauss-Laguerre (e^(-x) on [0,inf)), Gauss-Hermite (e^(-x^2)) bake a weight function into the rule for singular or infinite-range integrals."
+      ],
+      "example": {
+        "q": "Use 2-point Gauss-Legendre to compute the integral of x^3 from 0 to 1 exactly, and check the degree claim on x^4 over [-1,1].",
+        "steps": [
+          "Map [0,1] to [-1,1]: x = (t+1)/2, dx = dt/2. Nodes t = +/-1/sqrt(3) give x = 0.5 +/- 1/(2 sqrt 3), weights 1 each times the Jacobian 1/2, so each weight is 1/2.",
+          "Approximation: (1/2)[ (0.5 - 1/(2sqrt3))^3 + (0.5 + 1/(2sqrt3))^3 ]. With u = 1/(2sqrt3), u^2 = 1/12: the sum is 2(0.125 + 3x0.5xu^2) = 2(0.125 + 1.5/12) = 2(0.125+0.125) = 0.5; times 1/2 gives 0.25.",
+          "Exact integral of x^3 on [0,1] is 1/4 = 0.25. Exact, as degree 3 = 2n-1 promises.",
+          "Degree check: integral of x^4 on [-1,1] by the same rule: (1/sqrt3)^4 + (-1/sqrt3)^4 = 2/9, about 0.222, versus exact 2/5 = 0.4. Degree 4 exceeds 2n-1 = 3, so exactness ends exactly where theory says."
+        ],
+        "a": "2-point Gauss gives 0.25 exactly for x^3 on [0,1]; on x^4 over [-1,1] it gives 2/9, about 0.222, vs exact 0.4 — precision degree 2n-1 = 3."
+      },
+      "practice": [
+        {
+          "q": "1-point Gauss (midpoint) for the integral of x^2 from 0 to 2.",
+          "a": "Node x = 1, weight 2: approximation 2x1^2 = 2. Exact: 8/3, about 2.667. Degree of precision 1, so x^2 is not integrated exactly."
+        },
+        {
+          "q": "3-point Gauss-Legendre on [-1,1] for the integral of x^4.",
+          "a": "Nodes 0, +/-sqrt(3/5), weights 8/9, 5/9, 5/9: value = 2x(5/9)x(9/25) = 90/225 = 0.4 = 2/5, exact — degree 4 <= 2x3-1 = 5."
+        }
+      ],
+      "takeaway": "Gaussian quadrature spends its 2n parameters optimally: Legendre-root nodes, exactness to degree 2n-1, and a simple affine map to any interval.",
+      "module": "Numerical Differentiation and Integration"
+    },
+    "Gaussian Elimination with Partial Pivoting": {
+      "intro": "Gaussian elimination solves Ax = b by reducing the system to upper-triangular form, then back-substituting. Partial pivoting — swapping the largest available entry in the column into the pivot position — is the small modification that makes the algorithm numerically trustworthy.",
+      "concepts": [
+        "Elimination — for each column k, use row operations (subtract multiples of the pivot row) to zero out entries below the diagonal. Cost is about n^3/3 multiplications for an n x n system; back substitution is O(n^2).",
+        "Why pivot — if the pivot a_kk is tiny, the multipliers a_ik/a_kk are huge, and round-off in the elimination is amplified catastrophically; if a_kk = 0 the algorithm breaks outright even for nonsingular A. Partial pivoting picks the largest |a_ik| in the column as pivot, keeping all multipliers at most 1 in magnitude.",
+        "Growth factor — pivoting bounds how much entries can grow during elimination; in practice growth is tiny, which is why Gaussian elimination with partial pivoting is backward stable for almost all matrices encountered.",
+        "Row swaps and the right-hand side — swaps apply to b as well (equivalently, record a permutation). The same elimination with several right-hand sides, or with the identity, solves multiple systems or inverts A.",
+        "Singularity detection — if an entire pivot column below the diagonal is zero (to working precision), A is singular or numerically singular; the algorithm reports this rather than dividing by ~0."
+      ],
+      "example": {
+        "q": "Solve 0.0001x + y = 1, x + y = 2 by elimination, showing why partial pivoting matters.",
+        "steps": [
+          "Exact solution first: subtract, 0.9999x = 1, so x is about 1.000100 and y is about 0.999900.",
+          "Without pivoting: multiplier = 1/0.0001 = 10000. Eliminating: (1 - 10000)y = 2 - 10000, i.e. -9999y = -9998, y = 0.999900. In exact arithmetic fine, but in, say, 4-digit arithmetic -9999 and -9998 both round to -1.000x10^4, giving y = 1.000 and then x = (1-1)/0.0001 = 0 — total garbage.",
+          "With partial pivoting: swap rows so x + y = 2 is first. Multiplier = 0.0001. Eliminate: (1 - 0.0001)y = 1 - 0.0002, i.e. 0.9999y = 0.9998, y about 0.999900, then x = 2 - y about 1.000100.",
+          "All numbers stay near 1, no cancellation, full accuracy even in low precision. The pivot choice, not extra precision, saved the solution."
+        ],
+        "a": "Exact solution x about 1.000100, y about 0.999900. Unpivoted elimination in 4-digit arithmetic gives x = 0; partial pivoting (swap rows, multiplier 0.0001) recovers the accurate solution."
+      },
+      "practice": [
+        {
+          "q": "Eliminate and solve: 2x + y = 5, x - y = 1 (pivot on the 2).",
+          "a": "Multiplier 1/2: second row becomes ( -1 - 0.5 )y = 1 - 2.5, i.e. -1.5y = -1.5, y = 1. Back-substitute: 2x = 5 - 1 = 4, x = 2. Check: 2 - 1 = 1."
+        },
+        {
+          "q": "What does a zero pivot column during elimination tell you?",
+          "a": "That A is singular (no unique solution): after row swaps there is no nonzero entry to pivot on, so the columns are linearly dependent. Near-zero pivots signal numerical singularity and an ill-conditioned system."
+        }
+      ],
+      "takeaway": "Gaussian elimination plus partial pivoting — largest column entry as pivot, multipliers bounded by 1 — is the stable O(n^3/3) backbone of linear-system solving.",
+      "module": "Direct Methods for Solving Linear Systems"
+    },
+    "LU Factorization": {
+      "intro": "LU factorization records Gaussian elimination as a matrix product A = LU, with L unit lower-triangular (the multipliers) and U upper-triangular. Once factored, solving Ax = b for any number of right-hand sides costs only two triangular solves each — factor once, solve many times.",
+      "concepts": [
+        "The factorization — elimination multipliers m_ik become the entries of L below its unit diagonal; the reduced matrix is U. With row swaps, PA = LU where P is the permutation from partial pivoting.",
+        "Solving — Ax = b becomes LUx = b: forward-substitute Ly = b (unit diagonal, no division), then back-substitute Ux = y. Each triangular solve is O(n^2) versus O(n^3/3) for the factorization.",
+        "Existence — LU without pivoting exists iff all leading principal minors of A are nonzero. With partial pivoting, PA = LU always exists for nonsingular A.",
+        "Determinant and inverse — det(A) = +/- product of U's diagonal (sign from swaps). Solving against identity columns gives A^(-1), though explicitly inverting is rarely the right move numerically.",
+        "Reuse — same A, many b (time-stepping, multiple loads): factor once at O(n^3/3), then each solve is O(n^2). This is how libraries structure it: a factor routine and a solve routine."
+      ],
+      "example": {
+        "q": "Factor A = [[2,1],[4,3]] as LU and solve Ax = [3,7].",
+        "steps": [
+          "Multiplier m_21 = 4/2 = 2. Eliminate: row2 - 2 row1 = [0, 3-2] = [0,1]. So L = [[1,0],[2,1]], U = [[2,1],[0,1]].",
+          "Check: LU = [[2,1],[2x2+0, 2x1+1]] = [[2,1],[4,3]] = A.",
+          "Forward solve Ly = b: y_1 = 3; 2y_1 + y_2 = 7 gives y_2 = 1.",
+          "Back solve Ux = y: x_2 = 1; 2x_1 + x_2 = 3 gives x_1 = 1. Solution x = [1,1]; check A[1,1] = [3,7]."
+        ],
+        "a": "L = [[1,0],[2,1]], U = [[2,1],[0,1]]; y = [3,1]; x = [1,1]."
+      },
+      "practice": [
+        {
+          "q": "Factor A = [[3,1],[6,5]].",
+          "a": "m_21 = 6/3 = 2; U row2 = [0, 5-2] = [0,3]. L = [[1,0],[2,1]], U = [[3,1],[0,3]]. Check LU row2: [6, 2+3] = [6,5]."
+        },
+        {
+          "q": "det of A = [[2,1],[4,3]] from its LU factorization?",
+          "a": "det = product of U diagonal = 2x1 = 2 (no swaps). Directly: 2x3 - 1x4 = 2. Matches."
+        }
+      ],
+      "takeaway": "A = LU stores elimination once so each new right-hand side is just forward plus back substitution: O(n^3/3) once, O(n^2) per solve.",
+      "module": "Direct Methods for Solving Linear Systems"
+    },
+    "Cholesky Factorization": {
+      "intro": "For symmetric positive definite matrices — the kind that arise from least squares, covariance, and energy minimization — Cholesky factorization A = LL^T needs no pivoting, half the storage, and half the arithmetic of LU. It is the fastest stable direct solver for its class.",
+      "concepts": [
+        "Symmetric positive definite (SPD) — A symmetric and x^T A x > 0 for all nonzero x; equivalently all eigenvalues positive, equivalently all leading principal minors positive. Covariance matrices and normal-equation matrices A^T A (full rank) are SPD.",
+        "The factorization — A = L L^T with L lower-triangular with positive diagonal. Entries: l_jj = sqrt(a_jj - sum_{k<j} l_jk^2), l_ij = (a_ij - sum_{k<j} l_ik l_jk)/l_jj for i > j. Only the lower triangle of A is read.",
+        "No pivoting needed — for SPD matrices elimination is stable without row swaps; pivots stay positive and entries do not grow. A nonpositive quantity under a square root is a certificate that A was not SPD.",
+        "Cost — about n^3/6 multiplications, half of LU, and half the storage since symmetry is built in. Solving then mirrors LU: forward with L, back with L^T.",
+        "Where it appears — least squares via normal equations, Kalman filters, Gaussian process regression, sampling from multivariate normals (if z is standard normal, Lz has covariance LL^T = A)."
+      ],
+      "example": {
+        "q": "Compute the Cholesky factor of A = [[4,2],[2,5]] and solve Ax = [6,7].",
+        "steps": [
+          "l_11 = sqrt(4) = 2. l_21 = a_21/l_11 = 2/2 = 1. l_22 = sqrt(a_22 - l_21^2) = sqrt(5-1) = 2. So L = [[2,0],[1,2]].",
+          "Check: LL^T = [[4, 2],[2, 1+4]] = [[4,2],[2,5]] = A.",
+          "Forward solve Ly = b: 2y_1 = 6 gives y_1 = 3; y_1 + 2y_2 = 7 gives y_2 = 2.",
+          "Back solve L^T x = y: 2x_2 = 2 gives x_2 = 1; 2x_1 + x_2 = 3 gives x_1 = 1. Solution [1,1]; check A[1,1] = [6,7]."
+        ],
+        "a": "L = [[2,0],[1,2]]; y = [3,2]; x = [1,1]."
+      },
+      "practice": [
+        {
+          "q": "Cholesky factor of A = [[9,3],[3,5]].",
+          "a": "l_11 = 3; l_21 = 3/3 = 1; l_22 = sqrt(5-1) = 2. L = [[3,0],[1,2]]. Check LL^T = [[9,3],[3,1+4]] = [[9,3],[3,5]]."
+        },
+        {
+          "q": "Why does Cholesky fail on A = [[1,2],[2,1]]?",
+          "a": "l_11 = 1, l_21 = 2, then l_22 = sqrt(1 - 4) = sqrt(-3): impossible. A is symmetric but indefinite (eigenvalues 3 and -1), not positive definite, so no such L exists."
+        }
+      ],
+      "takeaway": "SPD matrices factor as A = LL^T with no pivoting at half the cost of LU; a negative square root along the way proves the matrix was not SPD.",
+      "module": "Direct Methods for Solving Linear Systems"
+    },
+    "Matrix Norms": {
+      "intro": "Vector norms measure size; matrix norms measure how much a matrix can stretch vectors. They turn 'small error' and 'ill-conditioned' into precise statements, and the condition number built from them predicts how many digits a linear solve can lose.",
+      "concepts": [
+        "Vector norms — ||x||_1 = sum |x_i|; ||x||_2 = sqrt(sum x_i^2) (Euclidean length); ||x||_inf = max |x_i|. All satisfy positivity, scaling, and the triangle inequality, and in finite dimensions they are equivalent up to constants.",
+        "Induced matrix norms — ||A|| = max over x != 0 of ||Ax||/||x||: the maximum stretch factor. Key formulas: ||A||_1 = max column sum of |a_ij|; ||A||_inf = max row sum of |a_ij|; ||A||_2 = largest singular value of A.",
+        "Frobenius norm — ||A||_F = sqrt(sum a_ij^2), the Euclidean norm of the matrix as a long vector. Not induced by a vector norm, but submultiplicative and easy to compute; it equals sqrt(sum of squared singular values).",
+        "Submultiplicativity — ||AB|| <= ||A|| ||B|| and ||Ax|| <= ||A|| ||x|| for induced norms: the inequalities that make error analysis of algorithms possible.",
+        "Condition number — cond(A) = ||A|| ||A^(-1)||. Solving Ax = b, relative solution error is at most about cond(A) times relative data error; cond near 10^k means up to k digits can be lost. cond = 1 for orthogonal matrices (perfectly conditioned); the 10x10 Hilbert matrix has cond about 10^13."
+      ],
+      "example": {
+        "q": "Compute the 1-norm, infinity-norm, and Frobenius norm of A = [[1,-2],[3,4]].",
+        "steps": [
+          "Column sums of absolute values: column 1: |1|+|3| = 4; column 2: |-2|+|4| = 6. So ||A||_1 = 6.",
+          "Row sums: row 1: |1|+|-2| = 3; row 2: |3|+|4| = 7. So ||A||_inf = 7.",
+          "Frobenius: sqrt(1 + 4 + 9 + 16) = sqrt(30), about 5.477.",
+          "Sanity check with x = [0,1]: Ax = [-2,4], ||Ax||_inf = 4 <= ||A||_inf ||x||_inf = 7, and the bound is attained at x = [1,1] up to signs: A[1,1] = [-1,7] has infinity norm 7."
+        ],
+        "a": "||A||_1 = 6, ||A||_inf = 7, ||A||_F = sqrt(30) is about 5.477."
+      },
+      "practice": [
+        {
+          "q": "Norms of the vector x = [3,-4]: 1-, 2-, and infinity-norms.",
+          "a": "||x||_1 = 3+4 = 7; ||x||_2 = sqrt(9+16) = 5; ||x||_inf = 4."
+        },
+        {
+          "q": "A system has cond(A) = 10^8 and data accurate to 10^(-12) relative. How accurate can the solution be?",
+          "a": "Relative solution error up to about cond x data error = 10^8 x 10^(-12) = 10^(-4): expect at most about 4 correct digits, however stable the solver."
+        }
+      ],
+      "takeaway": "Matrix norms measure maximum stretch — column sums for the 1-norm, row sums for infinity, singular values for the 2-norm — and cond(A) = ||A|| ||A^(-1)|| prices digit loss in a solve.",
+      "module": "Direct Methods for Solving Linear Systems"
+    }
+  }
+}
