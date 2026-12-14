@@ -28,7 +28,8 @@
     "MATH327",
     "STAT301",
     "STAT302",
-    "MATH350"
+    "MATH350",
+    "MATH351"
   ],
   "counts": {
     "MATH101": 24,
@@ -59,7 +60,8 @@
     "MATH327": 16,
     "STAT301": 19,
     "STAT302": 20,
-    "MATH350": 23
+    "MATH350": 23,
+    "MATH351": 21
   },
   "note": "Courses listed here have full written lesson content (intro, concepts, worked example, practice with answers, takeaway) for every lesson in their outline."
 }

@@ -1,0 +1,678 @@
+{
+  "course_id": "MATH351",
+  "title": "Numerical Analysis II",
+  "lesson_count": 21,
+  "lessons": {
+    "Jacobi Method": {
+      "intro": "Direct solvers like Gaussian elimination finish in a fixed number of steps, but for huge sparse systems — millions of unknowns from a discretized PDE — factoring the matrix is far too expensive. Iterative methods instead start from a guess and repeatedly improve it, exploiting sparsity: each sweep costs only as much as one matrix-vector product. The Jacobi method is the simplest of them.",
+      "concepts": [
+        "Splitting — write A = D - L - U, where D is the diagonal of A and -L, -U are its strictly lower and upper parts. Solving Ax = b is rearranged as x = D^{-1}(L + U)x + D^{-1}b, a fixed-point iteration x^{(k+1)} = T x^{(k)} + c with T = D^{-1}(L + U).",
+        "Component form — x_i^{(k+1)} = (b_i - sum_{j != i} a_{ij} x_j^{(k)}) / a_{ii}. Every new component is computed from the OLD vector only, so all components can be updated in parallel — Jacobi is naturally suited to GPUs and distributed memory.",
+        "Convergence — the iteration converges for every starting guess if and only if the spectral radius rho(T) < 1, and the error then shrinks roughly like rho(T)^k. A practical sufficient condition is strict diagonal dominance: |a_{ii}| > sum_{j != i} |a_{ij}| in every row.",
+        "Stopping — iterate until ||x^{(k+1)} - x^{(k)}|| or the residual ||b - A x^{(k)}|| falls below a tolerance. The residual is the honest measure: it says how well the current guess actually satisfies the equations.",
+        "Cost — one sweep is O(nnz) work for a sparse matrix with nnz nonzeros, and no fill-in ever occurs, unlike factorization. The price is that convergence can be slow when rho(T) is close to 1."
+      ],
+      "example": {
+        "q": "Solve 4x + y = 9, x + 3y = 8 by two Jacobi sweeps from x^{(0)} = (0, 0). The exact solution is x = 19/11, y = 23/11.",
+        "steps": [
+          "The updates are x^{(k+1)} = (9 - y^{(k)})/4 and y^{(k+1)} = (8 - x^{(k)})/3; the matrix is strictly diagonally dominant (4 > 1 and 3 > 1), so convergence is guaranteed.",
+          "Sweep 1 from (0,0): x^{(1)} = 9/4 = 2.25 and y^{(1)} = 8/3, about 2.667.",
+          "Sweep 2 uses only sweep-1 values: x^{(2)} = (9 - 2.667)/4 = 1.583 and y^{(2)} = (8 - 2.25)/3 = 1.917.",
+          "Compare with the exact (1.727, 2.091): the error has already fallen from about 2.7 to about 0.17 in the largest component, and it keeps shrinking geometrically."
+        ],
+        "a": "x^{(1)} = (2.25, 2.667), x^{(2)} = (1.583, 1.917), converging to the exact (19/11, 23/11), about (1.727, 2.091)."
+      },
+      "practice": [
+        {
+          "q": "For 5x + y = 11, x + 4y = 9, do one Jacobi sweep from (0,0).",
+          "a": "x^{(1)} = 11/5 = 2.2 and y^{(1)} = 9/4 = 2.25. (Exact solution: x = 35/19, about 1.842, y = 34/19, about 1.789.)"
+        },
+        {
+          "q": "Is Jacobi guaranteed to converge for A = [[2, 3], [1, 4]]? What about A = [[4, 1], [1, 3]]?",
+          "a": "For the first matrix row 1 is not diagonally dominant (2 < 3), so the sufficient condition fails — Jacobi may still converge, but it is not guaranteed (here rho(T) = sqrt(3/8), about 0.61, so it does). The second is strictly diagonally dominant (4 > 1, 3 > 1), so convergence is guaranteed."
+        }
+      ],
+      "takeaway": "Jacobi updates every component from the previous iterate alone — simple, parallel, and convergent whenever rho(T) < 1, in particular under strict diagonal dominance.",
+      "module": "Iterative Techniques for Solving Linear Systems"
+    },
+    "Gauss-Seidel Method": {
+      "intro": "Jacobi throws away information: while computing component i it ignores the fresher values of components 1 through i-1 that were just computed in the same sweep. Gauss-Seidel uses them immediately. That one change typically doubles the convergence speed and halves the memory traffic, at the cost of making the sweep inherently sequential.",
+      "concepts": [
+        "Component form — x_i^{(k+1)} = (b_i - sum_{j < i} a_{ij} x_j^{(k+1)} - sum_{j > i} a_{ij} x_j^{(k)}) / a_{ii}. In code this is just an in-place update: one array, overwritten component by component.",
+        "Splitting — with A = D - L - U, Gauss-Seidel is x^{(k+1)} = (D - L)^{-1} U x^{(k)} + (D - L)^{-1} b. The triangular solve is exactly the in-place sweep.",
+        "Convergence — guaranteed if A is strictly diagonally dominant, and also if A is symmetric positive definite (a theorem Jacobi does not enjoy in general). For the model Poisson problem, rho(Gauss-Seidel) is about rho(Jacobi)^2, so it needs roughly half as many sweeps.",
+        "Ordering matters — the convergence rate depends on the order in which unknowns are swept. Red-black ordering (all 'red' grid points, then all 'black') restores parallelism for grid problems while keeping most of the Gauss-Seidel benefit.",
+        "As a smoother — Gauss-Seidel is prized inside multigrid methods because it damps high-frequency error components very fast, even when overall convergence to the solution is slow."
+      ],
+      "example": {
+        "q": "Solve 4x + y = 9, x + 3y = 8 by two Gauss-Seidel sweeps from (0, 0), and compare with Jacobi's (1.583, 1.917) after two sweeps. Exact: (19/11, 23/11), about (1.727, 2.091).",
+        "steps": [
+          "Sweep 1: x^{(1)} = 9/4 = 2.25. Then y uses the NEW x: y^{(1)} = (8 - 2.25)/3 = 1.917 (Jacobi had 2.667 here).",
+          "Sweep 2: x^{(2)} = (9 - 1.917)/4 = 1.771, then y^{(2)} = (8 - 1.771)/3 = 2.076.",
+          "After two sweeps Gauss-Seidel is at (1.771, 2.076), within about 0.04 of the exact solution, while Jacobi was still about 0.17 away — using fresh values pays off immediately."
+        ],
+        "a": "Gauss-Seidel gives (2.25, 1.917) then (1.771, 2.076), much closer to (1.727, 2.091) than Jacobi after the same number of sweeps."
+      },
+      "practice": [
+        {
+          "q": "Do one Gauss-Seidel sweep from (0,0) for 5x + y = 11, x + 4y = 9.",
+          "a": "x^{(1)} = 11/5 = 2.2; y^{(1)} = (9 - 2.2)/4 = 1.7. (Exact: about (1.842, 1.789); Jacobi's first sweep gave (2.2, 2.25), noticeably worse in y.)"
+        },
+        {
+          "q": "Why is Gauss-Seidel hard to parallelize, and what ordering fixes that on grids?",
+          "a": "Component i needs the new values of components before it, creating a sequential chain. Red-black ordering updates all red points (which depend only on black neighbors) in parallel, then all black points, recovering parallelism with nearly the same convergence."
+        }
+      ],
+      "takeaway": "Gauss-Seidel is Jacobi with fresh values used at once: same cost per sweep, typically twice as fast, convergent for diagonally dominant and for symmetric positive definite systems.",
+      "module": "Iterative Techniques for Solving Linear Systems"
+    },
+    "Successive Over-Relaxation (SOR)": {
+      "intro": "Gauss-Seidel moves each component to the value that satisfies its own equation exactly, given the others. Often the iterates approach the solution monotonically from one side, so moving a bit FARTHER than Gauss-Seidel suggests — over-relaxing — gets there sooner. SOR adds one tuning knob, the relaxation factor omega, and with the right setting it can be dramatically faster.",
+      "concepts": [
+        "The update — first compute the Gauss-Seidel value x_i^{GS}, then set x_i^{(k+1)} = (1 - omega) x_i^{(k)} + omega x_i^{GS}. omega = 1 is plain Gauss-Seidel; omega > 1 is over-relaxation, omega < 1 under-relaxation (useful when Gauss-Seidel oscillates or barely converges).",
+        "Kahan's theorem — for any matrix with nonzero diagonal, rho(T_SOR) >= |omega - 1|. So SOR can converge only for 0 < omega < 2, and the best possible spectral radius is at least |omega - 1|.",
+        "Optimal omega — for consistently ordered matrices (including the model Poisson problem), Young's theory gives omega_opt = 2 / (1 + sqrt(1 - rho_J^2)), where rho_J is the Jacobi spectral radius, and then rho_SOR = omega_opt - 1.",
+        "The payoff — for the 2D Poisson problem on an N x N grid, Jacobi and Gauss-Seidel need O(N^2) sweeps, but optimally tuned SOR needs only O(N). One parameter turns a quadratic iteration count into a linear one.",
+        "The catch — omega_opt depends on rho_J, which is rarely known exactly; in practice it is estimated adaptively from the iteration's observed convergence rate, or SOR is used as a smoother/preconditioner where exact tuning matters less."
+      ],
+      "example": {
+        "q": "A consistently ordered system has Jacobi spectral radius rho_J = 0.8. Find the optimal SOR parameter and the resulting convergence factor, and compare the sweeps needed to reduce the error by 10^{-6} versus Gauss-Seidel (rho_GS = rho_J^2 = 0.64).",
+        "steps": [
+          "omega_opt = 2 / (1 + sqrt(1 - 0.8^2)) = 2 / (1 + sqrt(0.36)) = 2 / 1.6 = 1.25.",
+          "Then rho_SOR = omega_opt - 1 = 0.25, far below Gauss-Seidel's 0.64.",
+          "Sweeps to cut the error by 10^{-6}: SOR needs ln(10^{-6}) / ln(0.25), about 10 sweeps; Gauss-Seidel needs ln(10^{-6}) / ln(0.64), about 31 sweeps.",
+          "Same cost per sweep, one third the sweeps — and the gap widens as rho_J approaches 1, which is exactly the hard case."
+        ],
+        "a": "omega_opt = 1.25, rho_SOR = 0.25; about 10 sweeps instead of Gauss-Seidel's about 31 for a 10^{-6} error reduction."
+      },
+      "practice": [
+        {
+          "q": "If rho_J = 0.6, find omega_opt and rho_SOR.",
+          "a": "omega_opt = 2 / (1 + sqrt(1 - 0.36)) = 2 / (1 + 0.8) = 1.111..., and rho_SOR = omega_opt - 1, about 0.111."
+        },
+        {
+          "q": "A colleague tries omega = 2.1 hoping for even faster convergence. What happens?",
+          "a": "By Kahan's theorem rho(T_SOR) >= |omega - 1| = 1.1 > 1, so the iteration diverges for (almost) every starting guess. SOR can only converge for 0 < omega < 2."
+        }
+      ],
+      "takeaway": "SOR extrapolates each Gauss-Seidel update by a factor omega; tuned by Young's formula it converts O(N^2) sweeps into O(N) on model problems, but omega must stay in (0, 2).",
+      "module": "Iterative Techniques for Solving Linear Systems"
+    },
+    "Conjugate Gradient Method": {
+      "intro": "For symmetric positive definite systems there is a far better idea than stationary iterations like Jacobi and Gauss-Seidel: search for the solution by minimizing a quadratic energy function over expanding subspaces. The conjugate gradient method (CG) does this with one matrix-vector product per step and a few vector updates, and in exact arithmetic it terminates in at most n steps — in practice, far fewer.",
+      "concepts": [
+        "Energy minimization — for SPD A, solving Ax = b is equivalent to minimizing phi(x) = (1/2) x^T A x - b^T x, whose gradient is Ax - b = -r. CG builds search directions p_0, p_1, ... that are A-conjugate: p_i^T A p_j = 0 for i != j, so progress along one direction is never undone by later steps.",
+        "The algorithm — start r_0 = b - A x_0, p_0 = r_0. Repeat: alpha = (r^T r)/(p^T A p); x := x + alpha p; r_new = r - alpha A p; beta = (r_new^T r_new)/(r^T r); p := r_new + beta p. Only one product A p per iteration, and the residuals stay mutually orthogonal.",
+        "Krylov subspaces — after k steps, x_k is the best approximation to the solution (in the A-norm of the error) from x_0 + span{r_0, A r_0, ..., A^{k-1} r_0}. CG is optimal over that subspace, which no stationary iteration can claim.",
+        "Convergence rate — ||e_k||_A <= 2 ((sqrt(kappa) - 1)/(sqrt(kappa) + 1))^k ||e_0||_A, where kappa is the condition number. Clustered eigenvalues give much faster convergence than this worst-case bound suggests.",
+        "Preconditioning — applying CG to M^{-1}A with M approximating A (incomplete Cholesky, multigrid, Jacobi scaling) clusters the eigenvalues and is how CG is used in practice; unpreconditioned CG on a raw PDE matrix is rarely competitive."
+      ],
+      "example": {
+        "q": "Run CG on A = [[4, 1], [1, 3]], b = (1, 2), from x_0 = (0, 0). (Exact solution: (1/11, 7/11).)",
+        "steps": [
+          "r_0 = b = (1, 2), p_0 = (1, 2). A p_0 = (6, 7), so alpha_0 = (1 + 4)/(6 + 14) = 5/20 = 0.25.",
+          "x_1 = (0.25, 0.5); r_1 = r_0 - 0.25(6, 7) = (-0.5, 0.25). Note r_1 . r_0 = -0.5 + 0.5 = 0: residuals are orthogonal.",
+          "beta_0 = (0.25 + 0.0625)/5 = 0.0625; p_1 = r_1 + 0.0625 p_0 = (-0.4375, 0.375). A p_1 = (-1.375, 0.6875).",
+          "alpha_1 = 0.3125 / (0.6015625 + 0.2578125) = 0.3125/0.859375 = 4/11, about 0.3636. x_2 = (0.25, 0.5) + (4/11)(-0.4375, 0.375) = (1/11, 7/11), the exact solution in 2 steps, as promised for a 2x2 system."
+        ],
+        "a": "CG reaches the exact solution (1/11, 7/11), about (0.0909, 0.6364), in two iterations."
+      },
+      "practice": [
+        {
+          "q": "Run one CG step for A = diag(2, 4), b = (2, 8), x_0 = (0,0).",
+          "a": "r_0 = p_0 = (2, 8); A p_0 = (4, 32); alpha = (4 + 64)/(8 + 256) = 68/264 = 17/66, about 0.2576. x_1 = (17/33, 68/33), about (0.515, 2.061); the exact solution (1, 2) arrives at step 2."
+        },
+        {
+          "q": "A system has condition number kappa = 100. Bound the error reduction per CG step from the standard estimate.",
+          "a": "The factor is (sqrt(100) - 1)/(sqrt(100) + 1) = 9/11, about 0.818 per step in the worst case (times the leading 2). With kappa = 10^4 the factor is 99/101, about 0.98 — which is why preconditioning matters."
+        }
+      ],
+      "takeaway": "CG minimizes the energy over growing Krylov subspaces with one matvec per step: exact in n steps in theory, fast in practice when eigenvalues are clustered or a good preconditioner is supplied.",
+      "module": "Iterative Techniques for Solving Linear Systems"
+    },
+    "Discrete Least Squares Approximation": {
+      "intro": "Interpolation forces a curve through every data point, which is exactly wrong when the data contain noise: the curve then fits the noise. Least squares instead chooses the curve of a given form that minimizes the sum of squared residuals, trading exact fit at each point for a faithful picture of the trend. It is the workhorse behind regression in every applied field.",
+      "concepts": [
+        "The problem — given data (x_i, y_i), i = 1..m, and basis functions phi_1..phi_n with m > n, find coefficients c minimizing sum_i (y_i - sum_j c_j phi_j(x_i))^2 = ||y - Phi c||^2, where Phi_{ij} = phi_j(x_i) is the design matrix.",
+        "Normal equations — setting the gradient to zero gives Phi^T Phi c = Phi^T y. For a line y = a + bx these are two equations in a and b; solving them gives b = S_{xy}/S_{xx} and a = ybar - b xbar, where S_{xy} = sum (x_i - xbar)(y_i - ybar).",
+        "Geometry — Phi c is the orthogonal projection of y onto the column space of Phi, so the residual y - Phi c is perpendicular to every column: Phi^T (y - Phi c) = 0. Least squares is projection, which is why a solution always exists and is unique when Phi has full column rank.",
+        "Numerical warning — forming Phi^T Phi squares the condition number. For serious work use QR factorization of Phi (Householder) or the SVD instead of the normal equations; the normal equations are fine for hand calculation and well-conditioned small problems.",
+        "Residuals and fit quality — the residual sum of squares measures misfit; comparing it across model degrees guards against both underfitting (systematic residual pattern) and overfitting (fitting noise with too many parameters)."
+      ],
+      "example": {
+        "q": "Fit a least-squares line to (0,1), (1,2), (2,2), (3,4) and compute the residuals.",
+        "steps": [
+          "Means: xbar = 1.5, ybar = 2.25. S_{xx} = 2.25 + 0.25 + 0.25 + 2.25 = 5.",
+          "S_{xy} = (-1.5)(-1.25) + (-0.5)(-0.25) + (0.5)(-0.25) + (1.5)(1.75) = 1.875 + 0.125 - 0.125 + 2.625 = 4.5.",
+          "Slope b = 4.5/5 = 0.9; intercept a = 2.25 - 0.9(1.5) = 0.9. The line is y = 0.9 + 0.9x.",
+          "Fitted values 0.9, 1.8, 2.7, 3.6 give residuals 0.1, 0.2, -0.7, 0.4, which sum to 0 as they must; residual sum of squares = 0.01 + 0.04 + 0.49 + 0.16 = 0.70."
+        ],
+        "a": "Best line y = 0.9 + 0.9x, residuals (0.1, 0.2, -0.7, 0.4), residual sum of squares 0.70."
+      },
+      "practice": [
+        {
+          "q": "Fit a least-squares line to (0,0), (1,1), (2,1), (3,2).",
+          "a": "xbar = 1.5, ybar = 1; S_{xx} = 5; S_{xy} = 1.5 + 0 + 0 + 1.5 = 3. Slope b = 0.6, intercept a = 1 - 0.9 = 0.1, so y = 0.1 + 0.6x."
+        },
+        {
+          "q": "Why prefer QR over the normal equations when Phi is ill-conditioned?",
+          "a": "kappa(Phi^T Phi) = kappa(Phi)^2, so forming the normal equations squares the condition number and can destroy half the significant digits. QR works with Phi directly and keeps the conditioning at kappa(Phi)."
+        }
+      ],
+      "takeaway": "Discrete least squares projects the data vector onto the model space; the normal equations Phi^T Phi c = Phi^T y characterize the fit, but QR or SVD should solve it in floating point.",
+      "module": "Approximation Theory"
+    },
+    "Continuous Least Squares Approximation": {
+      "intro": "The same projection idea works for functions: approximate f on an interval by a simpler function g (say a low-degree polynomial) minimizing the integral of (f - g)^2. Sums become integrals, the design matrix becomes a Gram matrix of inner products, and orthogonal polynomials make the whole computation clean.",
+      "concepts": [
+        "Inner product space — with <u, v> = integral_a^b u(x) v(x) w(x) dx (weight w >= 0), the best approximation to f from span{phi_1..phi_n} satisfies the normal equations sum_j <phi_i, phi_j> c_j = <phi_i, f> for each i: the error f - g is orthogonal to the approximating space.",
+        "Monomials are a trap — approximating on [0,1] with basis 1, x, x^2, ... gives the Hilbert matrix <x^i, x^j> = 1/(i+j+1), which is catastrophically ill-conditioned even at modest degree. The mathematics is fine; the basis is the problem.",
+        "Orthogonal polynomials fix it — Legendre polynomials on [-1,1] (weight 1), Chebyshev with weight 1/sqrt(1-x^2), Laguerre and Hermite on unbounded intervals: with an orthogonal basis the Gram matrix is diagonal and each coefficient is a single inner product c_j = <phi_j, f>/<phi_j, phi_j>.",
+        "Fourier series is the same story — trigonometric least squares on [-pi, pi] gives the Fourier coefficients, and Parseval's identity says the squared error is the tail sum of squared coefficients.",
+        "Best approximation error — ||f - g||^2 = ||f||^2 - sum_j c_j^2 ||phi_j||^2 for orthogonal bases, so adding terms can only decrease the error, and the rate of decrease reflects the smoothness of f."
+      ],
+      "example": {
+        "q": "Find the best least-squares line approximating f(x) = x^2 on [0, 1], and the squared error.",
+        "steps": [
+          "Normal equations for g = a + bx: a + b/2 = integral_0^1 x^2 dx = 1/3, and a/2 + b/3 = integral_0^1 x^3 dx = 1/4.",
+          "From the first, a = 1/3 - b/2. Substituting: 1/6 - b/4 + b/3 = 1/4, so b/12 = 1/12 and b = 1; then a = 1/3 - 1/2 = -1/6. The best line is g(x) = x - 1/6.",
+          "Squared error: integral_0^1 (x^2 - x + 1/6)^2 dx. Expanding and integrating term by term gives 1/180, about 0.00556, so the RMS error is about 0.0745.",
+          "Sanity check: g(0) = -0.167, g(0.5) = 0.333 vs f = 0.25, g(1) = 0.833 vs f = 1 — the line threads through the parabola, overshooting in the middle and undershooting at the ends, as a least-squares fit should."
+        ],
+        "a": "Best line g(x) = x - 1/6 on [0,1], with squared L2 error 1/180 (RMS about 0.0745)."
+      },
+      "practice": [
+        {
+          "q": "Find the best approximation to f(x) = x^3 by a multiple of x on [-1, 1] in least squares.",
+          "a": "c = <x, x^3>/<x, x> = (integral_{-1}^1 x^4 dx)/(integral_{-1}^1 x^2 dx) = (2/5)/(2/3) = 3/5, so g(x) = 0.6x."
+        },
+        {
+          "q": "Why is the monomial basis numerically dangerous for continuous least squares on [0,1]?",
+          "a": "Its Gram matrix is the Hilbert matrix H_{ij} = 1/(i+j+1), whose condition number grows roughly like e^{3.5n}; by degree 10 it exceeds 10^{13}. Orthogonal bases (Legendre, Chebyshev) make the Gram matrix diagonal instead."
+        }
+      ],
+      "takeaway": "Continuous least squares is orthogonal projection in a function space; choose an orthogonal basis and the coefficients decouple, avoiding the Hilbert-matrix conditioning disaster of monomials.",
+      "module": "Approximation Theory"
+    },
+    "Chebyshev Polynomials": {
+      "intro": "Polynomial approximation on an interval lives or dies by where the error concentrates. Chebyshev polynomials are the extremal answer: among all monic polynomials of degree n on [-1,1], the scaled Chebyshev polynomial has the smallest maximum absolute value, which is why Chebyshev nodes and series are the default tool for near-best polynomial approximation.",
+      "concepts": [
+        "Definition — T_n(x) = cos(n arccos x) for x in [-1,1], so T_0 = 1, T_1 = x, T_2 = 2x^2 - 1, T_3 = 4x^3 - 3x, with recurrence T_{n+1} = 2x T_n - T_{n-1}. The leading coefficient of T_n is 2^{n-1} for n >= 1.",
+        "Equioscillation — T_n attains its extreme values +-1 alternately at the n+1 points x_k = cos(k pi/n), k = 0..n. Hence the monic polynomial 2^{1-n} T_n has max norm 2^{1-n} on [-1,1], and no other monic degree-n polynomial can do better (Chebyshev's theorem).",
+        "Chebyshev nodes — the roots of T_n, x_k = cos((2k-1) pi/(2n)), cluster near the endpoints. Interpolating at these nodes tames the Runge phenomenon: the node polynomial is exactly 2^{1-n} T_n, the smallest possible in max norm.",
+        "Chebyshev series — expanding f in T_k gives near-minimax approximations: truncating after n terms is usually within a small factor of the true best degree-n approximation, and coefficients decay geometrically for analytic f.",
+        "Economization — rewriting a Taylor polynomial in the Chebyshev basis lets you drop the highest term with a controlled, near-minimal error increase, shaving degree off approximations used in math libraries."
+      ],
+      "example": {
+        "q": "Find the best uniform (minimax) approximation to f(x) = x^3 on [-1, 1] by a polynomial of degree at most 2, and its error.",
+        "steps": [
+          "Write x^3 in the Chebyshev basis: since T_3 = 4x^3 - 3x, we have x^3 = (T_3 + 3x)/4 = T_3/4 + 3x/4.",
+          "Dropping the T_3 term gives g(x) = 3x/4, a degree-1 (hence degree <= 2) polynomial.",
+          "The error is x^3 - 3x/4 = T_3(x)/4, whose maximum absolute value on [-1,1] is 1/4, attained with alternating signs at x = -1, -1/2, 1/2, 1 — four alternations, so by the alternation theorem g is the unique best approximation.",
+          "Compare with the Taylor choice g = 0 (error 1) or the least-squares choice 0.6x (max error 0.4): the minimax line 0.75x has the smallest worst-case error, 0.25."
+        ],
+        "a": "Best approximation g(x) = 3x/4, maximum error 1/4, equioscillating at x = -1, -1/2, 1/2, 1."
+      },
+      "practice": [
+        {
+          "q": "List the 4 Chebyshev nodes (roots of T_4) on [-1,1].",
+          "a": "x_k = cos((2k-1) pi/8) for k = 1..4: cos(pi/8) about 0.924, cos(3pi/8) about 0.383, -0.383, -0.924 — clustered toward the endpoints, sparse in the middle."
+        },
+        {
+          "q": "What is the smallest possible maximum of |p(x)| on [-1,1] over monic quartics p?",
+          "a": "2^{1-4} = 1/8, attained by p = T_4/8 = x^4 - x^2 + 1/8."
+        }
+      ],
+      "takeaway": "Chebyshev polynomials equioscillate, and that single property makes their roots the best interpolation nodes and their series near-best approximations in the uniform norm.",
+      "module": "Approximation Theory"
+    },
+    "Rational Function Approximation": {
+      "intro": "Polynomials struggle with functions that have nearby singularities or sharp features — think of approximating tan x near pi/2, or e^x on a wide interval. Rational functions, ratios of polynomials, can mimic poles and often achieve with a handful of coefficients what a polynomial needs dozens for. Padé approximants are the classical construction.",
+      "concepts": [
+        "Padé approximant — the [m/n] Padé approximant to f (given by its Taylor series at 0) is the rational function P_m(x)/Q_n(x), Q_n(0) = 1, whose Taylor series matches f's through order m+n. Matching coefficients gives linear equations for the denominator first, then the numerator.",
+        "Why rationals win — a pole of f near the interval forces polynomial coefficients to decay slowly, but a rational approximant can place its own pole nearby and capture the behavior. Diagonal Padé approximants [n/n] are the usual default.",
+        "Stability and structure — for e^x, the [n/n] Padé approximant satisfies R(-x) = 1/R(x) and is A-stable as an ODE method (it is the stability function of Gauss collocation / implicit Runge-Kutta). Math libraries use rational approximations for exp, log, and trig range reduction.",
+        "Best rational approximation — minimax rational approximation (Remez algorithm for rationals) underlies the coefficients in standard math libraries; errors around 0.5 ulp over the reduced interval are typical.",
+        "Hazards — spurious pole-zero pairs (Froissart doublets) can appear when Padé is computed from noisy data, and a denominator root inside the interval destroys the approximation; always check where the poles landed."
+      ],
+      "example": {
+        "q": "Compute the [2/2] Padé approximant to e^x and evaluate it at x = 1, comparing with e and with the [1/1] approximant.",
+        "steps": [
+          "Matching e^x = 1 + x + x^2/2 + x^3/6 + x^4/24 + ... through order 4 with (1 + a x + b x^2)/(1 + c x + d x^2) gives the standard result R(x) = (1 + x/2 + x^2/12)/(1 - x/2 + x^2/12). Note the denominator is the numerator at -x.",
+          "At x = 1: numerator 1 + 0.5 + 0.0833 = 1.5833; denominator 1 - 0.5 + 0.0833 = 0.5833; R(1) = 1.5833/0.5833 = 19/7, about 2.7143.",
+          "True e is about 2.71828, so the error is about 0.0040 — with only degree-2 numerator and denominator.",
+          "The [1/1] approximant (1 + x/2)/(1 - x/2) at x = 1 gives 1.5/0.5 = 3, error about 0.282; the degree-4 Taylor polynomial gives 2.7083, error about 0.010. Padé [2/2] beats both."
+        ],
+        "a": "[2/2] Padé: (1 + x/2 + x^2/12)/(1 - x/2 + x^2/12); at x = 1 it gives 19/7, about 2.7143, error about 0.0040 versus e."
+      },
+      "practice": [
+        {
+          "q": "Find the [1/1] Padé approximant to ln(1+x) and evaluate at x = 1.",
+          "a": "Match (a x)/(1 + b x) to x - x^2/2 + ...: a = 1 and -a b = -1/2 give b = 1/2, so R(x) = x/(1 + x/2). At x = 1: 1/1.5 = 0.6667 versus ln 2 = 0.6931, error about 0.026."
+        },
+        {
+          "q": "Why can a rational approximant handle f(x) = 1/(1 + 25x^2) on [-1,1] far better than a polynomial of the same degree?",
+          "a": "f has poles at x = +- i/5, close to the interval, which cripples polynomial convergence (Runge phenomenon). A rational function can place poles near +- i/5 and reproduce the peaked shape; indeed f is itself rational of type [0/2]."
+        }
+      ],
+      "takeaway": "Padé approximants match Taylor data with a ratio of polynomials, capturing poles and giving high accuracy per coefficient — the reason math libraries are built on rational approximations.",
+      "module": "Approximation Theory"
+    },
+    "Eigenvalue and Eigenvector Basics": {
+      "intro": "Eigenvalues describe the directions in which a matrix acts as pure scaling. Numerically, they govern vibration frequencies, stability of iterations and ODEs, principal components of data, and the convergence rates seen throughout this course. This lesson fixes the vocabulary and the conditioning facts the algorithms rely on.",
+      "concepts": [
+        "Definitions — lambda is an eigenvalue of A if A v = lambda v for some nonzero v (an eigenvector). Eigenvalues are roots of the characteristic polynomial det(A - lambda I) = 0; for n x n A there are n eigenvalues counting algebraic multiplicity, possibly complex even for real A.",
+        "Symmetric matrices — if A is real symmetric, all eigenvalues are real and eigenvectors for distinct eigenvalues are orthogonal; A = Q Lambda Q^T with Q orthogonal (spectral theorem). This is the friendliest and most common numerical case.",
+        "Similarity invariance — A and S^{-1} A S have the same eigenvalues. Nearly every eigenvalue algorithm works by applying similarity transformations that preserve eigenvalues while driving A toward triangular (or diagonal) form, where eigenvalues sit on the diagonal.",
+        "Gershgorin discs — every eigenvalue lies in at least one disc centered at a_{ii} with radius sum_{j != i} |a_{ij}|. Cheap localization: it bounds the spectral radius and can certify diagonal dominance or positive definiteness.",
+        "Conditioning — eigenvalues of symmetric matrices are perfectly conditioned (perturbation E moves each eigenvalue by at most ||E||_2), but for nonnormal matrices eigenvalues can be exquisitely sensitive; eigenvectors are sensitive whenever eigenvalues are close together."
+      ],
+      "example": {
+        "q": "Find the eigenvalues and eigenvectors of A = [[2, 1], [1, 2]], and check the Gershgorin discs.",
+        "steps": [
+          "Characteristic polynomial: (2 - lambda)^2 - 1 = lambda^2 - 4 lambda + 3 = (lambda - 3)(lambda - 1), so lambda = 3 and lambda = 1.",
+          "For lambda = 3: (A - 3I)v = 0 gives -x + y = 0, so v = (1, 1). For lambda = 1: x + y = 0, so v = (1, -1). They are orthogonal, as the spectral theorem promises.",
+          "Gershgorin: both rows give the disc |z - 2| <= 1, i.e. eigenvalues in [1, 3] on the real line — exactly tight here.",
+          "Note trace = 4 = 3 + 1 and det = 3 = 3 x 1: sums and products of eigenvalues match trace and determinant, a useful check."
+        ],
+        "a": "Eigenvalues 3 and 1 with eigenvectors (1,1) and (1,-1); Gershgorin discs |z - 2| <= 1 contain both, tightly."
+      },
+      "practice": [
+        {
+          "q": "Find eigenvalues and eigenvectors of A = [[3, 1], [0, 2]].",
+          "a": "Triangular, so eigenvalues are the diagonal: 3 and 2. For lambda = 3: y = 0, v = (1, 0). For lambda = 2: x + y = 0, v = (1, -1). (Not orthogonal — A is not symmetric.)"
+        },
+        {
+          "q": "Bound the spectral radius of A = [[5, 1], [2, -4]] using Gershgorin.",
+          "a": "Discs: |z - 5| <= 1 and |z + 4| <= 2, so every eigenvalue satisfies |lambda| <= 6; hence rho(A) <= 6. (Actual eigenvalues are about 5.22 and -4.22.)"
+        }
+      ],
+      "takeaway": "Eigenvalues are similarity invariants localized by Gershgorin discs; for symmetric matrices they are real, orthogonal eigenvectors exist, and perturbations move them by at most the perturbation norm.",
+      "module": "Eigenvalue Problems"
+    },
+    "Power Method": {
+      "intro": "Sometimes only the dominant eigenvalue is needed — the largest vibration mode, the PageRank vector, the top principal component. The power method finds it by the simplest possible idea: multiply by A again and again. The dominant eigendirection, amplified most at each step, gradually takes over the vector.",
+      "concepts": [
+        "The iteration — start with a random-ish v_0 and repeat v_{k+1} = A v_k / ||A v_k|| (normalizing to prevent overflow). Expanding v_0 in eigenvectors, the component along the dominant eigenvector grows relative to others by the factor |lambda_2/lambda_1| per step.",
+        "Convergence — linear, with rate |lambda_2/lambda_1|, provided |lambda_1| > |lambda_2| and v_0 has a component in the dominant direction. Close dominant eigenvalues mean slow convergence; equal-magnitude dominant eigenvalues (e.g. +-lambda, or a complex pair) break the basic method.",
+        "Estimating lambda — the Rayleigh quotient mu = (v^T A v)/(v^T v) estimates the eigenvalue; for symmetric A its error is the SQUARE of the eigenvector error, so it converges twice as fast. For general A, use a component ratio or the norm ratio.",
+        "Inverse iteration — applying the power method to (A - sigma I)^{-1} finds the eigenvalue nearest the shift sigma, converging like |lambda_near - sigma|/|lambda_next - sigma|. With a good shift this is extremely fast and is how eigenvectors are refined once eigenvalues are known.",
+        "Where it is used — PageRank (power iteration on a stochastic matrix, dominant eigenvalue 1), dominant modes in structural dynamics, and as the inner engine of Lanczos/Arnoldi methods, which keep all the Krylov vectors instead of discarding them."
+      ],
+      "example": {
+        "q": "Apply the power method to A = [[2, 1], [1, 2]] starting from v_0 = (1, 0), tracking the Rayleigh quotient. (Eigenvalues 3 and 1.)",
+        "steps": [
+          "A v_0 = (2, 1); Rayleigh quotient for v = (2,1): A v = (5, 4), mu = (2*5 + 1*4)/(4 + 1) = 14/5 = 2.8.",
+          "Next iterate direction (5, 4): A(5,4) = (14, 13), mu = (5*14 + 4*13)/(25 + 16) = 122/41, about 2.976.",
+          "Next direction (14, 13): A(14,13) = (41, 40), mu = (14*41 + 13*40)/(196 + 169) = 1094/365, about 2.997.",
+          "The vector approaches (1,1)/sqrt(2) and mu approaches 3, with error shrinking by about (1/3)^2 = 1/9 per step in the Rayleigh quotient — the squared rate for symmetric matrices."
+        ],
+        "a": "Rayleigh quotients 2.8, 2.976, 2.997, ... converge to the dominant eigenvalue 3, eigenvector direction (1,1)."
+      },
+      "practice": [
+        {
+          "q": "For A = diag(5, 2), starting from v_0 = (1,1), what is v_3 direction and the Rayleigh quotient?",
+          "a": "A^3 v_0 = (125, 8), direction about (0.998, 0.064) after normalization. Rayleigh quotient = (5*125^2 + 2*8^2)/(125^2 + 8^2) = 78253/15689, about 4.988."
+        },
+        {
+          "q": "Why does the power method fail to converge for a rotation matrix with eigenvalues e^{+-i theta}?",
+          "a": "Both eigenvalues have magnitude 1, so no direction is amplified relative to the other; iterates keep rotating instead of settling. One needs a subspace method (QR algorithm) that can capture a complex pair together."
+        }
+      ],
+      "takeaway": "Repeated multiplication amplifies the dominant eigendirection at rate |lambda_2/lambda_1|; the Rayleigh quotient extracts the eigenvalue, and inverse iteration retargets the method to any shift.",
+      "module": "Eigenvalue Problems"
+    },
+    "QR Algorithm": {
+      "intro": "The QR algorithm is the standard method for computing ALL eigenvalues of a matrix, and one of the great algorithms of the twentieth century. It repeatedly factors and recombines the matrix so that it converges to triangular form, with eigenvalues appearing on the diagonal — while every step is an orthogonal similarity, hence perfectly stable.",
+      "concepts": [
+        "The iteration — factor A_k = Q_k R_k (QR factorization), then set A_{k+1} = R_k Q_k. Since A_{k+1} = Q_k^T A_k Q_k, it is orthogonally similar to A_k: same eigenvalues, same symmetry, no error amplification.",
+        "Convergence — under mild conditions A_k converges to upper triangular form (real Schur form), with eigenvalues on the diagonal ordered by decreasing magnitude; subdiagonal entries decay like ratios |lambda_{i+1}/lambda_i|. For symmetric A the limit is diagonal.",
+        "Hessenberg reduction first — in practice A is first reduced by Householder similarities to upper Hessenberg form (zeros below the first subdiagonal; tridiagonal if symmetric). Each QR step then costs O(n^2) instead of O(n^3), and the form is preserved by the iteration.",
+        "Shifts make it fast — the practical algorithm uses shifts (Rayleigh or Francis double shift): factor A_k - mu I = QR, set A_{k+1} = R Q + mu I. With good shifts convergence is typically cubic near the end, and deflation splits off converged eigenvalues one or two at a time.",
+        "Complex eigenvalues — the Francis double shift handles complex conjugate pairs in real arithmetic, producing 2x2 diagonal blocks in the real Schur form whose eigenvalues are the complex pair."
+      ],
+      "example": {
+        "q": "Perform one (unshifted) QR step on A = [[2, 1], [1, 2]] and observe the off-diagonal shrink. Eigenvalues are 3 and 1.",
+        "steps": [
+          "QR factorization: the first column (2,1) has norm sqrt(5), about 2.236. Q = [[-0.894, -0.447], [-0.447, 0.894]] (signs depend on convention) and R = [[-2.236, -1.789], [0, 1.342]].",
+          "Recombine: A_1 = R Q = [[2.8, -0.6], [-0.6, 1.2]]. Still symmetric, same trace 4 and determinant 3, so eigenvalues are still 3 and 1.",
+          "The off-diagonal fell from 1 to 0.6 in magnitude, and the diagonal entries (2.8, 1.2) moved toward the eigenvalues (3, 1).",
+          "Iterating, the off-diagonal decays by roughly |lambda_2/lambda_1| = 1/3 per step asymptotically, and A_k approaches diag(3, 1). Shifts would accelerate this dramatically."
+        ],
+        "a": "One QR step gives A_1 = [[2.8, -0.6], [-0.6, 1.2]]: eigenvalues preserved, off-diagonal reduced from 1 to 0.6, diagonal approaching (3, 1)."
+      },
+      "practice": [
+        {
+          "q": "What is one QR step applied to an already upper triangular matrix?",
+          "a": "A = Q R with A triangular forces R = A up to signs and Q a sign diagonal, so R Q is again triangular with the same diagonal: the iteration has converged and eigenvalues are already on the diagonal."
+        },
+        {
+          "q": "Why reduce to Hessenberg form before iterating?",
+          "a": "A QR step on a full matrix costs O(n^3); on Hessenberg form it costs O(n^2), and the Hessenberg structure is preserved by the iteration. The one-time O(n^3) reduction pays for itself immediately. For symmetric matrices the reduction gives tridiagonal form."
+        }
+      ],
+      "takeaway": "The QR algorithm applies orthogonal similarities A -> RQ until the matrix is (block) triangular with eigenvalues on the diagonal; Hessenberg reduction plus shifts make it fast and it is backward stable.",
+      "module": "Eigenvalue Problems"
+    },
+    "Jacobi Method for Symmetric Matrices": {
+      "intro": "Not to be confused with the Jacobi iteration for linear systems, the (cyclic) Jacobi eigenvalue method diagonalizes a symmetric matrix by a sequence of plane rotations, each annihilating one off-diagonal entry. It is simple, extremely accurate for symmetric problems, and naturally parallel — which has kept it alive in modern libraries and on GPUs.",
+      "concepts": [
+        "One rotation — choose indices p < q and a Givens rotation J in the (p,q) plane so that A' = J^T A J has a'_{pq} = 0. The rotation angle satisfies tan(2 theta) = 2 a_{pq} / (a_{pp} - a_{qq}); the stable computation uses t = sign(tau)/(|tau| + sqrt(1 + tau^2)) with tau = (a_{qq} - a_{pp})/(2 a_{pq}).",
+        "Progress measure — each rotation reduces the sum of squares of off-diagonal entries by exactly 2 a_{pq}^2 (the Frobenius norm is preserved, and the diagonal gains what the off-diagonal loses). Cycling through all pairs repeatedly drives the off-diagonal to zero quadratically near the end.",
+        "Accumulating eigenvectors — keep V := V J at each step, starting from V = I. At convergence A_final = V^T A V is diagonal with eigenvalues on the diagonal, and the columns of V are the eigenvectors.",
+        "Accuracy — Jacobi is known for high relative accuracy on positive definite matrices, often beating QR-based methods for small eigenvalues when A is graded; it is also trivially parallelizable by rotating disjoint index pairs simultaneously.",
+        "Cost — each sweep is O(n^3) work with a larger constant than tridiagonal QR, so for large dense symmetric problems QR usually wins on speed; Jacobi shines for small-to-medium matrices, high accuracy demands, and parallel hardware."
+      ],
+      "example": {
+        "q": "Diagonalize A = [[2, 1], [1, 2]] with one Jacobi rotation.",
+        "steps": [
+          "Here a_{pp} = a_{qq} = 2 and a_{pq} = 1, so tan(2 theta) is infinite: 2 theta = 90 degrees, theta = 45 degrees. cos theta = sin theta = 1/sqrt(2), about 0.7071.",
+          "J = [[0.7071, -0.7071], [0.7071, 0.7071]] (columns are the eventual eigenvectors).",
+          "Compute A' = J^T A J: since A's eigenvectors are (1,1)/sqrt(2) and (1,-1)/sqrt(2) with eigenvalues 3 and 1, A' = diag(3, 1) exactly — one rotation finishes a 2x2 problem.",
+          "Off-diagonal sum of squares went from 2(1^2) = 2 to 0, a reduction of exactly 2 a_{pq}^2 = 2, as the theory says."
+        ],
+        "a": "A 45-degree rotation diagonalizes A to diag(3, 1); the rotation's columns (1,1)/sqrt(2) and (1,-1)/sqrt(2) are the eigenvectors."
+      },
+      "practice": [
+        {
+          "q": "For A = [[4, 3], [3, -4]], find the Jacobi rotation angle and the eigenvalues.",
+          "a": "tan(2 theta) = 2(3)/(4 - (-4)) = 6/8 = 0.75, so 2 theta is about 36.87 degrees and theta about 18.43 degrees. Eigenvalues: trace 0, det -25, so lambda = +-5."
+        },
+        {
+          "q": "How does the off-diagonal sum of squares change in one Jacobi rotation that zeroes a_{pq} = 0.3?",
+          "a": "It decreases by exactly 2 a_{pq}^2 = 2(0.09) = 0.18, transferred to the diagonal entries."
+        }
+      ],
+      "takeaway": "Jacobi eigenvalue iteration zeroes off-diagonal entries one rotation at a time, monotonically draining off-diagonal energy into the diagonal — simple, accurate, and parallel-friendly for symmetric matrices.",
+      "module": "Eigenvalue Problems"
+    },
+    "Euler's Method": {
+      "intro": "An ODE y' = f(t, y) says how y changes; Euler's method turns that into arithmetic by following the tangent line for a short step h, then re-evaluating the slope. It is the ancestor of every ODE solver and the clearest place to see the two errors that govern all of them: local truncation error per step and global error accumulated over the interval.",
+      "concepts": [
+        "The method — y_{n+1} = y_n + h f(t_n, y_n), with step size h = (T - t_0)/N. Geometrically: walk along the tangent line at (t_n, y_n) for a horizontal distance h.",
+        "Local truncation error — one step from the exact solution errs by (h^2/2) y''(xi): Euler is first order, local error O(h^2). Halving h quarters each step's error but doubles the number of steps.",
+        "Global error — accumulated error at a fixed final time is O(h): halving h roughly halves the final error. Error constants involve e^{L T} where L is the Lipschitz constant of f in y, so errors can amplify exponentially on long intervals.",
+        "Stability — for the test equation y' = lambda y, Euler gives y_{n+1} = (1 + h lambda) y_n. If lambda is real negative, stability needs |1 + h lambda| <= 1, i.e. h <= 2/|lambda|; beyond that, errors grow geometrically even though the true solution decays.",
+        "Systems and higher order — a second-order ODE becomes a first-order system (position and velocity), and Euler applies componentwise. In practice Euler itself is used only for teaching and quick estimates; its descendants (Runge-Kutta, multistep) exist to buy accuracy and stability."
+      ],
+      "example": {
+        "q": "Solve y' = y, y(0) = 1 by Euler's method with h = 0.5 to t = 1, and compare with h = 0.25. Exact: y(1) = e, about 2.71828.",
+        "steps": [
+          "h = 0.5: y_1 = 1 + 0.5(1) = 1.5; y_2 = 1.5 + 0.5(1.5) = 2.25. Error at t = 1: 2.71828 - 2.25 = 0.468.",
+          "h = 0.25: each step multiplies by 1.25, so y_4 = 1.25^4 = 2.4414. Error: 0.277.",
+          "Halving h cut the error from 0.468 to 0.277 — a factor of about 0.59, heading toward the factor 0.5 that first-order global error predicts as h -> 0.",
+          "Euler underestimates here because the tangent line lies below the convex exponential curve at every step."
+        ],
+        "a": "h = 0.5 gives 2.25 (error 0.468); h = 0.25 gives 2.4414 (error 0.277); error roughly halves with h, confirming first-order global accuracy."
+      },
+      "practice": [
+        {
+          "q": "Apply Euler with h = 0.5 to y' = -y, y(0) = 1, reaching t = 1. Compare with e^{-1}.",
+          "a": "y_1 = 1 - 0.5 = 0.5; y_2 = 0.5 - 0.25 = 0.25. Exact e^{-1} is about 0.3679, so the error is about 0.118 (Euler decays too fast)."
+        },
+        {
+          "q": "For y' = -50 y, what step sizes keep Euler stable, and what goes wrong at h = 0.1?",
+          "a": "Stability needs h <= 2/50 = 0.04. At h = 0.1 the amplification factor is 1 - 5 = -4, so errors multiply by -4 each step: the numerical solution oscillates and explodes while the true solution decays to zero."
+        }
+      ],
+      "takeaway": "Euler follows tangent lines: local error O(h^2), global error O(h), and a hard stability limit h <= 2/|lambda| on decaying modes — the template every better method improves on.",
+      "module": "Numerical Solutions of Ordinary Differential Equations"
+    },
+    "Runge-Kutta Methods": {
+      "intro": "Euler uses one slope per step and gets first-order accuracy. Runge-Kutta methods sample the slope several times within the step and combine the samples cleverly, achieving high order without needing derivatives of f. The classical fourth-order method, RK4, is probably the most-used ODE algorithm in existence.",
+      "concepts": [
+        "Idea — approximate the average slope over [t_n, t_n + h] by a weighted average of slope evaluations at intermediate points, choosing weights and nodes to match Taylor expansions to high order.",
+        "Classical RK4 — k_1 = f(t_n, y_n); k_2 = f(t_n + h/2, y_n + h k_1/2); k_3 = f(t_n + h/2, y_n + h k_2/2); k_4 = f(t_n + h, y_n + h k_3); then y_{n+1} = y_n + (h/6)(k_1 + 2k_2 + 2k_3 + k_4). Simpson-like weights, fourth-order accurate: global error O(h^4).",
+        "Butcher tableaus — a Runge-Kutta method is encoded by its nodes c_i, weights b_i, and coupling coefficients a_{ij}. Explicit methods (a_{ij} = 0 for j >= i) are cheap per step; implicit methods solve coupled equations each step but gain stability for stiff problems.",
+        "Embedded error estimation — modern codes (RK45, Dormand-Prince) compute two formulas of adjacent order from the same stages; their difference estimates the local error and drives adaptive step-size control.",
+        "Stability — RK4's stability region on the negative real axis extends to h lambda about -2.78, versus Euler's -2: a modest gain. Explicit Runge-Kutta is still unsuitable for stiff problems, where implicit methods (Radau, BDF) take over."
+      ],
+      "example": {
+        "q": "Solve y' = y, y(0) = 1 with RK4, h = 0.5, to t = 1 (two steps). Exact e, about 2.71828.",
+        "steps": [
+          "Step 1: k_1 = 1; k_2 = 1 + 0.25 = 1.25; k_3 = 1 + 0.25(1.25) = 1.3125; k_4 = 1 + 0.5(1.3125) = 1.65625.",
+          "y_1 = 1 + (0.5/6)(1 + 2.5 + 2.625 + 1.65625) = 1 + (0.5/6)(7.78125) = 1.6484375. (For y' = y, RK4 multiplies by 1 + h + h^2/2 + h^3/6 + h^4/24, the Taylor polynomial.) Exact y(0.5) = e^{0.5}, about 1.64872; error about 0.00028.",
+          "Step 2 multiplies by the same factor 1.6484375: y_2 = 1.6484375^2, about 2.71735.",
+          "Error at t = 1 is about 0.00093, versus Euler's 0.468 with the same step size — five hundred times more accurate, the payoff of fourth order."
+        ],
+        "a": "RK4 with h = 0.5 gives y(1) about 2.71735, error about 0.00093, versus Euler's error 0.468 at the same h."
+      },
+      "practice": [
+        {
+          "q": "Apply one RK4 step with h = 1 to y' = y, y(0) = 1, and compare with e.",
+          "a": "The amplification factor is 1 + 1 + 1/2 + 1/6 + 1/24 = 2.70833, versus e = 2.71828: error about 0.0099 with a single step of size 1."
+        },
+        {
+          "q": "A method has global error O(h^4). If h is halved, by what factor does the error shrink (asymptotically), and how does the work change?",
+          "a": "Error shrinks by 2^4 = 16; the number of steps doubles, so work doubles. That trade — 16x accuracy for 2x work — is why high-order methods win at tight tolerances."
+        }
+      ],
+      "takeaway": "Runge-Kutta methods buy high order from slope samples alone; RK4's O(h^4) accuracy and embedded error estimates make adaptive explicit solvers the default for nonstiff ODEs.",
+      "module": "Numerical Solutions of Ordinary Differential Equations"
+    },
+    "Multistep Methods": {
+      "intro": "Runge-Kutta methods start fresh each step, discarding everything learned before. Multistep methods recycle: they use solution values from several previous steps to extrapolate or interpolate the derivative, achieving high order with only ONE new function evaluation per step. Adams and BDF methods, the backbone of professional stiff and nonstiff solvers, are of this family.",
+      "concepts": [
+        "Linear multistep form — sum_{j=0}^k alpha_j y_{n+1-j} = h sum_{j=0}^k beta_j f_{n+1-j}. If beta_0 = 0 the method is explicit (y_{n+1} from past values only); otherwise implicit, requiring a solve each step.",
+        "Adams-Bashforth (explicit) — interpolate f at past points and integrate. AB2: y_{n+1} = y_n + (h/2)(3 f_n - f_{n-1}), second order. AB4 uses four past values for fourth order, one evaluation per step versus RK4's four.",
+        "Adams-Moulton (implicit) — include f_{n+1} in the interpolation: AM2 (trapezoidal rule) y_{n+1} = y_n + (h/2)(f_n + f_{n+1}) is second order and A-stable. Predictor-corrector pairs use AB to predict and AM to correct.",
+        "BDF methods — backward differentiation formulas approximate y'_{n+1} from past y values: BDF2 is (3 y_{n+1} - 4 y_n + y_{n-1})/(2h) = f_{n+1}. BDF methods are the standard for stiff problems (orders 1-6; orders above 6 are unstable).",
+        "Startup and step changes — multistep methods need k starting values (from RK steps) and complicate step-size changes, since past values sit on the old grid. Zero-stability (roots of the alpha polynomial inside the unit disc) is required for convergence, via the Dahlquist equivalence theorem."
+      ],
+      "example": {
+        "q": "Use AB2 with h = 0.5 on y' = y, y(0) = 1, starting from y_0 = 1 and the exact y_1 = e^{0.5}, about 1.6487, to estimate y(1).",
+        "steps": [
+          "f_0 = y_0 = 1 and f_1 = y_1 = 1.6487.",
+          "AB2: y_2 = y_1 + (h/2)(3 f_1 - f_0) = 1.6487 + 0.25(4.9462 - 1) = 1.6487 + 0.9865 = 2.6352.",
+          "Exact y(1) = e = 2.71828, so the error is about 0.083 — much better than Euler's 0.468 at this h, worse than RK4's 0.00093, but AB2 spent only one new evaluation for the step.",
+          "The extrapolated slope (3 f_1 - f_0)/2 = 1.973 approximates the average of e^t over [0.5, 1], whose true value is e - e^{0.5}, about 1.070 over a half-unit interval, i.e. average slope about 2.139 — extrapolation underestimates a convex growth."
+        ],
+        "a": "AB2 gives y(1) about 2.6352 (error about 0.083) using one new function evaluation."
+      },
+      "practice": [
+        {
+          "q": "Use the trapezoidal rule (AM2) with h = 0.5 for one step of y' = y, y(0) = 1.",
+          "a": "y_1 = 1 + 0.25(1 + y_1), so 0.75 y_1 = 1.25 and y_1 = 1.6667, versus exact 1.6487: error about 0.018, better than Euler's 1.5 and AB2-style extrapolation."
+        },
+        {
+          "q": "Why do multistep methods need a separate startup procedure?",
+          "a": "A k-step method needs k previous values before its first step, but the initial condition supplies only one. The missing values are generated by a one-step method (e.g. RK4) with small steps, then the multistep method takes over."
+        }
+      ],
+      "takeaway": "Multistep methods recycle past values for high order at one evaluation per step: Adams for nonstiff problems, BDF for stiff ones, at the price of startup and step-change complexity.",
+      "module": "Numerical Solutions of Ordinary Differential Equations"
+    },
+    "Stability of ODE Methods": {
+      "intro": "Accuracy asks how small the error is; stability asks whether errors die out or explode. For problems with fast decaying components — stiff problems — stability, not accuracy, dictates the step size of explicit methods, often forcing absurdly small steps. Understanding stability regions is what separates choosing a method from merely running one.",
+      "concepts": [
+        "Test equation — analyze methods on y' = lambda y, Re(lambda) < 0, where the exact solution decays. A one-step method gives y_{n+1} = R(h lambda) y_n; the stability region is {z : |R(z)| <= 1}, and the method is stable for a given h, lambda when z = h lambda lies inside it.",
+        "Explicit regions are bounded — Euler: R(z) = 1 + z, region is the disc |1 + z| <= 1 (real interval [-2, 0]). RK4: R(z) = 1 + z + z^2/2 + z^3/6 + z^4/24, real interval about [-2.78, 0]. No explicit Runge-Kutta or Adams method has an unbounded region.",
+        "A-stability — a method is A-stable if its region contains the entire left half-plane: implicit Euler R(z) = 1/(1 - z) and the trapezoidal rule R(z) = (1 + z/2)/(1 - z/2) are A-stable, so decaying modes never blow up at any h. Dahlquist's barrier: no A-stable linear multistep method has order above 2 (trapezoidal is optimal).",
+        "L-stability — A-stable plus R(z) -> 0 as z -> -infinity, so very stiff components are damped in one step rather than ringing. Implicit Euler and BDF2 are L-stable; the trapezoidal rule is not (R -> -1, causing oscillations).",
+        "Stiffness in practice — if lambda = -1000 but the interesting dynamics have timescale 1, explicit Euler needs h < 0.002 for stability: 500+ steps to cross one time unit, purely to keep a dead component dead. Implicit methods take steps sized by accuracy alone."
+      ],
+      "example": {
+        "q": "For y' = -10 y, compare Euler, RK4, trapezoidal, and implicit Euler at h = 0.3 (so z = h lambda = -3). The exact decay factor per step is e^{-3}, about 0.0498.",
+        "steps": [
+          "Euler: R(-3) = 1 - 3 = -2, |R| = 2 > 1: errors double and flip sign each step — unstable, since h = 0.3 exceeds 2/10 = 0.2.",
+          "RK4: R(-3) = 1 - 3 + 4.5 - 4.5 + 3.375 = 1.375 > 1: also unstable, since -3 is beyond RK4's limit of about -2.78.",
+          "Trapezoidal: R(-3) = (1 - 1.5)/(1 + 1.5) = -0.5/2.5 = -0.2: stable (|R| < 1) though the sign flip is unphysical ringing.",
+          "Implicit Euler: R(-3) = 1/(1 + 3) = 0.25: stable, positive, and closest in spirit to the true decay 0.0498 — L-stability at work."
+        ],
+        "a": "At z = -3: Euler R = -2 and RK4 R = 1.375 are unstable; trapezoidal R = -0.2 and implicit Euler R = 0.25 are stable."
+      },
+      "practice": [
+        {
+          "q": "What is the largest stable h for RK4 on y' = -100 y?",
+          "a": "h <= 2.78/100 = 0.0278. Accuracy for the slow dynamics might allow far larger steps, but stability forbids them — the hallmark of stiffness."
+        },
+        {
+          "q": "Why is the trapezoidal rule's R(z) -> -1 as z -> -infinity a practical problem?",
+          "a": "Very stiff components are multiplied by about -1 each step: they neither decay nor grow, producing persistent sawtooth oscillations in the numerical solution. L-stable methods (implicit Euler, BDF2, Radau) damp them to zero instead."
+        }
+      ],
+      "takeaway": "Stability regions decide usable step sizes on decaying modes; explicit methods have bounded regions, A-stable implicit methods do not, and L-stability additionally kills stiff components outright.",
+      "module": "Numerical Solutions of Ordinary Differential Equations"
+    },
+    "Boundary-Value Problems": {
+      "intro": "Initial-value problems specify everything at one point and march forward. Boundary-value problems (BVPs) specify conditions at both ends — a string pinned at both ends, a temperature profile with fixed end temperatures — so there is no marching: the whole solution must be found at once, by shooting or by discretizing the interval and solving a system.",
+      "concepts": [
+        "Model problem — y'' = f(x, y, y') on [a, b] with y(a) = alpha, y(b) = beta. Existence and uniqueness are subtler than for IVPs: y'' + y = 0 with y(0) = y(pi) = 0 has infinitely many solutions (any multiple of sin x), while y(0) = 0, y(pi) = 1 has none.",
+        "Shooting — guess the missing initial slope s = y'(a), solve the IVP, and adjust s (secant/Newton iteration on the miss distance y(b; s) - beta) until the far boundary condition is met. Simple, reuses IVP solvers, but can be unstable when solutions grow exponentially across the interval.",
+        "Finite differences — replace y''(x_i) by (y_{i-1} - 2 y_i + y_{i+1})/h^2 on a grid, giving a (usually tridiagonal) linear system for the interior values. Second-order accurate; the tridiagonal solve is O(n) by the Thomas algorithm.",
+        "Collocation and finite elements — represent y by piecewise polynomials and enforce the ODE at collocation points or in weak (integral) form; these handle variable coefficients, singular problems, and higher dimensions gracefully.",
+        "Conditioning — a BVP can be well conditioned even when shooting is hopeless: for y'' - 100 y = 0 the IVP grows like e^{10x}, wrecking shooting, while the finite-difference system is diagonally dominant and benign. Choose the method to match the problem's conditioning."
+      ],
+      "example": {
+        "q": "Solve y'' + y = 0, y(0) = 0, y(pi/2) = 1 by shooting. (Exact solution: y = sin x.)",
+        "steps": [
+          "Guess slope s = y'(0). The IVP solution is y(x) = s sin x, so the miss function is F(s) = y(pi/2; s) - 1 = s - 1.",
+          "One secant/Newton step from any s (say s = 0.5, F = -0.5) with F'(s) = 1 gives s = 0.5 + 0.5 = 1 exactly, because F is linear here.",
+          "With s = 1, y = sin x satisfies both boundary conditions: y(0) = 0, y(pi/2) = 1.",
+          "In nonlinear problems F(s) is nonlinear and each evaluation costs a full IVP solve; finite differences avoid the iteration by solving for all grid values simultaneously."
+        ],
+        "a": "Shooting finds the required initial slope s = 1 in one step, giving y = sin x."
+      },
+      "practice": [
+        {
+          "q": "Discretize -y'' = 2 on [0,1], y(0) = y(1) = 0, with one interior point (h = 0.5), and solve. Exact solution y = x(1-x).",
+          "a": "-(y_0 - 2 y_1 + y_2)/h^2 = 2 gives 2 y_1 / 0.25 = 2, so y_1 = 0.25 — exactly y(0.5) = 0.25, because the exact solution is quadratic and the difference formula is exact for quadratics."
+        },
+        {
+          "q": "Why can shooting fail badly for y'' - 100y = 0 on [0,1] with y(0) = 0, y(1) = 1, even though the BVP is benign?",
+          "a": "IVP solutions grow like e^{10x}; at x = 1 the amplification is e^{10}, about 22026, so tiny errors in the guessed slope (or roundoff) swamp the target. The finite-difference discretization, by contrast, is a well-conditioned diagonally dominant system."
+        }
+      ],
+      "takeaway": "BVPs pin conditions at both ends: shooting iterates on a guessed slope, finite differences solve the whole grid at once — and conditioning, not convenience, should choose between them.",
+      "module": "Numerical Solutions of Ordinary Differential Equations"
+    },
+    "Finite Difference Method for Laplace Equation": {
+      "intro": "Laplace's equation u_{xx} + u_{yy} = 0 governs steady-state temperature, electrostatic potential, and incompressible flow. On a grid, the equation becomes an averaging statement — each interior value equals the mean of its four neighbors — and solving that linear system is the finite difference method. It also closes the loop of this course: the resulting system is exactly what Jacobi, Gauss-Seidel, SOR, and CG were built for.",
+      "concepts": [
+        "Five-point stencil — on a square grid with spacing h, u_{xx} + u_{yy} at (i,j) is approximated by (u_{i-1,j} + u_{i+1,j} + u_{i,j-1} + u_{i,j+1} - 4 u_{i,j})/h^2, with truncation error O(h^2). Setting it to zero: u_{i,j} is the average of its four neighbors (discrete harmonicity).",
+        "The linear system — each interior grid point gives one equation; Dirichlet boundary values move to the right-hand side. The matrix is sparse (5 nonzeros per row), symmetric positive definite, and diagonally dominant — ideal for iterative solvers, hopeless for dense factorization at scale.",
+        "Discrete maximum principle — a discrete harmonic function attains its max and min on the boundary, mirroring the continuous theory and guaranteeing stability: boundary errors are never amplified inside.",
+        "Solving it — Jacobi/Gauss-Seidel/SOR smooth the error; multigrid solves in O(N) total work by correcting smooth error on coarser grids; CG with a multigrid preconditioner is the industrial standard. Direct sparse solvers (nested dissection) cost O(N^{3/2}) in 2D.",
+        "Accuracy — solution error is O(h^2) for smooth solutions on uniform grids; corners and boundary singularities degrade this, motivating graded meshes and finite elements."
+      ],
+      "example": {
+        "q": "A square plate has one interior grid point whose four neighbors (on the boundary) have temperatures 0, 0, 100, 100. Find the interior temperature, then set up the 2x2-interior case with top edge 100 and other edges 0.",
+        "steps": [
+          "Discrete harmonicity: u = (0 + 0 + 100 + 100)/4 = 50 degrees — the average of the neighbors.",
+          "With a 2x2 interior (h = 1/3), label unknowns a, b on the top row and c, d below. Each equals the average of its neighbors, with boundary values entering: 4a - b - c = 100 (top neighbor), -a + 4b - d = 100, -a + 4c - d = 0, -b - c + 4d = 0.",
+          "By symmetry a = b and c = d. Then 3a - c = 100 and -a + 3c = 0, so a = 3c and 9c - c = 100, giving c = 12.5 and a = 37.5.",
+          "So the top interior points sit at 37.5 and the bottom at 12.5 — heat diffusing down from the hot top edge, discrete maximum principle respected (all values between 0 and 100)."
+        ],
+        "a": "Single interior point: 50 degrees. The 2x2 case gives 37.5 (top row) and 12.5 (bottom row)."
+      },
+      "practice": [
+        {
+          "q": "An interior point has neighbors 10, 20, 30, 40. What is its value in a converged discrete harmonic solution?",
+          "a": "The average: (10 + 20 + 30 + 40)/4 = 25."
+        },
+        {
+          "q": "Why is the five-point Laplacian matrix symmetric positive definite, and why does that matter?",
+          "a": "Each interior point couples symmetrically to its neighbors, and -Delta_h is an M-matrix with positive diagonal and the discrete energy sum of squared differences is positive. SPD means CG applies, Gauss-Seidel/SOR converge, and the solution is the minimizer of a discrete energy."
+        }
+      ],
+      "takeaway": "The five-point stencil turns Laplace's equation into 'each value is the average of its neighbors' — a sparse SPD system solved by the iterative methods of this course, ideally with multigrid.",
+      "module": "Numerical Solutions of Partial Differential Equations"
+    },
+    "Finite Difference Method for Heat Equation": {
+      "intro": "The heat equation u_t = alpha u_{xx} describes diffusion: temperature smoothing itself out over time. Discretizing space gives a system of ODEs; discretizing time then raises the stability question in its sharpest form — the explicit scheme is simple but chained to tiny time steps, while implicit schemes cost a solve per step and step freely.",
+      "concepts": [
+        "Explicit FTCS — forward in time, centered in space: u_i^{n+1} = u_i^n + r (u_{i-1}^n - 2 u_i^n + u_{i+1}^n), where r = alpha dt/dx^2. Truncation error O(dt + dx^2). Each new value is a weighted average of old neighbors when r <= 1/2.",
+        "Stability restriction — von Neumann analysis gives stability iff r <= 1/2, i.e. dt <= dx^2/(2 alpha). Halving dx forces dt four times smaller: total work grows like dx^{-3} in 1D. This is the parabolic stiffness penalty in concrete form.",
+        "Implicit schemes — backward Euler (BTCS) solves (I - r D_2) u^{n+1} = u^n each step: unconditionally stable, first order in time. Crank-Nicolson averages explicit and implicit: second order in both dt and dx, A-stable, but can ring for large r with rough initial data.",
+        "The tridiagonal solve — each implicit step is a tridiagonal system, solved in O(N) by the Thomas algorithm; in 2D, ADI (alternating direction implicit) splits each step into tridiagonal sweeps per direction.",
+        "Maximum principle — for r <= 1/2 the explicit update is a convex combination of neighbors, so temperatures stay within the range of initial/boundary data. Violating r <= 1/2 breaks both stability and this physical sanity, producing sawtooth oscillations."
+      ],
+      "example": {
+        "q": "A rod with alpha = 1, dx = 0.1. What is the largest stable explicit time step? Then take r = 0.25 and update a point with u_{i-1} = 0, u_i = 100, u_{i+1} = 0.",
+        "steps": [
+          "Stability needs dt <= dx^2/(2 alpha) = 0.01/2 = 0.005. To simulate to t = 1 needs at least 200 steps, even though the solution is smooth and slow after the start.",
+          "With r = 0.25: u_i^{n+1} = 100 + 0.25(0 - 200 + 0) = 100 - 50 = 50.",
+          "Equivalently as a weighted average: 0.25(0) + 0.5(100) + 0.25(0) = 50 — the hot spike diffuses half its excess to the neighbors in one step.",
+          "At r = 0.6 instead: u_i^{n+1} = 100 + 0.6(-200) = -20, below the surrounding 0 — the maximum principle is violated and oscillations will grow. That is instability you can see."
+        ],
+        "a": "Largest stable dt = 0.005; the r = 0.25 update sends 100 to 50, while r = 0.6 would overshoot to -20 and go unstable."
+      },
+      "practice": [
+        {
+          "q": "With alpha = 0.5 and dx = 0.2, find the largest stable explicit dt.",
+          "a": "dt <= dx^2/(2 alpha) = 0.04/1 = 0.04."
+        },
+        {
+          "q": "Why is Crank-Nicolson preferred over backward Euler when accuracy matters, and what is its weakness?",
+          "a": "Crank-Nicolson is second order in time (backward Euler is first) and A-stable, so it takes large accurate steps. Its weakness: it is not L-stable, so for very large r with discontinuous initial data it produces decaying oscillations instead of monotone smoothing."
+        }
+      ],
+      "takeaway": "Explicit heat-equation schemes are stable only for r = alpha dt/dx^2 <= 1/2; implicit and Crank-Nicolson schemes remove the restriction at the cost of a tridiagonal solve per step.",
+      "module": "Numerical Solutions of Partial Differential Equations"
+    },
+    "Finite Difference Method for Wave Equation": {
+      "intro": "The wave equation u_{tt} = c^2 u_{xx} propagates disturbances at finite speed c, and its numerics are governed by a beautifully physical restriction: the numerical scheme must let information travel at least as fast as the physics does. That is the CFL condition, and violating it does not merely lose accuracy — it loses the solution entirely.",
+      "concepts": [
+        "Leapfrog scheme — centered differences in both variables: u_i^{n+1} = 2 u_i^n - u_i^{n-1} + nu^2 (u_{i-1}^n - 2 u_i^n + u_{i+1}^n), where nu = c dt/dx is the Courant number. Second order in dt and dx; needs a special first step using the initial velocity.",
+        "CFL condition — stability requires nu <= 1, i.e. dt <= dx/c: in one time step, the numerical domain of dependence (one grid cell) must cover the physical domain of dependence (distance c dt). Courant-Friedrichs-Lewy is a necessary condition for convergence of any explicit scheme for hyperbolic problems.",
+        "The magic case nu = 1 — in 1D the scheme becomes exact at grid points: u_i^{n+1} = u_{i-1}^n + u_{i+1}^n - u_i^{n-1}, reproducing d'Alembert's formula. For nu < 1 there is numerical dispersion: wave components of different wavelengths travel at slightly different numerical speeds, distorting sharp pulses.",
+        "Energy behavior — the leapfrog scheme conserves a discrete energy (when stable), so waves neither grow nor decay spuriously; adding dissipation (upwinding, Lax-Friedrichs) stabilizes shocks at the cost of smearing.",
+        "Higher dimensions — in 2D the CFL condition tightens to c dt sqrt(1/dx^2 + 1/dy^2) <= 1; for dx = dy this is nu <= 1/sqrt(2). Anisotropy and variable wave speed make the smallest cell and largest c dictate the global step."
+      ],
+      "example": {
+        "q": "Waves with c = 2 on a grid dx = 0.1: find the largest stable dt. Then with nu = 0.5, update a point where u_i^n = 1, u_i^{n-1} = 1, and both neighbors u_{i-1}^n = u_{i+1}^n = 0.",
+        "steps": [
+          "CFL: dt <= dx/c = 0.1/2 = 0.05. (Compare the heat equation's dt <= dx^2/(2 alpha): hyperbolic steps scale like dx, parabolic like dx^2 — waves are cheaper to resolve.)",
+          "Update: u_i^{n+1} = 2(1) - 1 + 0.25(0 - 2 + 0) = 1 - 0.5 = 0.5.",
+          "The peak is splitting into two half-height waves traveling left and right, as d'Alembert's solution dictates for a released pulse.",
+          "With nu = 1.2 instead, the amplification factor exceeds 1 for short waves and the computation blows up in a sawtooth pattern — information is being asked to travel faster than the stencil allows."
+        ],
+        "a": "Largest stable dt = 0.05; the nu = 0.5 update sends the peak from 1 to 0.5 as it splits into two traveling waves."
+      },
+      "practice": [
+        {
+          "q": "In 2D with dx = dy = 0.1 and c = 1, what is the largest stable dt for the standard explicit scheme?",
+          "a": "dt <= 1/(c sqrt(1/dx^2 + 1/dy^2)) = 1/sqrt(200), about 0.0707 — tighter than the 1D limit 0.1 by a factor of sqrt(2)."
+        },
+        {
+          "q": "State the CFL condition in words and why it is necessary.",
+          "a": "The numerical domain of dependence must contain the physical domain of dependence. If c dt > dx, the true solution at a grid point depends on initial data the stencil never sees, so convergence is impossible no matter how the scheme is tuned."
+        }
+      ],
+      "takeaway": "Wave propagation imposes the CFL condition dt <= dx/c — numerics must keep up with physics; inside it, leapfrog is second order and energy-conserving, exact at nu = 1 in 1D.",
+      "module": "Numerical Solutions of Partial Differential Equations"
+    },
+    "Introduction to Finite Element Method": {
+      "intro": "Finite differences need structured grids; real geometry — aircraft wings, engine blocks, coastlines — does not cooperate. The finite element method (FEM) discretizes the domain into simple elements (triangles, tetrahedra), represents the solution by piecewise polynomials, and derives equations from a weak (integral) form of the PDE. It is the dominant simulation technology in engineering.",
+      "concepts": [
+        "Weak form — for -u'' = f on [0,1] with u(0) = u(1) = 0, multiply by a test function v vanishing at the ends and integrate by parts: integral u' v' dx = integral f v dx for all v. Derivatives move onto test functions, so u needs only one derivative — piecewise linear functions qualify.",
+        "Galerkin discretization — choose a finite-dimensional space of 'hat' functions phi_i (piecewise linear, phi_i = 1 at node i, 0 at other nodes), write u_h = sum U_j phi_j, and demand the weak form hold for each v = phi_i. This gives the stiffness system K U = F with K_{ij} = integral phi_i' phi_j' dx and F_i = integral f phi_i dx.",
+        "Element assembly — K is built element by element: on an element of length h, the local stiffness matrix is (1/h)[[1, -1], [-1, 1]]. Assembly adds each element's contribution into the global matrix; the result is sparse, symmetric positive definite, banded for 1D problems.",
+        "Error estimates — for linear elements, ||u - u_h|| in the energy (H^1) norm is O(h) and in L2 is O(h^2) for smooth solutions; degree-p elements give O(h^p) and O(h^{p+1}). Mesh refinement where the solution is rough (adaptive FEM) recovers these rates near singularities.",
+        "Why it won — unstructured meshes fit complex geometry, natural (Neumann) boundary conditions fall out of the weak form, conservation and variational structure are respected, and the same machinery handles elasticity, heat, fluids, and electromagnetics."
+      ],
+      "example": {
+        "q": "Solve -u'' = 2 on [0,1], u(0) = u(1) = 0, with linear finite elements and one interior node at x = 0.5 (h = 0.5). Exact solution: u = x(1-x).",
+        "steps": [
+          "The single hat function phi has slope +2 on [0, 0.5] and -2 on [0.5, 1]. Stiffness: K = integral (phi')^2 dx = 4(0.5) + 4(0.5) = 4. (Equivalently 2/h = 4.)",
+          "Load: F = integral 2 phi dx = 2 x (area of the hat) = 2 x 0.5 = 1.",
+          "Solve 4 U = 1: U = 0.25 at x = 0.5, matching the exact u(0.5) = 0.25. (Nodal exactness here is special to 1D constant-coefficient problems; in general FEM is O(h^2) accurate in L2.)",
+          "The finite element solution is the piecewise linear tent through (0,0), (0.5, 0.25), (1,0) — the best energy-norm approximation to the parabola from that space."
+        ],
+        "a": "One-element-pair FEM gives U = 0.25 at the midpoint, exactly the true value; the solution is the tent function peaking at (0.5, 0.25)."
+      },
+      "practice": [
+        {
+          "q": "Repeat with two interior nodes (h = 1/3) for -u'' = 2, u(0) = u(1) = 0.",
+          "a": "K = (1/h)[[2, -1], [-1, 2]] = [[6, -3], [-3, 6]] and F_i = integral 2 phi_i dx = 2h = 2/3 for each i. Solving: by symmetry U_1 = U_2, and 3 U_1 = 2/3 gives U_1 = U_2 = 2/9, about 0.222, matching exact u(1/3) = 2/9."
+        },
+        {
+          "q": "What advantages does FEM have over finite differences for a PDE on an L-shaped domain?",
+          "a": "Triangular elements conform to the L shape and can be refined near the re-entrant corner where the solution is singular; finite differences on a rectangular grid must stair-step the boundary and refine everywhere. FEM also handles Neumann conditions naturally through the weak form."
+        }
+      ],
+      "takeaway": "FEM turns a PDE into a sparse SPD stiffness system via the weak form and piecewise-polynomial elements — geometry-flexible, variationally sound, and the foundation of engineering simulation.",
+      "module": "Numerical Solutions of Partial Differential Equations"
+    }
+  }
+}
