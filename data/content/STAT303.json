@@ -1,0 +1,499 @@
+{
+  "course_id": "STAT303",
+  "title": "Stochastic Processes",
+  "lesson_count": 16,
+  "lessons": {
+    "Transition Matrices and Chapman-Kolmogorov": {
+      "intro": "A stochastic process is a family of random variables indexed by time. The simplest useful one is a Markov chain: a process whose future, given the present, is independent of the past. Weather tomorrow depending only on weather today, a queue length evolving step by step, a board-game position — all are Markov chains, and all of their behaviour is encoded in one matrix.",
+      "concepts": [
+        "Markov property — P(X_{n+1} = j | X_n = i, X_{n-1}, ..., X_0) = P(X_{n+1} = j | X_n = i). The present state is a complete summary of the past; nothing earlier matters once it is known.",
+        "Transition matrix — P has entries p_{ij} = P(X_{n+1} = j | X_n = i), with p_{ij} >= 0 and every row summing to 1 (from state i the chain must go somewhere). A chain whose P does not depend on n is called time-homogeneous.",
+        "n-step transitions — p_{ij}^{(n)} = P(X_{n} = j | X_0 = i) is the (i, j) entry of the matrix power P^n. The distribution evolves as a row vector: if mu_0 is the initial distribution, then mu_n = mu_0 P^n.",
+        "Chapman-Kolmogorov equations — p_{ij}^{(m+n)} = sum_k p_{ik}^{(m)} p_{kj}^{(n)}: to go from i to j in m + n steps, pass through some intermediate state k after m steps. In matrix form this is exactly P^{m+n} = P^m P^n, which is why matrix multiplication is the engine of the whole theory."
+      ],
+      "example": {
+        "q": "A two-state weather chain (state 1 = dry, state 2 = wet) has P = [[0.7, 0.3], [0.4, 0.6]]. Today is dry. Find the distribution of the weather in two days, and verify Chapman-Kolmogorov by hand.",
+        "steps": [
+          "P^2 = P times P. Entry (1,1): 0.7(0.7) + 0.3(0.4) = 0.49 + 0.12 = 0.61 — dry then dry, or wet then dry: exactly the Chapman-Kolmogorov sum over the intermediate state.",
+          "Entry (1,2): 0.7(0.3) + 0.3(0.6) = 0.21 + 0.18 = 0.39. Entry (2,1): 0.4(0.7) + 0.6(0.4) = 0.28 + 0.24 = 0.52. Entry (2,2): 0.4(0.3) + 0.6(0.6) = 0.12 + 0.36 = 0.48. So P^2 = [[0.61, 0.39], [0.52, 0.48]], and each row still sums to 1.",
+          "Today dry means mu_0 = (1, 0), so mu_2 = (1, 0) P^2 = the first row of P^2 = (0.61, 0.39).",
+          "Notice both rows of P^2 are already closer to each other than the rows of P: the chain is forgetting its starting state, the phenomenon the stationary-distribution lesson makes precise."
+        ],
+        "a": "P^2 = [[0.61, 0.39], [0.52, 0.48]]; starting dry, the weather in two days is dry with probability 0.61 and wet with probability 0.39."
+      },
+      "practice": [
+        {
+          "q": "For the same chain, find the probability it is dry in three days given it is dry today.",
+          "a": "First row of P^3 = (first row of P^2) P: dry probability = 0.61(0.7) + 0.39(0.4) = 0.427 + 0.156 = 0.583; wet = 0.61(0.3) + 0.39(0.6) = 0.417. The dry probability is drifting down toward its long-run value 4/7, about 0.571."
+        },
+        {
+          "q": "Why must every row of P^n sum to 1 for every n?",
+          "a": "Row i of P^n is the distribution of X_n given X_0 = i, and a probability distribution sums to 1. Algebraically, P times the all-ones vector equals the all-ones vector (each row sums to 1), so P^n does too."
+        }
+      ],
+      "takeaway": "A Markov chain is its transition matrix: P^n gives n-step probabilities, mu_n = mu_0 P^n gives the distribution, and Chapman-Kolmogorov is matrix multiplication read probabilistically.",
+      "module": "Markov Chains"
+    },
+    "Classification of States": {
+      "intro": "Before computing long-run behaviour you need to know what kind of state you are standing in. Some states the chain returns to forever, some it visits only finitely many times, and some it can never leave. Classification sorts every state into one of these types using only the transition matrix.",
+      "concepts": [
+        "Accessibility and communication — j is accessible from i if p_{ij}^{(n)} > 0 for some n >= 0. States i and j communicate if each is accessible from the other; communication is an equivalence relation, splitting the state space into communicating classes. A chain with one class is irreducible.",
+        "Recurrent vs transient — state i is recurrent if, starting from i, the chain returns to i with probability 1; transient if the return probability is less than 1, in which case i is visited only finitely many times (a geometric number) and then left forever. Recurrence is a class property: all states in a communicating class share the type.",
+        "Absorbing state — a state i with p_{ii} = 1: once entered, never left. It forms its own recurrent class. A finite chain always has at least one recurrent class, and every transient state eventually leads into a recurrent class.",
+        "Period — the period of i is d = gcd{n >= 1 : p_{ii}^{(n)} > 0}. If d = 1 the state is aperiodic; if d > 1 returns can only happen at multiples of d. Period is also a class property. A chain that is irreducible and aperiodic is called ergodic, the setting where limit theorems work cleanly."
+      ],
+      "example": {
+        "q": "A chain on {1, 2, 3} has P = [[0, 1, 0], [0.5, 0, 0.5], [0, 0, 1]]. Classify every state.",
+        "steps": [
+          "State 3: p_{33} = 1, so 3 is absorbing, hence recurrent, forming its own class {3}.",
+          "States 1 and 2 communicate (1 -> 2 always; 2 -> 1 with probability 0.5), so {1, 2} is a communicating class.",
+          "Starting from 1, the chain goes to 2, and from 2 it is absorbed at 3 with probability 0.5 before ever returning to 1. So the return probability to 1 is only 0.5 < 1: states 1 and 2 are transient. Indeed, each visit to 2 is an independent coin flip for absorption, so absorption happens eventually with probability 1.",
+          "Period of 1: returns to 1 require an even number of steps (1 -> 2 -> 1), and p_{11}^{(2)} = 0.5 > 0, so the gcd of {2, 4, 6, ...} is 2 — but for a transient state period rarely matters."
+        ],
+        "a": "State 3 is absorbing (recurrent); states 1 and 2 form a transient communicating class, and the chain is absorbed at 3 with probability 1 from any start."
+      },
+      "practice": [
+        {
+          "q": "A chain deterministically alternates 1 -> 2 -> 1 -> 2 ... What are the classes, types, and periods?",
+          "a": "One communicating class {1, 2}, both states recurrent (return is certain), both with period 2: returns to 1 occur only at even times. The chain is irreducible but not aperiodic, so P^n oscillates instead of converging."
+        },
+        {
+          "q": "In a finite irreducible chain, can any state be transient?",
+          "a": "No. A finite chain has at least one recurrent class; irreducibility means there is only one class, and type is a class property, so every state is recurrent."
+        }
+      ],
+      "takeaway": "Classify first: communicating classes, recurrent vs transient, absorbing states, and period determine which long-run theorems apply.",
+      "module": "Markov Chains"
+    },
+    "Stationary Distributions and Limit Theorems": {
+      "intro": "Run a Markov chain for a long time and, under mild conditions, it forgets where it started and settles into a fixed distribution over states. That limiting distribution — the stationary distribution — is the single most used object in the subject: it is the long-run fraction of time spent in each state, and it powers everything from PageRank to MCMC sampling.",
+      "concepts": [
+        "Stationary distribution — a probability row vector pi with pi = pi P: if X_0 has distribution pi, then X_n has distribution pi for every n. Componentwise pi_j = sum_i pi_i p_{ij}: probability flowing into j balances the probability sitting there.",
+        "Existence and uniqueness — a finite irreducible chain has exactly one stationary distribution, and pi_i > 0 for all i. It can be found by solving pi = pi P together with sum pi_i = 1 (one equation of pi = pi P is redundant).",
+        "Limit theorem — if the chain is also aperiodic (ergodic), then p_{ij}^{(n)} -> pi_j as n -> infinity for every starting state i: the rows of P^n all converge to pi. Without aperiodicity the convergence can fail by oscillation, but time averages still converge.",
+        "Mean recurrence time — pi_i = 1 / E_i[T_i], where T_i is the return time to i. A state with stationary probability 0.25 is revisited every 4 steps on average. This is also the ergodic theorem: the long-run fraction of visits to i is pi_i almost surely."
+      ],
+      "example": {
+        "q": "Find the stationary distribution of the weather chain P = [[0.7, 0.3], [0.4, 0.6]] and interpret it.",
+        "steps": [
+          "Solve pi = pi P: pi_1 = 0.7 pi_1 + 0.4 pi_2, so 0.3 pi_1 = 0.4 pi_2, giving pi_1 / pi_2 = 4/3.",
+          "With pi_1 + pi_2 = 1: pi_1 = 4/7, about 0.571, and pi_2 = 3/7, about 0.429.",
+          "Check the second equation: 0.3(4/7) + 0.6(3/7) = (1.2 + 1.8)/7 = 3/7. Correct.",
+          "Interpretation: in the long run about 57.1% of days are dry regardless of today's weather — consistent with the two- and three-day dry probabilities 0.61 and 0.583 computed earlier, converging to 0.571. Mean return time to a dry day is 1/pi_1 = 7/4 = 1.75 days."
+        ],
+        "a": "pi = (4/7, 3/7), about (0.571, 0.429): the chain spends 57.1% of days dry in the long run, and P^n rows converge to pi."
+      },
+      "practice": [
+        {
+          "q": "Find the stationary distribution of P = [[0.9, 0.1], [0.5, 0.5]].",
+          "a": "pi_1 = 0.9 pi_1 + 0.5 pi_2 gives 0.1 pi_1 = 0.5 pi_2, so pi_1 = 5 pi_2 and pi = (5/6, 1/6), about (0.833, 0.167)."
+        },
+        {
+          "q": "A chain is irreducible but has period 2. Does it still have a stationary distribution? Does P^n converge?",
+          "a": "Yes to the first: finite irreducible chains always have a unique stationary distribution. No to the second in general: P^n oscillates between the two cyclic subclasses. The time-average (fraction of visits) still converges to pi."
+        }
+      ],
+      "takeaway": "pi = pi P is the long-run distribution: for an ergodic chain every row of P^n converges to pi, and pi_i is both the visit frequency and the reciprocal mean return time.",
+      "module": "Markov Chains"
+    },
+    "Absorbing Chains and Hitting Times": {
+      "intro": "Many chains have absorbing states — ruin, death, a finished game, a defaulted loan — and the questions are: how likely is each ending, and how long until it ends? The fundamental matrix answers both with one matrix inversion, and first-step analysis turns hitting-time questions into linear equations.",
+      "concepts": [
+        "Canonical form — order transient states first, absorbing last: P = [[Q, R], [0, I]]. Q governs transient-to-transient moves, R transient-to-absorbing moves.",
+        "Fundamental matrix — N = (I - Q)^{-1} = I + Q + Q^2 + ...; N_{ij} is the expected number of visits to transient state j starting from transient state i. The series converges because Q^n -> 0 (absorption is eventually certain when every transient state can reach an absorbing one).",
+        "Absorption probabilities and times — B = N R gives the probability of absorption in each absorbing state from each transient start. The expected time to absorption from i is the i-th row sum of N, t = N 1.",
+        "First-step analysis — hitting probabilities h_i and expected hitting times satisfy equations by conditioning on the first step: h_i = sum_j p_{ij} h_j with boundary values on the target set; expected times e_i = 1 + sum_j p_{ij} e_j with e = 0 on the target. Solving the linear system gives the answer."
+      ],
+      "example": {
+        "q": "Transient states A, B and absorbing state C: from A the chain moves to B or C with probability 1/2 each; from B it moves to A or C with probability 1/2 each. Find the expected time to absorption and the expected number of visits to each transient state starting from A.",
+        "steps": [
+          "Q = [[0, 0.5], [0.5, 0]], so I - Q = [[1, -0.5], [-0.5, 1]], with determinant 1 - 0.25 = 0.75.",
+          "N = (1/0.75) [[1, 0.5], [0.5, 1]] = [[4/3, 2/3], [2/3, 4/3]], about [[1.333, 0.667], [0.667, 1.333]].",
+          "Starting from A: expected visits to A are 4/3 (including time 0), expected visits to B are 2/3.",
+          "Expected absorption time from A is the row sum 4/3 + 2/3 = 2 steps. First-step check: by symmetry e_A = e_B = e, and e = 1 + 0.5 e_other + 0.5(0) = 1 + 0.5e, so e = 2. Absorption at C has probability 1, as B = N R confirms."
+        ],
+        "a": "N = [[4/3, 2/3], [2/3, 4/3]]; from A the chain visits A 4/3 times and B 2/3 times on average, and is absorbed after exactly 2 steps on average."
+      },
+      "practice": [
+        {
+          "q": "A fair coin is flipped until heads appears. Model this as an absorbing chain and find the expected number of flips.",
+          "a": "One transient state (no heads yet) with Q = [0.5], so N = 1/(1 - 0.5) = 2: the expected wait is 2 flips, matching the geometric mean 1/p with p = 0.5."
+        },
+        {
+          "q": "Why does (I - Q)^{-1} = I + Q + Q^2 + ... hold here but not for the full matrix P?",
+          "a": "Because Q^n -> 0: the probability of still being transient after n steps vanishes, so the geometric series converges. For P, the absorbing block keeps P^n away from zero and I - P is singular (pi = pi P means 1 is an eigenvalue)."
+        }
+      ],
+      "takeaway": "For absorbing chains, N = (I - Q)^{-1} counts expected transient visits; row sums give absorption times and N R gives absorption probabilities.",
+      "module": "Markov Chains"
+    },
+    "Counting Processes and Interarrival Times": {
+      "intro": "Markov chains move in discrete steps; many real processes — calls arriving, particles decaying, customers entering — happen in continuous time. A counting process N(t) records how many events have occurred by time t, and the Poisson process is its canonical model: events arrive completely at random at a constant average rate.",
+      "concepts": [
+        "Counting process — N(t) is nondecreasing, integer-valued, right-continuous, with N(0) = 0. The increments N(t) - N(s) count events in (s, t].",
+        "Poisson process definition — N(t) is a Poisson process with rate lambda > 0 if increments over disjoint intervals are independent, increments are stationary (the distribution of N(t) - N(s) depends only on t - s), and N(t) - N(s) ~ Poisson(lambda(t - s)). So E[N(t)] = Var(N(t)) = lambda t.",
+        "Interarrival times — the gaps T_1, T_2, ... between consecutive events are i.i.d. exponential with rate lambda: density lambda e^{-lambda t}, mean 1/lambda. This is equivalent to the counting definition and is often the easiest way to simulate or reason.",
+        "Memorylessness — the exponential gap satisfies P(T > s + t | T > s) = P(T > t): having waited s with no event tells you nothing about the remaining wait. It is the only continuous distribution with this property, and it is why the Poisson process has no memory of when the last event occurred."
+      ],
+      "example": {
+        "q": "Calls arrive as a Poisson process at rate lambda = 2 per hour. Find P(exactly 4 calls in 3 hours) and the probability that the wait for the next call exceeds 1 hour.",
+        "steps": [
+          "In 3 hours the count is Poisson with mean lambda t = 2(3) = 6: P(N(3) = 4) = e^{-6} 6^4 / 4! = e^{-6} (1296/24) = 54 e^{-6}, about 0.134.",
+          "The interarrival time is exponential with rate 2, mean 1/2 hour. P(T > 1) = e^{-2(1)} = e^{-2}, about 0.135.",
+          "Consistency check: P(T > 1) is also P(no events in a 1-hour window) = e^{-lambda (1)} = e^{-2}. The two descriptions agree, as they must."
+        ],
+        "a": "P(N(3) = 4) = 54 e^{-6}, about 0.134; P(wait > 1 hour) = e^{-2}, about 0.135, with mean wait 30 minutes."
+      },
+      "practice": [
+        {
+          "q": "Events occur at rate lambda = 3 per hour. Find the expected number in 2 hours and P(no events in 20 minutes).",
+          "a": "E[N(2)] = lambda t = 6. Twenty minutes is 1/3 hour, mean count 3(1/3) = 1, so P(N = 0) = e^{-1}, about 0.368."
+        },
+        {
+          "q": "You have already waited 40 minutes for the next event in a Poisson process with rate 2 per hour. What is the expected remaining wait?",
+          "a": "Still 1/lambda = 30 minutes, by memorylessness of the exponential interarrival time. The elapsed 40 minutes is irrelevant."
+        }
+      ],
+      "takeaway": "The Poisson process: independent stationary increments, Poisson(lambda t) counts, i.i.d. exponential gaps with mean 1/lambda, and complete memorylessness.",
+      "module": "Poisson Processes"
+    },
+    "Properties of the Poisson Process": {
+      "intro": "The Poisson process is unusually well-behaved under the operations that arise in applications: splitting a stream into types, merging streams, and conditioning on how many events occurred. Each operation produces something simple, which is why Poisson models survive contact with real systems.",
+      "concepts": [
+        "Superposition (merging) — the sum of independent Poisson processes with rates lambda_1 and lambda_2 is a Poisson process with rate lambda_1 + lambda_2. Independent increments are preserved and Poisson counts add.",
+        "Thinning (splitting) — if each event of a rate-lambda process is kept independently with probability p (or labelled type A with probability p), the kept events form a Poisson process with rate p lambda, the discarded ones a Poisson process with rate (1 - p) lambda, and the two are independent. The independence of the split streams is the surprising part.",
+        "Conditional uniformity — given N(t) = n, the n event times are distributed as the order statistics of n i.i.d. Uniform(0, t) variables. Given the count, the events are scattered uniformly over the interval, with no clustering.",
+        "Strong Markov property — at any stopping time (e.g. the moment of the 10th event), the future evolution is a fresh Poisson process independent of the past. Restarting the clock at an event changes nothing."
+      ],
+      "example": {
+        "q": "Customers arrive at a shop as a Poisson process at rate 5 per hour. Each customer independently is a buyer with probability 0.4 and a browser otherwise. Find the distribution of buyers per hour and P(no buyers in the next hour).",
+        "steps": [
+          "By thinning, buyers form a Poisson process with rate 0.4(5) = 2 per hour, browsers rate 0.6(5) = 3 per hour, and the two streams are independent.",
+          "Buyers in one hour ~ Poisson(2), so P(no buyers) = e^{-2}, about 0.135.",
+          "Independence means learning that 6 browsers arrived says nothing about buyers — the labelling coin flips decouple the streams completely."
+        ],
+        "a": "Buyers are Poisson at rate 2/hour (browsers 3/hour, independent); P(no buyers in an hour) = e^{-2}, about 0.135."
+      },
+      "practice": [
+        {
+          "q": "Two independent Poisson processes have rates 2 and 3 per hour. What is P(no events at all in the next hour) in the merged process?",
+          "a": "Merged rate is 5 per hour, so P(N(1) = 0) = e^{-5}, about 0.0067."
+        },
+        {
+          "q": "Given exactly one event occurred in [0, 10], what is the probability it fell in the first 3 time units?",
+          "a": "By conditional uniformity the single event time is Uniform(0, 10), so the probability is 3/10 = 0.3."
+        }
+      ],
+      "takeaway": "Merge rates add, thinning splits into independent Poisson streams with scaled rates, and conditioned on the count, event times are uniform order statistics.",
+      "module": "Poisson Processes"
+    },
+    "Compound Poisson Processes": {
+      "intro": "Often each event carries a random size: an insurance claim has an amount, a packet has a length, a trade has a volume. Summing random sizes over a Poisson number of events gives a compound Poisson process, the workhorse model of aggregate insurance losses.",
+      "concepts": [
+        "Definition — S(t) = Y_1 + ... + Y_{N(t)}, where N(t) is Poisson with rate lambda and the sizes Y_i are i.i.d., independent of N(t), with mean mu_Y and second moment E[Y^2]. (S(t) = 0 when N(t) = 0.)",
+        "Mean — conditioning on N(t) and using Wald's equation: E[S(t)] = lambda t mu_Y. Average total = average number of events times average size.",
+        "Variance — Var(S(t)) = lambda t E[Y^2]. Note it is the second moment of the size, not the variance: randomness in the count contributes lambda t mu_Y^2 and randomness in sizes contributes lambda t Var(Y), and the two add to lambda t E[Y^2].",
+        "Moment generating function — M_{S(t)}(theta) = exp(lambda t (M_Y(theta) - 1)), which makes S(t) an infinitely divisible distribution and underlies ruin-probability calculations in actuarial science."
+      ],
+      "example": {
+        "q": "Insurance claims arrive at rate lambda = 2 per week. Each claim is 100 with probability 0.7 and 500 with probability 0.3. Find the mean and standard deviation of total claims over 4 weeks.",
+        "steps": [
+          "Size moments: E[Y] = 0.7(100) + 0.3(500) = 70 + 150 = 220. E[Y^2] = 0.7(100^2) + 0.3(500^2) = 7000 + 75000 = 82000.",
+          "Expected number of claims in 4 weeks: lambda t = 2(4) = 8. Mean total E[S] = 8(220) = 1760.",
+          "Variance Var(S) = lambda t E[Y^2] = 8(82000) = 656000, so the standard deviation is sqrt(656000), about 810.",
+          "The standard deviation is nearly half the mean — aggregate claims over a month are genuinely volatile, which is exactly what reserves and reinsurance exist for."
+        ],
+        "a": "Mean total over 4 weeks is 1760, variance 656000, standard deviation about 810."
+      },
+      "practice": [
+        {
+          "q": "Packets arrive at rate 1 per second, each exactly 50 bytes. Find the mean and variance of total bytes in 3 seconds.",
+          "a": "E[Y] = 50, E[Y^2] = 2500, lambda t = 3: mean = 3(50) = 150 bytes, variance = 3(2500) = 7500. All the variability comes from the random count, since sizes are constant."
+        },
+        {
+          "q": "Why does Var(S(t)) involve E[Y^2] rather than Var(Y)?",
+          "a": "Condition on N: Var(S) = E[N] Var(Y) + Var(N) (E Y)^2 by the law of total variance. For Poisson N, E[N] = Var(N) = lambda t, so Var(S) = lambda t (Var(Y) + (E Y)^2) = lambda t E[Y^2]."
+        }
+      ],
+      "takeaway": "Compound Poisson: mean lambda t E[Y], variance lambda t E[Y^2] — count randomness and size randomness combine through the second moment.",
+      "module": "Poisson Processes"
+    },
+    "Queueing Models: M/M/1": {
+      "intro": "The most famous application of Poisson processes is the queue. In Kendall's notation M/M/1 means Poisson (memoryless) arrivals, exponential (memoryless) service times, and one server. Because both clocks are memoryless, the number in system is a birth-death Markov chain, and everything about it can be computed in closed form.",
+      "concepts": [
+        "Setup — arrivals Poisson at rate lambda, service times exponential at rate mu (mean service time 1/mu), one server, unlimited waiting room, first-come-first-served. Traffic intensity rho = lambda/mu.",
+        "Stability — a steady state exists only if rho < 1: arrivals must be slower than service on average. If rho >= 1 the queue grows without bound.",
+        "Steady-state distribution — P(N = n) = (1 - rho) rho^n for n = 0, 1, 2, ...: geometric. In particular the server is idle with probability P(N = 0) = 1 - rho, and P(N >= n) = rho^n.",
+        "Performance measures — mean number in system L = rho/(1 - rho); mean number waiting L_q = rho^2/(1 - rho); mean time in system W = 1/(mu - lambda); mean wait in queue W_q = rho/(mu - lambda). Little's law L = lambda W ties them together and holds for almost any queue."
+      ],
+      "example": {
+        "q": "A help desk receives calls at lambda = 4 per hour and resolves them at mu = 5 per hour (M/M/1). Find rho, the mean number in system, mean time in system, mean queue wait, and P(at least 5 in system).",
+        "steps": [
+          "rho = lambda/mu = 4/5 = 0.8 < 1, so the queue is stable; the agent is idle 20% of the time.",
+          "L = rho/(1 - rho) = 0.8/0.2 = 4 customers in system on average; L_q = rho^2/(1 - rho) = 0.64/0.2 = 3.2 waiting.",
+          "W = 1/(mu - lambda) = 1/(5 - 4) = 1 hour in system; W_q = W - 1/mu = 1 - 0.2 = 0.8 hour = 48 minutes waiting. Little's law check: lambda W = 4(1) = 4 = L.",
+          "P(N >= 5) = rho^5 = 0.8^5 = 0.32768: despite a mean of 4, there are 5 or more in system about a third of the time — the geometric tail is heavy."
+        ],
+        "a": "rho = 0.8, L = 4, L_q = 3.2, W = 1 hour, W_q = 48 minutes, P(N >= 5) = 0.328."
+      },
+      "practice": [
+        {
+          "q": "An M/M/1 queue has lambda = 2, mu = 3 per hour. Find L and W.",
+          "a": "rho = 2/3. L = (2/3)/(1/3) = 2. W = 1/(3 - 2) = 1 hour. Little's law: lambda W = 2 = L, consistent."
+        },
+        {
+          "q": "What happens to L as rho approaches 1, and why does that matter operationally?",
+          "a": "L = rho/(1 - rho) blows up: rho = 0.9 gives L = 9, rho = 0.99 gives L = 99. Running a server near 100% utilisation makes queues explode, which is why real systems keep utilisation headroom."
+        }
+      ],
+      "takeaway": "M/M/1: stable iff rho = lambda/mu < 1, geometric steady state (1 - rho) rho^n, L = rho/(1 - rho), W = 1/(mu - lambda), all linked by Little's law.",
+      "module": "Poisson Processes"
+    },
+    "Simple and Biased Random Walks": {
+      "intro": "A random walk is a Markov chain that steps left or right at random: S_n = X_1 + ... + X_n where the steps X_i are i.i.d. taking value +1 with probability p and -1 with probability q = 1 - p. It models everything from a gambler's fortune to a diffusing particle, and it is the discrete skeleton from which Brownian motion is built.",
+      "concepts": [
+        "Distribution — after n steps with k up-steps, S_n = 2k - n, and P(S_n = 2k - n) = C(n, k) p^k q^{n-k}. Note S_n has the same parity as n: it can only land on every other integer.",
+        "Mean and variance — each step has mean p - q = 2p - 1 and variance 4pq, so E[S_n] = n(2p - 1) and Var(S_n) = 4npq. For the simple symmetric walk (p = 1/2): mean 0, variance n, standard deviation sqrt(n) — displacement grows like the square root of time, the signature of diffusion.",
+        "Central limit behaviour — (S_n - n(2p-1)) / sqrt(4npq) converges to standard normal. A biased walk drifts linearly while fluctuations around the drift grow only like sqrt(n), so drift eventually dominates.",
+        "Markov and martingale structure — S_n is a Markov chain on the integers; for p = 1/2 it is also a martingale (next lesson), and S_n^2 - n is a martingale too."
+      ],
+      "example": {
+        "q": "A biased walk has p = 0.6. After n = 10 steps, find E[S_10], Var(S_10), and P(S_10 = 2).",
+        "steps": [
+          "Step mean = 2(0.6) - 1 = 0.2, so E[S_10] = 10(0.2) = 2.",
+          "Step variance = 4pq = 4(0.6)(0.4) = 0.96, so Var(S_10) = 10(0.96) = 9.6, standard deviation about 3.10.",
+          "S_10 = 2 means 2k - 10 = 2, so k = 6 up-steps and 4 down-steps: P = C(10, 6) (0.6)^6 (0.4)^4 = 210 (0.046656)(0.0256), about 0.251.",
+          "The mean displacement 2 equals the most likely region, but the standard deviation 3.10 shows the spread is still wider than the drift after only 10 steps."
+        ],
+        "a": "E[S_10] = 2, Var(S_10) = 9.6 (sd about 3.10), P(S_10 = 2) about 0.251."
+      },
+      "practice": [
+        {
+          "q": "For the simple symmetric walk, find P(S_4 = 0) and the standard deviation of S_100.",
+          "a": "S_4 = 0 needs k = 2 up-steps: C(4, 2)/2^4 = 6/16 = 0.375. Var(S_100) = 100, so sd = 10: after 100 steps the walk is typically about 10 units from the origin."
+        },
+        {
+          "q": "A walk has p = 0.51. Roughly how many steps until the expected drift equals one standard deviation?",
+          "a": "Drift = 0.02n, sd = sqrt(4(0.51)(0.49)n) about 0.9998 sqrt(n). Setting 0.02n = sqrt(n) gives sqrt(n) = 50, n = 2500 steps. Small biases take a long time to show through the noise."
+        }
+      ],
+      "takeaway": "Random walk: binomial distribution, drift n(2p - 1), variance 4npq, and sqrt(n) diffusive scaling in the symmetric case.",
+      "module": "Random Walks"
+    },
+    "Gambler's Ruin": {
+      "intro": "A gambler bets 1 unit at a time, winning with probability p, starting with i units, and stops at 0 (ruin) or N (target). This absorbing random walk is the classical first application of first-step analysis, and its answer carries a warning: even a fair game against a richer opponent ends in ruin with high probability.",
+      "concepts": [
+        "Setup — fortune X_n is a random walk absorbed at 0 and N. Let h_i = P(reach N before 0 | start i). Boundary values h_0 = 0, h_N = 1.",
+        "First-step equation — h_i = p h_{i+1} + q h_{i-1}. This linear recurrence has characteristic roots 1 and r = q/p, giving h_i = (1 - r^i)/(1 - r^N) for p != 1/2, and h_i = i/N for the fair case p = 1/2.",
+        "Expected duration — for the fair game the expected number of bets starting from i is i(N - i). For p != 1/2 it is (i - N h_i)/(q - p). Duration is longest starting in the middle.",
+        "Ruin against an infinite opponent — letting N -> infinity: if p <= 1/2 ruin is certain (h_i -> 0); if p > 1/2 the ruin probability is r^i = (q/p)^i < 1. A favourable game still carries real ruin risk from a small bankroll."
+      ],
+      "example": {
+        "q": "A gambler with p = 0.6 starts with i = 3 units and plays until reaching 0 or N = 5. Find the probability of reaching 5. Compare with a fair game starting at 30 aiming for 100.",
+        "steps": [
+          "r = q/p = 0.4/0.6 = 2/3. h_3 = (1 - (2/3)^3)/(1 - (2/3)^5) = (1 - 8/27)/(1 - 32/243) = (19/27)/(211/243) = 171/211, about 0.810.",
+          "So even needing to gain 2 before losing 3, the favourable odds give an 81% success chance; ruin probability is about 19%.",
+          "Fair game: h_30 = 30/100 = 0.3, so ruin probability is 0.7 despite the game being fair — the opponent's deeper bankroll is the whole story. Expected duration is i(N - i) = 30(70) = 2100 bets."
+        ],
+        "a": "Biased case: success probability 171/211, about 0.810. Fair case from 30 to 100: success 0.3, ruin 0.7, expected duration 2100 bets."
+      },
+      "practice": [
+        {
+          "q": "Fair game, start i = 4, target N = 10. Find success probability and expected duration.",
+          "a": "h_4 = 4/10 = 0.4; expected duration = 4(10 - 4) = 24 bets."
+        },
+        {
+          "q": "A gambler with p = 0.6 plays against an infinitely rich opponent starting with i = 5 units. What is the ruin probability?",
+          "a": "Ruin probability = (q/p)^i = (2/3)^5 = 32/243, about 0.132. Even with a 60% win rate, a 5-unit bankroll is ruined about 13% of the time."
+        }
+      ],
+      "takeaway": "Gambler's ruin: h_i = (1 - r^i)/(1 - r^N) with r = q/p (i/N when fair); bankroll depth, not just odds, decides survival.",
+      "module": "Random Walks"
+    },
+    "Recurrence and Transience": {
+      "intro": "Does a random walk return home? Polya's famous theorem says a drunk man finds his way home but a drunk bird may not: simple random walk is recurrent in dimensions 1 and 2, transient in dimension 3 and above. The proof is a beautiful application of counting return probabilities.",
+      "concepts": [
+        "Return probability — let f be the probability that the walk ever returns to its starting point. The state is recurrent iff f = 1. The expected number of returns is f/(1 - f) when f < 1 (geometric), and infinite when f = 1.",
+        "Counting criterion — the expected number of visits to the origin is sum_n P(S_n = 0). The walk is recurrent iff this sum diverges: infinite expected visits force return with probability 1, finite expected visits force f < 1.",
+        "One dimension — P(S_{2n} = 0) = C(2n, n)/2^{2n}, about 1/sqrt(pi n) by Stirling's formula. Since sum_n 1/sqrt(n) diverges, the 1D symmetric walk is recurrent — but null recurrent: the expected return time is infinite.",
+        "Higher dimensions and bias — in 2D, P(return at step 2n) is about 1/(pi n), whose sum still diverges (harmonic), so 2D is recurrent. In 3D it is about c/n^{3/2}, summable, so transient with return probability about 0.3405. Any bias p != 1/2 in 1D also makes the walk transient, with return probability f = 2 min(p, q)."
+      ],
+      "example": {
+        "q": "Show the one-dimensional symmetric walk is recurrent, estimate P(S_200 = 0), and find the return probability for a biased walk with p = 0.6.",
+        "steps": [
+          "P(S_{2n} = 0) = C(2n, n) (1/2)^{2n}. Stirling's approximation gives C(2n, n)/4^n about 1/sqrt(pi n).",
+          "Expected visits to 0: sum over even n of about 1/sqrt(pi n) diverges, so the walk returns to 0 with probability 1 — recurrent, and in fact returns infinitely often.",
+          "At n = 100 (200 steps): P(S_200 = 0) is about 1/sqrt(100 pi) = 1/17.72, about 0.0564. Returns are certain eventually but increasingly spread out, hence infinite expected return time.",
+          "Biased p = 0.6: f = 2 min(p, q) = 2(0.4) = 0.8. There is a 20% chance the walk never returns, and the expected number of returns is f/(1-f) = 4."
+        ],
+        "a": "1D symmetric walk is (null) recurrent since sum 1/sqrt(pi n) diverges; P(S_200 = 0) about 0.0564. With p = 0.6 the return probability drops to 0.8 — transient."
+      },
+      "practice": [
+        {
+          "q": "What is the return probability of simple random walk in 2D, and is the expected return time finite?",
+          "a": "Return probability is 1 (recurrent, since sum of about 1/(pi n) diverges), but the expected return time is infinite — null recurrent, like 1D."
+        },
+        {
+          "q": "A 1D walk has p = 0.7. Find its return probability and expected number of returns to the origin.",
+          "a": "f = 2 min(0.7, 0.3) = 0.6; expected returns = f/(1 - f) = 0.6/0.4 = 1.5."
+        }
+      ],
+      "takeaway": "Polya: recurrent in 1D and 2D, transient in 3D+; the test is whether sum_n P(S_n = 0) diverges, and any 1D bias makes return probability 2 min(p, q) < 1.",
+      "module": "Random Walks"
+    },
+    "Martingales (Introduction)": {
+      "intro": "A martingale is a fair game formalised: a process whose expected future value, given everything known so far, equals its current value. Martingales are the right language for fair betting, they underlie the optional stopping theorem, and — surprisingly — they are also the backbone of modern option pricing.",
+      "concepts": [
+        "Definition — M_n is a martingale with respect to information (filtration) F_n if E|M_n| < infinity and E[M_{n+1} | F_n] = M_n for all n. If the conditional expectation is <= M_n it is a supermartingale (unfavourable game); >= gives a submartingale.",
+        "Examples — the symmetric random walk S_n; S_n^2 - n for the symmetric walk; the fortune of a gambler in a fair game under any betting strategy with bounded stakes; the likelihood-ratio process; exponential martingales exp(theta S_n - n log cosh theta).",
+        "Optional stopping theorem — if tau is a stopping time satisfying suitable conditions (e.g. tau bounded, or increments bounded with E[tau] < infinity), then E[M_tau] = E[M_0]. No betting system beats a fair game: you cannot stop your way to positive expected profit.",
+        "Convergence — a nonnegative supermartingale converges almost surely to a finite limit (Doob). This one theorem proves many limit results, from likelihood ratios to branching-process extinction."
+      ],
+      "example": {
+        "q": "Let S_n be the symmetric random walk. Show S_n and M_n = S_n^2 - n are martingales, and use optional stopping on the gambler's ruin game.",
+        "steps": [
+          "E[S_{n+1} | history] = S_n + E[X_{n+1}] = S_n + 0 = S_n, since the next step is +-1 with equal probability, independent of the past.",
+          "For M_n: E[S_{n+1}^2 | history] = E[(S_n + X_{n+1})^2 | history] = S_n^2 + 2 S_n E[X_{n+1}] + E[X_{n+1}^2] = S_n^2 + 0 + 1. Hence E[M_{n+1} | history] = S_n^2 + 1 - (n + 1) = S_n^2 - n = M_n.",
+          "Gambler's ruin, fair game, start i, stop at tau = hitting time of {0, N}. Optional stopping on S_n: E[S_tau] = i, but S_tau is N with probability h_i and 0 otherwise, so N h_i = i and h_i = i/N — the ruin formula in two lines.",
+          "Optional stopping on M_n: E[S_tau^2 - tau] = i^2, so E[tau] = N^2 h_i - i^2 = N i - i^2 = i(N - i) — the expected duration formula, also in two lines."
+        ],
+        "a": "Both S_n and S_n^2 - n are martingales; optional stopping recovers h_i = i/N and E[tau] = i(N - i) for fair gambler's ruin."
+      },
+      "practice": [
+        {
+          "q": "A gambler doubles bets after each loss in a fair coin game, stopping at the first win. Why does optional stopping not immediately forbid the apparent guaranteed profit?",
+          "a": "The stopping time is unbounded and the required stakes grow without bound: E[tau] is finite but the increments of the fortune process are unbounded, violating the theorem's conditions. With any finite bankroll or stake limit, ruin has positive probability and expected profit is zero."
+        },
+        {
+          "q": "Is the biased walk with p = 0.4 a martingale, supermartingale, or submartingale?",
+          "a": "E[S_{n+1} | history] = S_n + (2p - 1) = S_n - 0.2 < S_n, so it is a supermartingale — an unfavourable game losing 0.2 per step on average."
+        }
+      ],
+      "takeaway": "A martingale is a fair game: E[M_{n+1} | past] = M_n. Optional stopping says no stopping rule creates expected profit, and it proves the ruin formulas elegantly.",
+      "module": "Random Walks"
+    },
+    "Definition and Construction": {
+      "intro": "Brownian motion is the continuous-time, continuous-space limit of a random walk, and the most important stochastic process in mathematics: it models diffusion, noise, and — through stochastic calculus — asset prices. Einstein used it to prove atoms exist; Wiener gave it a rigorous construction, hence Wiener process.",
+      "concepts": [
+        "Definition — W_t, t >= 0, is standard Brownian motion if W_0 = 0, increments over disjoint intervals are independent, W_t - W_s ~ Normal(0, t - s) for t > s, and sample paths are continuous (almost surely).",
+        "Covariance structure — Cov(W_s, W_t) = min(s, t), since the shared part of the two positions is the increment up to the earlier time. W_t itself is Normal(0, t): typical displacement after time t is sqrt(t), the diffusive scaling inherited from random walks.",
+        "Scaling and symmetry — c^{-1/2} W_{c t} is again Brownian motion (self-similarity); -W_t is Brownian motion; time inversion t W_{1/t} is Brownian motion. The process looks statistically the same at every scale.",
+        "Construction — Donsker's invariance principle: rescale a random walk by sqrt(n) in space and n in time and it converges to Brownian motion, whatever the step distribution (finite variance). Wiener's construction builds paths directly from series of independent normals; Kolmogorov's continuity theorem supplies the continuous version."
+      ],
+      "example": {
+        "q": "For standard Brownian motion, find P(W_4 > 2), Cov(W_2, W_5), and the correlation between W_2 and W_5.",
+        "steps": [
+          "W_4 ~ Normal(0, 4), standard deviation 2. P(W_4 > 2) = P(Z > 2/2) = P(Z > 1), about 0.1587.",
+          "Cov(W_2, W_5) = min(2, 5) = 2: write W_5 = W_2 + (W_5 - W_2) with the increment independent of W_2, so Cov = Var(W_2) = 2.",
+          "Correlation = Cov / sqrt(Var(W_2) Var(W_5)) = 2 / sqrt(2 x 5) = 2/sqrt(10), about 0.632.",
+          "Positions at nearby times are strongly correlated, but increments never are — that combination is the essence of the process."
+        ],
+        "a": "P(W_4 > 2) about 0.1587; Cov(W_2, W_5) = 2; correlation 2/sqrt(10), about 0.632."
+      },
+      "practice": [
+        {
+          "q": "Find Var(W_3) and P(|W_1| < 1).",
+          "a": "Var(W_3) = 3 (sd about 1.732). W_1 is standard normal, so P(|W_1| < 1) = P(|Z| < 1), about 0.6827."
+        },
+        {
+          "q": "Why does Brownian displacement grow like sqrt(t) rather than t?",
+          "a": "Independent increments add variances, not standard deviations: Var(W_t) = t, so typical displacement is sqrt(t). This is the same square-root law as the random walk, preserved in the scaling limit."
+        }
+      ],
+      "takeaway": "Brownian motion: independent normal increments with variance equal to elapsed time, continuous paths, Cov(W_s, W_t) = min(s, t), and sqrt(t) scaling.",
+      "module": "Brownian Motion"
+    },
+    "Properties: Nowhere Differentiable Paths": {
+      "intro": "Brownian paths are continuous everywhere and differentiable nowhere — a function so rough that its graph has infinite length on every interval, yet it is the limit of the most natural random walks. This roughness is not a pathology to avoid; it is exactly what forces stochastic calculus to differ from ordinary calculus.",
+      "concepts": [
+        "Quadratic variation — sum over a partition of (W_{t_{i+1}} - W_{t_i})^2 converges to t as the mesh shrinks, not to 0 as it would for a smooth function. Formally (dW)^2 = dt: increments are of order sqrt(dt), so their squares are of order dt and accumulate.",
+        "Nowhere differentiable — over a small interval h, the increment is typically of size sqrt(h), so the difference quotient is typically of size sqrt(h)/h = 1/sqrt(h), which explodes as h -> 0. With probability 1, no point of the path has a derivative.",
+        "Hoelder continuity — paths are Hoelder continuous for every exponent alpha < 1/2 but not for alpha = 1/2: |W_{t+h} - W_t| <= C sqrt(h log(1/h)) roughly (law of the iterated logarithm sharpens this). The path is just barely rougher than sqrt.",
+        "Other path properties — infinite total variation on every interval; the zero set is a perfect, nowhere-dense random fractal of Hausdorff dimension 1/2; the path is unbounded on every interval in the sense of oscillation, yet W_t/t -> 0 as t -> infinity."
+      ],
+      "example": {
+        "q": "Partition [0, 1] into n = 10000 equal pieces. Estimate the typical increment size, the typical difference quotient, and the quadratic variation sum.",
+        "steps": [
+          "Each piece has length h = 1/10000 = 0.0001. Each increment is Normal(0, h), so its typical size is sqrt(h) = 0.01.",
+          "Typical difference quotient: 0.01 / 0.0001 = 100. Refining the partition makes quotients larger, not convergent — no derivative exists.",
+          "Each squared increment has expectation h = 0.0001; summing 10000 of them gives expected quadratic variation 10000 x 0.0001 = 1 = the interval length. By the law of large numbers the sum concentrates near 1.",
+          "Contrast a smooth function f: increments are about f' h, squares about (f')^2 h^2, and the sum over 1/h pieces is about (f')^2 h -> 0. Nonzero quadratic variation is the precise signature of Brownian roughness."
+        ],
+        "a": "Typical increment 0.01, typical slope about 100 (growing under refinement), quadratic variation about 1 — the path is continuous but nowhere differentiable."
+      },
+      "practice": [
+        {
+          "q": "With h = 10^{-6}, what are the typical Brownian increment and difference quotient?",
+          "a": "Typical increment sqrt(h) = 10^{-3}; quotient 10^{-3}/10^{-6} = 1000. Smaller scales look steeper without limit."
+        },
+        {
+          "q": "Why does nonzero quadratic variation matter for calculus?",
+          "a": "Taylor expansions pick up a second-order term (1/2) f''(W) (dW)^2 = (1/2) f''(W) dt that does not vanish. That extra drift term is Ito's correction — the heart of stochastic calculus."
+        }
+      ],
+      "takeaway": "Brownian paths have quadratic variation t, increments of order sqrt(h), and no derivative anywhere — roughness that changes the rules of calculus.",
+      "module": "Brownian Motion"
+    },
+    "Reflection Principle and First Passage": {
+      "intro": "Questions about the maximum of Brownian motion — has it crossed a barrier, when does it first hit a level — are answered by the reflection principle: reflect the path after it first hits the barrier and count the reflected paths. It gives first-passage distributions that feed directly into barrier options and ruin problems.",
+      "concepts": [
+        "Reflection principle — for a > 0, P(max_{0<=s<=t} W_s >= a) = 2 P(W_t >= a). Paths that cross a and end below it reflect to paths ending above it, a bijection between the two sets, so the crossing probability is twice the endpoint probability.",
+        "First passage time — tau_a = first time W hits level a. Then P(tau_a <= t) = P(max_{s<=t} W_s >= a) = 2 P(W_t >= a) = 2(1 - Phi(a/sqrt(t))). Its density is f(t) = a / sqrt(2 pi t^3) exp(-a^2/(2t)), the Levy distribution.",
+        "Certain but slow — P(tau_a < infinity) = 1: Brownian motion hits every level eventually (recurrence in 1D). Yet E[tau_a] = infinity, because the density decays like t^{-3/2}, too heavy a tail for a finite mean. The median hitting time is finite; the mean is not.",
+        "Strong Markov property — at tau_a the process restarts as fresh Brownian motion from a, independent of the past. This is what makes reflection and multi-barrier computations possible."
+      ],
+      "example": {
+        "q": "Find P(Brownian motion reaches level 1 by time 1), and the probability it ever reaches level 1. Comment on the expected hitting time.",
+        "steps": [
+          "By reflection: P(tau_1 <= 1) = 2 P(W_1 >= 1) = 2 P(Z >= 1) = 2(0.1587) = 0.3173.",
+          "So there is about a 31.7% chance of having touched 1 within one time unit, even though the chance of ending above 1 is only 15.9% — half the crossing paths wander back below.",
+          "P(tau_1 < infinity) = 1: the level is hit eventually with probability 1, consistent with 1D recurrence.",
+          "But E[tau_1] = infinity: the density f(t) = (2 pi t^3)^{-1/2} exp(-1/(2t)) has tail about t^{-3/2}, and integral of t f(t) diverges. Typical (median) hitting is quick; rare very long excursions destroy the mean."
+        ],
+        "a": "P(tau_1 <= 1) = 2 P(Z >= 1), about 0.3173; hitting is eventually certain but E[tau_1] = infinity."
+      },
+      "practice": [
+        {
+          "q": "Find P(Brownian motion reaches level 3 by time 9).",
+          "a": "P(tau_3 <= 9) = 2 P(W_9 >= 3) = 2 P(Z >= 3/3) = 2 P(Z >= 1), about 0.3173 — same as level 1 by time 1, by Brownian scaling."
+        },
+        {
+          "q": "A stock modelled by Brownian motion (no drift) is at 100. What is the probability it touches 110 within a period where the standard deviation of the move is 10?",
+          "a": "Level a = 10 with sqrt(t) scaled so sd = 10: P = 2 P(Z >= 1), about 0.3173. Barrier-touch probability is double the finish-above probability — the key fact behind barrier option pricing."
+        }
+      ],
+      "takeaway": "Reflection principle: P(max reaches a by t) = 2 P(W_t >= a). First passage is certain in 1D but has infinite expected time.",
+      "module": "Brownian Motion"
+    },
+    "Stochastic Calculus (Preview) and Finance Applications": {
+      "intro": "Stochastic calculus is calculus for processes driven by Brownian motion. Its one new rule, (dW)^2 = dt, changes the chain rule (Ito's lemma), and that change is precisely what makes modern finance work: geometric Brownian motion, the Black-Scholes formula, and risk-neutral pricing all rest on it.",
+      "concepts": [
+        "Ito integral — integral_0^t H_s dW_s is defined as a limit of left-endpoint sums sum H_{t_i} (W_{t_{i+1}} - W_{t_i}); the left endpoint (non-anticipating) choice makes it a martingale with E[integral] = 0 and Var = E[integral_0^t H_s^2 ds] (Ito isometry).",
+        "Ito's lemma — if dX = a dt + b dW and f is smooth, then df(X) = (f'(X) a + (1/2) f''(X) b^2) dt + f'(X) b dW. The (1/2) f'' b^2 term is the quadratic-variation correction absent from ordinary calculus.",
+        "Geometric Brownian motion — dS = mu S dt + sigma S dW models a stock with drift mu and volatility sigma. Ito's lemma on log S gives S_t = S_0 exp((mu - sigma^2/2) t + sigma W_t): lognormal prices, always positive, median growing at mu - sigma^2/2 while the mean grows at mu.",
+        "Finance payoff — under the risk-neutral measure the drift becomes the risk-free rate, discounted prices are martingales, and option values are expectations of discounted payoffs; for a European call this expectation is the Black-Scholes formula. Volatility drag (the -sigma^2/2) is real: variance itself reduces compound growth."
+      ],
+      "example": {
+        "q": "A stock follows geometric Brownian motion with S_0 = 100, mu = 0.08, sigma = 0.2. Find the mean and median of S_1, and verify Ito's lemma for f(W) = W^2.",
+        "steps": [
+          "log S_1 = log 100 + (0.08 - 0.2^2/2)(1) + 0.2 W_1 = log 100 + 0.06 + 0.2 W_1.",
+          "Median: W_1 median is 0, so median S_1 = 100 e^{0.06}, about 106.18. Mean: E[S_1] = S_0 e^{mu t} = 100 e^{0.08}, about 108.33. The mean exceeds the median — lognormal right skew, and the gap is volatility drag.",
+          "Ito check with f(w) = w^2, X = W (a = 0, b = 1): d(W^2) = 2W dW + (1/2)(2)(1) dt = 2W dW + dt. Taking expectations, E[W_t^2] = t, matching Var(W_t) = t. Ordinary calculus would have missed the dt term and predicted E[W_t^2] = 0."
+        ],
+        "a": "Median S_1 about 106.18, mean about 108.33; d(W^2) = 2W dW + dt, so E[W_t^2] = t."
+      },
+      "practice": [
+        {
+          "q": "With mu = 0.05 and sigma = 0.3, what is the median growth factor over one year for S_0 = 100?",
+          "a": "Median factor exp(mu - sigma^2/2) = exp(0.05 - 0.045) = exp(0.005), about 1.005, so median S_1 is about 100.50 — high volatility nearly erases the median growth despite a 5% mean drift."
+        },
+        {
+          "q": "Show that M_t = exp(W_t - t/2) is a martingale using Ito's lemma.",
+          "a": "f(t, w) = exp(w - t/2): df = f(-1/2 dt + dW) + (1/2) f (dW)^2 = f(-1/2 dt + dW) + (1/2) f dt = f dW. No dt term remains, so M_t is a (local) martingale with E[M_t] = 1 — the exponential martingale used for change of measure (Girsanov)."
+        }
+      ],
+      "takeaway": "Stochastic calculus in one line: (dW)^2 = dt adds Ito's correction (1/2) f'' b^2 dt, giving lognormal GBM prices and volatility drag sigma^2/2.",
+      "module": "Brownian Motion"
+    }
+  }
+}
