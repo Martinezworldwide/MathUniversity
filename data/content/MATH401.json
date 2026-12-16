@@ -1,0 +1,492 @@
+{
+  "course_id": "MATH401",
+  "title": "Introduction to Graduate Mathematics",
+  "lesson_count": 16,
+  "lessons": {
+    "Introduction to Measure Theory": {
+      "intro": "Riemann integration struggles with badly behaved functions and with interchanging limits and integrals. Measure theory rebuilds integration from a notion of size — measure — assigned to sets, and the Lebesgue integral built on it is the foundation of modern analysis, probability, and PDEs. This lesson introduces the vocabulary every graduate course assumes.",
+      "concepts": [
+        "Sigma-algebra — a collection of subsets of a set X containing X, closed under complements and countable unions. It is the family of sets we are allowed to measure; on R the Lebesgue measurable sets form a sigma-algebra containing all intervals and all open and closed sets.",
+        "Measure — a function mu from a sigma-algebra to [0, infinity] with mu(empty) = 0 and countable additivity: mu of a disjoint countable union is the sum of the measures. Lebesgue measure m on R extends length: m([a, b]) = b - a.",
+        "Null sets and almost everywhere — a set of measure zero (a null set) is negligible for integration: singletons, and indeed every countable set, have Lebesgue measure zero. A property holds almost everywhere (a.e.) if it fails only on a null set.",
+        "Measurable functions and the Lebesgue integral — f is measurable if preimages of open sets are measurable. The integral is built by approximating f with simple functions (finite combinations of indicator functions), and the great convergence theorems (monotone convergence, dominated convergence) say when limit and integral may be swapped — far more often than for Riemann integrals."
+      ],
+      "example": {
+        "q": "Show that the set of irrational numbers in [0, 1] has Lebesgue measure 1, and hence that the Dirichlet function (1 on rationals, 0 on irrationals) has Lebesgue integral 0 over [0, 1].",
+        "steps": [
+          "The rationals Q are countable: list them q_1, q_2, ... Each singleton {q_n} has measure 0, so by countable additivity (or subadditivity) m(Q intersect [0, 1]) = 0.",
+          "The interval [0, 1] is the disjoint union of its rational and irrational points, so 1 = m([0, 1]) = 0 + m(irrationals in [0, 1]).",
+          "The Dirichlet function equals 0 except on the null set Q, i.e. it is 0 almost everywhere, so its Lebesgue integral over [0, 1] is 0 — even though it is nowhere continuous and not Riemann integrable."
+        ],
+        "a": "m(irrationals in [0, 1]) = 1; the Dirichlet function is 0 a.e., so its Lebesgue integral over [0, 1] is 0."
+      },
+      "practice": [
+        {
+          "q": "Compute m((2, 5] union [7, 7.5]).",
+          "a": "The two intervals are disjoint, with lengths 5 - 2 = 3 and 7.5 - 7 = 0.5, so the measure is 3 + 0.5 = 3.5. Endpoints never matter: singletons have measure zero."
+        },
+        {
+          "q": "If f_n -> f pointwise and |f_n| <= g with g integrable, what does dominated convergence give?",
+          "a": "Then f is integrable and the integral of f_n converges to the integral of f. The dominating integrable bound g is exactly what prevents mass from escaping to infinity or concentrating on a point."
+        }
+      ],
+      "takeaway": "Measure theory assigns size to sets via sigma-algebras and countable additivity; null sets are invisible to the Lebesgue integral, whose convergence theorems power modern analysis.",
+      "module": "Advanced Topics in Analysis"
+    },
+    "Lp Spaces": {
+      "intro": "The Lp spaces collect functions whose p-th power is integrable. They are the natural homes for solutions of PDEs, Fourier series, and random variables with finite moments — probability's L2 is where variance lives. The parameter p tunes which functions are allowed: large p punishes tall spikes, small p punishes slow decay at infinity.",
+      "concepts": [
+        "The Lp norm — for 1 <= p < infinity, ||f||_p = (integral |f|^p)^(1/p); L-infinity uses the essential supremum, the smallest bound that holds a.e. Lp is the set of measurable f with finite norm, with functions equal a.e. identified.",
+        "Hoelder's inequality — if 1/p + 1/q = 1 (conjugate exponents), then integral |fg| <= ||f||_p ||g||_q. Cauchy-Schwarz is the case p = q = 2. Minkowski's inequality is the triangle inequality ||f + g||_p <= ||f||_p + ||g||_p, making Lp a normed space.",
+        "Completeness (Riesz-Fischer) — every Lp, 1 <= p <= infinity, is complete: Cauchy sequences converge inside the space. That completeness is what lets analysis solve equations by approximation.",
+        "Duality — for 1 < p < infinity, every continuous linear functional on Lp is integration against a function in Lq, q the conjugate exponent. L2 is self-dual and is a Hilbert space with inner product integral f times conjugate(g)."
+      ],
+      "example": {
+        "q": "For f(x) = x on [0, 1], compute ||f||_1, ||f||_2, and ||f||_infinity.",
+        "steps": [
+          "||f||_1 = integral_0^1 x dx = 1/2 = 0.5.",
+          "||f||_2 = (integral_0^1 x^2 dx)^(1/2) = (1/3)^(1/2) = 1/sqrt(3), about 0.577.",
+          "||f||_infinity is the essential supremum: f <= 1 everywhere on [0, 1] and values arbitrarily close to 1 occur on sets of positive measure, so ||f||_infinity = 1.",
+          "On a finite-measure set the norms increase with p here (0.5 < 0.577 < 1), reflecting that higher p penalises the peak near x = 1 more."
+        ],
+        "a": "||f||_1 = 1/2, ||f||_2 = 1/sqrt(3) (about 0.577), ||f||_infinity = 1."
+      },
+      "practice": [
+        {
+          "q": "Is g(x) = x^(-1/2) on (0, 1) in L1? In L2?",
+          "a": "In L1 yes: integral_0^1 x^(-1/2) dx = [2 sqrt(x)]_0^1 = 2, finite. In L2 no: |g|^2 = 1/x and integral_0^1 dx/x diverges (logarithmically), so ||g||_2 = infinity."
+        },
+        {
+          "q": "Use Hoelder to bound integral_0^1 |f| dx in terms of ||f||_2.",
+          "a": "Write |f| = |f| times 1 and apply Cauchy-Schwarz: integral |f| <= ||f||_2 times ||1||_2 = ||f||_2 times 1, since the interval has length 1. So on [0, 1], L2 functions are automatically in L1."
+        }
+      ],
+      "takeaway": "Lp spaces measure functions by (integral |f|^p)^(1/p); Hoelder, Minkowski, completeness, and Lq duality make them the working spaces of analysis and probability.",
+      "module": "Advanced Topics in Analysis"
+    },
+    "Introduction to Functional Analysis Concepts": {
+      "intro": "Functional analysis is linear algebra grown up: vector spaces of functions, equipped with norms, where operators are matrices and completeness lets infinite processes converge. It is the language of PDEs, quantum mechanics, and optimisation, and this lesson surveys its core objects.",
+      "concepts": [
+        "Normed and Banach spaces — a normed space is a vector space with a length ||x|| satisfying positivity, homogeneity, and the triangle inequality. If every Cauchy sequence converges in the space, it is a Banach space: Lp, C([0,1]) with the sup norm, and R^n are examples.",
+        "Hilbert spaces — a Banach space whose norm comes from an inner product, like L2 or l2 (square-summable sequences). Hilbert spaces have geometry: orthogonality, projections onto closed subspaces, and orthonormal bases, exactly as in finite dimensions.",
+        "Bounded linear operators — a linear map T between normed spaces is bounded if ||Tx|| <= C||x|| for some C; the smallest such C is the operator norm ||T||. For linear maps, boundedness is equivalent to continuity. The dual space collects bounded linear functionals (scalar-valued operators).",
+        "The big theorems (preview) — Hahn-Banach extends functionals while preserving norm; the open mapping and closed graph theorems say bijective bounded operators between Banach spaces have bounded inverses; Baire category arguments power several of these. Spectral theory generalises eigenvalues to operators, with compact operators behaving most like matrices."
+      ],
+      "example": {
+        "q": "Let T: R^2 -> R^2, T(x, y) = (2x, 3y), with the Euclidean norm. Find the operator norm of T.",
+        "steps": [
+          "||T(x, y)||^2 = 4x^2 + 9y^2 <= 9(x^2 + y^2) = 9||(x, y)||^2, so ||T(x, y)|| <= 3||(x, y)|| for all (x, y): the operator norm is at most 3.",
+          "Equality is attained, e.g. at (0, 1): T(0, 1) = (0, 3) has norm 3 = 3||(0, 1)||. So no smaller constant works.",
+          "Hence ||T|| = 3 — the largest stretching factor, here the larger diagonal entry, as expected for a diagonal operator."
+        ],
+        "a": "||T|| = 3, attained in the y-direction."
+      },
+      "practice": [
+        {
+          "q": "Find the norm of the functional phi(x, y) = 3x + 4y on Euclidean R^2.",
+          "a": "By Cauchy-Schwarz, |3x + 4y| <= sqrt(9 + 16) sqrt(x^2 + y^2) = 5||(x, y)||, with equality when (x, y) is parallel to (3, 4), e.g. (3/5, 4/5). So ||phi|| = 5, the length of the representing vector — Riesz representation in miniature."
+        },
+        {
+          "q": "Why does completeness matter for solving Tx = y by iteration?",
+          "a": "Iterative schemes produce Cauchy sequences of approximate solutions; completeness guarantees the limit exists inside the space, and continuity of T then shows the limit truly solves the equation. Without completeness the 'solution' might live outside the space."
+        }
+      ],
+      "takeaway": "Functional analysis studies normed, Banach, and Hilbert spaces and their bounded operators; completeness and operator norms turn infinite-dimensional problems into tractable geometry.",
+      "module": "Advanced Topics in Analysis"
+    },
+    "Introduction to Ring and Field Theory": {
+      "intro": "Rings abstract the arithmetic of integers and polynomials: addition and multiplication, but division may fail. Fields are the rings where division by nonzero elements always works. Graduate algebra begins by sorting out which familiar number systems have which properties — and what quotients by ideals produce.",
+      "concepts": [
+        "Rings and ideals — a (commutative) ring has addition forming an abelian group and associative, distributive multiplication. An ideal I absorbs multiplication by ring elements (rI stays in I); quotienting by I gives the quotient ring R/I, generalising Z/nZ. Ring homomorphisms preserve both operations, and their kernels are ideals.",
+        "Integral domains and fields — a domain has no zero divisors: ab = 0 forces a = 0 or b = 0 (Z, polynomial rings). A field is a ring where every nonzero element has a multiplicative inverse (Q, R, C, Z/pZ for prime p). Every field is a domain; every finite domain is a field.",
+        "Units and characteristic — units are elements with inverses (in Z only 1 and -1). The characteristic is the smallest n > 0 with n times 1 = 0, or 0 if none: Z has characteristic 0, Z/nZ has characteristic n.",
+        "Polynomial rings — R[x] over a field is a Euclidean domain: division with remainder works, ideals are principal, and irreducible polynomials generate maximal ideals whose quotients are fields — the machine that builds finite fields and splitting fields."
+      ],
+      "example": {
+        "q": "In Z/6Z, find all zero divisors and all units. Then find the inverse of 2 in the field Z/5Z.",
+        "steps": [
+          "In Z/6Z: 2 times 3 = 6 = 0, so 2 and 3 are zero divisors; also 4 times 3 = 12 = 0, so 4 is one too. Zero divisors are exactly the nonzero non-units here: {2, 3, 4}.",
+          "Units must be coprime to 6: 1 (inverse 1) and 5 (5 times 5 = 25 = 1 mod 6, so 5 is its own inverse). So the unit group is {1, 5}.",
+          "Z/5Z is a field since 5 is prime. 2 times 3 = 6 = 1 mod 5, so the inverse of 2 is 3."
+        ],
+        "a": "Z/6Z has zero divisors 2, 3, 4 and units {1, 5}; in Z/5Z, 2^(-1) = 3."
+      },
+      "practice": [
+        {
+          "q": "What are the units of Z[x]? Of Q[x]?",
+          "a": "In Z[x] only the constant polynomials 1 and -1: degrees add under multiplication, so a unit must be constant, and then a unit of Z. In Q[x] every nonzero constant is a unit, but no nonconstant polynomial is, again by degree."
+        },
+        {
+          "q": "Describe the quotient R[x]/(x), where (x) is the ideal of polynomials with zero constant term.",
+          "a": "Evaluation at 0 maps R[x] onto R with kernel exactly (x), so by the first isomorphism theorem R[x]/(x) is isomorphic to R: the quotient remembers only the constant term."
+        }
+      ],
+      "takeaway": "Rings, ideals, and quotients generalise integer arithmetic; fields are where division works, and polynomial quotients by irreducible ideals build new fields.",
+      "module": "Advanced Topics in Algebra"
+    },
+    "Galois Theory Overview": {
+      "intro": "Galois theory explains which polynomial equations can be solved by radicals by studying symmetries of their roots. It is the bridge between field extensions and group theory, and its fundamental theorem — subgroups on one side, intermediate fields on the other — is one of the great dictionaries in mathematics.",
+      "concepts": [
+        "Field extensions and degree — if F sits inside K, K is a vector space over F; its dimension is the degree [K:F]. Degrees multiply in towers: [K:F] = [K:E][E:F]. Adjoining a root of an irreducible degree-n polynomial gives an extension of degree n.",
+        "Splitting fields and Galois extensions — the splitting field of a polynomial is the smallest extension where it factors into linear factors. An extension is Galois if it is normal (contains all roots of any irreducible polynomial with one root in it) and separable (no repeated roots; automatic in characteristic 0).",
+        "The Galois group and fundamental theorem — Gal(K/F) is the group of field automorphisms of K fixing F. For a Galois extension, intermediate fields correspond bijectively to subgroups of the Galois group, reversing inclusions, with [K:E] equal to the order of the corresponding subgroup.",
+        "Solvability by radicals — a polynomial is solvable by radicals exactly when its Galois group is a solvable group. Since S5 is not solvable, there is no radical formula for general quintics — Abel-Ruffini explained by Galois."
+      ],
+      "example": {
+        "q": "Analyse the Galois theory of x^2 - 2 over Q: splitting field, degree, Galois group, and intermediate fields.",
+        "steps": [
+          "The roots are sqrt(2) and -sqrt(2), so the splitting field is Q(sqrt(2)) = {a + b sqrt(2) : a, b in Q}.",
+          "x^2 - 2 is irreducible over Q (no rational root; or Eisenstein at 2), so [Q(sqrt(2)) : Q] = 2 with basis {1, sqrt(2)}.",
+          "An automorphism must send sqrt(2) to a root of x^2 - 2, so either sqrt(2) -> sqrt(2) (identity) or sqrt(2) -> -sqrt(2) (conjugation, a + b sqrt(2) -> a - b sqrt(2)). The Galois group has order 2, isomorphic to Z/2Z — matching the degree, as it must for a Galois extension.",
+          "Subgroups are {identity} and the whole group, corresponding to intermediate fields Q(sqrt(2)) and Q: there is no field strictly between, as degree 2 forces."
+        ],
+        "a": "Splitting field Q(sqrt(2)), degree 2, Galois group Z/2Z generated by conjugation; no intermediate fields."
+      },
+      "practice": [
+        {
+          "q": "What is the degree of Q(cuberoot(2), omega) over Q, where omega is a primitive cube root of unity — the splitting field of x^3 - 2?",
+          "a": "[Q(cuberoot(2)) : Q] = 3 (x^3 - 2 irreducible by Eisenstein), and adjoining omega, a root of x^2 + x + 1 irreducible over the real field Q(cuberoot(2)), multiplies the degree by 2. Total degree 6, and the Galois group is S3, permuting the three roots cuberoot(2), omega cuberoot(2), omega^2 cuberoot(2)."
+        },
+        {
+          "q": "Why can a general quintic not be solved by radicals, in one sentence?",
+          "a": "Its Galois group is S5, which is not a solvable group (its commutator subgroup A5 is simple and nonabelian), and solvability by radicals is equivalent to solvability of the Galois group."
+        }
+      ],
+      "takeaway": "Galois theory matches field extensions with symmetry groups of roots; the subgroup–intermediate-field dictionary explains exactly which equations radicals can solve.",
+      "module": "Advanced Topics in Algebra"
+    },
+    "Module Theory Concepts": {
+      "intro": "Modules are vector spaces where scalars come from a ring instead of a field. That one weakening unifies abelian groups (Z-modules), vector spaces, ideals, and representations of groups — and it is where the structure theorems classifying finitely generated abelian groups and linear operators come from.",
+      "concepts": [
+        "Modules and submodules — an R-module is an abelian group M with scalar multiplication by R satisfying the vector-space axioms. Submodules, quotient modules, and homomorphisms work as for vector spaces, but bases may not exist: torsion elements (annihilated by some nonzero scalar) obstruct freeness.",
+        "Free modules — R^n and direct sums of copies of R are free, with bases. Over a field every module (vector space) is free; over Z, Q is not free (every element is divisible by every integer, impossible in a free abelian group except for 0), and Z/6Z is not free (it has torsion).",
+        "Structure over a PID — a finitely generated module over a principal ideal domain splits as a free part plus cyclic torsion modules R/(d_i) with d_1 | d_2 | ... . For R = Z this classifies finitely generated abelian groups; for R = F[x] acting via a linear operator it yields rational and Jordan canonical forms.",
+        "Exact sequences (preview) — sequences where the image of each map equals the kernel of the next encode submodule/quotient relationships; homological algebra studies what functors like Hom and tensor product do to exactness."
+      ],
+      "example": {
+        "q": "View M = Z/6Z as a Z-module. Find a proper nonzero submodule, identify the torsion, and say whether M is free.",
+        "steps": [
+          "Submodules of Z/6Z as a Z-module are its subgroups. One is {0, 2, 4}, of order 3: it is closed under addition and under integer scalar multiplication (multiples of 2 stay even). Another is {0, 3}, of order 2.",
+          "Every element is torsion: 6 times any element is 0, and 6 is a nonzero scalar. In fact the annihilator of the whole module is 6Z.",
+          "M is not free: a free Z-module is a direct sum of copies of Z, hence torsion-free and infinite unless it is zero. M is finite and all torsion, so it is the cyclic torsion module Z/(6) in the structure theorem."
+        ],
+        "a": "{0, 2, 4} is a submodule; every element is torsion (annihilated by 6); Z/6Z is not free as a Z-module."
+      },
+      "practice": [
+        {
+          "q": "What are the submodules of Z as a Z-module?",
+          "a": "Exactly nZ for n >= 0: a submodule is a subgroup of Z, and every subgroup of Z is cyclic, generated by its smallest positive element. This is the statement that Z is a PID, in module language."
+        },
+        {
+          "q": "A vector space V over a field F is an F-module. What does the structure theorem say there?",
+          "a": "F is a field, so there are no nonzero proper ideals and no torsion: finitely generated means finite-dimensional, and V is free of rank equal to its dimension — the usual basis theorem."
+        }
+      ],
+      "takeaway": "Modules generalise vector spaces to ring scalars; torsion and freeness, and the PID structure theorem, classify abelian groups and linear operators alike.",
+      "module": "Advanced Topics in Algebra"
+    },
+    "Smooth Manifolds": {
+      "intro": "A manifold is a space that looks like Euclidean space near every point — a surface, a configuration space of a robot arm, the space of rotations. Smooth manifolds add calculus: charts with smoothly compatible overlaps let us differentiate functions on curved spaces, the setting for geometry, mechanics, and relativity.",
+      "concepts": [
+        "Charts and atlases — an n-dimensional topological manifold is Hausdorff, second countable, and every point has a neighbourhood homeomorphic to an open set in R^n via a chart. An atlas is a covering collection of charts; transition maps between overlapping charts compare coordinates.",
+        "Smooth structure — the atlas is smooth if every transition map is infinitely differentiable (C-infinity) as a map between open subsets of R^n. A smooth manifold is a manifold with a maximal smooth atlas; functions and maps are smooth if their coordinate representations are.",
+        "Examples — spheres S^n, tori, projective spaces, Lie groups (SO(3), the rotation group, is a 3-manifold), and graphs of smooth functions. Level sets F^(-1)(c) with nonzero gradient are manifolds by the implicit function theorem.",
+        "Dimension and invariance — dimension is well defined (invariance of domain): R^m and R^n are not homeomorphic for m != n, so no chart trick can change a manifold's dimension. Exotic smooth structures (on R^4 and S^7) show smoothness is subtler than topology."
+      ],
+      "example": {
+        "q": "Use stereographic projection from the north pole N = (0, 0, 1) to give a chart on S^2, and compute the coordinates of the point P = (3/5, 0, 4/5).",
+        "steps": [
+          "Stereographic projection sends a point (x, y, z) on S^2 other than N along the ray from N to the plane z = 0, giving coordinates (x/(1 - z), y/(1 - z)) in R^2.",
+          "For P = (3/5, 0, 4/5): 1 - z = 1 - 4/5 = 1/5, so the first coordinate is (3/5)/(1/5) = 3 and the second is 0/(1/5) = 0.",
+          "So P has chart coordinates (3, 0). A second chart, projection from the south pole, covers N; on the overlap the transition map is inversion (u, v) -> (u, v)/(u^2 + v^2), which is smooth away from the origin — the two charts form a smooth atlas for S^2."
+        ],
+        "a": "P maps to (3, 0); stereographic charts from the two poles, with smooth inversion transition, make S^2 a smooth 2-manifold."
+      },
+      "practice": [
+        {
+          "q": "Why is the torus T^2 = S^1 x S^1 a smooth 2-manifold?",
+          "a": "Products of manifolds are manifolds: charts on each circle factor combine into charts with coordinates in R x R = R^2, and transition maps are products of smooth maps, hence smooth. Dimension adds: 1 + 1 = 2."
+        },
+        {
+          "q": "The set {(x, y) : x^2 + y^2 = 1} is a manifold, but {(x, y) : xy = 0} (the two axes) is not. Why?",
+          "a": "Near the origin the axes cross: removing the origin disconnects a small neighbourhood into 4 pieces, whereas removing a point from an interval (the 1-dimensional model) gives 2 pieces. No neighbourhood of the crossing point looks like an open interval, so it is not a 1-manifold (nor any dimension)."
+        }
+      ],
+      "takeaway": "Manifolds are spaces locally modelled on R^n; a smooth atlas with smooth transitions is what makes calculus on curved spaces possible.",
+      "module": "Introduction to Manifolds and Differential Geometry"
+    },
+    "Tangent Spaces": {
+      "intro": "At each point of a manifold, the tangent space is the best linear approximation — the plane that kisses the surface. Making it precise (via curves, or via derivations on functions) gives velocity vectors, differentials of maps, and eventually vector fields and flows: the first-order calculus of manifolds.",
+      "concepts": [
+        "Tangent vectors as velocities — a tangent vector at p is the velocity at t = 0 of a smooth curve through p, with curves identified when they have the same velocity in coordinates. In a chart, tangent vectors correspond to vectors in R^n, so the tangent space T_pM is an n-dimensional vector space.",
+        "Tangent vectors as derivations — equivalently, a tangent vector is a linear map v on smooth functions near p satisfying the Leibniz rule v(fg) = f(p)v(g) + g(p)v(f): a directional derivative. In coordinates, v = sum a_i partial/partial x_i.",
+        "The differential — a smooth map F: M -> N induces a linear map dF_p: T_pM -> T_{F(p)}N, represented in coordinates by the Jacobian matrix of F. The chain rule says d(G compose F) = dG compose dF; the inverse function theorem says dF_p invertible implies F is a local diffeomorphism near p.",
+        "Cotangent spaces and vector fields — the dual space T_p*M consists of covectors; differentials df_p of functions live there. A vector field assigns a tangent vector smoothly to each point; its integral curves solve an ODE on the manifold (flows)."
+      ],
+      "example": {
+        "q": "Find the tangent space to S^2 at the north pole N = (0, 0, 1), and the velocity of the curve gamma(t) = (cos t, 0, sin t) at t = pi/2.",
+        "steps": [
+          "S^2 is the level set x^2 + y^2 + z^2 = 1. Tangent vectors at N are perpendicular to the gradient (2x, 2y, 2z) at N, i.e. to (0, 0, 2): they are exactly the vectors (a, b, 0), a horizontal plane — dimension 2, matching the manifold.",
+          "gamma(t) lies on S^2 (cos^2 t + sin^2 t = 1) and gamma(pi/2) = (0, 0, 1) = N. Its velocity is gamma'(t) = (-sin t, 0, cos t), so at t = pi/2 it is (-1, 0, 0).",
+          "Indeed (-1, 0, 0) has the form (a, b, 0): the velocity lies in T_N S^2, as it must."
+        ],
+        "a": "T_N S^2 = {(a, b, 0)}; gamma'(pi/2) = (-1, 0, 0), which lies in it."
+      },
+      "practice": [
+        {
+          "q": "Find the tangent plane to the paraboloid z = x^2 + y^2 at (1, 1, 2).",
+          "a": "Write F = x^2 + y^2 - z; gradient at (1, 1, 2) is (2, 2, -1). The tangent plane is 2(x - 1) + 2(y - 1) - (z - 2) = 0, i.e. z = 2x + 2y - 2."
+        },
+        {
+          "q": "If F: R^2 -> R^2, F(x, y) = (x^2 - y^2, 2xy), what is dF at (1, 0), and is F a local diffeomorphism there?",
+          "a": "The Jacobian is [[2x, -2y], [2y, 2x]], at (1, 0) equal to [[2, 0], [0, 2]] = 2I, which is invertible (determinant 4). By the inverse function theorem F is a local diffeomorphism near (1, 0) — it is complex squaring, locally 2-to-1 only near 0, where the Jacobian degenerates."
+        }
+      ],
+      "takeaway": "The tangent space T_pM linearises a manifold at p; differentials are Jacobians in coordinates, and velocities of curves are its concrete vectors.",
+      "module": "Introduction to Manifolds and Differential Geometry"
+    },
+    "Differential Forms": {
+      "intro": "Differential forms are the objects that can be integrated over curves, surfaces, and manifolds: 1-forms eat tangent vectors, 2-forms eat pairs (giving signed area), and the exterior derivative d unifies gradient, curl, and divergence. They are the natural language for Stokes' theorem, electromagnetism, and symplectic geometry.",
+      "concepts": [
+        "k-forms — a k-form assigns to each point an alternating multilinear function of k tangent vectors. In coordinates on R^n it is a sum of coefficient functions times wedge products dx_{i1} wedge ... wedge dx_{ik}. 0-forms are functions; 1-forms look like P dx + Q dy + R dz.",
+        "The wedge product — wedge is associative and graded-commutative: alpha wedge beta = (-1)^(kl) beta wedge alpha for a k-form and l-form. In particular dx wedge dx = 0 and dx wedge dy = -dy wedge dx: the algebra encodes signed area and volume.",
+        "Exterior derivative — d raises degree by 1: df is the gradient-like 1-form of partials; d(P dx + Q dy) = (partial Q/partial x - partial P/partial y) dx wedge dy. Always d^2 = 0 — the identities curl of grad = 0 and div of curl = 0 in one line. Forms with d(omega) = 0 are closed; forms of the shape d(eta) are exact, and exact implies closed.",
+        "Pullback and integration — a smooth map F pulls forms back, F*omega, compatibly with d and wedge; a k-form integrates over an oriented k-dimensional manifold. Change of variables is the statement that integrating F*omega over the domain equals integrating omega over the image."
+      ],
+      "example": {
+        "q": "Integrate the 1-form omega = x dy - y dx around the unit circle, counterclockwise.",
+        "steps": [
+          "Parametrise: x = cos t, y = sin t, t from 0 to 2 pi. Then dx = -sin t dt and dy = cos t dt.",
+          "Pull back: omega becomes cos t (cos t dt) - sin t (-sin t dt) = (cos^2 t + sin^2 t) dt = dt.",
+          "Integrate: integral_0^{2 pi} dt = 2 pi. Note d(omega) = 2 dx wedge dy, and 2 times the area of the unit disk is also 2 pi — Stokes' theorem, next lesson."
+        ],
+        "a": "The integral of x dy - y dx around the unit circle is 2 pi."
+      },
+      "practice": [
+        {
+          "q": "Compute d(omega) for omega = x^2 dy on R^2.",
+          "a": "d(x^2 dy) = d(x^2) wedge dy = 2x dx wedge dy. So d(omega) = 2x dx wedge dy, a 2-form; omega is not closed except along x = 0."
+        },
+        {
+          "q": "Show omega = y dx + x dy is exact, and find its integral around any closed curve.",
+          "a": "omega = d(xy), since d(xy) = y dx + x dy. Integrals of exact forms over closed curves vanish (fundamental theorem of calculus: endpoint values cancel), so the integral is 0 around every closed curve."
+        }
+      ],
+      "takeaway": "Forms are integrable, alternating objects; wedge encodes signed volume, d unifies grad/curl/div with d^2 = 0, and pullback makes integration coordinate-free.",
+      "module": "Introduction to Manifolds and Differential Geometry"
+    },
+    "Stokes' Theorem on Manifolds": {
+      "intro": "Stokes' theorem is the fundamental theorem of calculus promoted to manifolds: the integral of d(omega) over a region equals the integral of omega over its boundary. Green's theorem, the divergence theorem, and the classical Stokes theorem are all special cases of one statement about forms.",
+      "concepts": [
+        "The theorem — for a compact oriented n-manifold M with boundary and an (n-1)-form omega, integral over M of d(omega) = integral over boundary of M of omega, where the boundary carries the induced orientation (outward normal first).",
+        "Classical cases — on an interval it is FTC: integral_a^b f' = f(b) - f(a). In the plane it is Green's theorem; for a surface in R^3 it is the curl form of Stokes (circulation = flux of curl); for a volume it is the divergence theorem (flux out = integral of divergence).",
+        "Orientation matters — reversing orientation flips both sides' signs consistently; the boundary orientation is forced (counterclockwise for a planar region, outward normal for a volume). Unorientable manifolds like the Moebius strip need densities instead of forms.",
+        "Cohomology preview — closed forms modulo exact forms form de Rham cohomology, which measures holes: on R^2 minus the origin, (x dy - y dx)/(x^2 + y^2) is closed but not exact, and its integral 2 pi around the unit circle detects the missing point."
+      ],
+      "example": {
+        "q": "Verify Stokes' theorem for omega = x dy - y dx on the unit disk D in R^2.",
+        "steps": [
+          "Compute d(omega): d(x dy) = dx wedge dy and d(-y dx) = -dy wedge dx = dx wedge dy, so d(omega) = 2 dx wedge dy.",
+          "Integrate over the disk: integral_D 2 dx dy = 2 times area(D) = 2 pi.",
+          "The boundary integral was computed in the previous lesson: integral over the unit circle (counterclockwise, the induced orientation) of omega = 2 pi.",
+          "Both sides equal 2 pi, verifying Stokes. (This is also Green's theorem: partial Q/partial x - partial P/partial y = 1 - (-1) = 2.)"
+        ],
+        "a": "Integral over D of d(omega) = 2 pi = integral over the unit circle of omega."
+      },
+      "practice": [
+        {
+          "q": "Verify Stokes for omega = x dy on the unit square [0, 1] x [0, 1].",
+          "a": "d(omega) = dx wedge dy, whose integral over the square is its area, 1. On the boundary (counterclockwise): bottom and top edges have dy = 0; left edge x = 0 contributes 0; right edge x = 1, y from 0 to 1, contributes integral_0^1 1 dy = 1. Total boundary integral 1, matching."
+        },
+        {
+          "q": "Why does the integral of a closed form around a boundary always vanish?",
+          "a": "If omega is closed, d(omega) = 0, and if the curve is the boundary of a region M, Stokes gives integral over boundary = integral over M of d(omega) = 0. Nonzero periods therefore detect curves that bound no region — holes."
+        }
+      ],
+      "takeaway": "Stokes' theorem, integral of d(omega) over M equals integral of omega over its boundary, unifies FTC, Green, curl, and divergence theorems in one line.",
+      "module": "Introduction to Manifolds and Differential Geometry"
+    },
+    "Set Theory Review": {
+      "intro": "Every branch of graduate mathematics is written in the language of sets, and the cardinal arithmetic of infinite sets — countable versus uncountable, Cantor's diagonal argument — is assumed fluency. This review collects the facts, and the one proof technique, that recur everywhere.",
+      "concepts": [
+        "Cardinality — sets have the same cardinality if a bijection exists between them. N, Z, and Q are all countable (cardinality aleph_0); R is uncountable, with cardinality continuum c = 2^{aleph_0}. The Schroeder-Bernstein theorem says injections both ways give a bijection.",
+        "Cantor's theorem — for any set A, the power set P(A) has strictly larger cardinality than A: given any f: A -> P(A), the diagonal set {a : a not in f(a)} is missed. Hence there is no largest infinity; aleph_0 < 2^{aleph_0} < 2^{2^{aleph_0}} < ...",
+        "Countable unions — a countable union of countable sets is countable (using choice for the enumerations), so Q, finite subsets of N, and algebraic numbers are countable, while almost all reals are transcendental.",
+        "Choice and Zorn (preview) — the axiom of choice (every family of nonempty sets has a choice function) is equivalent to Zorn's lemma and to every vector space having a basis; graduate algebra and analysis use it constantly, often via Hahn-Banach or maximal ideals."
+      ],
+      "example": {
+        "q": "Show that the set of finite subsets of N is countable, while P(N) is not.",
+        "steps": [
+          "Finite subsets of size exactly k can be encoded as increasing k-tuples, a subset of N^k, which is countable (N x N is countable by diagonal enumeration, and induction extends this). The finite subsets are the union over k = 0, 1, 2, ... of these countable sets — a countable union of countable sets, hence countable.",
+          "By Cantor's theorem, P(N) has cardinality strictly greater than N: for any attempted enumeration f: N -> P(N), the diagonal set D = {n : n not in f(n)} differs from every f(n) at the element n, so D is not in the list.",
+          "So 'finite information' over N is countable, but arbitrary subsets — infinite binary sequences, equivalently real numbers — are not."
+        ],
+        "a": "Finite subsets of N form a countable set; P(N) is uncountable by Cantor diagonalisation."
+      },
+      "practice": [
+        {
+          "q": "Compute |P(P(empty set))|.",
+          "a": "P(empty) = {empty}, which has 1 element. Its power set is {empty, {empty}}, which has 2 elements. In general |P(A)| = 2^{|A|} for finite A: 2^0 = 1, then 2^1 = 2."
+        },
+        {
+          "q": "Why is Q countable but R not, intuitively?",
+          "a": "Rationals are pairs (p, q) of integers — finite data, enumerable by diagonals. Reals need infinitely many decimal digits; given any list, Cantor's diagonal builds a real differing from the n-th listed real in the n-th digit, so no list exhausts R."
+        }
+      ],
+      "takeaway": "Countability, Cantor diagonalisation, and power-set growth are the set-theoretic fluency graduate mathematics assumes; choice principles lurk behind bases and maximal objects.",
+      "module": "Mathematical Logic and Foundations"
+    },
+    "Formal Systems": {
+      "intro": "A formal system separates syntax from meaning: symbols, formation rules, axioms, and inference rules, with proofs as finite strings checkable mechanically. This separation — proof versus truth — is what makes Goedel's theorems possible, and it underlies proof assistants and computability.",
+      "concepts": [
+        "Syntax — a formal language has an alphabet, terms, and well-formed formulas built by grammar rules. A theory is a set of axioms (often given by schemes); inference rules like modus ponens (from A and A -> B, infer B) generate theorems by finite proof sequences.",
+        "Semantics — a structure (model) interprets the symbols: a domain plus meanings for constants, functions, and relations. A formula is true or false in a structure; a theory is satisfiable if it has a model. Soundness says provable implies true in every model; completeness (Goedel, for first-order logic) says true in every model implies provable.",
+        "Consistency and decidability — a theory is consistent if it proves no contradiction (equivalently, by completeness, has a model). A theory is decidable if an algorithm decides theoremhood; propositional logic is decidable (truth tables), first-order validity is not (Church-Turing).",
+        "Strength matters — weak theories can be complete and decidable (Presburger arithmetic: addition without multiplication; Tarski's real closed fields), while theories containing enough arithmetic fall under incompleteness."
+      ],
+      "example": {
+        "q": "In propositional logic with modus ponens, derive R from assumptions P, P -> Q, and Q -> R, and verify soundness by truth table reasoning.",
+        "steps": [
+          "Step 1: P (assumption). Step 2: P -> Q (assumption). Step 3: Q, by modus ponens on steps 1 and 2.",
+          "Step 4: Q -> R (assumption). Step 5: R, by modus ponens on steps 3 and 4.",
+          "Soundness check: in any truth assignment making P, P -> Q, Q -> R all true, P true and P -> Q true force Q true (otherwise P -> Q would be false); then Q and Q -> R force R true. So the derivation never leads from truths to a falsehood — exactly what soundness requires."
+        ],
+        "a": "R is derivable in two modus ponens steps, and the derivation is sound: true assumptions force R true."
+      },
+      "practice": [
+        {
+          "q": "Is the formula (P -> Q) -> (not Q -> not P) a tautology?",
+          "a": "Yes: it is contraposition. If P -> Q is true and Q is false, P must be false (else Q would be true), so not Q -> not P is true. Checking the four truth assignments confirms the implication is always true."
+        },
+        {
+          "q": "What is the difference between a theory being complete (logic) and Goedel completeness?",
+          "a": "A theory is (negation-)complete if for every sentence it proves the sentence or its negation. Goedel's completeness theorem is about the logic: every first-order sentence true in all models is provable. A theory can fail the first while the logic enjoys the second — arithmetic does exactly that."
+        }
+      ],
+      "takeaway": "Formal systems make proof mechanical and separate syntax from semantics; soundness, completeness of the logic, consistency, and decidability are the key notions.",
+      "module": "Mathematical Logic and Foundations"
+    },
+    "Gödel's Incompleteness Theorems (overview)": {
+      "intro": "Goedel's incompleteness theorems (1931) show that sufficiently strong, consistent, mechanically axiomatised theories cannot prove every truth about the natural numbers, nor their own consistency. They ended Hilbert's programme in its original form and remain the most famous limitative results in mathematics.",
+      "concepts": [
+        "Arithmetisation — formulas and proofs are encoded as numbers (Goedel numbers), e.g. a sequence (a_1, ..., a_k) coded as a product of prime powers. 'x is a proof of y' becomes an arithmetic relation, expressible inside arithmetic itself.",
+        "The diagonal lemma and first theorem — for any formula there is a sentence asserting it of its own Goedel number. Applied to 'is not provable', it yields a sentence G saying 'G is not provable': if the theory is consistent, G is true but unprovable (and with Rosser's refinement, neither G nor its negation is provable).",
+        "Second theorem — a consistent theory containing enough arithmetic cannot prove the sentence expressing its own consistency. Consistency must be established from outside, in a stronger theory (Gentzen's proof for Peano arithmetic uses transfinite induction up to epsilon_0).",
+        "Scope conditions — the theory must be consistent, effectively axiomatised (axioms listable by algorithm), and strong enough to encode basic arithmetic (Robinson arithmetic Q suffices). Weaker systems escape: Presburger arithmetic and real closed fields are complete and decidable."
+      ],
+      "example": {
+        "q": "Using prime-power coding, encode the sequence (2, 3) as a Goedel number, and decode 18.",
+        "steps": [
+          "Code (a_1, a_2) as 2^{a_1} times 3^{a_2}, using the first primes as bases.",
+          "For (2, 3): 2^2 times 3^3 = 4 times 27 = 108.",
+          "Decode 18 = 2 times 9 = 2^1 times 3^2, so 18 codes the sequence (1, 2). Unique prime factorisation makes decoding unambiguous — the arithmetic heart of arithmetisation."
+        ],
+        "a": "(2, 3) codes to 108; 18 decodes to (1, 2)."
+      },
+      "practice": [
+        {
+          "q": "Why doesn't incompleteness apply to Euclidean geometry (Tarski's formulation)?",
+          "a": "Tarski's geometry is equivalent to the theory of real closed fields, which does not encode arithmetic of natural numbers (the integers are not definable in it). It is complete and decidable — the strength condition fails, so Goedel's theorems do not bite."
+        },
+        {
+          "q": "A theory proves its own consistency statement. What do you conclude?",
+          "a": "By the second theorem, if it is effectively axiomatised and contains enough arithmetic, it must be inconsistent — an inconsistent theory proves everything, including its own consistency. So the 'proof' is evidence against, not for, consistency."
+        }
+      ],
+      "takeaway": "Goedel: consistent, effective, arithmetically strong theories are incomplete and cannot prove their own consistency — proof and truth part company.",
+      "module": "Mathematical Logic and Foundations"
+    },
+    "Applications of PDEs in Physics and Engineering": {
+      "intro": "Partial differential equations are the laws of continuum physics: heat flow, waves, elasticity, fluids, electromagnetism, and quantum mechanics are all PDEs with boundary and initial conditions. Graduate study classifies them — elliptic, parabolic, hyperbolic — because type dictates behaviour, well-posedness, and numerical method.",
+      "concepts": [
+        "The three types — elliptic (Laplace/Poisson: steady states, smoothing, maximum principle), parabolic (heat equation: diffusion, infinite propagation speed, smoothing), hyperbolic (wave equation: finite propagation speed, conserved energy, sharp fronts).",
+        "Boundary and initial conditions — Dirichlet fixes the value, Neumann the normal derivative (flux), Robin a mixture. Parabolic and hyperbolic problems also need initial data; Hadamard well-posedness asks existence, uniqueness, and continuous dependence on data.",
+        "Separation of variables and eigenfunction expansions — on simple geometries solutions expand in eigenfunctions of the Laplacian (sines on an interval, spherical harmonics on a ball), each mode evolving by an ODE: decay e^{-lambda k t} for heat, oscillation for waves.",
+        "Weak solutions (preview) — modern theory seeks solutions in Sobolev spaces (Lp-based spaces of functions with weak derivatives), where energy estimates give existence even for rough data and nonlinear problems like Navier-Stokes."
+      ],
+      "example": {
+        "q": "Verify that u(x, t) = e^{-pi^2 k t} sin(pi x) solves the heat equation u_t = k u_{xx} on [0, 1] with zero boundary values, and describe the decay.",
+        "steps": [
+          "Boundary values: sin(0) = 0 and sin(pi) = 0, so u(0, t) = u(1, t) = 0 for all t. Initial profile: u(x, 0) = sin(pi x), a single hump.",
+          "Compute derivatives: u_t = -pi^2 k e^{-pi^2 k t} sin(pi x) = -pi^2 k u. And u_x = pi e^{-pi^2 k t} cos(pi x), u_{xx} = -pi^2 e^{-pi^2 k t} sin(pi x) = -pi^2 u.",
+          "Hence u_t = k u_{xx}: it is a solution. The amplitude decays like e^{-pi^2 k t}: after time t = 1/(pi^2 k) it has fallen by a factor e, about 0.368 of the original — the fundamental mode, the slowest-decaying shape compatible with the boundary conditions."
+        ],
+        "a": "u solves u_t = k u_{xx} with zero boundary values; amplitude decays as e^{-pi^2 k t} (factor 1/e at t = 1/(pi^2 k))."
+      },
+      "practice": [
+        {
+          "q": "Show u(x, y) = x^2 - y^2 is harmonic, and say what physical steady state it could represent.",
+          "a": "u_{xx} = 2 and u_{yy} = -2, so u_{xx} + u_{yy} = 0: harmonic. It is a steady temperature (or electrostatic potential) profile — a saddle, consistent with the maximum principle that harmonic functions attain extrema on the boundary, never inside."
+        },
+        {
+          "q": "A string has tension T = 100 N and linear density rho = 0.01 kg/m. What is the wave speed?",
+          "a": "c = sqrt(T/rho) = sqrt(100/0.01) = sqrt(10000) = 100 m/s. Disturbances travel at this finite speed — the hallmark of hyperbolic equations, unlike heat's instant (if tiny) spread."
+        }
+      ],
+      "takeaway": "PDE type — elliptic, parabolic, hyperbolic — governs behaviour; eigenfunction expansions solve model problems, and weak Sobolev solutions carry the modern theory.",
+      "module": "Connections in Applied Mathematics"
+    },
+    "Advanced Optimization Techniques": {
+      "intro": "Optimisation at graduate level is where analysis, linear algebra, and computation meet: convexity guarantees global optima, KKT conditions characterise them, duality certifies them, and algorithms — Newton, interior point, stochastic gradient — find them at scale, powering machine learning and engineering design.",
+      "concepts": [
+        "Convexity — a convex function lies below its chords; for convex problems every local minimum is global, and first-order conditions are sufficient. Strong convexity adds quadratic growth, giving linear convergence rates for gradient methods.",
+        "KKT conditions — for min f(x) subject to g_i(x) <= 0 and h_j(x) = 0, optima (under constraint qualification) satisfy stationarity (gradient of Lagrangian = 0), primal and dual feasibility (multipliers lambda_i >= 0), and complementary slackness lambda_i g_i(x) = 0: inactive constraints have zero multiplier.",
+        "Duality — the Lagrangian dual lower-bounds the primal optimum (weak duality always); for convex problems with a strictly feasible point, strong duality closes the gap, and dual variables are shadow prices: marginal values of relaxing constraints.",
+        "Algorithms — gradient descent (rate governed by conditioning), Newton and quasi-Newton (fast local convergence using curvature), interior-point methods (polynomial-time, following the central path), and stochastic gradient descent for huge data, plus subgradients for nonsmooth objectives like l1 penalties."
+      ],
+      "example": {
+        "q": "Solve min x^2 + y^2 subject to x + y >= 1 using KKT conditions.",
+        "steps": [
+          "Write the constraint as g(x, y) = 1 - x - y <= 0. The Lagrangian is L = x^2 + y^2 + lambda(1 - x - y) with lambda >= 0.",
+          "Stationarity: 2x - lambda = 0 and 2y - lambda = 0, so x = y = lambda/2.",
+          "Complementary slackness: lambda(1 - x - y) = 0. If lambda = 0 then x = y = 0, violating x + y >= 1; so the constraint is active: x + y = 1, giving x = y = 1/2 and lambda = 1 >= 0, satisfying dual feasibility.",
+          "The objective is convex and the constraint linear, so KKT is sufficient: (1/2, 1/2) is the global minimum, value 1/4 + 1/4 = 1/2. Geometrically it is the point of the half-plane closest to the origin."
+        ],
+        "a": "Minimum at (1/2, 1/2), value 1/2, multiplier lambda = 1."
+      },
+      "practice": [
+        {
+          "q": "Run gradient descent on f(x) = x^2 from x_0 = 1 with step size 0.25: give x_1 and x_2.",
+          "a": "f'(x) = 2x, so x_{k+1} = x_k - 0.25(2 x_k) = x_k/2. Hence x_1 = 0.5 and x_2 = 0.25: linear convergence, halving the error each step."
+        },
+        {
+          "q": "What does a duality gap of zero certify?",
+          "a": "Weak duality says dual value <= primal value always. If a primal feasible point and a dual feasible point achieve equal values, both must be optimal — the dual solution is a certificate that no better primal point exists."
+        }
+      ],
+      "takeaway": "Convexity makes KKT conditions characterise global optima, duality certifies them, and Newton/interior-point/stochastic methods compute them at scale.",
+      "module": "Connections in Applied Mathematics"
+    },
+    "Stochastic Processes in Finance": {
+      "intro": "Mathematical finance models asset prices as stochastic processes — geometric Brownian motion driven by Brownian motion — and prices derivatives by no-arbitrage: under a risk-neutral measure, discounted prices are martingales, so a derivative's price is a discounted expected payoff. Ito calculus is the engine; Black-Scholes is its most famous output.",
+      "concepts": [
+        "Brownian motion and Ito calculus — Brownian motion W_t has independent Gaussian increments with variance t and nowhere-differentiable paths, so ordinary calculus fails: Ito's lemma adds a second-order correction, df = f' dW + (1/2) f'' dt, because (dW)^2 behaves like dt.",
+        "Geometric Brownian motion — dS = mu S dt + sigma S dW gives S_t = S_0 exp((mu - sigma^2/2)t + sigma W_t): lognormal prices, always positive. Volatility sigma, not drift mu, drives option values.",
+        "Risk-neutral pricing — no-arbitrage yields an equivalent measure Q under which discounted asset prices are martingales (drift becomes the risk-free rate r). A European payoff H at time T is priced as e^{-rT} E^Q[H]; hedging (delta) replicates the payoff and justifies the price.",
+        "Black-Scholes and its limits — the call price is S_0 N(d_1) - K e^{-rT} N(d_2) with d_1, d_2 built from moneyness, r, sigma, T. Real markets show volatility smiles, jumps, and fat tails, motivating stochastic-volatility and jump models beyond Black-Scholes."
+      ],
+      "example": {
+        "q": "Price a European call with S_0 = K = 100, r = 0, sigma = 0.2, T = 1 by Black-Scholes, and give its delta.",
+        "steps": [
+          "d_1 = [ln(S_0/K) + (r + sigma^2/2)T] / (sigma sqrt(T)) = [0 + (0 + 0.02)] / 0.2 = 0.1. d_2 = d_1 - sigma sqrt(T) = 0.1 - 0.2 = -0.1.",
+          "N(0.1) is about 0.5398 and N(-0.1) about 0.4602, where N is the standard normal cdf.",
+          "Call price C = S_0 N(d_1) - K e^{-rT} N(d_2) = 100(0.5398) - 100(0.4602) = 100(0.0797), about 7.97.",
+          "Delta = N(d_1), about 0.54: hedging one short call requires holding about 0.54 shares, rebalanced as S moves."
+        ],
+        "a": "Call price about 7.97; delta about 0.54."
+      },
+      "practice": [
+        {
+          "q": "Use put-call parity to price the matching European put (same strike and expiry, r = 0).",
+          "a": "Parity: C - P = S_0 - K e^{-rT} = 100 - 100 = 0, so P = C, about 7.97. At-the-money with r = 0, call and put have equal value by symmetry."
+        },
+        {
+          "q": "One-step binomial model: S_0 = 100, up to 120 or down to 80, r = 0, call strike K = 100. Price it risk-neutrally.",
+          "a": "Risk-neutral up probability p satisfies 100 = p(120) + (1 - p)(80), so p = 20/40 = 0.5. Payoffs are 20 (up) and 0 (down), so the price is 0.5(20) + 0.5(0) = 10, undiscounted since r = 0."
+        }
+      ],
+      "takeaway": "Risk-neutral pricing turns no-arbitrage into expectation: Ito calculus and geometric Brownian motion yield Black-Scholes, delta hedging, and the modern derivatives toolkit.",
+      "module": "Connections in Applied Mathematics"
+    }
+  }
+}
