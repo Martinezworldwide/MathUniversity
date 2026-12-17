@@ -1,0 +1,503 @@
+{
+  "course_id": "MATH402",
+  "title": "Numerical Linear Algebra",
+  "lesson_count": 16,
+  "lessons": {
+    "Vector and Matrix Norms": {
+      "intro": "Numerical linear algebra begins by measuring size. Norms let us say how big a vector or matrix is, how large an error is, and whether an algorithm is converging. The choice of norm changes the numbers but not the conclusions — in finite dimensions all norms are equivalent — so we pick whichever norm makes a given estimate easiest to prove or cheapest to compute.",
+      "concepts": [
+        "Vector norms — for x in R^n: the 1-norm ||x||_1 = sum |x_i|, the 2-norm (Euclidean length) ||x||_2 = sqrt(sum x_i^2), and the infinity-norm ||x||_inf = max |x_i|. All satisfy positivity, homogeneity ||cx|| = |c| ||x||, and the triangle inequality.",
+        "Induced matrix norms — a matrix norm induced by a vector norm is ||A|| = max over x != 0 of ||Ax|| / ||x||, the largest factor by which A can stretch a vector. It automatically satisfies ||Ax|| <= ||A|| ||x|| and submultiplicativity ||AB|| <= ||A|| ||B||.",
+        "Easy formulas — the induced 1-norm is the largest absolute column sum, ||A||_1 = max_j sum_i |a_ij|; the induced infinity-norm is the largest absolute row sum, ||A||_inf = max_i sum_j |a_ij|. Both cost O(n^2) to compute.",
+        "The 2-norm and Frobenius norm — ||A||_2 = sqrt(largest eigenvalue of A^T A) = largest singular value sigma_max(A); it is the 'true' stretch factor but costs an eigenvalue computation. The Frobenius norm ||A||_F = sqrt(sum a_ij^2) is cheap and satisfies ||A||_2 <= ||A||_F <= sqrt(rank A) ||A||_2."
+      ],
+      "example": {
+        "q": "For A = [[1, -2], [3, 0]], compute ||A||_1, ||A||_inf, ||A||_F, and ||A||_2.",
+        "steps": [
+          "1-norm (largest column sum): column 1 gives |1| + |3| = 4, column 2 gives |-2| + 0 = 2, so ||A||_1 = 4.",
+          "Infinity-norm (largest row sum): row 1 gives |1| + |-2| = 3, row 2 gives |3| + 0 = 3, so ||A||_inf = 3.",
+          "Frobenius norm: ||A||_F = sqrt(1 + 4 + 9 + 0) = sqrt(14) ≈ 3.742.",
+          "2-norm: A^T A = [[10, -2], [-2, 4]] has eigenvalues 7 ± sqrt(13), so ||A||_2 = sqrt(7 + sqrt(13)) ≈ sqrt(10.606) ≈ 3.257. Note ||A||_2 <= ||A||_F as promised."
+        ],
+        "a": "||A||_1 = 4, ||A||_inf = 3, ||A||_F = sqrt(14) ≈ 3.742, ||A||_2 = sqrt(7 + sqrt(13)) ≈ 3.257."
+      },
+      "practice": [
+        {
+          "q": "Compute the 1-, 2-, and infinity-norms of x = (3, -4, 0).",
+          "a": "||x||_1 = 3 + 4 + 0 = 7; ||x||_2 = sqrt(9 + 16) = 5; ||x||_inf = max(3, 4, 0) = 4. The inequalities ||x||_inf <= ||x||_2 <= ||x||_1 hold, as they always do."
+        },
+        {
+          "q": "If ||A||_2 = 5 and ||x||_2 = 2, what is the largest ||Ax||_2 can be, and is that bound attainable?",
+          "a": "||Ax||_2 <= ||A||_2 ||x||_2 = 10. The bound is attained when x is a right singular vector for sigma_max (an eigenvector of A^T A for its largest eigenvalue), scaled to length 2."
+        }
+      ],
+      "takeaway": "Norms measure size and error; induced norms measure maximal stretch, with cheap column/row-sum formulas for the 1- and infinity-norms and the largest singular value as the 2-norm.",
+      "module": "Matrix Computations"
+    },
+    "Condition Number": {
+      "intro": "Some linear systems are inherently sensitive: tiny changes in the data produce large changes in the solution, no matter how good the algorithm is. The condition number quantifies this sensitivity. It separates problems that are hard because the mathematics is ill-conditioned from problems that are hard because the algorithm is unstable — only the second kind is the programmer's fault.",
+      "concepts": [
+        "Definition — for nonsingular A, kappa(A) = ||A|| ||A^{-1}|| in any induced norm. In the 2-norm, kappa_2(A) = sigma_max / sigma_min; for symmetric positive definite A it is lambda_max / lambda_min. Always kappa(A) >= 1, with equality for multiples of orthogonal matrices.",
+        "Perturbation bound — if Ax = b and A(x + dx) = b + db, then ||dx||/||x|| <= kappa(A) ||db||/||b||. Relative error in the solution is at most the condition number times relative error in the data. A similar bound holds for perturbations in A itself.",
+        "Rule of thumb — solving in double precision (about 16 decimal digits), you can expect to lose roughly log10(kappa(A)) digits: kappa = 10^8 leaves about 8 correct digits, kappa = 10^16 leaves none.",
+        "Ill-conditioned classics — Hilbert matrices H_ij = 1/(i+j-1) have condition numbers growing like e^{3.5n}; already kappa_2(H_2) ≈ 19.3 and kappa_2(H_10) ≈ 1.6e13. Near-linear-dependence of rows or columns is the usual cause: sigma_min near zero."
+      ],
+      "example": {
+        "q": "Let A = [[2, 1], [1, 2]] and b = (3, 3), so x = (1, 1). Compute kappa_inf(A), then perturb b by db = (0.03, -0.03) and compare the actual relative error in x with the perturbation bound.",
+        "steps": [
+          "||A||_inf = 3 (each row sums to 3). A^{-1} = (1/3)[[2, -1], [-1, 2]], whose rows sum in absolute value to (2+1)/3 = 1, so ||A^{-1}||_inf = 1 and kappa_inf(A) = 3 * 1 = 3.",
+          "The relative perturbation in b is ||db||_inf / ||b||_inf = 0.03 / 3 = 0.01, i.e. 1%.",
+          "dx = A^{-1} db = (1/3)(2*0.03 + 0.03, -0.03 - 2*0.03) = (1/3)(0.09, -0.09) = (0.03, -0.03).",
+          "Relative error in x: ||dx||_inf / ||x||_inf = 0.03 / 1 = 0.03 = 3%, exactly kappa(A) times the 1% input perturbation — the bound is attained here."
+        ],
+        "a": "kappa_inf(A) = 3; a 1% relative perturbation in b produced a 3% relative change in x, matching the bound ||dx||/||x|| <= kappa(A) ||db||/||b|| exactly."
+      },
+      "practice": [
+        {
+          "q": "Compute kappa_2 of A = diag(1, 0.001) and say how many decimal digits solving Ax = b in double precision might lose.",
+          "a": "The singular values are 1 and 0.001, so kappa_2 = 1 / 0.001 = 1000 = 10^3. Expect to lose about 3 of the roughly 16 available digits, leaving about 13 correct."
+        },
+        {
+          "q": "A matrix has kappa_2(A) = 10^12. The data b is known to relative accuracy 10^-6. How accurate can x be, at best?",
+          "a": "The perturbation bound allows relative error up to 10^12 * 10^-6 = 10^6 — the bound is useless, and in practice x may have no correct digits at all. The problem is ill-conditioned; better data or a reformulation (e.g. regularization) is needed, not a better solver."
+        }
+      ],
+      "takeaway": "The condition number kappa(A) = ||A|| ||A^{-1}|| bounds how much relative errors amplify when solving Ax = b; log10(kappa) estimates the decimal digits lost.",
+      "module": "Matrix Computations"
+    },
+    "Floating Point Arithmetic": {
+      "intro": "Computers do not compute with real numbers; they compute with a finite set of floating point numbers and round after every operation. Numerical linear algebra is largely the art of designing algorithms whose accuracy survives this rounding. The standard model of floating point arithmetic makes rigorous error analysis possible.",
+      "concepts": [
+        "Floating point representation — a double (IEEE 754 binary64) stores a sign, an 11-bit exponent, and a 52-bit fraction: numbers look like ±1.f × 2^e. There are only finitely many, spaced more widely as magnitude grows: spacing near 1 is 2^-52, near 8 it is 2^-49.",
+        "Machine epsilon — eps = 2^-52 ≈ 2.22e-16 is the gap from 1 to the next double; the unit roundoff u = eps/2 = 2^-53 ≈ 1.11e-16 bounds the relative rounding error of a single operation.",
+        "Standard model — for each basic operation, fl(x op y) = (x op y)(1 + delta) with |delta| <= u, barring overflow/underflow. Every backward error analysis in this course starts from this one line.",
+        "Catastrophic cancellation — subtracting nearly equal numbers destroys relative accuracy: the absolute error inherited from rounding the operands stays, while the result shrinks. Reformulating (e.g. sqrt(x+1) - sqrt(x) = 1/(sqrt(x+1) + sqrt(x))) avoids it. Addition is also non-associative: order matters when magnitudes differ wildly."
+      ],
+      "example": {
+        "q": "In double precision, evaluate (1 + 1e-16) - 1 and (1e16 + 1) - 1e16, and explain both results using machine epsilon.",
+        "steps": [
+          "The doubles near 1 are spaced 2^-52 ≈ 2.22e-16 apart, so the midpoint between 1 and the next double is 1 + 1.11e-16.",
+          "Since 1e-16 < 1.11e-16, the exact sum 1 + 1e-16 rounds back to exactly 1. Hence (1 + 1e-16) - 1 = 0 in floating point, not 1e-16: the small term is completely absorbed.",
+          "Near 1e16 the spacing is about 2 (since 2^53 ≈ 9.0e15, integers above that are spaced by 2), so 1e16 + 1 rounds to 1e16 itself.",
+          "Therefore (1e16 + 1) - 1e16 = 0, whereas regrouping as 1 + (1e16 - 1e16) = 1 gives the exact answer — floating point addition is not associative."
+        ],
+        "a": "Both expressions evaluate to 0 in double precision: increments smaller than half the local spacing (u times the magnitude) are rounded away entirely."
+      },
+      "practice": [
+        {
+          "q": "What is the spacing between consecutive doubles in the interval [8, 16)?",
+          "a": "Numbers in [8, 16) = [2^3, 2^4) have spacing 2^{3-52} = 2^-49 ≈ 1.78e-15. In general the spacing in [2^e, 2^{e+1}) is 2^{e-52} = eps * 2^e."
+        },
+        {
+          "q": "Compute sqrt(10001) - 100 accurately without cancellation, given sqrt(10001) ≈ 100.00499988.",
+          "a": "Rationalize: sqrt(10001) - 100 = (10001 - 10000)/(sqrt(10001) + 100) = 1/200.00499988 ≈ 0.00499988. The direct subtraction keeps only the digits after the decimal point of a number known to ~16 digits, losing about 4-5 significant digits; the rationalized form loses none."
+        }
+      ],
+      "takeaway": "Floating point arithmetic rounds every operation with relative error at most u = 2^-53; absorption and cancellation are the two failure modes every stable algorithm is designed to avoid.",
+      "module": "Matrix Computations"
+    },
+    "Gaussian Elimination": {
+      "intro": "Gaussian elimination is the workhorse direct method for Ax = b: reduce A to upper triangular form by row operations, then back-substitute. Done with partial pivoting it is backward stable in practice, and its cost — about (2/3)n^3 flops — sets the benchmark every other dense solver is measured against.",
+      "concepts": [
+        "Elimination and back substitution — for k = 1..n-1, use pivot a_kk to eliminate entries below it in column k, applying the same operations to b. Then solve the triangular system Ux = y from the bottom up in O(n^2) flops.",
+        "Partial pivoting — at step k, swap the largest-magnitude entry in column k (rows k..n) into the pivot position. This keeps all multipliers |l_ik| <= 1 and prevents division by tiny pivots; the growth factor (largest entry seen relative to the original) is almost always tiny in practice, though the worst case is 2^{n-1}.",
+        "Flop count — elimination costs sum over k of 2(n-k)^2 ≈ (2/3)n^3 flops; back substitution costs n^2. For n = 1000 that is about 6.7e8 flops — under a second on modern hardware, but the cubic growth bites quickly.",
+        "Stability — with partial pivoting, Gaussian elimination is backward stable: the computed solution exactly solves a nearby system (A + dA)x_hat = b with ||dA||/||A|| on the order of n*u (times the growth factor). Forward error is then governed by kappa(A), as it must be."
+      ],
+      "example": {
+        "q": "Solve 2x + y - z = 8, -3x - y + 2z = -11, -2x + y + 2z = -3 by Gaussian elimination with partial pivoting.",
+        "steps": [
+          "Column 1 entries are 2, -3, -2; partial pivoting swaps row 2 to the top: -3x - y + 2z = -11; 2x + y - z = 8; -2x + y + 2z = -3.",
+          "Multipliers: l_21 = 2/(-3) = -2/3 and l_31 = (-2)/(-3) = 2/3. Eliminating gives (1/3)y + (1/3)z = 2/3 and (5/3)y + (2/3)z = 13/3.",
+          "Column 2: pivot on 5/3 (swap rows 2 and 3), multiplier l_32 = (1/3)/(5/3) = 1/5. Eliminating: (1/3 - (1/5)(2/3))z = 2/3 - (1/5)(13/3), i.e. (1/5)z = -1/5, so z = -1.",
+          "Back substitution: (5/3)y + (2/3)(-1) = 13/3 gives (5/3)y = 15/3 = 5, so y = 3. Then -3x - 3 + 2(-1) = -11 gives -3x = -6, so x = 2."
+        ],
+        "a": "x = 2, y = 3, z = -1. Check: 4 + 3 + 1 = 8, -6 - 3 - 2 = -11, -4 + 3 - 2 = -3. Correct."
+      },
+      "practice": [
+        {
+          "q": "Roughly how many flops does Gaussian elimination take for n = 2000, and how does that compare with n = 1000?",
+          "a": "(2/3)(2000)^3 ≈ 5.3e9 flops, exactly 8 times the n = 1000 cost of about 6.7e8 — doubling n multiplies the work by 2^3 = 8."
+        },
+        {
+          "q": "Why can elimination without pivoting fail catastrophically even for a well-conditioned matrix?",
+          "a": "A tiny pivot a_kk creates huge multipliers l_ik = a_ik/a_kk, so rounding errors in the pivot row are amplified enormously when subtracted from other rows (large growth factor). The matrix itself may be perfectly conditioned — e.g. [[1e-20, 1], [1, 1]] has kappa ≈ 2.6 — but the algorithm destroys the solution. Partial pivoting fixes this by always choosing the largest available pivot."
+        }
+      ],
+      "takeaway": "Gaussian elimination with partial pivoting solves dense Ax = b in (2/3)n^3 flops and is backward stable in practice; pivoting is what keeps multipliers and error growth under control.",
+      "module": "Direct Methods for Linear Systems"
+    },
+    "LU Factorization": {
+      "intro": "Gaussian elimination, recorded properly, is a matrix factorization: A = LU with L unit lower triangular (the multipliers) and U upper triangular (the eliminated matrix). Factoring once and reusing the factors turns each additional right-hand side into an O(n^2) triangular solve — the reason factorizations, not elimination per se, are the real product of a direct solver.",
+      "concepts": [
+        "Doolittle form — L has 1s on the diagonal and the elimination multipliers l_ik below it; U is the upper triangular matrix elimination produces. A = LU exists (without row swaps) iff all leading principal minors of A are nonzero.",
+        "With pivoting — partial pivoting gives PA = LU, where P is the permutation recording the row swaps. Solving Ax = b becomes: apply P to b, forward-substitute Ly = Pb, back-substitute Ux = y.",
+        "Cost structure — factoring costs (2/3)n^3 flops once; each solve thereafter costs 2n^2 flops. For k right-hand sides the total is (2/3)n^3 + 2k n^2, far cheaper than k eliminations. The determinant also falls out: det(A) = ± product of U's diagonal.",
+        "Never invert — explicitly forming A^{-1} costs more flops than factoring and is generally less accurate for solving systems. Factor and solve instead; this is one of the most repeated pieces of advice in numerical linear algebra."
+      ],
+      "example": {
+        "q": "Find the LU factorization of A = [[2, 1, 1], [4, 3, 3], [8, 7, 9]] and use it to solve Ax = b with b = (4, 10, 24).",
+        "steps": [
+          "Multipliers for column 1: l_21 = 4/2 = 2, l_31 = 8/2 = 4. Subtracting gives rows (0, 1, 1) and (0, 3, 5).",
+          "Multiplier for column 2: l_32 = 3/1 = 3. Subtracting 3 times row 2 from row 3 gives (0, 0, 2). So L = [[1,0,0],[2,1,0],[4,3,1]] and U = [[2,1,1],[0,1,1],[0,0,2]].",
+          "Forward substitution Ly = b: y_1 = 4; y_2 = 10 - 2*4 = 2; y_3 = 24 - 4*4 - 3*2 = 2.",
+          "Back substitution Ux = y: x_3 = 2/2 = 1; x_2 = 2 - 1 = 1; x_1 = (4 - 1 - 1)/2 = 1."
+        ],
+        "a": "L = [[1,0,0],[2,1,0],[4,3,1]], U = [[2,1,1],[0,1,1],[0,0,2]], and x = (1, 1, 1). Check: A(1,1,1) = (4, 10, 24) = b. Correct."
+      },
+      "practice": [
+        {
+          "q": "Using the factorization above, what is det(A)?",
+          "a": "det(A) = det(L) det(U) = 1 * (2 * 1 * 2) = 4. (No row swaps were used, so no sign change.)"
+        },
+        {
+          "q": "You must solve Ax = b for 50 different right-hand sides with n = 500. Compare factoring once versus running elimination 50 times.",
+          "a": "Factor once: (2/3)(500)^3 ≈ 8.3e7 flops plus 50 triangular-solve pairs at 2(500)^2 = 5e5 each, totaling about 1.08e8. Fifty eliminations: 50 * 8.3e7 ≈ 4.2e9 flops — roughly 40 times more work for identical answers."
+        }
+      ],
+      "takeaway": "LU factorization stores Gaussian elimination as A = LU (or PA = LU with pivoting), so the O(n^3) work is done once and each new right-hand side costs only O(n^2).",
+      "module": "Direct Methods for Linear Systems"
+    },
+    "Cholesky Factorization": {
+      "intro": "When A is symmetric positive definite — as happens for normal equations, covariance matrices, and discretized elliptic PDEs — elimination can exploit the symmetry. The Cholesky factorization A = L L^T does half the work of LU, needs half the storage, and requires no pivoting: positive definiteness guarantees stability on its own.",
+      "concepts": [
+        "The factorization — every symmetric positive definite A has a unique factorization A = L L^T with L lower triangular and positive diagonal entries. Column by column: l_jj = sqrt(a_jj - sum_{k<j} l_jk^2), and l_ij = (a_ij - sum_{k<j} l_ik l_jk)/l_jj for i > j.",
+        "Half the cost — Cholesky takes (1/3)n^3 flops versus (2/3)n^3 for LU, and only the lower triangle of A is ever read. Solving then needs two triangular solves, as with LU.",
+        "No pivoting needed — for SPD matrices the entries of L are bounded by sqrt of the diagonal of A, so growth is controlled automatically. Attempting Cholesky is also a practical test for positive definiteness: it breaks down (square root of a nonpositive number) exactly when A is not SPD.",
+        "Where SPD comes from — Gram matrices B^T B, covariance matrices, stiffness matrices from finite elements, and Hessians at a minimum are all SPD (or semidefinite). Recognizing this structure is worth a factor of two in time and memory."
+      ],
+      "example": {
+        "q": "Compute the Cholesky factorization of A = [[4, 2, 2], [2, 5, 1], [2, 1, 6]] and solve Ax = (8, 8, 9).",
+        "steps": [
+          "First column: l_11 = sqrt(4) = 2; l_21 = 2/2 = 1; l_31 = 2/2 = 1.",
+          "Second column: l_22 = sqrt(5 - 1^2) = sqrt(4) = 2; l_32 = (1 - l_31 l_21)/l_22 = (1 - 1)/2 = 0.",
+          "Third column: l_33 = sqrt(6 - l_31^2 - l_32^2) = sqrt(6 - 1 - 0) = sqrt(5). So L = [[2,0,0],[1,2,0],[1,0,sqrt(5)]].",
+          "Solve Ly = b: y_1 = 8/2 = 4; y_2 = (8 - 4)/2 = 2; y_3 = (9 - 4)/sqrt(5) = sqrt(5). Then L^T x = y: x_3 = sqrt(5)/sqrt(5) = 1; x_2 = 2/2 = 1; x_1 = (4 - 1 - 1)/2 = 1."
+        ],
+        "a": "L = [[2,0,0],[1,2,0],[1,0,sqrt(5)]] with A = L L^T, and x = (1, 1, 1). Check: A(1,1,1) = (8, 8, 9). Correct."
+      },
+      "practice": [
+        {
+          "q": "Apply one step of Cholesky to A = [[1, 2], [2, 1]] and explain what happens.",
+          "a": "l_11 = 1, l_21 = 2, then l_22 = sqrt(1 - 4) = sqrt(-3), which fails. Indeed A has eigenvalues 3 and -1, so it is indefinite, not positive definite — Cholesky breakdown is a certificate of indefiniteness."
+        },
+        {
+          "q": "For n = 3000, compare Cholesky and LU flop counts.",
+          "a": "Cholesky: (1/3)(3000)^3 = 9e9 flops. LU: (2/3)(3000)^3 = 1.8e10 flops. Cholesky is exactly half, and reads/stores only one triangle."
+        }
+      ],
+      "takeaway": "For symmetric positive definite A, Cholesky A = L L^T halves the cost and storage of LU, needs no pivoting, and doubles as a test for positive definiteness.",
+      "module": "Direct Methods for Linear Systems"
+    },
+    "Jacobi, Gauss-Seidel, SOR": {
+      "intro": "Direct methods cost O(n^3) and destroy sparsity. Iterative methods instead improve an approximate solution step by step, using only matrix-vector-like operations that respect sparsity. The classical stationary iterations — Jacobi, Gauss-Seidel, and SOR — split A = D - L - U and turn the system into a fixed-point iteration whose convergence is governed by a spectral radius.",
+      "concepts": [
+        "Splitting iterations — write A = D - L - U (diagonal, strictly lower, strictly upper parts, with signs chosen so off-diagonals are negated). Jacobi: x^{k+1} = D^{-1}(L + U)x^k + D^{-1}b, using only old values — trivially parallel. Gauss-Seidel uses each new component as soon as it is computed: x^{k+1} = (D - L)^{-1}U x^k + (D - L)^{-1}b.",
+        "Convergence criterion — the iteration x^{k+1} = T x^k + c converges for every starting vector iff the spectral radius rho(T) < 1, and the error shrinks roughly like rho(T)^k. Smaller rho means fewer iterations: digits gained per step ≈ -log10(rho).",
+        "Sufficient conditions — if A is strictly diagonally dominant, both Jacobi and Gauss-Seidel converge. If A is symmetric positive definite, Gauss-Seidel always converges (Jacobi need not). For many model problems rho_GS = rho_Jacobi^2, so Gauss-Seidel needs about half as many iterations.",
+        "SOR — successive over-relaxation blends the Gauss-Seidel update with the old value: x_i <- (1 - omega) x_i + omega * (Gauss-Seidel update). For the model Poisson problem the optimal omega = 2/(1 + sin(pi h)) brings rho down to about 1 - 2 pi h, a dramatic improvement over Gauss-Seidel's 1 - (pi h)^2/2-type behavior; but omega must be estimated, and 0 < omega < 2 is necessary for convergence."
+      ],
+      "example": {
+        "q": "For A = [[4, 1], [1, 3]], b = (5, 4) (exact solution x = (1, 1)), compute one Jacobi and one Gauss-Seidel iteration from x^0 = (0, 0), and find both spectral radii.",
+        "steps": [
+          "Jacobi updates: x_1 = (5 - x_2)/4, x_2 = (4 - x_1)/3. From (0,0): x^1 = (5/4, 4/3) = (1.25, 1.333).",
+          "Gauss-Seidel uses the new x_1 immediately: x_1 = 5/4 = 1.25, then x_2 = (4 - 1.25)/3 = 2.75/3 ≈ 0.917. One sweep lands much closer to (1, 1).",
+          "Jacobi iteration matrix T_J = [[0, -1/4], [-1/3, 0]] has eigenvalues ±sqrt(1/12), so rho(T_J) = 1/sqrt(12) ≈ 0.289.",
+          "Gauss-Seidel iteration matrix T_GS = [[0, -1/4], [0, 1/12]] is triangular with eigenvalues 0 and 1/12, so rho(T_GS) = 1/12 ≈ 0.0833 = rho(T_J)^2, exactly the model-problem relation."
+        ],
+        "a": "Jacobi: x^1 = (1.25, 1.333), rho ≈ 0.289. Gauss-Seidel: x^1 = (1.25, 0.917), rho = 1/12 ≈ 0.0833 — error shrinks about 3.5 times faster per iteration."
+      },
+      "practice": [
+        {
+          "q": "An iteration has rho(T) = 0.9. Roughly how many iterations reduce the error by a factor of 10^6?",
+          "a": "Need 0.9^k = 10^-6, so k = -6 / log10(0.9) ≈ 6 / 0.0458 ≈ 131 iterations. Spectral radii near 1 are painfully slow — this is why preconditioning and Krylov methods matter."
+        },
+        {
+          "q": "Does Gauss-Seidel converge for A = [[2, -1, 0], [-1, 2, -1], [0, -1, 2]]? Why?",
+          "a": "Yes. A is the 1D Poisson matrix, symmetric positive definite (eigenvalues 2 - sqrt(2), 2, 2 + sqrt(2), all positive), and Gauss-Seidel converges for every SPD matrix. It is also weakly diagonally dominant with strict dominance in the middle row."
+        }
+      ],
+      "takeaway": "Jacobi, Gauss-Seidel, and SOR iterate x^{k+1} = T x^k + c with convergence iff rho(T) < 1; Gauss-Seidel typically squares Jacobi's rate, and well-tuned SOR can do far better on model problems.",
+      "module": "Iterative Methods for Linear Systems"
+    },
+    "Conjugate Gradient Method": {
+      "intro": "The conjugate gradient method (CG) is the most important iterative solver for symmetric positive definite systems. It builds search directions that are conjugate with respect to A, minimizing the error over an expanding Krylov subspace at every step. In exact arithmetic it finishes in at most n steps; in practice, with a good preconditioner, it reaches engineering accuracy in far fewer.",
+      "concepts": [
+        "Krylov subspace — CG's k-th iterate is the best approximation to x (in the A-norm of the error) from x^0 + span{r^0, A r^0, ..., A^{k-1} r^0}, where r^0 = b - A x^0. Each step needs one matrix-vector product with A, so sparsity is fully exploited.",
+        "The recurrence — with p^0 = r^0: alpha_k = (r_k^T r_k)/(p_k^T A p_k); x_{k+1} = x_k + alpha_k p_k; r_{k+1} = r_k - alpha_k A p_k; beta_k = (r_{k+1}^T r_{k+1})/(r_k^T r_k); p_{k+1} = r_{k+1} + beta_k p_k. Only a few vectors are stored, regardless of k.",
+        "Convergence rate — ||e_k||_A <= 2 ((sqrt(kappa) - 1)/(sqrt(kappa) + 1))^k ||e_0||_A. It is sqrt(kappa), not kappa, that matters — and clustered eigenvalues make CG converge much faster than this worst-case bound, effectively seeing only the distinct eigenvalue clusters.",
+        "Requirements and relatives — CG needs A symmetric positive definite; for general systems use GMRES or BiCGSTAB, and for symmetric indefinite systems MINRES. Preconditioned CG (PCG) applies CG to M^{-1}A with M ≈ A SPD, and is the form used in practice."
+      ],
+      "example": {
+        "q": "Apply CG to A = [[2, 1], [1, 2]], b = (1, 0), starting from x^0 = (0, 0).",
+        "steps": [
+          "r^0 = b - A x^0 = (1, 0), p^0 = r^0 = (1, 0). A p^0 = (2, 1), so alpha_0 = (r^0·r^0)/(p^0·A p^0) = 1/2.",
+          "x^1 = (0,0) + (1/2)(1,0) = (0.5, 0). r^1 = (1,0) - (1/2)(2,1) = (0, -0.5).",
+          "beta_0 = (r^1·r^1)/(r^0·r^0) = 0.25/1 = 0.25. p^1 = r^1 + 0.25 p^0 = (0.25, -0.5). Note p^0 and p^1 are A-conjugate: (p^0)^T A p^1 = 0.",
+          "A p^1 = (0, -0.75), so alpha_1 = 0.25 / ((0.25,-0.5)·(0,-0.75)) = 0.25/0.375 = 2/3. x^2 = (0.5, 0) + (2/3)(0.25, -0.5) = (2/3, -1/3)."
+        ],
+        "a": "x = (2/3, -1/3) after 2 steps — the exact solution (A^{-1} = (1/3)[[2,-1],[-1,2]], first column (2/3, -1/3)), as CG guarantees in at most n = 2 steps."
+      },
+      "practice": [
+        {
+          "q": "For kappa(A) = 100, bound the number of CG iterations to reduce the A-norm error by 10^6 using the standard estimate.",
+          "a": "The factor per step is (sqrt(100)-1)/(sqrt(100)+1) = 9/11 ≈ 0.818. Solving 2(9/11)^k <= 10^-6 gives k >= ln(5e-7)/ln(9/11) ≈ (-14.5)/(-0.201) ≈ 72 iterations. In practice clustered spectra usually do much better."
+        },
+        {
+          "q": "Why does CG break down if A is indefinite?",
+          "a": "The step length alpha = (r^T r)/(p^T A p) requires p^T A p > 0; for indefinite A some direction gives p^T A p <= 0, the 'minimization' over the Krylov space is no longer a minimization (the A-norm is not a norm), and the recurrence can divide by zero. Use MINRES or GMRES instead."
+        }
+      ],
+      "takeaway": "CG minimizes the A-norm error over Krylov subspaces using one matvec per step, converges at a rate governed by sqrt(kappa) and eigenvalue clustering, and is the solver of choice for large SPD systems — especially preconditioned.",
+      "module": "Iterative Methods for Linear Systems"
+    },
+    "Preconditioning": {
+      "intro": "Iterative methods converge slowly when kappa(A) is large, and for discretized PDEs kappa grows like h^{-2} as the mesh refines. Preconditioning replaces Ax = b by an equivalent system M^{-1}Ax = M^{-1}b where M approximates A but is cheap to invert, clustering the eigenvalues so Krylov methods converge in a handful of iterations. Choosing M is where most of the art in large-scale solving lives.",
+      "concepts": [
+        "The idea — pick M ≈ A with M^{-1} cheap to apply, and iterate on M^{-1}A (left), A M^{-1} (right), or a split form. Success means kappa(M^{-1}A) << kappa(A) or, better, eigenvalues of M^{-1}A clustered near 1. M = A would converge in one step but costs as much as solving directly; the game is approximation quality per unit cost.",
+        "Simple preconditioners — Jacobi (M = diag(A)) is nearly free and helps when diagonal entries vary wildly in scale. SSOR uses one symmetric Gauss-Seidel sweep as M. Polynomial preconditioners apply a few steps of a stationary iteration.",
+        "Incomplete factorizations — ILU(0) computes an LU factorization but discards fill outside A's sparsity pattern; IC(0) is the Cholesky analogue for SPD matrices. They are far stronger than Jacobi/SSOR at modest cost, and are the standard general-purpose choice. Variants allow limited fill (ILU(k), ILUT) for more strength.",
+        "Multigrid and domain decomposition — for elliptic PDEs, multigrid damps high-frequency error on fine grids and low-frequency error on coarse grids, achieving mesh-independent convergence (iteration counts flat as h -> 0). Algebraic multigrid (AMG) builds the hierarchy from the matrix alone and is the black-box solver behind many production codes."
+      ],
+      "example": {
+        "q": "For A = [[4, 1], [1, 3]], compare kappa_2(A) with the eigenvalue ratio of the Jacobi-preconditioned matrix M^{-1}A, M = diag(4, 3). Then explain why preconditioning matters more for a 99x99 Poisson matrix.",
+        "steps": [
+          "A has eigenvalues (7 ± sqrt(5))/2 ≈ 4.618 and 2.382, so kappa_2(A) ≈ 4.618/2.382 ≈ 1.939.",
+          "M^{-1}A = [[1, 1/4], [1/3, 1]] has eigenvalues 1 ± 1/sqrt(12) ≈ 1.289 and 0.711, ratio ≈ 1.289/0.711 ≈ 1.812. Jacobi preconditioning clusters the eigenvalues toward 1 and slightly improves the ratio.",
+          "For the 1D Poisson matrix with n = 99 interior points, kappa_2(A) ≈ 4052 (it grows like 4(n+1)^2/pi^2), so unpreconditioned CG's rate factor (sqrt(kappa)-1)/(sqrt(kappa)+1) ≈ 0.969 — hundreds of iterations.",
+          "An IC(0) or multigrid preconditioner brings the effective condition number down to O(1)-O(10) independent of n, so iteration counts stay in the tens even as the mesh refines. That mesh independence is the whole point."
+        ],
+        "a": "Jacobi preconditioning improves the eigenvalue ratio from about 1.939 to about 1.812 here; for Poisson-type problems, where kappa ≈ 4052 already at n = 99 and grows like h^{-2}, a good preconditioner is the difference between hundreds of iterations and tens."
+      },
+      "practice": [
+        {
+          "q": "Why is M = A a useless preconditioner even though M^{-1}A = I has condition number 1?",
+          "a": "Applying M^{-1} would mean solving a system with A itself at every iteration — exactly the original problem. A preconditioner must balance quality (M close to A) against cost (M^{-1} cheap to apply); M = A optimizes the first and completely fails the second."
+        },
+        {
+          "q": "In preconditioned CG, why must the preconditioner M be symmetric positive definite?",
+          "a": "PCG is CG applied with the M-inner product; the three-term recurrence and the minimization property require M to define a genuine inner product, i.e. M SPD. A nonsymmetric preconditioner (like plain ILU) must be paired with GMRES or BiCGSTAB instead."
+        }
+      ],
+      "takeaway": "Preconditioning replaces A by M^{-1}A with clustered eigenvalues; Jacobi, SSOR, incomplete factorizations, and multigrid trade setup/apply cost against iteration count, with mesh independence the goal for PDE problems.",
+      "module": "Iterative Methods for Linear Systems"
+    },
+    "Power Method": {
+      "intro": "Often we need only the dominant eigenvalue and eigenvector of a matrix — for stability analysis, ranking algorithms like PageRank, or as a building block inside larger eigensolvers. The power method is the simplest way to get them: multiply by A repeatedly and watch the iterates align with the dominant eigenvector.",
+      "concepts": [
+        "The iteration — start with a random x^0 and repeat x^{k+1} = A x^k / ||A x^k||. Writing x^0 in the eigenvector basis, the component along the dominant eigenvector v_1 is amplified by |lambda_1|^k relative to others, so x^k -> ±v_1 provided |lambda_1| > |lambda_2| and x^0 has a nonzero v_1 component.",
+        "Convergence rate — the error shrinks like |lambda_2/lambda_1|^k. A well-separated dominant eigenvalue converges fast; a ratio near 1 (e.g. 0.99) is painfully slow, which is exactly the situation shifts and acceleration techniques address.",
+        "Estimating the eigenvalue — the Rayleigh quotient rho(x) = (x^T A x)/(x^T x) evaluated at the iterate estimates lambda_1; for symmetric A its error is the square of the eigenvector error, so it converges twice as fast (in digits) as the vector itself.",
+        "Limitations — the plain power method finds only the largest-magnitude eigenvalue, fails or oscillates when the dominant eigenvalues are a complex pair or ±lambda pair, and needs one matvec per step (which is also its virtue: it works for huge sparse matrices)."
+      ],
+      "example": {
+        "q": "Apply the power method to A = [[2, 1], [1, 2]] starting from x^0 = (1, 0), tracking the Rayleigh quotient.",
+        "steps": [
+          "A has eigenvalues 3 and 1 with eigenvectors (1, 1) and (1, -1); the convergence ratio is |1/3| = 1/3 per step.",
+          "x^0 = (1, 0): Rayleigh quotient = (x^0)^T A x^0 / (x^0)^T x^0 = 2/1 = 2.",
+          "A x^0 = (2, 1). Rayleigh quotient at (2, 1): A(2,1) = (5, 4), so rho = (2*5 + 1*4)/(4 + 1) = 14/5 = 2.8.",
+          "Next iterate direction (5, 4): A(5,4) = (14, 13), rho = (5*14 + 4*13)/(25 + 16) = 122/41 ≈ 2.976. The direction (5,4) is already close to the eigenvector (1,1), and rho is closing on lambda_1 = 3 with error shrinking by about 1/9 per step (the square of 1/3)."
+        ],
+        "a": "Rayleigh quotients: 2, 2.8, 2.976, ... converging to lambda_1 = 3, with iterates aligning to the eigenvector direction (1, 1)."
+      },
+      "practice": [
+        {
+          "q": "A matrix has eigenvalues 10, 9.5, and 1. Estimate the iterations for the power method to reduce the unwanted component by 10^6.",
+          "a": "The ratio is 9.5/10 = 0.95 per step; 0.95^k = 10^-6 gives k = -6/log10(0.95) ≈ 6/0.0223 ≈ 269 iterations. Closely spaced dominant eigenvalues make the plain power method slow."
+        },
+        {
+          "q": "What does the power method do for A = [[0, -1], [1, 0]] (rotation by 90 degrees)?",
+          "a": "The eigenvalues are ±i, equal in magnitude, so no single dominant direction exists: iterates rotate forever, cycling (1,0) -> (0,1) -> (-1,0) -> (0,-1) -> ... without converging. A subspace method (QR algorithm) is needed to capture the complex pair."
+        }
+      ],
+      "takeaway": "Repeated multiplication by A aligns iterates with the dominant eigenvector at rate |lambda_2/lambda_1| per step, and the Rayleigh quotient extracts the eigenvalue with squared accuracy for symmetric matrices.",
+      "module": "Eigenvalue Problems"
+    },
+    "QR Algorithm": {
+      "intro": "The QR algorithm is the standard method for computing all eigenvalues of a dense matrix — the engine inside LAPACK's eigensolvers. It iterates A_{k+1} = R_k Q_k where A_k = Q_k R_k, producing a sequence of orthogonally similar matrices that converges to triangular (or quasi-triangular) form, with eigenvalues appearing on the diagonal.",
+      "concepts": [
+        "Orthogonal similarity — each step A_{k+1} = Q_k^T A_k Q_k preserves eigenvalues exactly, and orthogonal transformations are perfectly conditioned (kappa_2(Q) = 1), so the algorithm is numerically stable. Subdiagonal entries are driven to zero; when one is negligible, the problem deflates into smaller blocks.",
+        "Hessenberg reduction first — in practice A is first reduced by Householder similarities to upper Hessenberg form (zeros below the first subdiagonal), which QR steps preserve. Each QR step then costs O(n^2) instead of O(n^3), making the whole algorithm O(n^3). For symmetric A the reduction gives a tridiagonal matrix and every step is O(n).",
+        "Shifts — the unshifted algorithm converges linearly with ratios |lambda_{i+1}/lambda_i|. Practical implementations use shifts: factor A_k - mu I = QR and set A_{k+1} = RQ + mu I, with mu the Wilkinson shift from the trailing 2x2 block. This gives cubic convergence near the end and handles complex conjugate pairs via Francis double shifts in real arithmetic.",
+        "What you get — for symmetric A, the limit is diagonal: eigenvalues on the diagonal, and the accumulated Q holds orthonormal eigenvectors. For general A, the real Schur form is quasi-triangular with 1x1 blocks (real eigenvalues) and 2x2 blocks (complex pairs)."
+      ],
+      "example": {
+        "q": "Perform one unshifted QR step on A = [[3, 1], [1, 3]] and interpret the result.",
+        "steps": [
+          "Gram-Schmidt on the columns: q_1 = (3, 1)/sqrt(10), r_11 = sqrt(10); r_12 = q_1 · (1, 3) = 6/sqrt(10).",
+          "Second column residual: (1, 3) - (6/sqrt(10)) q_1 = (1, 3) - (18/10, 6/10) = (-0.8, 2.4), with norm sqrt(0.64 + 5.76) = sqrt(6.4) = 8/sqrt(10). So q_2 = (-1, 3)/sqrt(10) and r_22 = 8/sqrt(10).",
+          "Form A_1 = R Q: R = [[sqrt(10), 6/sqrt(10)], [0, 8/sqrt(10)]] and Q = (1/sqrt(10))[[3, -1], [1, 3]], giving A_1 = [[3.6, 0.8], [0.8, 2.4]].",
+          "A_1 is similar to A (same eigenvalues 4 and 2, same trace 6 and determinant 8), remains symmetric, and the off-diagonal shrank from 1 to 0.8 while the diagonal entries moved toward the eigenvalues 4 and 2."
+        ],
+        "a": "One QR step gives A_1 = [[3.6, 0.8], [0.8, 2.4]]; iterating drives the off-diagonal to 0 and the diagonal to the eigenvalues 4 and 2."
+      },
+      "practice": [
+        {
+          "q": "Why is Hessenberg reduction done before starting QR iteration?",
+          "a": "A QR step on a full matrix costs O(n^3), and O(n) steps would make the algorithm O(n^4). Hessenberg form is preserved by QR steps and each step then costs only O(n^2) (O(n) in the symmetric tridiagonal case), so the total is O(n^3) — the one-time reduction pays for itself immediately."
+        },
+        {
+          "q": "The unshifted QR algorithm on a matrix with eigenvalues 5, 4.9, 1 converges slowly in one entry. Which, and why?",
+          "a": "The subdiagonal entry separating 5 from 4.9 shrinks like |4.9/5|^k = 0.98^k, very slowly, while the entry separating 4.9 from 1 shrinks like |1/4.9|^k and vanishes quickly. Shifts fix this by effectively making the targeted eigenvalue dominant in the shifted iteration."
+        }
+      ],
+      "takeaway": "The QR algorithm drives a matrix to (quasi-)triangular Schur form by repeated orthogonal similarities, with Hessenberg reduction for speed and Wilkinson shifts for fast convergence; eigenvalues emerge on the diagonal.",
+      "module": "Eigenvalue Problems"
+    },
+    "Inverse Iteration": {
+      "intro": "Inverse iteration is the power method applied to (A - sigma I)^{-1}: eigenvalues near the shift sigma become dominant after inversion, so iterates converge rapidly to the eigenvector whose eigenvalue is closest to sigma. It is how eigenvectors are refined once approximate eigenvalues are known, and with the shift updated by the Rayleigh quotient it becomes one of the fastest iterations in numerical linear algebra.",
+      "concepts": [
+        "Shift-and-invert — eigenvalues of (A - sigma I)^{-1} are 1/(lambda_i - sigma) with the same eigenvectors. The one closest to sigma has the largest magnitude after inversion, so power iteration on the inverse converges to its eigenvector at rate |lambda_target - sigma| / |lambda_next - sigma| per step.",
+        "Solve, don't invert — each step solves (A - sigma I) y = x^k using one LU factorization of the shifted matrix, reused for all steps: O(n^3) once, O(n^2) per iteration. The near-singularity of A - sigma I is a feature, not a bug: the huge component along the desired eigenvector swamps rounding errors in other directions, and normalization keeps numbers bounded.",
+        "Rayleigh quotient iteration — updating sigma each step to the Rayleigh quotient of the current iterate gives cubic convergence for symmetric matrices (quadratic in general): correct digits roughly triple per step. It requires refactoring at each step, so it is used for refinement, not bulk computation.",
+        "Uses — computing eigenvectors for known eigenvalues (e.g. after tridiagonal QR or bisection), finding the eigenvalue nearest a target (shift-invert spectral transformations in ARPACK-style solvers), and refining approximate eigenpairs."
+      ],
+      "example": {
+        "q": "Use inverse iteration with shift sigma = 2.9 to find the eigenvector of A = [[2, 1], [1, 2]] for the eigenvalue near 2.9, starting from x^0 = (1, 0).",
+        "steps": [
+          "A has eigenvalues 3 and 1; sigma = 2.9 is closest to 3, so iterates converge to the eigenvector (1, 1). The convergence ratio is |3 - 2.9|/|1 - 2.9| = 0.1/1.9 ≈ 0.053 per step.",
+          "Solve (A - 2.9 I) y = x^0: the shifted matrix is [[-0.9, 1], [1, -0.9]] with determinant 0.81 - 1 = -0.19.",
+          "Its inverse is (1/-0.19)[[-0.9, -1], [-1, -0.9]], so y = (0.9/0.19, 1/0.19) ≈ (4.737, 5.263).",
+          "Normalizing, the direction is proportional to (0.9, 1) — already close to (1, 1) after a single step, and the Rayleigh quotient of (0.9, 1) is about 2.994, close to lambda = 3."
+        ],
+        "a": "One inverse-iteration step from (1, 0) gives direction (0.9, 1) ≈ eigenvector (1, 1) for lambda = 3, with error shrinking by a factor of about 0.053 per step."
+      },
+      "practice": [
+        {
+          "q": "With shift sigma exactly equal to an eigenvalue, (A - sigma I) is singular. Does inverse iteration break?",
+          "a": "In floating point it almost never breaks: rounding makes the computed factorization correspond to a slightly perturbed shift, the solve produces a huge vector dominated by the desired eigenvector direction, and normalization rescales it. This is the classic Wilkinson observation — near-singularity helps inverse iteration rather than hurting it."
+        },
+        {
+          "q": "Estimate the error reduction per step of inverse iteration with sigma = 2.99 for the matrix in the example.",
+          "a": "The ratio is |3 - 2.99|/|1 - 2.99| = 0.01/1.99 ≈ 0.005 per step — over two digits gained per iteration. Closer shifts converge proportionally faster."
+        }
+      ],
+      "takeaway": "Inverse iteration applies the power method to (A - sigma I)^{-1} via repeated solves with one factorization, converging to the eigenvector nearest the shift at a rate set by the shift's relative closeness; Rayleigh quotient updates make it cubic.",
+      "module": "Eigenvalue Problems"
+    },
+    "Rayleigh Quotient": {
+      "intro": "Given an approximate eigenvector, the Rayleigh quotient is the best estimate of its eigenvalue — the scalar rho that makes A x - rho x smallest in the least-squares sense. For symmetric matrices it has a remarkable stationarity property: first-order errors in the vector produce only second-order errors in the quotient, which is why it powers the fastest eigenvalue iterations.",
+      "concepts": [
+        "Definition — rho(x) = (x^T A x)/(x^T x) for x != 0. It is the value minimizing ||A x - rho x||_2 over rho, and rho(x) = lambda exactly when x is an eigenvector with eigenvalue lambda. It is scale-invariant: rho(cx) = rho(x).",
+        "Bounds for symmetric A — lambda_min <= rho(x) <= lambda_max for all x, with equality only at eigenvectors. More strongly, rho(x) is a weighted average of the eigenvalues with weights given by the squared components of x in the eigenvector basis.",
+        "Stationarity — if x = v + e with v a unit eigenvector and e small, then rho(x) = lambda + O(||e||^2): the quotient is quadratically accurate. This is why the power method's Rayleigh quotient converges twice as fast as its iterates, and why Rayleigh quotient iteration converges cubically.",
+        "Residual bound — for symmetric A, some eigenvalue lies within ||A x - rho(x) x||_2 / ||x||_2 of rho(x). The residual norm is thus a computable error certificate for an approximate eigenpair."
+      ],
+      "example": {
+        "q": "For A = [[4, 1], [1, 3]] (eigenvalues (7 ± sqrt(5))/2 ≈ 4.618 and 2.382), evaluate the Rayleigh quotient at x = (1, 1) and at x = (2, 1), and compare with lambda_max.",
+        "steps": [
+          "At x = (1, 1): A x = (5, 4), so rho = (1*5 + 1*4)/(1 + 1) = 9/2 = 4.5. Error versus lambda_max ≈ 4.618 is about 0.118.",
+          "At x = (2, 1): A x = (9, 5), so rho = (2*9 + 1*5)/(4 + 1) = 23/5 = 4.6. Error is about 0.018.",
+          "The vector (2, 1) is roughly twice as close to the true eigenvector direction (which has slope about 0.618, i.e. direction (1, 0.618) vs (1, 0.5) for (2,1) and (1, 1) for (1,1)), and the quotient error dropped by a factor of about 6.5 — consistent with quadratic accuracy.",
+          "Both quotients lie inside [lambda_min, lambda_max] = [2.382, 4.618], as the bounds require."
+        ],
+        "a": "rho(1,1) = 4.5 and rho(2,1) = 4.6, converging to lambda_max ≈ 4.618 with quadratic accuracy in the vector error."
+      },
+      "practice": [
+        {
+          "q": "Compute the Rayleigh quotient of A = diag(2, 5) at x = (3, 4) and verify the eigenvalue bounds.",
+          "a": "rho = (2*9 + 5*16)/(9 + 16) = (18 + 80)/25 = 98/25 = 3.92, which lies between lambda_min = 2 and lambda_max = 5. It is the weighted average with weights 9/25 and 16/25."
+        },
+        {
+          "q": "An approximate eigenpair for a symmetric matrix has ||x||_2 = 1 and residual ||A x - rho x||_2 = 1e-8. What can you conclude?",
+          "a": "Some exact eigenvalue lambda satisfies |lambda - rho| <= 1e-8. The residual norm is a rigorous, computable bound on the eigenvalue error — no knowledge of the true spectrum needed."
+        }
+      ],
+      "takeaway": "The Rayleigh quotient rho(x) = x^T A x / x^T x is the optimal eigenvalue estimate for an approximate eigenvector, quadratically accurate for symmetric A, with the residual norm certifying the error.",
+      "module": "Eigenvalue Problems"
+    },
+    "Normal Equations": {
+      "intro": "Overdetermined systems Ax ≈ b (more equations than unknowns) generally have no exact solution; least squares asks for the x minimizing ||Ax - b||_2. Setting the gradient to zero gives the normal equations A^T A x = A^T b — simple and fast, but with a conditioning trap that this lesson makes precise.",
+      "concepts": [
+        "Derivation — minimizing f(x) = ||Ax - b||_2^2, the gradient condition 2 A^T(Ax - b) = 0 gives A^T A x = A^T b. Geometrically, the residual r = b - A x is orthogonal to the column space of A: A x is the projection of b onto range(A).",
+        "When it works — if A has full column rank, A^T A is symmetric positive definite, so Cholesky applies: forming A^T A costs about (1/2) m n^2 flops and factoring (1/3) n^3. For well-conditioned A this is the fastest least-squares method.",
+        "The conditioning trap — kappa_2(A^T A) = kappa_2(A)^2: forming the normal equations squares the condition number. If kappa_2(A) = 10^8, the normal equations have kappa = 10^16 and Cholesky may fail or return garbage in double precision, even though the least-squares problem itself is solvable by QR or SVD.",
+        "Rank deficiency — if A lacks full column rank, A^T A is singular and the normal equations have infinitely many solutions; the minimum-norm solution requires the pseudoinverse (via SVD) or a rank-revealing factorization. Regularization (ridge: (A^T A + alpha I) x = A^T b) is the standard fix in statistics and machine learning."
+      ],
+      "example": {
+        "q": "Fit a line y = c + m t to the points (0, 1), (1, 2), (2, 2) by least squares using the normal equations.",
+        "steps": [
+          "The design matrix is A = [[1, 0], [1, 1], [1, 2]] and b = (1, 2, 2). Compute A^T A = [[3, 3], [3, 5]] and A^T b = (5, 6).",
+          "Solve [[3, 3], [3, 5]] (c, m) = (5, 6): determinant 15 - 9 = 6, so c = (5*5 - 3*6)/6 = 7/6 ≈ 1.167 and m = (3*6 - 3*5)/6 = 1/2.",
+          "Predictions: 7/6, 7/6 + 1/2 = 5/3, 7/6 + 1 = 13/6. Residuals: 1 - 7/6 = -1/6, 2 - 5/3 = 1/3, 2 - 13/6 = -1/6.",
+          "Check orthogonality: residual sum -1/6 + 1/3 - 1/6 = 0 and t-weighted sum 0*(-1/6) + 1*(1/3) + 2*(-1/6) = 0, so A^T r = 0 as required. ||r||_2^2 = 1/36 + 4/36 + 1/36 = 1/6."
+        ],
+        "a": "The least-squares line is y = 7/6 + (1/2) t, with residual norm squared 1/6 and residual orthogonal to both columns of A."
+      },
+      "practice": [
+        {
+          "q": "If kappa_2(A) = 10^6, what is kappa_2(A^T A), and how many digits might the normal-equations approach lose?",
+          "a": "kappa_2(A^T A) = (10^6)^2 = 10^12, so up to about 12 of 16 digits could be lost — versus about 6 for a QR-based solve. The squaring is exactly why normal equations are avoided for ill-conditioned problems."
+        },
+        {
+          "q": "Why is A^T A always symmetric positive semidefinite?",
+          "a": "(A^T A)^T = A^T A gives symmetry, and x^T A^T A x = ||A x||_2^2 >= 0 for every x. It is positive definite iff A x != 0 for all x != 0, i.e. iff A has full column rank."
+        }
+      ],
+      "takeaway": "Least squares via the normal equations A^T A x = A^T b is fast (Cholesky) but squares the condition number; use it only when A is well conditioned.",
+      "module": "Least Squares and SVD"
+    },
+    "QR Factorization": {
+      "intro": "The QR factorization A = QR — Q with orthonormal columns, R upper triangular — is the stable way to solve least-squares problems: it works directly with A, never squaring the condition number. Householder reflections make it backward stable, and it is also the backbone of the eigenvalue QR algorithm.",
+      "concepts": [
+        "The factorization — for A (m x n, m >= n) of full column rank, A = Q R with Q^T Q = I_n and R upper triangular with nonzero diagonal. Columns of Q are an orthonormal basis for range(A), built by orthogonalizing A's columns in order.",
+        "Least squares via QR — since Q preserves 2-norms, minimizing ||Ax - b||_2 equals minimizing ||R x - Q^T b||_2 (plus a constant from the component of b orthogonal to range(A)). Solve the triangular system R x = Q^T b by back substitution. No condition squaring: errors behave like kappa(A), not kappa(A)^2.",
+        "Householder vs Gram-Schmidt — classical Gram-Schmidt loses orthogonality badly when columns are nearly dependent; modified Gram-Schmidt is much better; Householder reflections (each zeroing a column below the diagonal with one orthogonal transformation) are backward stable and standard in LAPACK. Cost is about 2 m n^2 - (2/3) n^3 flops.",
+        "Pivoting and rank — QR with column pivoting (choosing the largest remaining column at each step) reveals numerical rank: tiny trailing diagonal entries of R signal near rank-deficiency, making it a cheaper alternative to the SVD for rank determination."
+      ],
+      "example": {
+        "q": "Solve the least-squares problem A x ≈ b with A = [[1, 0], [1, 1], [1, 2]], b = (1, 2, 2) (the line fit) using QR factorization.",
+        "steps": [
+          "First column a_1 = (1, 1, 1): r_11 = ||a_1|| = sqrt(3), q_1 = (1, 1, 1)/sqrt(3).",
+          "Second column a_2 = (0, 1, 2): r_12 = q_1 · a_2 = 3/sqrt(3) = sqrt(3). Residual: a_2 - sqrt(3) q_1 = (0,1,2) - (1,1,1) = (-1, 0, 1), so r_22 = sqrt(2) and q_2 = (-1, 0, 1)/sqrt(2).",
+          "Compute Q^T b: q_1 · b = 5/sqrt(3); q_2 · b = (-1 + 2)/sqrt(2) = 1/sqrt(2).",
+          "Back substitution on R = [[sqrt(3), sqrt(3)], [0, sqrt(2)]]: sqrt(2) m = 1/sqrt(2) gives m = 1/2; then sqrt(3) c + sqrt(3)/2 = 5/sqrt(3) gives c = 5/3 - 1/2 = 7/6."
+        ],
+        "a": "c = 7/6, m = 1/2 — the same least-squares line y = 7/6 + (1/2) t as the normal equations, obtained without forming A^T A."
+      },
+      "practice": [
+        {
+          "q": "Why does QR-based least squares avoid the conditioning trap of the normal equations?",
+          "a": "It never forms A^T A. Orthogonal transformations preserve 2-norms and condition numbers, so rounding errors are governed by kappa(A) rather than kappa(A)^2. For kappa(A) = 10^8, QR keeps about 8 digits where normal equations keep essentially none."
+        },
+        {
+          "q": "In a QR factorization, R has diagonal entries 5, 2, 1e-14. What does this suggest?",
+          "a": "The third column of A is nearly a linear combination of the first two: A is numerically rank 2 (the tiny r_33 relative to r_11 = 5 signals near rank-deficiency). Least-squares solutions will be extremely sensitive in the corresponding direction; consider truncation or regularization."
+        }
+      ],
+      "takeaway": "QR factorization solves least squares stably by orthogonalizing A's columns (Householder in practice), reducing the problem to a triangular solve with errors governed by kappa(A), not its square.",
+      "module": "Least Squares and SVD"
+    },
+    "Singular Value Decomposition": {
+      "intro": "The singular value decomposition A = U Sigma V^T is the most revealing factorization in numerical linear algebra: it exposes rank, range, null space, condition number, and the best low-rank approximations all at once. It costs more than LU or QR, but when a problem is ill-conditioned or rank-deficient, the SVD is the tool that tells the truth.",
+      "concepts": [
+        "The decomposition — every real m x n matrix factors as A = U Sigma V^T with U, V orthogonal and Sigma diagonal with singular values sigma_1 >= sigma_2 >= ... >= 0. Columns of V (right singular vectors) are eigenvectors of A^T A; columns of U are eigenvectors of A A^T; A v_i = sigma_i u_i.",
+        "What singular values tell you — rank(A) = number of nonzero sigma_i; ||A||_2 = sigma_1; kappa_2(A) = sigma_1/sigma_n; range(A) is spanned by u_i for sigma_i > 0 and null(A) by v_i for sigma_i = 0. Tiny-but-nonzero singular values define numerical rank deficiency.",
+        "Eckart-Young theorem — truncating the SVD after k terms gives the best rank-k approximation to A in both the 2-norm (error sigma_{k+1}) and Frobenius norm (error sqrt(sum_{i>k} sigma_i^2)). This is the mathematics behind PCA, image compression, and recommender systems.",
+        "Pseudoinverse and least squares — A^+ = V Sigma^+ U^T (invert the nonzero singular values) gives the minimum-norm least-squares solution x = A^+ b for any A, full rank or not. Truncated SVD — discarding tiny singular values — is a principled regularization for ill-posed inverse problems."
+      ],
+      "example": {
+        "q": "Find the singular values of A = [[1, 1], [0, 1]], its condition number, and the best rank-1 approximation error for B = [[3, 1], [1, 3]].",
+        "steps": [
+          "A^T A = [[1, 1], [1, 2]] has eigenvalues (3 ± sqrt(5))/2 ≈ 2.618 and 0.382.",
+          "Singular values are the square roots: sigma_1 = sqrt(2.618) ≈ 1.618 and sigma_2 = sqrt(0.382) ≈ 0.618 (the golden ratio and its reciprocal). kappa_2(A) = 1.618/0.618 ≈ 2.618.",
+          "B is symmetric positive definite with eigenvalues 4 and 2, so its singular values are 4 and 2, with u_1 = v_1 = (1, 1)/sqrt(2).",
+          "Best rank-1 approximation: 4 u_1 v_1^T = 4 * (1/2)[[1, 1], [1, 1]] = [[2, 2], [2, 2]]. The error B - [[2,2],[2,2]] = [[1, -1], [-1, 1]] has 2-norm and Frobenius norm both equal to sigma_2 = 2."
+        ],
+        "a": "A has singular values about 1.618 and 0.618 with kappa_2 ≈ 2.618; the best rank-1 approximation to B is [[2, 2], [2, 2]] with error exactly sigma_2 = 2 in both norms."
+      },
+      "practice": [
+        {
+          "q": "What are the singular values and rank of A = [[2, 0], [0, 1], [0, 0]]?",
+          "a": "A is already in SVD form (U = I, V = I): singular values 2 and 1, rank 2. Its range is the xy-plane in R^3 and its null space is {0}."
+        },
+        {
+          "q": "A data matrix has singular values 100, 10, 1, 0.01. How well does a rank-2 approximation capture it in Frobenius norm?",
+          "a": "Total Frobenius norm squared is 10000 + 100 + 1 + 0.0001 ≈ 10101. The rank-2 truncation error squared is 1 + 0.0001 ≈ 1, so the relative error is sqrt(1/10101) ≈ 0.00995, about 1% — rank 2 captures about 99.99% of the energy (squared norm)."
+        }
+      ],
+      "takeaway": "The SVD A = U Sigma V^T reveals rank, conditioning, and optimal low-rank approximations (Eckart-Young), and its pseudoinverse solves even rank-deficient least-squares problems — at higher cost than LU or QR.",
+      "module": "Least Squares and SVD"
+    }
+  }
+}
