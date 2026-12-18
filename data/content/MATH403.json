@@ -1,0 +1,347 @@
+{
+  "course_id": "MATH403",
+  "title": "Partial Differential Equations",
+  "lesson_count": 11,
+  "lessons": {
+    "Method of Characteristics": {
+      "intro": "A first-order linear PDE says that the directional derivative of u along a known direction is known. Along curves tangent to that direction — the characteristic curves — the PDE collapses to an ordinary differential equation, often just 'u is constant'. Solving the PDE then becomes geometry: trace each characteristic back to where data is prescribed and carry the value forward.",
+      "concepts": [
+        "Characteristic curves — for a(x,y) u_x + b(x,y) u_y = c(x,y,u), characteristics satisfy dx/a = dy/b = du/c. Along such a curve, parametrized by s with dx/ds = a and dy/ds = b, the chain rule gives du/ds = a u_x + b u_y = c: an ODE for u along the curve.",
+        "Constant-coefficient transport — u_t + c u_x = 0 has straight characteristics x - c t = constant, and the general solution is u(x,t) = F(x - c t) for an arbitrary profile F: the initial shape travels unchanged at speed c. This is the mathematical statement of pure advection.",
+        "General solution and data — for a u_x + b u_y = 0 with constant a, b, u is constant on lines b x - a y = constant, so u(x,y) = F(b x - a y). Prescribing u on a curve that crosses each characteristic exactly once (a non-characteristic curve) determines F, hence u everywhere the characteristics reach.",
+        "When characteristics fail — if data is prescribed on a characteristic curve itself, the problem is either inconsistent or underdetermined: the PDE already dictates how u varies along that curve. Crossing characteristics (possible for nonlinear equations) signal that classical solutions break down."
+      ],
+      "example": {
+        "q": "Solve u_x + 2 u_y = 0 with u(x, 0) = sin x.",
+        "steps": [
+          "Characteristics satisfy dx/1 = dy/2, so dy/dx = 2 and the characteristic lines are y - 2x = constant. Along each line u is constant, so u(x,y) = F(y - 2x) for some function F.",
+          "Apply the data on y = 0: u(x, 0) = F(-2x) = sin x. Writing s = -2x, so x = -s/2, gives F(s) = sin(-s/2).",
+          "Therefore u(x,y) = F(y - 2x) = sin(-(y - 2x)/2) = sin(x - y/2).",
+          "Check: u_x = cos(x - y/2) and u_y = -(1/2) cos(x - y/2), so u_x + 2 u_y = cos(x - y/2) - cos(x - y/2) = 0, and u(x,0) = sin x as required."
+        ],
+        "a": "u(x,y) = sin(x - y/2): the sine profile on the x-axis is carried unchanged along the lines y - 2x = constant."
+      },
+      "practice": [
+        {
+          "q": "Solve the transport equation u_t + 3 u_x = 0 with u(x, 0) = e^{-x^2}. Where is the peak of the solution at time t = 2, and how tall is it?",
+          "a": "u(x,t) = e^{-(x-3t)^2}: the Gaussian travels right at speed 3 without changing shape. At t = 2 the peak sits at x = 6 and still has height 1."
+        },
+        {
+          "q": "Solve u_x + u_y = 0 with u(x, 0) = x^2, and verify your answer by differentiation.",
+          "a": "Characteristics are x - y = constant, so u(x,y) = F(x - y) with F(x) = x^2 from the data: u(x,y) = (x - y)^2. Check: u_x = 2(x - y), u_y = -2(x - y), sum 0; u(x,0) = x^2."
+        }
+      ],
+      "takeaway": "Along characteristic curves a first-order PDE becomes an ODE; for transport equations the solution is the initial profile carried unchanged along straight characteristics.",
+      "module": "First-Order PDEs"
+    },
+    "Quasilinear Equations": {
+      "intro": "In a quasilinear equation the coefficients depend on the unknown u itself, so the characteristic speed depends on the value being carried. Fast parts of a wave can catch slow parts, characteristics cross, and the solution develops a shock — a genuine discontinuity. This is the mathematics behind traffic jams, sonic booms, and breaking ocean waves, and its prototype is Burgers' equation u_t + u u_x = 0.",
+      "concepts": [
+        "Characteristics carry values — for u_t + c(u) u_x = 0, u is constant along characteristics dx/dt = c(u), which are therefore straight lines x = x_0 + c(u(x_0,0)) t. The solution is given implicitly by u(x,t) = u_0(x - c(u) t).",
+        "Wave breaking — differentiating the implicit formula, u_x = u_0'(x_0) / (1 + c'(u_0) u_0'(x_0) t). The gradient blows up (a shock forms) at the breaking time t_b = -1 / min_x [c'(u_0(x)) u_0'(x)], provided that minimum is negative: compression, where faster fluid runs into slower fluid ahead.",
+        "Conservation form and shocks — Burgers' equation is the conservation law u_t + (u^2/2)_x = 0. After breaking, the physically correct weak solution has a shock moving at the Rankine-Hugoniot speed s = [f(u)]/[u] = (u_L + u_R)/2 for Burgers, where u_L and u_R are the states left and right of the shock.",
+        "Entropy condition — not every weak solution is physical: admissible shocks must satisfy u_L > s > u_R for Burgers (characteristics run into the shock from both sides). A jump with u_L < u_R instead resolves into a rarefaction fan, a continuous spreading wave."
+      ],
+      "example": {
+        "q": "Solve Burgers' equation u_t + u u_x = 0 with u(x, 0) = 1 - x/2. Find the solution at t = 1 and the breaking time.",
+        "steps": [
+          "Each characteristic starts at x_0 carrying the constant value u = 1 - x_0/2 at speed equal to that value: x = x_0 + (1 - x_0/2) t.",
+          "The initial slope is u_0'(x) = -1/2 everywhere, so the breaking time is t_b = -1/(-1/2) = 2: at t = 2 every characteristic passes through x = x_0 + 2 - x_0 = 2 and the profile becomes vertical.",
+          "At t = 1, x = x_0 + 1 - x_0/2 = 1 + x_0/2, so x_0 = 2x - 2 and u = 1 - x_0/2 = 1 - (x - 1) = 2 - x.",
+          "Check: u = 2 - x at t = 1 has slope -1, twice the initial slope -1/2, exactly the steepening u_x = u_0'/(1 + u_0' t) = (-1/2)/(1 - 1/2) = -1 predicted by the formula."
+        ],
+        "a": "At t = 1 the solution is u(x,1) = 2 - x; the wave breaks at t_b = 2, when the profile steepens to a vertical front at x = 2 and a shock must form."
+      },
+      "practice": [
+        {
+          "q": "A Burgers shock has left state u_L = 3 and right state u_R = 1. How fast does the shock move, and is it admissible?",
+          "a": "s = (f(u_L) - f(u_R))/(u_L - u_R) with f(u) = u^2/2: s = (9/2 - 1/2)/(3 - 1) = 4/2 = 2, the average of the two states. Since u_L = 3 > s = 2 > u_R = 1, characteristics run into the shock from both sides: it is the admissible, physical shock."
+        },
+        {
+          "q": "For Burgers' equation with u(x,0) = 2 + sin x, find the breaking time.",
+          "a": "u_0'(x) = cos x has minimum -1 (at x = pi), so t_b = -1/(-1) = 1. The descending part of the sine wave steepens into a shock at t = 1."
+        }
+      ],
+      "takeaway": "When wave speed depends on the wave height, characteristics converge, gradients blow up at t_b = -1/min(c'(u_0) u_0'), and the solution continues as a shock moving at the Rankine-Hugoniot speed.",
+      "module": "First-Order PDEs"
+    },
+    "Laplace, Heat, Wave Equations": {
+      "intro": "Almost every second-order PDE in physics is one of three archetypes: Laplace's equation (steady states and potentials), the heat equation (diffusion), and the wave equation (vibration and propagation). A single number, the discriminant, sorts any second-order linear PDE into elliptic, parabolic, or hyperbolic type — and the type dictates what data to prescribe and what the solution looks like.",
+      "concepts": [
+        "The three archetypes — Laplace: u_xx + u_yy = 0 (harmonic functions, steady temperature, electrostatic potential). Heat: u_t = k u_xx (diffusion, smoothing, infinite propagation speed). Wave: u_tt = c^2 u_xx (finite propagation speed c, sharp signals preserved).",
+        "Classification by discriminant — for A u_xx + B u_xy + C u_yy + (lower-order terms) = 0, compute D = B^2 - 4AC: D < 0 elliptic (like Laplace), D = 0 parabolic (like heat), D > 0 hyperbolic (like wave). Only the highest-order terms matter.",
+        "Behaviour follows type — elliptic solutions are smooth inside and determined by boundary values all around; parabolic solutions smooth instantly and forget fine detail; hyperbolic solutions propagate singularities along characteristics and depend only on data in a finite domain of dependence.",
+        "Canonical forms — a linear change of variables reduces any constant-coefficient equation to one of the three standard forms u_xx + u_yy, u_xx, or u_xx - u_yy (plus lower-order terms), which is why studying the three archetypes suffices."
+      ],
+      "example": {
+        "q": "Classify (i) 4 u_xx + 4 u_xy + u_yy = 0, (ii) u_xx + 5 u_xy + 6 u_yy = 0, (iii) 2 u_xx + 2 u_xy + 5 u_yy = 0.",
+        "steps": [
+          "(i) A = 4, B = 4, C = 1: D = B^2 - 4AC = 16 - 16 = 0, so the equation is parabolic. Indeed the left side is (2 partial_x + partial_y)^2 u, a perfect square like the heat operator's spatial part.",
+          "(ii) A = 1, B = 5, C = 6: D = 25 - 24 = 1 > 0, so the equation is hyperbolic, wave-like, with two families of real characteristics.",
+          "(iii) A = 2, B = 2, C = 5: D = 4 - 40 = -36 < 0, so the equation is elliptic, Laplace-like; solutions are determined by boundary data and are smooth inside."
+        ],
+        "a": "(i) Parabolic (D = 0), (ii) hyperbolic (D = 1), (iii) elliptic (D = -36)."
+      },
+      "practice": [
+        {
+          "q": "Classify u_tt - 9 u_xx = 0 and u_t - 9 u_xx = 0, treating t as the second variable, and state the propagation speed or diffusivity.",
+          "a": "For u_tt - 9u_xx = 0: A = -9 (coefficient of u_xx), B = 0, C = 1 (coefficient of u_tt), so D = 0 - 4(-9)(1) = 36 > 0: hyperbolic, the wave equation with speed c = 3. For u_t - 9u_xx = 0 the second-order part is just -9u_xx, so D = 0: parabolic, the heat equation with diffusivity k = 9."
+        },
+        {
+          "q": "A temperature distribution is steady (no time dependence) in a plate with no heat sources. Which equation governs it, and what type is it?",
+          "a": "Steady heat conduction with no sources gives Laplace's equation u_xx + u_yy = 0, which is elliptic (D = -4 < 0). The temperature is fixed by boundary values around the whole plate and attains its extremes on the boundary (maximum principle)."
+        }
+      ],
+      "takeaway": "The discriminant D = B^2 - 4AC sorts second-order PDEs into elliptic (Laplace), parabolic (heat), and hyperbolic (wave) — and the type predicts smoothing, propagation, and what data to prescribe.",
+      "module": "Second-Order PDEs Classification"
+    },
+    "Boundary and Initial Conditions": {
+      "intro": "A PDE alone has infinitely many solutions; the conditions imposed on the boundary of the domain and at the initial time pick out the physical one. Prescribing too much or too little data makes the problem ill-posed. The rule of thumb follows the type: elliptic problems take boundary data everywhere, parabolic problems take one initial condition plus boundary data, and hyperbolic problems take two initial conditions plus boundary data.",
+      "concepts": [
+        "Three kinds of boundary condition — Dirichlet: u prescribed (fixed temperature, fixed end of a string). Neumann: normal derivative du/dn prescribed (insulated boundary when du/dn = 0, prescribed heat flux otherwise). Robin (mixed): a u + b du/dn prescribed, modelling Newton's law of cooling at a surface.",
+        "Counting conditions — Laplace's equation on a region: one condition at each boundary point, no initial data. Heat equation on a rod: u(x,0) given (one initial condition) plus one condition at each end for t > 0. Wave equation: u(x,0) and u_t(x,0) (initial displacement and velocity) plus one condition at each end.",
+        "Compatibility and uniqueness — Neumann data for Laplace's equation must satisfy the integral compatibility condition (total flux in = total flux out), and then u is determined only up to an additive constant. Dirichlet data give uniqueness via the maximum principle.",
+        "Well-posedness — a problem is well-posed (Hadamard) if a solution exists, is unique, and depends continuously on the data. The backward heat equation is the classic ill-posed problem: tiny high-frequency errors in final data explode backward in time."
+      ],
+      "example": {
+        "q": "A rod 0 <= x <= 1 has steady temperature u(x) with u'' = 0, u(0) = 20, u(1) = 80 (degrees). Find u, and the heat flux q = -k u' if the conductivity is k = 2.",
+        "steps": [
+          "Integrating u'' = 0 twice, u(x) = A x + B.",
+          "u(0) = B = 20 and u(1) = A + 20 = 80 give A = 60, so u(x) = 20 + 60x: temperature rises linearly from 20 to 80 degrees.",
+          "The gradient is u' = 60 degrees per unit length everywhere, so the flux is q = -k u' = -2 * 60 = -120 (units of power per area).",
+          "The negative sign says heat flows in the -x direction, from the hot end at x = 1 toward the cold end at x = 0, as it must."
+        ],
+        "a": "u(x) = 20 + 60x, with constant heat flux q = -120 flowing from hot to cold."
+      },
+      "practice": [
+        {
+          "q": "The same rod is insulated at both ends in steady state: u'' = 0, u'(0) = u'(1) = 0. What are the solutions, and what extra information would pin one down?",
+          "a": "u(x) = A x + B with u' = A = 0, so u is any constant: pure Neumann data determine u only up to an additive constant. Specifying the temperature at one point, or the total heat content (average temperature), selects a unique solution."
+        },
+        {
+          "q": "State exactly what data a well-posed problem for the wave equation u_tt = c^2 u_xx on 0 < x < L, t > 0 with fixed ends requires.",
+          "a": "Two initial conditions, u(x,0) = f(x) (displacement) and u_t(x,0) = g(x) (velocity) for 0 <= x <= L, plus Dirichlet boundary conditions u(0,t) = u(L,t) = 0 for t > 0. One initial condition would leave the motion undetermined — a string released from a shape behaves differently if it is also struck."
+        }
+      ],
+      "takeaway": "Dirichlet fixes the value, Neumann the flux, Robin a mix; elliptic problems need boundary data, heat one initial condition, wave two — the right count is what makes a problem well-posed.",
+      "module": "Second-Order PDEs Classification"
+    },
+    "Fourier Series": {
+      "intro": "Fourier's great idea: any reasonable periodic function is a sum of sines and cosines. Separation of variables reduces PDEs to exactly such expansions, so Fourier series are the workhorse of this course. The coefficients are inner products — projections of the function onto each harmonic — and convergence is pointwise at continuity points, to the midpoint at jumps.",
+      "concepts": [
+        "Coefficients by orthogonality — on [-pi, pi], f(x) = a_0/2 + sum_{n>=1} [a_n cos(nx) + b_n sin(nx)] with a_n = (1/pi) integral_{-pi}^{pi} f(x) cos(nx) dx and b_n = (1/pi) integral f(x) sin(nx) dx. Orthogonality of the harmonics makes each coefficient independent of the others.",
+        "Even and odd shortcuts — if f is even, all b_n = 0 (cosine series); if f is odd, all a_n = 0 (sine series). On [0, L], expanding in sines only (odd extension) or cosines only (even extension) matches Dirichlet or Neumann boundary conditions respectively.",
+        "Convergence — for piecewise smooth f, the series converges to f(x) at points of continuity and to the average of the left and right limits at a jump. Near a jump, partial sums overshoot by about 9% of the jump no matter how many terms are kept: the Gibbs phenomenon.",
+        "Parseval's identity — energy is preserved: (1/pi) integral_{-pi}^{pi} f(x)^2 dx = a_0^2/2 + sum (a_n^2 + b_n^2). Applied to a known function, this evaluates famous sums such as sum 1/n^2 = pi^2/6."
+      ],
+      "example": {
+        "q": "Find the Fourier series of f(x) = x on (-pi, pi) and use it to evaluate 1 - 1/3 + 1/5 - 1/7 + ...",
+        "steps": [
+          "f is odd, so all a_n = 0. For n >= 1, b_n = (1/pi) integral_{-pi}^{pi} x sin(nx) dx = (2/pi) integral_0^{pi} x sin(nx) dx.",
+          "Integrating by parts, integral_0^{pi} x sin(nx) dx = [-x cos(nx)/n]_0^{pi} + integral_0^{pi} cos(nx)/n dx = -pi (-1)^n / n + 0, so b_n = -2(-1)^n/n = 2(-1)^{n+1}/n.",
+          "Hence x = 2 [sin x - (sin 2x)/2 + (sin 3x)/3 - (sin 4x)/4 + ...] for -pi < x < pi.",
+          "Set x = pi/2: sin(pi/2) = 1, sin(pi) = 0, sin(3pi/2) = -1, sin(2pi) = 0, ... so pi/2 = 2 [1 - 1/3 + 1/5 - 1/7 + ...], giving the Leibniz series pi/4 = 1 - 1/3 + 1/5 - 1/7 + ..."
+        ],
+        "a": "x = 2 sum_{n>=1} (-1)^{n+1} sin(nx)/n on (-pi, pi); at x = pi/2 this yields pi/4 = 1 - 1/3 + 1/5 - 1/7 + ... ≈ 0.7854."
+      },
+      "practice": [
+        {
+          "q": "Find the Fourier sine series of f(x) = 1 on (0, pi) (the expansion used for a rod with zero end temperatures).",
+          "a": "b_n = (2/pi) integral_0^{pi} sin(nx) dx = (2/(n pi))(1 - (-1)^n), which is 4/(n pi) for odd n and 0 for even n. So 1 = (4/pi)[sin x + (sin 3x)/3 + (sin 5x)/5 + ...] for 0 < x < pi; at x = pi/2 this again gives pi/4 = 1 - 1/3 + 1/5 - ..."
+        },
+        {
+          "q": "The Fourier series of f(x) = x on (-pi, pi) is evaluated at x = pi. What value does it converge to, and why?",
+          "a": "The periodic extension of f jumps from pi (left limit) to -pi (right limit) at x = pi, so the series converges to the midpoint (pi + (-pi))/2 = 0. Indeed every term sin(n pi) = 0, so the series sums to 0 exactly."
+        }
+      ],
+      "takeaway": "Fourier coefficients are orthogonal projections onto sines and cosines; the series converges to f at continuity points and to the midpoint at jumps, with Parseval preserving energy.",
+      "module": "Separation of Variables"
+    },
+    "Solving the Heat Equation": {
+      "intro": "Separation of variables solves the heat equation by building the solution from modes: spatial shapes that keep their form while their amplitude decays exponentially. High-frequency modes decay fastest, which is why diffusion smooths — sharp features vanish first and the temperature profile relaxes to its smoothest component.",
+      "concepts": [
+        "Separation — seek u(x,t) = X(x) T(t) in u_t = k u_xx: T'/(kT) = X''/X = -lambda. The spatial problem X'' + lambda X = 0 with the boundary conditions gives eigenvalues lambda_n and eigenfunctions X_n; each mode then decays like e^{-k lambda_n t}.",
+        "Dirichlet rod — on 0 < x < L with u(0,t) = u(L,t) = 0, lambda_n = (n pi/L)^2 and X_n = sin(n pi x/L), n = 1, 2, ... The solution is u(x,t) = sum b_n e^{-k (n pi/L)^2 t} sin(n pi x/L), with b_n the Fourier sine coefficients of the initial temperature.",
+        "Neumann rod — insulated ends u_x(0,t) = u_x(L,t) = 0 give cosine modes cos(n pi x/L) including n = 0: the constant mode does not decay, expressing conservation of total heat. The solution relaxes to the average initial temperature.",
+        "Smoothing and decay rates — mode n decays with time constant L^2/(k n^2 pi^2): doubling the frequency quarters the lifetime. For t > 0 the series can be differentiated term by term, so solutions are instantly smooth even from rough initial data."
+      ],
+      "example": {
+        "q": "Solve u_t = u_xx on 0 < x < pi with u(0,t) = u(pi,t) = 0 and u(x,0) = 2 sin x + sin 3x. Evaluate u(pi/2, ln 2).",
+        "steps": [
+          "The initial data is already a sum of eigenfunctions sin(nx) with eigenvalues lambda_n = n^2, so each term simply acquires its decay factor: u(x,t) = 2 e^{-t} sin x + e^{-9t} sin 3x.",
+          "At t = ln 2, e^{-t} = 1/2 and e^{-9t} = (e^{-t})^9 = 1/512: the third mode has decayed 256 times more than the first.",
+          "At x = pi/2, sin x = 1 and sin 3x = sin(3pi/2) = -1.",
+          "So u(pi/2, ln 2) = 2 * (1/2) * 1 + (1/512) * (-1) = 1 - 1/512 = 511/512 ≈ 0.998."
+        ],
+        "a": "u(x,t) = 2 e^{-t} sin x + e^{-9t} sin 3x, and u(pi/2, ln 2) = 511/512 ≈ 0.998 — almost entirely the surviving first mode."
+      },
+      "practice": [
+        {
+          "q": "A rod 0 < x < 2 with diffusivity k = 0.5 has zero end temperatures. How fast does the n = 2 mode decay, and what is its half-life?",
+          "a": "The decay rate is k (n pi/L)^2 = 0.5 * (2 pi/2)^2 = 0.5 pi^2 ≈ 4.93 per unit time, so the mode is e^{-4.93 t}. Its half-life is ln 2 / 4.93 ≈ 0.141 time units."
+        },
+        {
+          "q": "An insulated rod 0 < x < pi (u_x = 0 at both ends) starts at u(x,0) = 3 + 2 cos x. Find u(x,t) and its long-time limit.",
+          "a": "Cosine modes: the constant 3 is the n = 0 mode and does not decay; cos x decays like e^{-t}. So u(x,t) = 3 + 2 e^{-t} cos x, tending to the uniform temperature 3, the average of the initial data — total heat is conserved."
+        }
+      ],
+      "takeaway": "Heat solutions are sums of spatial modes decaying like e^{-k lambda_n t}; high frequencies die fastest, so diffusion smooths and the profile relaxes to its gravest mode (or its average, if insulated).",
+      "module": "Separation of Variables"
+    },
+    "Solving the Wave Equation": {
+      "intro": "The wave equation does the opposite of the heat equation: instead of smoothing, it transports. Separation of variables gives standing waves — spatial modes oscillating in time without decay — while d'Alembert's formula on the whole line shows the solution as two travelling copies of the initial shape. Both views describe the same physics: energy moves, it does not dissipate.",
+      "concepts": [
+        "Standing waves — separating u(x,t) = X(x) T(t) in u_tt = c^2 u_xx on 0 < x < L with fixed ends gives X_n = sin(n pi x/L) and T_n'' + (n pi c/L)^2 T_n = 0: mode n oscillates at frequency omega_n = n pi c/L. The general solution sums modes with coefficients from the initial displacement (cosine terms) and velocity (sine terms).",
+        "Fundamental and harmonics — the lowest frequency f_1 = c/(2L) is the fundamental; mode n has frequency n f_1, the harmonics of a musical string. Shorter or tighter strings (larger c, smaller L) sound higher.",
+        "d'Alembert's formula — on the whole line, u_tt = c^2 u_xx with u(x,0) = f(x), u_t(x,0) = g(x) has solution u(x,t) = [f(x - ct) + f(x + ct)]/2 + (1/(2c)) integral_{x-ct}^{x+ct} g(s) ds: two half-strength copies of f travelling left and right at speed c.",
+        "Finite propagation speed — u(x,t) depends only on initial data in [x - ct, x + ct], the domain of dependence; disturbances influence only the cone |x - x_0| <= c t. Singularities travel along characteristics x ± c t = constant, undiminished — no smoothing."
+      ],
+      "example": {
+        "q": "A string 0 < x < pi with c = 1 is released from rest with u(x,0) = sin x + (1/2) sin 2x. Find u(x,t) and evaluate u(pi/2, pi/3).",
+        "steps": [
+          "Each sine mode sin(nx) oscillates with frequency omega_n = n c = n, and release from rest means pure cosine time factors: u(x,t) = sin x cos t + (1/2) sin 2x cos 2t.",
+          "Check the data: u(x,0) = sin x + (1/2) sin 2x, and u_t = -sin x sin t - sin 2x sin 2t vanishes at t = 0. Each term satisfies u_tt = u_xx since both sides multiply the mode by -n^2.",
+          "At x = pi/2: sin x = 1 and sin 2x = sin pi = 0, so only the first mode contributes there.",
+          "At t = pi/3, cos t = 1/2, giving u(pi/2, pi/3) = 1 * 1/2 + 0 = 1/2."
+        ],
+        "a": "u(x,t) = sin x cos t + (1/2) sin 2x cos 2t, and u(pi/2, pi/3) = 1/2."
+      },
+      "practice": [
+        {
+          "q": "Use d'Alembert's formula for u_tt = 9 u_xx on the whole line with u(x,0) = 1/(1 + x^2) and u_t(x,0) = 0. Find u(0,1) and describe the motion.",
+          "a": "c = 3, so u(x,t) = (1/2)[1/(1 + (x-3t)^2) + 1/(1 + (x+3t)^2)]. At x = 0, t = 1: u = (1/2)[1/10 + 1/10] = 1/10. The initial bump splits into two half-height bumps travelling left and right at speed 3, keeping their shape exactly."
+        },
+        {
+          "q": "A guitar string of length L = 0.65 m has wave speed c = 130 m/s. Find its fundamental frequency and the frequency of the third harmonic.",
+          "a": "f_1 = c/(2L) = 130/(2 * 0.65) = 130/1.3 = 100 Hz. The third harmonic is 3 f_1 = 300 Hz."
+        }
+      ],
+      "takeaway": "Wave solutions are undamped standing modes sin(n pi x/L) cos(n pi c t/L) on a string, or two travelling copies of the initial shape on the line — disturbances propagate at speed c without smoothing.",
+      "module": "Separation of Variables"
+    },
+    "Solving Laplace's Equation": {
+      "intro": "Laplace's equation u_xx + u_yy = 0 governs steady states: equilibrium temperature, electrostatic potential, incompressible irrotational flow. Its solutions, harmonic functions, are rigid and smooth — they satisfy the mean value property and the maximum principle, so all the action is on the boundary. Separation of variables works in rectangles (sines times hyperbolic sines) and in disks (powers of r times sines and cosines of the angle).",
+      "concepts": [
+        "Separation in a rectangle — u(x,y) = X(x) Y(y) gives X''/X = -Y''/Y = -lambda. With u = 0 on the vertical sides x = 0, L, X_n = sin(n pi x/L) and Y_n is a combination of sinh and cosh of n pi y/L: oscillatory in one direction, exponential in the other.",
+        "Separation in a disk — in polar coordinates, harmonic functions are built from 1, ln r, r^n cos(n theta), r^n sin(n theta), r^{-n} cos(n theta), r^{-n} sin(n theta). Boundedness at the centre discards ln r and the r^{-n} terms; boundary data on r = a fix the coefficients via Fourier series in theta.",
+        "Mean value property and maximum principle — a harmonic function equals its average over any circle (or disk) centred at the point, so it cannot attain an interior maximum or minimum unless constant. Boundary data therefore control the whole solution: |u| inside is at most max |u| on the boundary.",
+        "Poisson's equation — u_xx + u_yy = f adds a source (charge density, heat generation). Solutions are a particular solution plus a harmonic function chosen to meet the boundary conditions; uniqueness follows from the maximum principle applied to the difference of two solutions."
+      ],
+      "example": {
+        "q": "Solve Laplace's equation on the rectangle 0 < x < pi, 0 < y < 1 with u = 0 on x = 0, x = pi, and y = 0, and u(x,1) = sin x on the top edge. Evaluate u(pi/2, 1/2).",
+        "steps": [
+          "The top data sin x is a single x-mode (n = 1), so try u(x,y) = sin x * Y(y). Laplace's equation gives -Y + Y'' = 0, i.e. Y'' = Y.",
+          "Y(0) = 0 forces Y = A sinh y, and Y(1) = 1 (to match sin x on top) gives A = 1/sinh 1. Hence u(x,y) = sin x * sinh y / sinh 1.",
+          "Check: u_xx = -sin x sinh y/sinh 1 and u_yy = +sin x sinh y/sinh 1, so u_xx + u_yy = 0; all four boundary conditions hold.",
+          "At (pi/2, 1/2): u = sinh(0.5)/sinh(1) ≈ 0.5211/1.1752 ≈ 0.443."
+        ],
+        "a": "u(x,y) = sin x sinh y / sinh 1, and u(pi/2, 1/2) ≈ 0.443 — less than half the top value, since the influence of the top edge decays into the interior."
+      },
+      "practice": [
+        {
+          "q": "Find the harmonic function in the unit disk with boundary values u(1, theta) = cos 2theta, and evaluate it at r = 1/2, theta = 0.",
+          "a": "The separated solution matching cos 2theta on r = 1 is u(r,theta) = r^2 cos 2theta (in Cartesian form, x^2 - y^2). At r = 1/2, theta = 0: u = (1/4)(1) = 1/4."
+        },
+        {
+          "q": "u(x,y) = x^2 - y^2 is harmonic. What is its average over the circle of radius 2 centred at the origin, and why can you answer without integrating?",
+          "a": "By the mean value property the average over any circle centred at a point equals the value at the centre: u(0,0) = 0. (Directly: on the circle u = 4 cos 2theta, whose average over theta is indeed 0.)"
+        }
+      ],
+      "takeaway": "Harmonic functions are determined by boundary data, attain extremes only on the boundary, and are built by separation: sines times hyperbolic sines in rectangles, r^n cos(n theta) in disks.",
+      "module": "Separation of Variables"
+    },
+    "Eigenvalue Problems": {
+      "intro": "Separation of variables always leaves behind an eigenvalue problem: find the values lambda for which X'' + lambda X = 0 has a nonzero solution satisfying the boundary conditions. Sturm-Liouville theory is the general framework — a self-adjoint operator, real eigenvalues, orthogonal eigenfunctions forming a complete basis — and it is why Fourier-type expansions work far beyond sines and cosines.",
+      "concepts": [
+        "Sturm-Liouville form — the regular problem is -(p(x) y')' + q(x) y = lambda w(x) y on [a,b] with separated boundary conditions, p, w > 0. The weight w defines the inner product <f,g> = integral_a^b f g w dx in which eigenfunctions are orthogonal.",
+        "Spectral theorem for SL problems — eigenvalues are real, simple, and form an increasing sequence lambda_1 < lambda_2 < ... tending to infinity; eigenfunctions for distinct eigenvalues are w-orthogonal, and together they form a complete orthogonal basis for L^2 with weight w.",
+        "The model problem — -y'' = lambda y on [0, pi] with y(0) = y(pi) = 0 has lambda_n = n^2, y_n = sin(nx). With Neumann conditions y'(0) = y'(pi) = 0, lambda_n = n^2 for n = 0, 1, 2, ... with y_n = cos(nx), including the zero eigenvalue with constant eigenfunction.",
+        "Rayleigh quotient — lambda_1 = min over admissible y of [integral (p (y')^2 + q y^2) dx] / [integral w y^2 dx]. Any trial function gives an upper bound on lambda_1, the basis of variational and finite-element eigenvalue estimates."
+      ],
+      "example": {
+        "q": "Use the trial function y = x(pi - x) in the Rayleigh quotient to estimate the smallest eigenvalue of -y'' = lambda y on [0, pi], y(0) = y(pi) = 0, and compare with the exact value.",
+        "steps": [
+          "y satisfies the boundary conditions, and y' = pi - 2x.",
+          "Numerator: integral_0^{pi} (pi - 2x)^2 dx. Substituting s = pi - 2x gives (1/2) integral_{-pi}^{pi} s^2 ds = pi^3/3.",
+          "Denominator: integral_0^{pi} x^2 (pi - x)^2 dx = pi^5 * integral_0^1 t^2 (1-t)^2 dt = pi^5 (1/3 - 1/2 + 1/5) = pi^5/30.",
+          "The quotient is (pi^3/3)/(pi^5/30) = 10/pi^2 ≈ 1.0132. The exact smallest eigenvalue is lambda_1 = 1 (eigenfunction sin x), and 1.0132 >= 1 as the variational principle guarantees — a parabola already estimates lambda_1 within 1.4%."
+        ],
+        "a": "Rayleigh quotient for y = x(pi - x) is 10/pi^2 ≈ 1.013, an upper bound on the exact lambda_1 = 1."
+      },
+      "practice": [
+        {
+          "q": "Find all eigenvalues and eigenfunctions of -y'' = lambda y on [0, pi] with y'(0) = y'(pi) = 0.",
+          "a": "lambda_n = n^2 for n = 0, 1, 2, ... with eigenfunctions cos(nx). Note lambda_0 = 0 with constant eigenfunction — possible because Neumann conditions allow nonzero constants, unlike Dirichlet conditions."
+        },
+        {
+          "q": "Verify directly that sin x and sin 2x are orthogonal on [0, pi], as Sturm-Liouville theory predicts.",
+          "a": "integral_0^{pi} sin x sin 2x dx = (1/2) integral_0^{pi} [cos x - cos 3x] dx = (1/2)[sin x - (sin 3x)/3]_0^{pi} = 0. Distinct eigenvalues (1 and 4) give orthogonal eigenfunctions."
+        }
+      ],
+      "takeaway": "Sturm-Liouville problems have real eigenvalues lambda_1 < lambda_2 < ... with orthogonal, complete eigenfunctions; the Rayleigh quotient bounds lambda_1 from above for any trial function.",
+      "module": "Sturm-Liouville Theory"
+    },
+    "Orthogonal Functions": {
+      "intro": "Orthogonal function systems turn function approximation into geometry: expanding f in orthogonal modes is like resolving a vector into perpendicular components, each coefficient an independent projection. Sines and cosines are the famous example, but Legendre polynomials, Bessel functions, and Hermite functions play the same role in other geometries — each arising from a Sturm-Liouville problem.",
+      "concepts": [
+        "Inner products and projections — with <f,g> = integral_a^b f(x) g(x) w(x) dx, functions are orthogonal if <f,g> = 0. If {phi_n} is orthogonal, the expansion f = sum c_n phi_n has coefficients c_n = <f, phi_n>/<phi_n, phi_n> — each computed independently, exactly like Fourier coefficients.",
+        "Best approximation and Bessel's inequality — the partial sum with these coefficients is the closest approximation to f in the span of the first N modes (least squares). Bessel: sum c_n^2 ||phi_n||^2 <= ||f||^2, with equality (Parseval) when the system is complete.",
+        "Classical systems — Legendre polynomials P_n on [-1,1] (spherical geometry), Bessel functions J_n (cylindrical geometry, vibrating drumheads), Hermite functions (quantum harmonic oscillator), Chebyshev polynomials (approximation theory). Each is orthogonal with its own weight.",
+        "Norms of the trig system — on [0, pi], ||sin(nx)||^2 = integral_0^{pi} sin^2(nx) dx = pi/2 for every n >= 1, which is why sine coefficients carry the factor 2/pi: b_n = <f, sin(nx)>/(pi/2)."
+      ],
+      "example": {
+        "q": "Expand f(x) = 1 on (0, pi) in sine modes, compute the first two nonzero coefficients, and verify Parseval's identity for this expansion.",
+        "steps": [
+          "b_n = (2/pi) integral_0^{pi} sin(nx) dx = (2/(n pi))(1 - (-1)^n): b_1 = 4/pi ≈ 1.273, b_2 = 0, b_3 = 4/(3 pi) ≈ 0.424, and in general b_n = 4/(n pi) for odd n.",
+          "So 1 = (4/pi)[sin x + (sin 3x)/3 + (sin 5x)/5 + ...] on (0, pi).",
+          "Parseval: ||f||^2 = integral_0^{pi} 1 dx = pi should equal sum over odd n of b_n^2 ||sin(nx)||^2 = sum_{odd n} [16/(n^2 pi^2)] * (pi/2) = (8/pi) sum_{odd n} 1/n^2.",
+          "Since sum over odd n of 1/n^2 = pi^2/8, the right side is (8/pi)(pi^2/8) = pi, matching ||f||^2 exactly — the sine system is complete and no energy is lost."
+        ],
+        "a": "1 = (4/pi) sum over odd n of sin(nx)/n, with b_1 = 4/pi ≈ 1.273 and b_3 = 4/(3pi) ≈ 0.424; Parseval holds: (8/pi)(pi^2/8) = pi = ||f||^2."
+      },
+      "practice": [
+        {
+          "q": "The Legendre polynomials P_0(x) = 1 and P_2(x) = (3x^2 - 1)/2 are orthogonal on [-1,1]. Verify this and compute ||P_2||^2.",
+          "a": "integral_{-1}^{1} (3x^2 - 1)/2 dx = (1/2)[x^3 - x]_{-1}^{1} = 0, confirming orthogonality. ||P_2||^2 = (1/4) integral_{-1}^{1} (9x^4 - 6x^2 + 1) dx = (1/4)[18/5 - 4 + 2] = (1/4)(8/5) = 2/5, matching the general formula ||P_n||^2 = 2/(2n+1)."
+        },
+        {
+          "q": "Approximate f(x) = 1 on (0, pi) by a single sine mode c sin x, choosing c by least squares. How much of the energy ||f||^2 = pi does the approximation capture?",
+          "a": "The projection coefficient is c = b_1 = 4/pi ≈ 1.273. Captured energy is c^2 ||sin x||^2 = (16/pi^2)(pi/2) = 8/pi ≈ 2.546, which is (8/pi)/pi = 8/pi^2 ≈ 81% of the total energy pi — one mode already captures four-fifths of the energy."
+        }
+      ],
+      "takeaway": "Orthogonal expansions are projections: c_n = <f, phi_n>/||phi_n||^2, partial sums are best least-squares approximations, and Parseval says total energy splits exactly among the modes.",
+      "module": "Sturm-Liouville Theory"
+    },
+    "Diffusion, Vibrations, Potentials": {
+      "intro": "The three archetype equations are three physical stories. Diffusion (heat) spreads and smooths on a timescale L^2/k. Vibrations (wave) oscillate and propagate at speed c with period set by size. Potentials (Laplace) are instant equilibria fixed by boundary geometry. Recognizing which story a problem tells — and estimating its timescale before solving — is the practical core of PDE modelling.",
+      "concepts": [
+        "Diffusion scaling — u_t = k u_xx balances t against x^2/k: heat spreads a distance of order sqrt(k t) in time t, and a body of size L equilibrates in time of order L^2/k. Doubling the size quadruples the equilibration time — why large roasts cook slowly and why the Earth's interior stays hot.",
+        "Vibration scaling — u_tt = c^2 u_xx gives frequencies of order c/L: a string's fundamental is c/(2L), a drum's modes scale the same way. Signals cross the domain in time L/c, and sharp features survive, reflecting from boundaries.",
+        "Potentials — Laplace's equation has no timescale: the solution is the equilibrium compatible with the boundary, with interior values averaging the boundary (mean value property) and boundary influence decaying over a distance comparable to the wavelength of the boundary variation, as the sinh profile showed.",
+        "Choosing the model — ask what is conserved and what relaxes: a conserved quantity spreading down its gradient gives diffusion; inertia plus restoring force gives waves; a steady state of either, or a field sourced by charges, gives Laplace/Poisson. Many real systems couple all three."
+      ],
+      "example": {
+        "q": "A metal slab of thickness L = 0.1 m has thermal diffusivity k = 10^{-5} m^2/s. Estimate its thermal equilibration time, and compare with the time a sound wave (c = 5000 m/s) takes to cross it.",
+        "steps": [
+          "Diffusion time scale: tau ~ L^2/k = (0.1)^2 / 10^{-5} = 0.01/10^{-5} = 1000 s, about 17 minutes. (The gravest mode's exact time constant, L^2/(k pi^2) ≈ 101 s, is the same order.)",
+          "Sound crossing time: L/c = 0.1/5000 = 2 x 10^{-5} s = 20 microseconds.",
+          "The ratio is 1000/(2 x 10^{-5}) = 5 x 10^7: mechanical signals cross the slab fifty million times faster than heat diffuses through it.",
+          "This separation of timescales is why one can treat temperature as frozen during acoustics, and stress as equilibrated during slow heating."
+        ],
+        "a": "Thermal equilibration takes of order 1000 s (~17 min); sound crosses in 20 microseconds — diffusion is slower by a factor of about 5 x 10^7."
+      },
+      "practice": [
+        {
+          "q": "Using the diffusion length sqrt(k t) with k = 10^{-5} m^2/s, how far does heat penetrate in 100 s? How long to penetrate 1 m?",
+          "a": "In 100 s: sqrt(10^{-5} * 100) = sqrt(10^{-3}) ≈ 0.0316 m, about 3 cm. To reach 1 m needs t = L^2/k = 1/10^{-5} = 10^5 s ≈ 27.8 hours — the quadratic scaling makes each further metre far more expensive in time."
+        },
+        {
+          "q": "A membrane (2D wave equation) and a heated plate (2D heat equation) share the same square domain and the same initial bump shape, zero on the boundary. Describe qualitatively how the two evolutions differ.",
+          "a": "Heat: the bump decays monotonically, smoothing as high modes die first, relaxing toward zero like e^{-k lambda_1 t} with lambda_1 = 2 pi^2/L^2 for a square of side L; the maximum only decreases. Wave: the bump oscillates, splits into travelling fronts that reflect off the boundary, and periodically nearly reassembles; energy is conserved and the maximum does not decay. Diffusion forgets, vibration remembers."
+        }
+      ],
+      "takeaway": "Diffusion equilibrates in time L^2/k and smooths, vibrations propagate at speed c with frequencies ~c/L and remember, potentials are boundary-determined equilibria — identify the story and its timescale first.",
+      "module": "Applications"
+    }
+  }
+}
