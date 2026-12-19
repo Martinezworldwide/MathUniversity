@@ -1,0 +1,502 @@
+{
+  "course_id": "MATH405",
+  "title": "Finite Element Methods",
+  "lesson_count": 16,
+  "lessons": {
+    "Variational Form of Elliptic PDEs": {
+      "intro": "The finite element method never solves -u'' = f pointwise. It first rewrites the PDE as a variational (weak) problem: multiply by a test function, integrate, and move one derivative onto the test function. The weak form needs only first derivatives, builds boundary conditions in naturally, and is exactly the form a computer can discretize with piecewise polynomials.",
+      "concepts": [
+        "Weak form in 1D — for -u'' = f on (0,1) with u(0) = u(1) = 0, multiply by a test function v vanishing at the endpoints and integrate by parts: ∫ u'v' dx = ∫ f v dx. The boundary term [u'v] vanishes because v = 0 at both ends.",
+        "Trial and test spaces — the solution u and test functions v live in the same space H^1_0 (functions with square-integrable first derivative and zero boundary values). Essential (Dirichlet) conditions are imposed on the space; natural (Neumann) conditions appear as boundary terms in the load.",
+        "Weak form in 2D — for -Δu = f in a domain Ω with u = 0 on the boundary, Green's identity gives ∫_Ω ∇u·∇v dx = ∫_Ω f v dx for all test functions v. A diffusion coefficient κ gives ∫ κ ∇u·∇v; a reaction term c u adds ∫ c u v.",
+        "Energy minimization — when the bilinear form is symmetric, the weak solution also minimizes the energy J(u) = (1/2) a(u,u) - L(u). The Euler-Lagrange equation of J is exactly the weak form, which is why FEM is often described as finding the lowest-energy function in a finite-dimensional subspace."
+      ],
+      "example": {
+        "q": "Write the weak form of -u'' = 2 on (0,1), u(0) = u(1) = 0, find the exact solution, and evaluate its energy J(u) = (1/2)∫(u')² dx - ∫ 2u dx.",
+        "steps": [
+          "Multiply by v with v(0) = v(1) = 0 and integrate by parts: ∫₀¹ u'v' dx = ∫₀¹ 2v dx for all such v. That is the weak form.",
+          "Integrating the ODE twice: u = -x² + Cx + D. The boundary conditions give D = 0 and -1 + C = 0, so u(x) = x(1-x), a parabola peaking at u(1/2) = 1/4.",
+          "Compute the energy pieces: u' = 1 - 2x, so ∫₀¹ (1-2x)² dx = 1 - 2 + 4/3 = 1/3. And ∫₀¹ 2x(1-x) dx = 1 - 2/3 = 1/3.",
+          "Therefore J(u) = (1/2)(1/3) - 1/3 = -1/6 ≈ -0.1667, lower than J(0) = 0, as a minimum should be."
+        ],
+        "a": "Weak form ∫ u'v' = ∫ 2v; exact solution u = x(1-x) with peak 1/4; energy J(u) = -1/6."
+      },
+      "practice": [
+        {
+          "q": "Write the weak form of -u'' = 0 on (0,1) with u(0) = 0 and u(1) = 3, and give the solution.",
+          "a": "Trial functions satisfy u(0)=0, u(1)=3; test functions vanish at both ends; weak form ∫ u'v' dx = 0 for all v. The solution is the straight line u(x) = 3x (its derivative is constant, so ∫3v' = 3[v]₀¹ = 0)."
+        },
+        {
+          "q": "For -u'' = f with u(0) = 0 and Neumann condition u'(1) = g, what boundary term appears in the weak form, and which condition is essential?",
+          "a": "Integration by parts leaves [u'v]₀¹ = g·v(1) (v(0)=0), so ∫ u'v' = ∫ f v + g v(1). The Dirichlet condition u(0)=0 is essential (built into the space); the Neumann condition is natural (it enters through the load term)."
+        }
+      ],
+      "takeaway": "Multiply by a test function and integrate by parts: the weak form ∫ ∇u·∇v = ∫ f v needs only first derivatives and is the starting point of every finite element discretization.",
+      "module": "Weak Formulations"
+    },
+    "Sobolev Spaces (Working Introduction)": {
+      "intro": "Weak solutions live in Sobolev spaces: functions whose derivatives exist in the weak (integration-by-parts) sense and are square-integrable. You do not need the full functional analysis to use FEM, but you do need the H^1 norm, the idea of a weak derivative, and why H^1 functions in 1D are continuous while L^2 functions need not be.",
+      "concepts": [
+        "Weak derivative — w is the weak derivative of u if ∫ u φ' = -∫ w φ for every smooth compactly supported φ. For u(x) = |x| on (-1,1), the weak derivative is sign(x): the corner is allowed because a single point does not affect integrals.",
+        "The H^1 norm — ‖u‖_{H^1}² = ‖u‖²_{L^2} + ‖u'‖²_{L^2} = ∫ u² + ∫ (u')². H^1_0 is the subspace of H^1 functions with zero boundary values (in the trace sense). Piecewise linear continuous functions are in H^1; functions with jumps are not, because a jump would need a delta-function derivative, which is not square-integrable.",
+        "Poincaré inequality — on H^1_0 there is a constant C_P with ‖u‖_{L^2} ≤ C_P ‖u'‖_{L^2}: zero boundary values plus a controlled slope bound the function itself. On (0,1) the best constant is 1/π, attained by sin(πx). This is what makes ∫(u')² a genuine norm on H^1_0.",
+        "Trace and dimension — in 1D, H^1 functions are continuous, so point values (nodal values!) make sense. In 2D and 3D, H^1 functions need not be continuous, but their boundary trace is still well defined, so Dirichlet conditions make sense even though point values do not."
+      ],
+      "example": {
+        "q": "Compute the L^2 norm, derivative norm, and H^1 norm of u(x) = x on (0,1). Then check the Poincaré ratio for u(x) = sin(πx).",
+        "steps": [
+          "‖u‖²_{L^2} = ∫₀¹ x² dx = 1/3, so ‖u‖_{L^2} = 1/√3 ≈ 0.577.",
+          "u' = 1, so ‖u'‖_{L^2} = 1. Hence ‖u‖_{H^1} = √(1/3 + 1) = 2/√3 ≈ 1.155.",
+          "For sin(πx): ‖u‖² = ∫₀¹ sin²(πx) dx = 1/2, and u' = π cos(πx) gives ‖u'‖² = π²/2.",
+          "The ratio ‖u‖/‖u'‖ = (1/√2)/(π/√2) = 1/π ≈ 0.318, the optimal Poincaré constant on (0,1)."
+        ],
+        "a": "For u = x: L^2 norm 1/√3 ≈ 0.577, derivative norm 1, H^1 norm 2/√3 ≈ 1.155. For sin(πx) the Poincaré ratio is exactly 1/π."
+      },
+      "practice": [
+        {
+          "q": "Compute the H^1 norm of u(x) = x² on (0,1).",
+          "a": "‖u‖² = ∫₀¹ x⁴ dx = 1/5; u' = 2x so ‖u'‖² = ∫₀¹ 4x² dx = 4/3. H^1 norm = √(1/5 + 4/3) = √(23/15) ≈ 1.238."
+        },
+        {
+          "q": "Is the step function u = 0 for x < 1/2, u = 1 for x > 1/2 in H^1(0,1)? Why or why not?",
+          "a": "No. Its weak derivative would be a delta function at x = 1/2, which is not square-integrable. Equivalently, H^1 functions in 1D are continuous, and the step function has a jump. This is why FEM basis functions must be continuous across elements for second-order problems."
+        }
+      ],
+      "takeaway": "H^1 = square-integrable function plus square-integrable weak derivative; continuity across elements is exactly the condition for a piecewise polynomial to belong to H^1.",
+      "module": "Weak Formulations"
+    },
+    "Lax-Milgram Theorem": {
+      "intro": "Before discretizing, you should know the weak problem has exactly one solution. The Lax-Milgram theorem is the workhorse: a bounded, coercive bilinear form on a Hilbert space always produces a unique solution, with a stability bound. Every well-posed FEM problem you will meet is an application of it.",
+      "concepts": [
+        "Bilinear form and load — write the weak problem as a(u,v) = L(v) for all v in a Hilbert space V. For Poisson, a(u,v) = ∫ ∇u·∇v and L(v) = ∫ f v.",
+        "Boundedness (continuity) — |a(u,v)| ≤ M ‖u‖‖v‖ for some constant M. For Poisson with the H^1 seminorm, Cauchy-Schwarz gives M = 1.",
+        "Coercivity — a(v,v) ≥ α ‖v‖² for some α > 0. For Poisson on H^1_0, a(v,v) = ‖∇v‖², and Poincaré makes this control the full H^1 norm, so α > 0. Coercivity is the abstract form of 'the operator is positive definite'.",
+        "Conclusion and stability — Lax-Milgram gives a unique u with ‖u‖ ≤ (1/α)‖L‖: the solution depends continuously on the data. In finite dimensions this is exactly 'a positive definite matrix is invertible', with α = smallest eigenvalue and M = largest."
+      ],
+      "example": {
+        "q": "For the matrix A = [[2,-1],[-1,2]] viewed as a(u,v) = vᵀAu on R², find the coercivity constant α and continuity constant M, then solve Au = (1,0) and check the stability bound ‖u‖ ≤ (1/α)‖f‖.",
+        "steps": [
+          "A is symmetric with eigenvalues 1 and 3 (eigenvectors (1,1) and (1,-1)). So a(v,v) = vᵀAv ≥ 1·‖v‖², giving α = 1, and |a(u,v)| ≤ 3‖u‖‖v‖, giving M = 3.",
+          "Solve: A⁻¹ = (1/3)[[2,1],[1,2]], so u = A⁻¹(1,0) = (2/3, 1/3).",
+          "‖u‖ = √(4/9 + 1/9) = √5/3 ≈ 0.745, and (1/α)‖f‖ = 1·1 = 1. Indeed 0.745 ≤ 1, so the stability bound holds."
+        ],
+        "a": "α = 1, M = 3; u = (2/3, 1/3) with ‖u‖ = √5/3 ≈ 0.745 ≤ 1 = (1/α)‖f‖."
+      },
+      "practice": [
+        {
+          "q": "For a(u,v) = ∫₀¹ 2u'v' dx on H^1_0(0,1) with the seminorm ‖v‖ = ‖v'‖_{L^2}, what are α and M?",
+          "a": "a(v,v) = 2‖v'‖² so α = 2, and Cauchy-Schwarz gives |a(u,v)| ≤ 2‖u'‖‖v'‖ so M = 2. The ratio M/α = 1, the best possible."
+        },
+        {
+          "q": "Why does pure Neumann Poisson (-Δu = f with ∂u/∂n = 0 everywhere) fail Lax-Milgram coercivity on H^1, and what fixes it?",
+          "a": "Constant functions have ∇v = 0, so a(v,v) = 0 for v = 1 ≠ 0: α = 0. The solution is only determined up to an additive constant (and f must satisfy the compatibility condition ∫f = 0). Fix: work on the subspace of mean-zero functions, or pin one point value."
+        }
+      ],
+      "takeaway": "Bounded + coercive bilinear form ⇒ unique weak solution with ‖u‖ ≤ ‖L‖/α. In matrix language: positive definite means invertible, α = λ_min, M = λ_max.",
+      "module": "Weak Formulations"
+    },
+    "Galerkin Approximation and Cea's Lemma": {
+      "intro": "Galerkin's idea is to solve the same weak problem in a finite-dimensional subspace V_h ⊂ V: find u_h in V_h with a(u_h, v_h) = L(v_h) for all v_h in V_h. Céa's lemma says this discrete solution is nearly the best approximation to u available in V_h — so all of FEM error analysis reduces to approximation theory.",
+      "concepts": [
+        "Galerkin orthogonality — subtracting the discrete equation from the continuous one gives a(u - u_h, v_h) = 0 for all v_h in V_h: the error is a-orthogonal to the trial space. For symmetric a, u_h is the a-orthogonal projection of u onto V_h.",
+        "Céa's lemma — ‖u - u_h‖ ≤ (M/α) inf_{v_h in V_h} ‖u - v_h‖. The Galerkin solution is within the factor M/α of the best possible approximation in the subspace. For Poisson with the energy norm, M/α = 1 and u_h is exactly the best approximation in energy.",
+        "Choosing V_h — FEM takes V_h = continuous piecewise polynomials on a mesh. Céa's lemma then says: however well piecewise polynomials can approximate u (interpolation theory), the FEM solution does essentially that well.",
+        "The discrete system — writing u_h = Σ U_j φ_j in a basis of V_h and testing with each φ_i gives the linear system K U = F with K_ij = a(φ_j, φ_i) and F_i = L(φ_i). Coercivity of a makes K positive definite, hence solvable."
+      ],
+      "example": {
+        "q": "Approximate the solution of -u'' = 2, u(0)=u(1)=0 (exact u = x(1-x), peak 1/4) by Galerkin with the one-dimensional space V_h = span{sin(πx)}. Find u_h and compare peaks.",
+        "steps": [
+          "Write u_h = c sin(πx). The Galerkin equation with test function sin(πx): c ∫₀¹ π²cos²(πx) dx = ∫₀¹ 2 sin(πx) dx.",
+          "Left integral: π² · (1/2) = π²/2. Right side: 2 · (2/π) = 4/π.",
+          "So c = (4/π)/(π²/2) = 8/π³ ≈ 0.258. The approximate peak is u_h(1/2) = c ≈ 0.258 versus the exact 0.25 — about 3% high, from a single basis function.",
+          "By Céa's lemma with M/α = 1 in the energy norm, no other multiple of sin(πx) has smaller energy error than this c."
+        ],
+        "a": "u_h = (8/π³) sin(πx) ≈ 0.258 sin(πx); peak 0.258 vs exact 0.25."
+      },
+      "practice": [
+        {
+          "q": "Repeat the Galerkin approximation of -u'' = 2 with V_h = span{x(1-x)}. What happens?",
+          "a": "The exact solution x(1-x) already lies in V_h, so Galerkin recovers it exactly: c ∫(1-2x)² = ∫2x(1-x) gives c·(1/3) = 1/3, c = 1. Céa's lemma predicts this: the best approximation error is 0, so the Galerkin error is 0."
+        },
+        {
+          "q": "A problem has M = 4 and α = 0.5. The best approximation in V_h has error 0.01. What does Céa's lemma guarantee for the Galerkin error?",
+          "a": "‖u - u_h‖ ≤ (M/α)·0.01 = 8·0.01 = 0.08. The guarantee is weaker when M/α (the condition-like ratio) is large, which is why nearly-singular problems are hard to approximate."
+        }
+      ],
+      "takeaway": "Galerkin = solve the weak form in a subspace; Céa's lemma says the result is within M/α of the best approximation that subspace can offer.",
+      "module": "Weak Formulations"
+    },
+    "Triangulations and Meshes": {
+      "intro": "A mesh chops the domain into simple pieces — intervals in 1D, triangles or quadrilaterals in 2D, tetrahedra in 3D — on which polynomials are easy. Mesh quality (element shape, size grading) controls both accuracy and the conditioning of the linear system, so meshing is half the craft of FEM.",
+      "concepts": [
+        "Conforming triangulation — elements meet edge-to-edge: no hanging nodes (a vertex of one element in the middle of another's edge) unless constraints handle them. The mesh size h is the largest element diameter; refinement means h → 0.",
+        "Shape regularity — elements must not degenerate: the ratio of circumradius to inradius (or longest to shortest edge) stays bounded as h → 0. Skinny triangles blow up interpolation error constants and matrix conditioning even when their area is tiny.",
+        "Quasi-uniform vs graded meshes — a quasi-uniform mesh has all elements about size h. Graded meshes use small elements where the solution varies fast (corners, layers, singularities) and large ones elsewhere, buying accuracy per degree of freedom.",
+        "Counting degrees of freedom — on a unit square with n intervals per side split into right triangles: (n+1)² total nodes, (n-1)² interior nodes, 2n² triangles. In 2D, DOFs grow like h⁻²; in 3D like h⁻³, which is why 3D FEM is expensive."
+      ],
+      "example": {
+        "q": "A unit square is meshed with n = 10 intervals per side, each small square split into 2 triangles. Count total nodes, interior nodes (the unknowns for homogeneous Dirichlet), and triangles. What is h?",
+        "steps": [
+          "Nodes per side: n + 1 = 11, so total nodes = 11² = 121.",
+          "Interior nodes: (n-1)² = 9² = 81. These are the unknowns when boundary values are prescribed.",
+          "Triangles: 2 per small square × 100 squares = 200.",
+          "Element diameter h = diagonal of a 0.1 × 0.1 square = 0.1√2 ≈ 0.141. Halving the spacing (n = 20) would give 361 interior unknowns — roughly 4× the DOFs for 2× the resolution."
+        ],
+        "a": "121 total nodes, 81 interior unknowns, 200 triangles, h = 0.1√2 ≈ 0.141."
+      },
+      "practice": [
+        {
+          "q": "Repeat the count for n = 4 intervals per side.",
+          "a": "Total nodes 5² = 25, interior nodes 3² = 9, triangles 2·16 = 32, h = 0.25√2 ≈ 0.354."
+        },
+        {
+          "q": "A triangle has vertices (0,0), (1,0), (0.5, 0.01). Why is it a bad FEM element despite its small area?",
+          "a": "It is extremely skinny: longest edge ≈ 1, shortest altitude 0.01, aspect ratio ≈ 100. Shape regularity fails; interpolation error constants and stiffness conditioning degrade badly. Small area does not compensate for bad shape."
+        }
+      ],
+      "takeaway": "Mesh = conforming elements of size h with bounded aspect ratio; DOFs scale like h⁻² in 2D and h⁻³ in 3D, so grade the mesh where the solution is rough.",
+      "module": "Finite Element Spaces"
+    },
+    "Piecewise Linear Elements": {
+      "intro": "The P1 element — continuous functions that are linear on each element — is the workhorse of FEM. Its basis is the hat functions: one per node, equal to 1 at its own node and 0 at all others. Everything (stiffness entries, loads, interpolation error) can be computed explicitly for hats.",
+      "concepts": [
+        "Hat basis functions — φ_i is the piecewise linear 'tent' with φ_i(node_j) = δ_ij. Any P1 function is u_h = Σ U_i φ_i where U_i = u_h(node_i): coefficients are nodal values, which makes boundary conditions and plotting trivial.",
+        "Local support — φ_i is nonzero only on elements touching node i. Hence K_ij = a(φ_j, φ_i) = 0 unless nodes i and j share an element: the stiffness matrix is sparse, with a handful of nonzeros per row.",
+        "Element stiffness in 1D — on an interval of length h, the two local hats have derivatives ∓1/h, so the element stiffness matrix is (1/h)[[1,-1],[-1,1]]. Short elements are stiff: entries grow like 1/h.",
+        "Interpolation — the nodal interpolant I_h u matches u at nodes and is linear between. For smooth u, max error on an element is at most (h²/8) max|u''|: second-order accuracy in value, first-order in derivative."
+      ],
+      "example": {
+        "q": "On (0,1) with nodes 0, 1/2, 1, consider the hat function φ at the middle node. Compute ∫ φ dx and ∫ (φ')² dx. Then interpolate u(x) = x² at the nodes and find the error at x = 1/4.",
+        "steps": [
+          "φ rises linearly from 0 to 1 on (0, 1/2) and falls back on (1/2, 1): a triangle of base 1 and height 1, so ∫ φ dx = 1/2.",
+          "φ' = +2 on the left half and -2 on the right, so ∫ (φ')² dx = 4·(1/2) + 4·(1/2) = 4. This is the diagonal stiffness entry K_ii for this mesh.",
+          "Interpolating x²: nodal values 0, 1/4, 1. On (0, 1/2) the interpolant is the line from (0,0) to (1/2, 1/4), slope 1/2, so I_h u(1/4) = 1/8 = 0.125.",
+          "Exact u(1/4) = 1/16 = 0.0625, so the error is 0.0625. The bound (h²/8)max|u''| = (0.25/8)·2 = 0.0625: the bound is attained exactly for a quadratic."
+        ],
+        "a": "∫ φ = 1/2, ∫ (φ')² = 4; interpolant at 1/4 is 0.125 vs exact 0.0625, error 0.0625 = (h²/8)·2."
+      },
+      "practice": [
+        {
+          "q": "What is the 1D element stiffness matrix for an element of length h = 0.25?",
+          "a": "(1/h)[[1,-1],[-1,1]] = [[4,-4],[-4,4]]."
+        },
+        {
+          "q": "A hat function on a uniform 1D mesh with spacing h has ∫ φ_i dx = ? and ∫ (φ_i')² dx = ?",
+          "a": "The tent has base 2h and height 1, so ∫ φ_i = h. The derivative is ±1/h on each side, so ∫ (φ_i')² = 2·(1/h²)·h = 2/h. For h = 1/2 these give 1/2 and 4, matching the worked example."
+        }
+      ],
+      "takeaway": "P1 hats: nodal values are coefficients, support is local (sparse K), element stiffness is (1/h)[[1,-1],[-1,1]], and interpolation error is O(h²).",
+      "module": "Finite Element Spaces"
+    },
+    "Higher-Order and Quadrilateral Elements": {
+      "intro": "Raising the polynomial degree buys faster convergence for smooth solutions: P2 (quadratic) elements converge like h³ in L^2 instead of h². Quadrilateral Q1 elements are the tensor-product analogue on squares. The price is more nodes per element and more careful quadrature.",
+      "concepts": [
+        "P2 elements in 1D — nodes at element endpoints and midpoint. On [0,1] the shape functions are L_0 = (2x-1)(x-1), L_1 = 4x(1-x), L_2 = x(2x-1), each 1 at its own node and 0 at the other two. A mesh of n P2 elements has 2n+1 nodes.",
+        "Convergence orders — degree-p elements give L^2 error O(h^{p+1}) and H^1 error O(h^p) for smooth solutions. P2: h³ and h². For very smooth problems, p-refinement (raising degree) beats h-refinement; near singularities, h-refinement with grading wins.",
+        "Q1 quadrilaterals — bilinear functions a + bx + cy + dxy on squares, with shape function (1-x)(1-y) at the corner (0,0) of the unit square, etc. Q1 contains P1 plus the xy term; on rectangles it is often more accurate per DOF than P1 triangles. Q2 (biquadratic, 9 nodes) and serendipity elements (8 nodes) are the quadratic versions.",
+        "Quadrature — element integrals of polynomials are computed exactly with Gauss rules: a 2-point Gauss rule integrates cubics exactly on an interval. Under-integration (too few points) can create spurious zero-energy modes ('hourglassing') if done carelessly."
+      ],
+      "example": {
+        "q": "Evaluate the three P2 shape functions on [0,1] at x = 1/4 and check they sum to 1. Also evaluate the Q1 shape function (1-x)(1-y) at (1/4, 1/2).",
+        "steps": [
+          "L_0 = (2x-1)(x-1) at x = 1/4: (-1/2)(-3/4) = 3/8 = 0.375.",
+          "L_1 = 4x(1-x) = 4·(1/4)(3/4) = 3/4 = 0.75. L_2 = x(2x-1) = (1/4)(-1/2) = -1/8 = -0.125. Note the negative value: higher-order shape functions are not tents.",
+          "Sum: 0.375 + 0.75 - 0.125 = 1.0, as required (partition of unity: constants are reproduced exactly).",
+          "Q1: (1 - 1/4)(1 - 1/2) = (3/4)(1/2) = 3/8 = 0.375."
+        ],
+        "a": "P2 shapes at 1/4: 3/8, 3/4, -1/8, summing to 1. Q1 shape at (1/4, 1/2) is 3/8."
+      },
+      "practice": [
+        {
+          "q": "How many nodes does a 1D mesh of 10 P2 elements have, versus 10 P1 elements? What L^2 convergence order does each give?",
+          "a": "P2: 2·10 + 1 = 21 nodes, L^2 error O(h³). P1: 11 nodes, L^2 error O(h²). Roughly double the DOFs buys an extra power of h."
+        },
+        {
+          "q": "A P2 computation has L^2 error 0.008 at h = 0.2. Estimate the error at h = 0.1 (same smooth problem).",
+          "a": "Error scales like h³, so halving h divides error by 8: 0.008/8 = 0.001."
+        }
+      ],
+      "takeaway": "Degree p ⇒ L^2 order h^{p+1}, H^1 order h^p. P2/Q1/Q2 elements trade more nodes per element for faster convergence on smooth solutions.",
+      "module": "Finite Element Spaces"
+    },
+    "Basis Functions and Assembly": {
+      "intro": "Assembly is the bookkeeping that turns element-level formulas into the global linear system: compute each element's small stiffness matrix and load vector, then add ('scatter-add') them into the global matrix at the rows and columns of the element's nodes. This local-to-global pattern is the heart of every FEM code.",
+      "concepts": [
+        "Element matrices — on each element, with local basis functions, compute K^e_ij = ∫_e ∇φ_j·∇φ_i and F^e_i = ∫_e f φ_i. In 1D P1 these are (1/h)[[1,-1],[-1,1]] and, for constant f, (fh/2)[1,1].",
+        "Scatter-add — the global K is the sum over elements of K^e placed at the element's node indices. Interior nodes receive contributions from every adjacent element: in 1D uniform P1, K_ii = 1/h + 1/h = 2/h and K_i,i±1 = -1/h — the familiar tridiagonal Laplacian stencil.",
+        "Reference element and mapping — in practice, integrals are computed on a fixed reference element (e.g. [0,1] or the unit triangle) and mapped to each physical element via its Jacobian. Shape-function formulas are coded once; geometry enters through the Jacobian determinant and inverse transpose for gradients.",
+        "Sparsity pattern — K_ij ≠ 0 only if nodes i, j share an element. Assembly codes typically build K in sparse (CSR/COO) format directly, since a dense N×N matrix is impossible for large N."
+      ],
+      "example": {
+        "q": "Assemble and solve the P1 FEM system for -u'' = 1 on (0,1), u(0)=u(1)=0, with 3 elements (h = 1/3, interior nodes at 1/3 and 2/3). Compare with the exact solution u = x(1-x)/2.",
+        "steps": [
+          "Each element contributes (1/h)[[1,-1],[-1,1]] = 3[[1,-1],[-1,1]]. Scatter-adding the three elements and deleting boundary rows/columns: K = [[6,-3],[-3,6]].",
+          "Load: F_i = ∫ φ_i dx = h = 1/3 for each interior hat (base 2h, height 1, area h). So F = (1/3, 1/3).",
+          "Solve: K⁻¹ = (1/27)[[6,3],[3,6]], so U = (1/27)·(9,9)·(1/3) = (1/9, 1/9) ≈ (0.111, 0.111).",
+          "Exact nodal values: u(1/3) = (1/3)(2/3)/2 = 1/9. The FEM nodal values are exact — a special 1D property (the Green's function is piecewise linear, hence in the trial space). Between nodes, u_h is the chord of the parabola, with O(h²) error."
+        ],
+        "a": "K = [[6,-3],[-3,6]], F = (1/3,1/3), U = (1/9, 1/9), matching the exact nodal values."
+      },
+      "practice": [
+        {
+          "q": "Repeat with 2 elements (h = 1/2, one interior node): find K, F, and U for -u'' = 1.",
+          "a": "K = 2/h = 4 (two elements contribute 2 each), F = ∫ φ = h = 1/2, so U = (1/2)/4 = 1/8 = 0.125, again the exact value u(1/2) = (1/2)(1/2)/2 = 1/8."
+        },
+        {
+          "q": "In a 2D P1 mesh, roughly how many nonzeros does a typical interior row of K have, and why?",
+          "a": "About 7: the node itself plus its ~6 neighboring nodes sharing a triangle. K_ij ≠ 0 only for nodes sharing an element, so rows stay short no matter how large the mesh — the matrix is sparse with O(N) nonzeros total."
+        }
+      ],
+      "takeaway": "Assembly = compute small element matrices, scatter-add into the global sparse system. In 1D this reproduces the tridiagonal Laplacian with exact nodal values.",
+      "module": "Finite Element Spaces"
+    },
+    "Stiffness and Mass Matrices": {
+      "intro": "Two matrices run FEM: the stiffness matrix K from gradient terms ∫ ∇φ·∇φ, and the mass matrix M from L^2 terms ∫ φφ. K appears in every elliptic problem; M appears in eigenvalue problems, parabolic/hyperbolic time stepping, and L^2 projections. Knowing their element formulas and scaling is essential.",
+      "concepts": [
+        "Element matrices in 1D P1 — on an element of length h: K^e = (1/h)[[1,-1],[-1,1]] and M^e = (h/6)[[2,1],[1,2]]. Note the opposite scaling: stiffness entries grow like 1/h under refinement, mass entries shrink like h.",
+        "Properties — both K and M are symmetric positive (semi)definite; M is always positive definite, K is positive definite once Dirichlet conditions remove the constant null mode. Row sums of M^e are h/2 each: the total mass ∫1 = h is split evenly between the two nodes.",
+        "Mass lumping — replacing M by its row-sum diagonal (lumped mass) makes time stepping explicit and cheap. For P1 in 1D the lumped entry at an interior node is h. Lumping preserves second-order accuracy for many problems but must be done carefully for higher-order elements.",
+        "Generalized eigenvalues — vibration modes solve K x = λ M x. For the 1D Laplacian these approximate λ_k = (kπ)². The largest discrete eigenvalue grows like h⁻², which sets explicit time-step limits for wave and heat equations."
+      ],
+      "example": {
+        "q": "Write the element stiffness and mass matrices for a 1D P1 element of length h = 1/2, and verify the mass row sums.",
+        "steps": [
+          "K^e = (1/h)[[1,-1],[-1,1]] = [[2,-2],[-2,2]].",
+          "M^e = (h/6)[[2,1],[1,2]] = (1/12)[[2,1],[1,2]] = [[1/6, 1/12],[1/12, 1/6]].",
+          "Row sum: 1/6 + 1/12 = 1/4 = h/2, as promised. Total of all entries: 1/2 = h = ∫_e 1 dx, the element 'mass'.",
+          "Eigenvalues of M^e are (h/6)(2±1) = h/2 and h/6, both positive: M^e is positive definite even before boundary conditions."
+        ],
+        "a": "K^e = [[2,-2],[-2,2]]; M^e = [[1/6,1/12],[1/12,1/6]] with row sums h/2 = 1/4."
+      },
+      "practice": [
+        {
+          "q": "Write K^e and M^e for h = 2.",
+          "a": "K^e = (1/2)[[1,-1],[-1,1]] = [[0.5,-0.5],[-0.5,0.5]]; M^e = (2/6)[[2,1],[1,2]] = [[2/3,1/3],[1/3,2/3]], row sums 1 = h/2."
+        },
+        {
+          "q": "An interior node in a uniform 1D P1 mesh (spacing h) has lumped mass entry h. What is its consistent-mass diagonal entry, and its off-diagonal entries?",
+          "a": "Two elements contribute: diagonal 2·(2h/6) = 2h/3; each neighbor entry is h/6. Row sum 2h/3 + 2(h/6) = h, matching the lumped value."
+        }
+      ],
+      "takeaway": "K^e ~ 1/h from gradients, M^e ~ h from L^2 inner products; M is always positive definite, K becomes so after Dirichlet conditions, and λ_max(K,M) ~ h⁻² drives time-step limits.",
+      "module": "Implementation"
+    },
+    "Boundary Conditions in Practice": {
+      "intro": "Boundary conditions are where FEM implementations most often go wrong. Dirichlet conditions constrain nodal values (essential), Neumann conditions add boundary load terms (natural), and Robin conditions add a boundary mass matrix. Each has a clean algebraic implementation once the weak form is written correctly.",
+      "concepts": [
+        "Dirichlet by elimination — split unknowns into free and prescribed. Solve K_ff U_f = F_f - K_fp U_p: prescribed values move to the right-hand side. Simply deleting rows/columns is only correct when prescribed values are zero.",
+        "Neumann as load — a flux condition ∂u/∂n = g on part of the boundary adds ∫_boundary g v ds to the load: F_i += ∫ g φ_i. In 1D at x = 1 this is just g·φ_i(1), nonzero only for the boundary node's equation.",
+        "Robin conditions — ∂u/∂n + βu = g adds β∫_boundary u v to the bilinear form (a boundary mass matrix) and ∫ g v to the load. Robin conditions also fix the pure-Neumann singularity, since constants now have positive energy β∫u².",
+        "Non-homogeneous Dirichlet via lifting — write u = u_0 + w where u_0 is any function matching the boundary data and w has zero boundary values; solve for w. In code, elimination (above) is exactly this, done algebraically."
+      ],
+      "example": {
+        "q": "Solve -u'' = 1 on (0,1) with u(0) = 0, u(1) = 1 by P1 FEM with 2 elements (h = 1/2). Compare with the exact solution.",
+        "steps": [
+          "Full stiffness (nodes 0, 1/2, 1): K = [[2,-2,0],[-2,4,-2],[0,-2,2]]. Load for f = 1: F = (1/4, 1/2, 1/4) (half-hats at the ends).",
+          "Only the middle node is free. Elimination: 4·U_1 = F_1 - K_10·U_0 - K_12·U_2 = 1/2 - 0 - (-2)(1) = 1/2 + 2 = 5/2.",
+          "So U_1 = 5/8 = 0.625.",
+          "Exact solution: u = x(1-x)/2 + x, so u(1/2) = 1/8 + 1/2 = 5/8. Again exact at the node, and the nonzero Dirichlet value correctly entered through the -K_fp U_p term."
+        ],
+        "a": "U_1 = 5/8 = 0.625, matching the exact u(1/2); the boundary value 1 contributed +2 to the right-hand side."
+      },
+      "practice": [
+        {
+          "q": "Solve -u'' = 0 on (0,1) with u(0) = 0 and Neumann condition u'(1) = 2. What is u, and where does the 2 appear in the FEM system?",
+          "a": "u(x) = 2x. In the weak form ∫ u'v' = 2·v(1), so the load vector gets +2 in the last node's entry (the only hat nonzero at x = 1); the stiffness matrix is unchanged."
+        },
+        {
+          "q": "A code imposes u(1) = 1 by just deleting the last row/column without modifying F. In the worked example, what wrong answer results?",
+          "a": "It would solve 4U_1 = 1/2, giving U_1 = 1/8 = 0.125 — the homogeneous-Dirichlet answer. The missing term is -K_12·U_2 = +2 on the right-hand side."
+        }
+      ],
+      "takeaway": "Dirichlet: eliminate and move K_fp U_p to the RHS. Neumann: boundary load. Robin: boundary mass plus load. Deleting rows alone only works for zero data.",
+      "module": "Implementation"
+    },
+    "Solving the Linear System": {
+      "intro": "Assembly produces a large sparse symmetric positive definite system K U = F. Choosing the solver — sparse direct factorization or preconditioned conjugate gradients — is a major design decision, driven by problem size, dimension, and how many right-hand sides you have.",
+      "concepts": [
+        "Sparsity and bandwidth — K has O(N) nonzeros (about 7 per row for 2D P1). Sparse direct solvers (Cholesky with nested-dissection ordering) are superb in 2D and for moderate 3D, but fill-in grows: factor storage is O(N log N) in 2D and O(N^{4/3})-ish in 3D.",
+        "Conjugate gradients — CG needs only matrix-vector products and converges in at most N steps; practically, iterations ~ √κ where κ = λ_max/λ_min. For Poisson, κ ~ h⁻², so unpreconditioned CG iterations grow like h⁻¹ = √N in 2D.",
+        "Preconditioning — a preconditioner approximates K⁻¹ cheaply: incomplete Cholesky, algebraic multigrid (AMG), or geometric multigrid. Multigrid gives mesh-independent iteration counts — O(N) total work — and is the gold standard for elliptic FEM.",
+        "Conditioning — κ(K) ~ h⁻² for second-order problems: refining h by 10 multiplies κ by 100. Double precision (κ up to ~10¹⁰ tolerable) rarely limits FEM; iteration count, not roundoff, is the practical issue."
+      ],
+      "example": {
+        "q": "For K = [[6,-3],[-3,6]] (the 3-element 1D Laplacian from earlier) and b = (3,0): find κ(K), the exact solution, and one CG step from x_0 = 0.",
+        "steps": [
+          "Eigenvalues of K are 6-3 = 3 and 6+3 = 9, so κ = 9/3 = 3 — tiny; CG will converge in at most 2 steps.",
+          "Exact solution: K⁻¹ = (1/27)[[6,3],[3,6]], so x = (18/27, 9/27) = (2/3, 1/3).",
+          "CG step 1: r_0 = b = (3,0), p_0 = r_0. α = (r·r)/(p·Kp) = 9/(3·18) = 9/54 = 1/6, since Kp_0 = (18,-9) and p·Kp = 54.",
+          "x_1 = α p_0 = (1/2, 0). Residual r_1 = b - Kx_1 = (3,0) - (3,-3/2) = (0, 3/2), orthogonal to r_0 as CG guarantees. One more step reaches (2/3, 1/3) exactly."
+        ],
+        "a": "κ = 3; exact x = (2/3, 1/3); first CG step x_1 = (1/2, 0) with residual (0, 3/2)."
+      },
+      "practice": [
+        {
+          "q": "A 2D Poisson FEM system has N = 10⁶ unknowns. Roughly how many nonzeros in K, and what happens to unpreconditioned CG iterations if h is halved?",
+          "a": "About 7 nonzeros per row ⇒ ~7×10⁶ nonzeros. Halving h multiplies κ by 4, so CG iterations (~√κ) roughly double — while N quadruples. Multigrid preconditioning keeps iterations nearly constant instead."
+        },
+        {
+          "q": "For the 1D Poisson matrix with n = 99 interior nodes (h = 0.01), estimate κ using κ ≈ 4(n+1)²/π².",
+          "a": "κ ≈ 4·100²/π² = 40000/9.87 ≈ 4053. √κ ≈ 64, so unpreconditioned CG needs on the order of tens of iterations — very manageable in 1D."
+        }
+      ],
+      "takeaway": "Sparse direct for moderate 2D, preconditioned CG (ideally multigrid) for large problems; κ ~ h⁻² sets iteration growth, and CG converges like √κ.",
+      "module": "Implementation"
+    },
+    "A Complete 2D FEM Solver Project": {
+      "intro": "Putting it together: a complete Poisson solver on the unit square — mesh generation, assembly with a reference triangle, boundary conditions, sparse solve, and verification against a manufactured solution. This project is the template for every FEM code you will write afterward.",
+      "concepts": [
+        "Pipeline — (1) generate a triangulation of the unit square, (2) assemble K and F element by element using the reference-triangle formulas, (3) apply Dirichlet conditions by elimination, (4) solve with a sparse solver, (5) post-process: plot, compute errors, check convergence under refinement.",
+        "Reference triangle — on the unit right triangle with vertices (0,0), (1,0), (0,1), P1 shape functions are 1-x-y, x, y with constant gradients (-1,-1), (1,0), (0,1). Each physical element is an affine image; gradients transform by the inverse-transpose Jacobian and integrals pick up |det J|.",
+        "Manufactured solutions — pick a smooth u, compute f = -Δu analytically, solve numerically, and measure the error. For u = sin(πx)sin(πy), f = 2π² sin(πx)sin(πy) with max value 2π² ≈ 19.74, and u = 0 on the boundary: a perfect test case.",
+        "Verification targets — P1 Poisson should show L^2 error ∝ h² and H^1 (gradient) error ∝ h. If your code shows different rates, there is a bug — convergence-rate verification catches assembly, quadrature, and BC errors that a single run hides."
+      ],
+      "example": {
+        "q": "Design the verification study: manufactured solution u = sin(πx)sin(πy) on the unit square. For meshes with n = 8, 16, 32 intervals per side, give interior DOF counts and the expected error reduction factors between successive meshes.",
+        "steps": [
+          "f = -Δu = 2π² sin(πx)sin(πy), max 2π² ≈ 19.74 at the center; boundary values are 0, so homogeneous Dirichlet applies directly.",
+          "Interior DOFs: (n-1)² = 49, 225, 961 for n = 8, 16, 32. Each refinement roughly quadruples the unknowns.",
+          "h halves each time (1/8 → 1/16 → 1/32). Expected L^2 error: ÷4 each refinement (O(h²)); H^1 error: ÷2 each refinement (O(h)).",
+          "So if the n = 8 run gives L^2 error 4×10⁻³, expect ≈ 1×10⁻³ at n = 16 and ≈ 2.5×10⁻⁴ at n = 32. Deviations beyond ~10-20% from these ratios signal a bug or pre-asymptotic mesh."
+        ],
+        "a": "DOFs 49 → 225 → 961; L^2 error should quarter and H^1 error halve at each refinement."
+      },
+      "practice": [
+        {
+          "q": "Your solver's L^2 errors are 0.016, 0.008, 0.004 for h = 1/8, 1/16, 1/32. What is wrong?",
+          "a": "The error only halves when h halves: O(h), not the O(h²) expected for P1 in L^2. Likely bugs: load vector quadrature too crude (e.g. evaluating f only at nodes), wrong Jacobian in assembly, or error measured against the interpolant instead of the exact solution."
+        },
+        {
+          "q": "How many interior DOFs for n = 64 intervals per side, and roughly how many nonzeros in K?",
+          "a": "63² = 3969 DOFs; at ~7 nonzeros per row, K has roughly 28,000 nonzeros — trivial for a sparse direct solver."
+        }
+      ],
+      "takeaway": "Mesh → assemble → boundary conditions → sparse solve → verify with a manufactured solution: L^2 error O(h²), H^1 error O(h), or there is a bug.",
+      "module": "Implementation"
+    },
+    "Interpolation Error and Convergence Rates": {
+      "intro": "Céa's lemma reduced FEM accuracy to approximation: how well can piecewise polynomials approximate the solution? Interpolation theory answers with clean rates — each derivative of smoothness and each polynomial degree buys a power of h — and explains what happens when the solution is not smooth.",
+      "concepts": [
+        "Basic estimates — for degree-p elements and u with p+1 derivatives: ‖u - I_h u‖_{L^2} ≤ C h^{p+1}|u|_{H^{p+1}} and ‖u - I_h u‖_{H^1} ≤ C h^p |u|_{H^{p+1}}. Combined with Céa: FEM H^1 error O(h^p); Aubin-Nitsche duality upgrades L^2 error to O(h^{p+1}).",
+        "Regularity limits rates — if u has only s derivatives (corner singularities, discontinuous coefficients), rates cap at O(h^s) no matter the polynomial degree. On an L-shaped domain, u ~ r^{2/3} near the reentrant corner, so P1 gives H^1 error O(h^{2/3}) on uniform meshes — grading or adaptivity restores O(h).",
+        "Constants matter — C depends on element shape regularity but not h. Skinny elements inflate C; this is the analytic reason mesh quality matters.",
+        "Superconvergence — at special points (nodes in 1D, Gauss points for gradients) errors can be higher order than the global rate. The exact nodal values seen in 1D examples are the extreme case."
+      ],
+      "example": {
+        "q": "Interpolate u(x) = sin(πx) on (0,1) with P1 elements, h = 1/2 (nodes 0, 1/2, 1). Find the interpolation error at x = 1/4 and compare with the bound (h²/8)max|u''|.",
+        "steps": [
+          "Nodal values: sin 0 = 0, sin(π/2) = 1, sin π = 0. On (0, 1/2) the interpolant is the line from (0,0) to (1/2,1): I_h u(x) = 2x.",
+          "At x = 1/4: I_h u = 1/2 = 0.5, exact u = sin(π/4) = √2/2 ≈ 0.707. Error ≈ 0.207.",
+          "Bound: u'' = -π² sin(πx), max|u''| = π² ≈ 9.87. (h²/8)·π² = (0.25/8)(9.87) ≈ 0.308.",
+          "Indeed 0.207 ≤ 0.308. Halving h to 1/4 would quarter the bound to ≈ 0.077 — the O(h²) signature."
+        ],
+        "a": "Interpolant 0.5 vs exact 0.707 at x = 1/4, error 0.207 within the bound 0.308 = (h²/8)π²."
+      },
+      "practice": [
+        {
+          "q": "A P1 computation has L^2 error 0.04 and H^1 error 0.2 at some h. Estimate both after halving h (smooth solution).",
+          "a": "L^2 error O(h²): 0.04/4 = 0.01. H^1 error O(h): 0.2/2 = 0.1."
+        },
+        {
+          "q": "Why does switching from P1 to P3 barely help on an L-shaped domain with uniform meshes?",
+          "a": "The solution singularity u ~ r^{2/3} at the reentrant corner limits regularity: H^1 error is O(h^{2/3}) regardless of degree on uniform meshes. The fix is mesh grading/adaptivity near the corner, not higher degree."
+        }
+      ],
+      "takeaway": "Degree p + smooth u ⇒ H^1 error h^p, L^2 error h^{p+1}; singularities cap the rate until the mesh is graded or adapted.",
+      "module": "Error Analysis and Extensions"
+    },
+    "A Posteriori Error Estimates and Adaptivity": {
+      "intro": "A priori estimates need the unknown solution's smoothness. A posteriori estimators instead compute an error indicator from the computed solution itself — element residuals and flux jumps — and drive adaptive refinement: solve, estimate, mark, refine, repeat. This loop is how production FEM handles singularities efficiently.",
+      "concepts": [
+        "Residual estimator — on each element K, η_K² = h_K²‖f + Δu_h‖²_K + Σ_edges h_e‖[∂u_h/∂n]‖²_e: the PDE residual inside the element plus jumps in normal derivative across edges. For P1, Δu_h = 0 inside elements, so η_K² = h_K²‖f‖²_K + edge jump terms.",
+        "Reliability and efficiency — the global estimator η = √(Σ η_K²) bounds the true energy error from above (reliability, up to data oscillation) and each η_K is bounded by the local error (efficiency). So η is a trustworthy stopping criterion.",
+        "Marking strategies — Dörfler marking: refine the smallest set of elements capturing a fraction θ (e.g. 0.5) of total η². Maximum marking: refine elements with η_K ≥ θ·max η_K. Then refine marked elements (bisection keeps shape regularity) and repeat.",
+        "Payoff — for the L-shaped domain, adaptivity restores the optimal rate: energy error O(N^{-1/2}) in 2D P1 (same as smooth problems) instead of the uniform-mesh O(N^{-1/3}), by concentrating elements at the corner."
+      ],
+      "example": {
+        "q": "In 1D, an element of length h = 1/2 has f = 2 constant and P1 solution u_h linear on it. Compute the element residual contribution h²‖f + u_h''‖² over the element. If neighboring elements have derivative jump 1 at the shared node, what is the jump contribution h·[u_h']² with h = 1/2?",
+        "steps": [
+          "u_h is linear on the element so u_h'' = 0; residual f + u_h'' = 2 everywhere on it.",
+          "‖residual‖² over the element = ∫ 4 dx = 4·(1/2) = 2. Multiply by h² = 1/4: contribution = 1/2. So η_K = √(1/2) ≈ 0.707 from the residual alone (before jump terms).",
+          "Jump term: h·[u_h']² = (1/2)(1)² = 1/2, the same order — both terms matter.",
+          "In an adaptive loop this element's η_K would be compared with others; elements with large η_K (typically near layers or corners) get refined first."
+        ],
+        "a": "Residual contribution h²‖f‖² = 1/2 (η_K ≈ 0.707); jump contribution h·1² = 1/2."
+      },
+      "practice": [
+        {
+          "q": "Element indicators squared are η² = (0.50, 0.30, 0.15, 0.05). With Dörfler marking θ = 0.5, which elements are refined?",
+          "a": "Total η² = 1.0; need a set capturing ≥ 0.5. The largest alone gives 0.50 ≥ 0.5, so only the first element is marked. (With θ = 0.8, mark the first two: 0.50 + 0.30 = 0.80.)"
+        },
+        {
+          "q": "Why does the estimator use h_K² weighting on the residual and h_e on jumps?",
+          "a": "Scaling: the energy error contributed by an element residual behaves like h_K‖residual‖ (via Poincaré on the element: test functions vanishing at nodes are O(h) in L^2 relative to their gradient), and edge jumps scale like √h_e‖jump‖. The weights make η_K dimensionally an energy error."
+        }
+      ],
+      "takeaway": "Estimate from residuals + flux jumps, mark by Dörfler, refine, repeat: adaptivity recovers optimal rates even with corner singularities.",
+      "module": "Error Analysis and Extensions"
+    },
+    "FEM for Parabolic and Hyperbolic Problems": {
+      "intro": "Time-dependent PDEs are discretized in space by FEM (method of lines), giving a system of ODEs M U'(t) + K U(t) = F(t) for heat-type problems, or M U'' + K U = F for waves. Then an ODE time-stepper — backward Euler, Crank-Nicolson, Newmark — advances the solution, each step solving a linear system like the elliptic ones.",
+      "concepts": [
+        "Semi-discrete heat equation — u_t - Δu = f becomes M U' + K U = F(t). Backward Euler: (M + Δt K)U^{n+1} = M U^n + Δt F^{n+1} — unconditionally stable, first-order in time, one SPD solve per step. Crank-Nicolson is second-order and also A-stable but can oscillate for large Δt.",
+        "Explicit limits — forward Euler with lumped mass is cheap per step but conditionally stable: Δt ≤ C h²/κ for heat (diffusion) — brutally small on fine meshes — and Δt ≤ h/c for waves (CFL condition). Implicit methods trade a linear solve for freedom from these limits.",
+        "Wave equation — M U'' + K U = F with Newmark or leapfrog stepping. Leapfrog (central differences) is explicit with lumped mass under CFL Δt ≤ h/c; it conserves a discrete energy, which is why it is preferred for long-time wave propagation.",
+        "Amplification factors — for a mode with eigenvalue λ, backward Euler multiplies by 1/(1+λΔt), Crank-Nicolson by (1-λΔt/2)/(1+λΔt/2), exact by e^{-λΔt}. Comparing these at large λΔt shows BE's strong damping of stiff modes versus CN's oscillation (factor → -1)."
+      ],
+      "example": {
+        "q": "For the heat mode λ = π² ≈ 9.87 with Δt = 0.1, compare exact decay e^{-λΔt}, backward Euler, and Crank-Nicolson amplification. Also give the explicit stability limit for κ = 1, h = 0.1 in 1D (Δt ≤ h²/(2κ)).",
+        "steps": [
+          "λΔt = 0.987. Exact: e^{-0.987} ≈ 0.373.",
+          "Backward Euler: 1/(1 + 0.987) = 1/1.987 ≈ 0.503 — decays too slowly but is stable and monotone.",
+          "Crank-Nicolson: (1 - 0.4935)/(1 + 0.4935) = 0.5065/1.4935 ≈ 0.339 — closer to 0.373, reflecting second-order accuracy.",
+          "Explicit limit: Δt ≤ (0.1)²/2 = 0.005. The implicit step Δt = 0.1 is 20× larger — allowed for stability, though accuracy still needs care."
+        ],
+        "a": "Exact 0.373, backward Euler 0.503, Crank-Nicolson 0.339; explicit stability needs Δt ≤ 0.005 at h = 0.1."
+      },
+      "practice": [
+        {
+          "q": "What is the Crank-Nicolson amplification factor when λΔt = 2, and what does it mean?",
+          "a": "(1 - 1)/(1 + 1) = 0: that mode is annihilated in one step. For λΔt > 2 the factor turns negative (approaching -1), so stiff modes flip sign each step instead of decaying — the classic CN oscillation with large steps or rough initial data."
+        },
+        {
+          "q": "A wave problem has speed c = 3 and mesh h = 0.02. What is the CFL limit for explicit leapfrog, and how many steps to reach t = 1?",
+          "a": "Δt ≤ h/c = 0.02/3 ≈ 0.00667, so at least 150 steps to reach t = 1."
+        }
+      ],
+      "takeaway": "Space by FEM, time by ODE methods: M U' + K U = F; implicit steps solve SPD systems and dodge the Δt ~ h² (heat) or Δt ~ h/c (wave) explicit limits.",
+      "module": "Error Analysis and Extensions"
+    },
+    "Mixed Elements for Stokes Flow (Survey)": {
+      "intro": "Stokes flow couples velocity and pressure: -Δu + ∇p = f, ∇·u = 0. Mixed FEM discretizes both fields, producing a saddle-point system. The catch: velocity and pressure spaces must satisfy the inf-sup (LBB) condition, or the pressure develops spurious checkerboard modes. Choosing a stable pair — Taylor-Hood P2-P1 is the classic — is the main lesson.",
+      "concepts": [
+        "Saddle-point structure — the discrete system is [[A, Bᵀ],[B, 0]] [U;P] = [F;0], where A is the vector Laplacian stiffness and B the discrete divergence. The zero block makes the system indefinite: CG does not apply directly; use MINRES with a block preconditioner or eliminate velocity via the Schur complement B A⁻¹ Bᵀ.",
+        "Inf-sup condition — stability requires sup over velocity of ∫ p ∇·v / ‖v‖ ≥ β‖p‖ with β > 0 independent of h. If β → 0 under refinement, pressures blow up or oscillate. Equal-order P1-P1 fails; its pressure null space contains the checkerboard mode (+1,-1 alternating).",
+        "Stable pairs — Taylor-Hood: P2 velocity, P1 pressure (continuous) — inf-sup stable, the standard choice. MINI element: P1 + bubble velocity, P1 pressure. Scott-Vogelius: P_k velocity, discontinuous P_{k-1} pressure on special meshes. Stabilized P1-P1 adds a pressure-Laplacian term to rescue equal order.",
+        "Pressure null space — with all-Dirichlet velocity, pressure is determined only up to a constant; fix mean pressure zero or pin one pressure DOF, mirroring the pure-Neumann Poisson fix."
+      ],
+      "example": {
+        "q": "Solve the toy saddle-point system [[2,1],[1,0]] [u;p] = [3;1] (A = 2, B = 1) directly and via the Schur complement.",
+        "steps": [
+          "Equations: 2u + p = 3 and u = 1 (the divergence constraint B u = 1).",
+          "Substitute u = 1: 2 + p = 3, so p = 1. Solution (u, p) = (1, 1).",
+          "Schur complement route: u = A⁻¹(F - Bᵀp) = (3 - p)/2; constraint B u = 1 gives (3-p)/2 = 1, so p = 1, then u = 1. The Schur complement S = B A⁻¹ Bᵀ = 1·(1/2)·1 = 1/2.",
+          "Note the matrix has eigenvalues 1 ± √2 ≈ 2.414 and -0.414: indefinite, as saddle-point systems always are — hence MINRES or Schur-complement CG (S itself is SPD), not plain CG on the full system."
+        ],
+        "a": "(u, p) = (1, 1); Schur complement S = 1/2; full matrix eigenvalues 1 ± √2 (indefinite)."
+      },
+      "practice": [
+        {
+          "q": "Why does P1-P1 (linear velocity, linear pressure) produce checkerboard pressures, and name two fixes.",
+          "a": "The pair violates inf-sup: the alternating ±1 pressure mode is (nearly) invisible to the discrete divergence, so it pollutes the solution. Fixes: use a stable pair such as Taylor-Hood P2-P1 or MINI, or add pressure stabilization (e.g. a -εh²∫∇p·∇q term) to P1-P1."
+        },
+        {
+          "q": "In the Schur complement method for Stokes, why can CG be used on S = B A⁻¹ Bᵀ even though the full system is indefinite?",
+          "a": "S is symmetric positive definite (on mean-zero pressures): pᵀS p = ‖A^{-1/2}Bᵀp‖² ≥ 0, and inf-sup stability makes it positive for p ≠ constant. Each S matvec costs one solve with A, so a good A-preconditioner plus a pressure mass-matrix preconditioner for S gives an efficient solver."
+        }
+      ],
+      "takeaway": "Mixed FEM = saddle-point system [[A,Bᵀ],[B,0]]; velocity-pressure pairs must satisfy inf-sup (Taylor-Hood P2-P1 yes, P1-P1 no) or pressures checkerboard.",
+      "module": "Error Analysis and Extensions"
+    }
+  }
+}
