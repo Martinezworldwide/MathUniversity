@@ -1,0 +1,462 @@
+{
+  "course_id": "MATH410",
+  "title": "Abstract Algebra II (Ring Theory)",
+  "lesson_count": 15,
+  "lessons": {
+    "Definition and Examples of Rings": {
+      "intro": "A ring is a set with two operations behaving like addition and multiplication of integers: addition forms an abelian group, multiplication is associative, and multiplication distributes over addition. Rings are the algebraic home of number systems, polynomials, matrices, and functions.",
+      "concepts": [
+        "Definition — (R, +, ·) is a ring if (R, +) is an abelian group, multiplication is associative, and a(b+c) = ab+ac, (a+b)c = ac+bc for all a, b, c. Conventions vary on requiring a multiplicative identity 1 and commutativity; this course states them explicitly when needed.",
+        "Standard examples — Z, Q, R, C; Z_n (integers mod n); polynomial rings R[x]; matrix rings M_n(R); functions from a set into a ring with pointwise operations. The zero ring {0} has 0 = 1.",
+        "Commutative vs noncommutative — Z, Z_n and R[x] are commutative; M_2(R) is not: matrix multiplication order matters. A ring with 1 ≠ 0 in which every nonzero element has an inverse is a division ring; a commutative division ring is a field.",
+        "Units and zero divisors — a unit has a multiplicative inverse; a nonzero a is a zero divisor if ab = 0 for some nonzero b. In Z_6, 2 and 3 are zero divisors since 2·3 = 0 mod 6, while 1 and 5 are units. An element cannot be both (unless the ring is zero)."
+      ],
+      "example": {
+        "q": "In Z_6, list the units and the zero divisors.",
+        "steps": [
+          "Compute products mod 6. 1·1 = 1 and 5·5 = 25 = 1 mod 6, so 1 and 5 are units (each its own inverse).",
+          "2·3 = 6 = 0, so 2 and 3 are zero divisors. Also 4·3 = 12 = 0, so 4 is a zero divisor too.",
+          "Check 2, 3, 4 have no inverse: multiples of 2 are {0,2,4}, of 3 are {0,3}, of 4 are {0,4,2} — none contains 1."
+        ],
+        "a": "Units: 1, 5. Zero divisors: 2, 3, 4. (0 is neither.)"
+      },
+      "practice": [
+        {
+          "q": "Show M_2(R) is noncommutative by finding matrices A, B with AB ≠ BA.",
+          "a": "Take A = [[0,1],[0,0]] and B = [[0,0],[1,0]]. Then AB = [[1,0],[0,0]] but BA = [[0,0],[0,1]], so AB ≠ BA."
+        },
+        {
+          "q": "Is 2Z (even integers) a ring? Does it have an identity?",
+          "a": "Yes: it is closed under addition, negation and multiplication, and inherits associativity/distributivity from Z. It has no identity: an identity e would need e·2 = 2, forcing e = 1, which is not even."
+        }
+      ],
+      "takeaway": "A ring = abelian group under addition + associative, distributive multiplication. Units, zero divisors, commutativity and identity are the first properties to check in any example.",
+      "module": "Rings and Subrings"
+    },
+    "Properties of Rings": {
+      "intro": "The familiar sign rules of arithmetic are not extra axioms — they follow from the ring axioms alone. This lesson proves them and introduces characteristic, the number that measures how addition of 1 behaves.",
+      "concepts": [
+        "Zero absorbs — 0a = a0 = 0 for all a: 0a = (0+0)a = 0a + 0a, then cancel 0a in the additive group. Similarly (-a)b = -(ab) and (-a)(-b) = ab.",
+        "Uniqueness — the additive identity 0, additive inverses, and a multiplicative identity 1 (if it exists) are each unique. If 1 = 0 then every element is 0, since a = 1a = 0a = 0.",
+        "Binomial theorem needs commutativity — if ab = ba then (a+b)^2 = a^2 + 2ab + b^2 and the full binomial expansion holds. In general (a+b)^2 = a^2 + ab + ba + b^2, and the middle terms do not merge.",
+        "Characteristic — char R is the smallest positive n with n·1 = 0 (adding 1 to itself n times), or 0 if none exists. char Z = 0, char Z_n = n, char of any field is 0 or prime."
+      ],
+      "example": {
+        "q": "Find the characteristic of Z_2 × Z_3 (componentwise operations), and compute (1,1) added to itself repeatedly.",
+        "steps": [
+          "The identity is (1,1). n·(1,1) = (n mod 2, n mod 3).",
+          "This is (0,0) exactly when 2 | n and 3 | n, i.e. 6 | n.",
+          "The smallest positive such n is 6 = lcm(2,3). (Indeed Z_2 × Z_3 ≅ Z_6 by the Chinese remainder theorem.)"
+        ],
+        "a": "char(Z_2 × Z_3) = 6."
+      },
+      "practice": [
+        {
+          "q": "Prove (-a)(-b) = ab from the axioms.",
+          "a": "First (-a)b = -(ab): ab + (-a)b = (a + (-a))b = 0b = 0, so (-a)b is the additive inverse of ab. Then (-a)(-b) = -(a(-b)) = -(-(ab)) = ab."
+        },
+        {
+          "q": "In a ring of characteristic 2, show (a+b)^2 = a^2 + b^2 when a and b commute. What is this called?",
+          "a": "(a+b)^2 = a^2 + ab + ba + b^2 = a^2 + 2ab + b^2, and 2ab = (1+1)ab = 0 in characteristic 2. It is the Frobenius ('freshman's dream') identity, valid in any commutative ring of characteristic p for p-th powers."
+        }
+      ],
+      "takeaway": "Sign rules, 0a = 0 and uniqueness all follow from distributivity plus additive cancellation; characteristic records when repeated addition of 1 returns to 0.",
+      "module": "Rings and Subrings"
+    },
+    "Subrings": {
+      "intro": "A subring is a subset that is itself a ring under the same operations. The subring test reduces verification to closure properties, and subrings like the Gaussian integers show how new number systems sit inside old ones.",
+      "concepts": [
+        "Subring test — a nonempty subset S of R is a subring iff a - b ∈ S and ab ∈ S for all a, b ∈ S. (Then 0 = a - a ∈ S, negatives and closure under addition follow; associativity and distributivity are inherited.)",
+        "Examples — Z ⊂ Q ⊂ R ⊂ C; nZ ⊂ Z; Gaussian integers Z[i] = {a + bi : a, b ∈ Z} ⊂ C; diagonal matrices inside M_n(R); polynomials with zero constant term inside R[x].",
+        "Identity caution — a subring need not contain R's identity: 2Z ⊂ Z has no identity at all, and {(a,0)} ⊂ Z × Z has identity (1,0) ≠ (1,1). Some authors require 1 ∈ S; check the convention in force.",
+        "Center — Z(R) = {z ∈ R : zr = rz for all r} is always a (commutative) subring. The center of M_n(R) is the scalar matrices; the center of a commutative ring is the whole ring."
+      ],
+      "example": {
+        "q": "Show S = {a + b√2 : a, b ∈ Q} is a subring of R, and find the inverse of 1 + √2 in S.",
+        "steps": [
+          "Difference: (a + b√2) - (c + d√2) = (a-c) + (b-d)√2 ∈ S. Product: (a + b√2)(c + d√2) = (ac + 2bd) + (ad + bc)√2 ∈ S, using √2² = 2.",
+          "By the subring test S is a subring (in fact the field Q(√2)).",
+          "Rationalize: 1/(1+√2) = (1-√2)/((1+√2)(1-√2)) = (1-√2)/(1-2) = √2 - 1 ∈ S."
+        ],
+        "a": "S is a subring of R, and (1+√2)⁻¹ = √2 - 1."
+      },
+      "practice": [
+        {
+          "q": "Is the set of odd integers a subring of Z?",
+          "a": "No. It is not closed under subtraction (3 - 1 = 2 is even) and does not contain 0. Closure under multiplication alone is not enough."
+        },
+        {
+          "q": "Show Z[i] = {a + bi : a, b ∈ Z} is a subring of C and list its units.",
+          "a": "(a+bi) - (c+di) = (a-c) + (b-d)i and (a+bi)(c+di) = (ac-bd) + (ad+bc)i, both in Z[i]. Norm N(a+bi) = a²+b² is multiplicative, so a unit needs a²+b² = 1: units are 1, -1, i, -i."
+        }
+      ],
+      "takeaway": "Nonempty + closed under subtraction and multiplication = subring. Watch whether the subring shares the ambient identity — it need not.",
+      "module": "Rings and Subrings"
+    },
+    "Integral Domains and Fields": {
+      "intro": "Integral domains are the rings where cancellation works — no zero divisors — and fields are where division always works. The headline theorem: every finite integral domain is a field, which is why Z_p is a field for prime p.",
+      "concepts": [
+        "Integral domain — a commutative ring with 1 ≠ 0 and no zero divisors: ab = 0 implies a = 0 or b = 0. Equivalently, cancellation holds: ab = ac with a ≠ 0 gives b = c. Z, Q, R, Z[i], R[x] are domains; Z_6 and M_2(R) are not.",
+        "Field — a commutative ring with 1 ≠ 0 where every nonzero element is a unit. Every field is a domain: if ab = 0 and a ≠ 0, multiply by a⁻¹ to get b = 0.",
+        "Z_n criterion — Z_n is a domain (equivalently a field) iff n is prime. If n = uv composite, u and v are zero divisors; if n = p prime, gcd(a,p) = 1 for a ≠ 0, so Bezout gives an inverse.",
+        "Finite domain ⇒ field — for a ≠ 0 in a finite domain, multiplication by a is injective (cancellation), hence surjective, so 1 is hit: some b has ab = 1. Finiteness is essential: Z is a domain but not a field."
+      ],
+      "example": {
+        "q": "Solve 2x = 5 in Z_7, and explain why the same equation in Z_6 has no solution.",
+        "steps": [
+          "7 is prime, so Z_7 is a field. The inverse of 2 mod 7 is 4, since 2·4 = 8 = 1 mod 7.",
+          "Multiply both sides by 4: x = 4·5 = 20 = 6 mod 7. Check: 2·6 = 12 = 5 mod 7. ✓",
+          "In Z_6, 2x takes only values {0, 2, 4} as x varies — never 5 — because 2 is a zero divisor, not a unit."
+        ],
+        "a": "x = 6 in Z_7; no solution in Z_6."
+      },
+      "practice": [
+        {
+          "q": "Find all zero divisors in Z_8 and all units.",
+          "a": "Units are the elements coprime to 8: 1, 3, 5, 7 (3²=9=1, 5²=25=1, 7²=49=1 mod 8). Zero divisors: 2 (2·4=0), 4 (4·2=0), 6 (6·4=24=0)."
+        },
+        {
+          "q": "Prove every field is an integral domain.",
+          "a": "A field is commutative with 1 ≠ 0. If ab = 0 with a ≠ 0, then b = 1·b = (a⁻¹a)b = a⁻¹(ab) = a⁻¹·0 = 0. So there are no zero divisors."
+        }
+      ],
+      "takeaway": "No zero divisors = cancellation (domain); every nonzero element invertible = field. Z_p is a field exactly for prime p, and finiteness upgrades any domain to a field.",
+      "module": "Rings and Subrings"
+    },
+    "Ideals": {
+      "intro": "Ideals are the subrings you can quotient by: subsets closed under addition and under multiplication by arbitrary ring elements. They generalize 'multiples of n' in Z and are the kernel-shaped objects of ring theory.",
+      "concepts": [
+        "Definition — I ⊆ R is an ideal if I is an additive subgroup and r·a ∈ I for all r ∈ R, a ∈ I (absorption). For commutative rings one-sided absorption suffices. Every ideal is a subring, but not conversely: Z ⊂ Q is a subring, not an ideal, since (1/2)·1 ∉ Z.",
+        "Principal ideals — (a) = {ra : r ∈ R} in a commutative ring with 1. In Z every ideal is principal: I = (n) where n is the smallest positive element (division algorithm). Rings where every ideal is principal are PIDs.",
+        "Building ideals — intersections, sums I + J = {a + b}, and products IJ (finite sums of products) of ideals are ideals. The ideal generated by a set is the smallest ideal containing it.",
+        "Trivial ideals and units — {0} and R are always ideals. If an ideal contains a unit, it is all of R (since 1 = u⁻¹u ∈ I). A field has exactly two ideals: {0} and itself."
+      ],
+      "example": {
+        "q": "List all ideals of Z_12 and say which contain which.",
+        "steps": [
+          "Ideals of Z_n correspond to ideals of Z containing (n), i.e. (d) with d | n. Divisors of 12: 1, 2, 3, 4, 6, 12.",
+          "The ideals are (1) = Z_12, (2) = {0,2,4,6,8,10}, (3) = {0,3,6,9}, (4) = {0,4,8}, (6) = {0,6}, (0) = {0} (generated by 12).",
+          "Inclusion reverses divisibility: (6) ⊂ (2) and (6) ⊂ (3); (4) ⊂ (2); (2) and (3) are incomparable. Sizes: |(d)| = 12/d."
+        ],
+        "a": "Six ideals, one per divisor of 12: (1) ⊃ (2) ⊃ (4) ⊃ (0), (1) ⊃ (3) ⊃ (6) ⊃ (0), and (2) ⊃ (6)."
+      },
+      "practice": [
+        {
+          "q": "Show (x) = {polynomials with zero constant term} is an ideal of Q[x], and that it is not the whole ring.",
+          "a": "Sums/differences of polynomials with zero constant term still have zero constant term, and multiplying by any polynomial keeps the constant term 0 (constant term of product = product of constant terms). It is not everything since 1 ∉ (x); equivalently it contains no unit (units of Q[x] are nonzero constants)."
+        },
+        {
+          "q": "Is S = {f ∈ Z[x] : f(0) is even} an ideal of Z[x]?",
+          "a": "Yes. f(0), g(0) even ⇒ (f-g)(0) even, and (rf)(0) = r(0)f(0) is even for any r. It is the ideal (2, x), generated by 2 and x — not principal, so Z[x] is not a PID."
+        }
+      ],
+      "takeaway": "An ideal absorbs multiplication from the whole ring; that absorption is exactly what makes quotient-ring arithmetic well-defined. In Z, ideals are precisely (n).",
+      "module": "Ideals and Factor Rings"
+    },
+    "Factor Rings (Quotient Rings)": {
+      "intro": "Quotienting a ring by an ideal collapses the ideal to zero and produces a new ring — Z_n from Z, and even C from R[x]. Factor rings are the main construction machine of the subject.",
+      "concepts": [
+        "Construction — for an ideal I of R, cosets a + I form a ring R/I with (a+I) + (b+I) = (a+b) + I and (a+I)(b+I) = ab + I. Absorption by I is exactly what makes multiplication independent of representatives.",
+        "First example — Z/(n) = Z_n: cosets are residue classes mod n, and the ideal (n) becomes 0. In general the natural map R → R/I sends a ↦ a + I and has kernel I.",
+        "Polynomial quotients — R[x]/(x²+1) ≅ C: in the quotient, x² = -1, so every element reduces to a + bx with x playing the role of i. Similarly Q[x]/(x²-2) ≅ Q(√2). Quotienting by an irreducible polynomial over a field gives a field.",
+        "Size — if R is finite, |R/I| = |R|/|I|. The zero ideal gives R/{0} ≅ R; quotienting by R gives the zero ring."
+      ],
+      "example": {
+        "q": "In R = R[x]/(x²+1), writing x for the coset of x, compute (x+2)(x-1) and the inverse of 1+x.",
+        "steps": [
+          "Expand: (x+2)(x-1) = x² + x - 2. In the quotient x² = -1, so this equals x - 3.",
+          "For the inverse, mimic complex conjugation: (1+x)(1-x) = 1 - x² = 1 - (-1) = 2.",
+          "So (1+x)⁻¹ = (1-x)/2. This is exactly 1/(1+i) = (1-i)/2 under x ↔ i."
+        ],
+        "a": "(x+2)(x-1) = x - 3; (1+x)⁻¹ = (1 - x)/2."
+      },
+      "practice": [
+        {
+          "q": "In Z/(6), compute (3 + (6))·(5 + (6)) and identify the quotient ring.",
+          "a": "Product is 15 + (6) = 3 + (6) since 15 ≡ 3 mod 6. The quotient Z/(6) is Z_6."
+        },
+        {
+          "q": "How many elements does Z_12/(4) have, and what familiar ring is it?",
+          "a": "|(4)| = 3 in Z_12 (elements 0, 4, 8), so the quotient has 12/3 = 4 elements. It is isomorphic to Z_4: cosets are determined by the residue mod 4."
+        }
+      ],
+      "takeaway": "R/I collapses I to zero; coset arithmetic works because I absorbs multiplication. Z/(n) = Z_n and R[x]/(x²+1) ≅ C are the models to keep in mind.",
+      "module": "Ideals and Factor Rings"
+    },
+    "Prime and Maximal Ideals": {
+      "intro": "Prime and maximal ideals are the ring-theoretic analogues of prime numbers and points of a space. Their quotients detect the two best kinds of rings: domains and fields.",
+      "concepts": [
+        "Definitions — a proper ideal P is prime if ab ∈ P implies a ∈ P or b ∈ P. A proper ideal M is maximal if no proper ideal strictly contains it. Every maximal ideal is prime (in a commutative ring with 1).",
+        "Quotient criteria — P prime ⟺ R/P is an integral domain; M maximal ⟺ R/M is a field. This is the fastest way to test examples: look at the quotient.",
+        "In Z — (p) for prime p is both prime and maximal (quotient Z_p, a field). (0) is prime (quotient Z, a domain) but not maximal. (6) is neither (quotient Z_6 has zero divisors).",
+        "In polynomial rings — in k[x,y], (x) is prime but not maximal: the quotient is k[y], a domain but not a field; (x, y) is maximal with quotient k. In a PID like k[x], every nonzero prime ideal is maximal."
+      ],
+      "example": {
+        "q": "Classify the ideals (0), (6), (7) of Z as prime/maximal/neither.",
+        "steps": [
+          "(0): quotient Z/(0) ≅ Z, a domain but not a field, so (0) is prime, not maximal.",
+          "(6): quotient Z_6, where 2·3 = 0 with 2, 3 nonzero — not a domain, so (6) is not prime, hence not maximal.",
+          "(7): quotient Z_7, a field since 7 is prime, so (7) is maximal (and therefore prime)."
+        ],
+        "a": "(0) prime only; (6) neither; (7) maximal and prime."
+      },
+      "practice": [
+        {
+          "q": "Show (x²+1) is a maximal ideal of R[x].",
+          "a": "R[x]/(x²+1) ≅ C, a field, so (x²+1) is maximal by the quotient criterion. (Equivalently, x²+1 is irreducible over R and R[x] is a PID.)"
+        },
+        {
+          "q": "Give a prime ideal that is not maximal in Q[x,y], with justification.",
+          "a": "(x): the quotient Q[x,y]/(x) ≅ Q[y] (set x = 0), an integral domain but not a field, so (x) is prime but not maximal. It sits inside the maximal ideal (x, y)."
+        }
+      ],
+      "takeaway": "Prime ⟺ quotient is a domain; maximal ⟺ quotient is a field. Maximal implies prime, and in Z the maximal ideals are exactly (p) for primes p.",
+      "module": "Ideals and Factor Rings"
+    },
+    "Homomorphisms and Isomorphism Theorems for Rings": {
+      "intro": "Ring homomorphisms preserve both operations; their kernels are ideals and their images are subrings. The first isomorphism theorem — R/ker φ ≅ im φ — organizes most constructions in this course.",
+      "concepts": [
+        "Definition — φ: R → S with φ(a+b) = φ(a)+φ(b) and φ(ab) = φ(a)φ(b). It follows that φ(0) = 0 and φ(-a) = -φ(a). Whether φ(1) = 1 is required depends on convention; state it when it matters.",
+        "Kernel and image — ker φ = {a : φ(a) = 0} is an ideal of R; im φ is a subring of S. φ is injective iff ker φ = {0}.",
+        "First isomorphism theorem — R/ker φ ≅ im φ via a + ker φ ↦ φ(a). Consequences: every ideal is a kernel (of the natural map), and quotients of Z are exactly the Z_n and Z.",
+        "Correspondence and CRT — ideals of R/I correspond to ideals of R containing I. For coprime m, n, the Chinese remainder theorem gives Z_{mn} ≅ Z_m × Z_n, solving simultaneous congruences."
+      ],
+      "example": {
+        "q": "Let φ: Q[x] → Q be evaluation at 2, φ(f) = f(2). Find ker φ and apply the first isomorphism theorem.",
+        "steps": [
+          "φ preserves addition and multiplication (evaluating sums/products), and φ is surjective since constant polynomials hit every rational.",
+          "f(2) = 0 iff (x - 2) divides f (factor theorem), so ker φ = (x - 2), the principal ideal generated by x - 2.",
+          "First isomorphism theorem: Q[x]/(x-2) ≅ im φ = Q. Quotienting by (x-2) just remembers the value at 2."
+        ],
+        "a": "ker φ = (x - 2) and Q[x]/(x-2) ≅ Q."
+      },
+      "practice": [
+        {
+          "q": "Solve x ≡ 2 (mod 5), x ≡ 3 (mod 6) using CRT, giving the solution mod 30.",
+          "a": "Numbers ≡ 3 mod 6: 3, 9, 15, 21, 27. Of these, 27 ≡ 2 mod 5. So x ≡ 27 (mod 30), unique mod 30 since gcd(5,6) = 1."
+        },
+        {
+          "q": "Is φ: Z → Z, φ(n) = 2n a ring homomorphism? What about φ(n) = n²?",
+          "a": "Neither. For φ(n) = 2n: φ(1·1) = 2 but φ(1)φ(1) = 4, so multiplication is not preserved. For φ(n) = n²: φ(1+1) = 4 but φ(1)+φ(1) = 2, so addition is not preserved."
+        }
+      ],
+      "takeaway": "Kernels are ideals, images are subrings, and R/ker φ ≅ im φ. Evaluation maps and reduction mod n are the two homomorphisms to master first.",
+      "module": "Ideals and Factor Rings"
+    },
+    "Polynomial Rings over a Field": {
+      "intro": "Over a field, polynomials admit division with remainder, exactly like integers. That single algorithm makes F[x] a Euclidean domain, hence a PID and UFD, with roots controlled by degree.",
+      "concepts": [
+        "Degree and units — deg(fg) = deg f + deg g over a domain; over a field F, the units of F[x] are the nonzero constants. F[x] is an integral domain when F is.",
+        "Division algorithm — for f, g ∈ F[x] with g ≠ 0, there exist unique q, r with f = qg + r and deg r < deg g (or r = 0). It works because leading coefficients are invertible in F; over Z it can fail.",
+        "Consequences — F[x] is a Euclidean domain, so every ideal is principal, gcds exist via the Euclidean algorithm, and Bezout identities hold: gcd(f,g) = uf + vg.",
+        "Roots — a ∈ F is a root of f iff (x - a) divides f. A nonzero polynomial of degree n over a field has at most n roots (induction, peeling off linear factors)."
+      ],
+      "example": {
+        "q": "Divide f = x³ - 2x + 5 by g = x - 1 in Q[x].",
+        "steps": [
+          "x³/(x) = x²; x²(x-1) = x³ - x²; subtract: f - (x³ - x²) = x² - 2x + 5.",
+          "Next term +x: x(x-1) = x² - x; subtract: (x² - 2x + 5) - (x² - x) = -x + 5.",
+          "Next term -1: -1·(x-1) = -x + 1; subtract: (-x+5) - (-x+1) = 4. Remainder 4 has degree < 1, stop.",
+          "Check by evaluation: f(1) = 1 - 2 + 5 = 4, matching the remainder (remainder theorem)."
+        ],
+        "a": "x³ - 2x + 5 = (x - 1)(x² + x - 1) + 4."
+      },
+      "practice": [
+        {
+          "q": "Find all roots of x² - 3x + 2 in Q and factor it.",
+          "a": "x = 1: 1 - 3 + 2 = 0 ✓; x = 2: 4 - 6 + 2 = 0 ✓. So x² - 3x + 2 = (x-1)(x-2), and degree 2 means these are all the roots."
+        },
+        {
+          "q": "Why does the division algorithm fail for dividing x² by 2x in Z[x]?",
+          "a": "The first step needs the leading coefficient 1/2, which is not in Z: x² = q·(2x) + r would force q = x/2. Over Q[x] it works fine. Invertible leading coefficients are the whole point."
+        }
+      ],
+      "takeaway": "F[x] behaves like Z: division with remainder, principal ideals, gcds, and at most deg f roots. The field hypothesis is what makes leading coefficients invertible.",
+      "module": "Polynomial Rings"
+    },
+    "Irreducibility Tests": {
+      "intro": "Irreducible polynomials are the primes of F[x]. Testing irreducibility uses roots in low degree, Eisenstein's criterion, reduction mod p, and Gauss's lemma to move between Z[x] and Q[x].",
+      "concepts": [
+        "Definition — nonconstant f ∈ F[x] is irreducible if f = gh forces g or h constant. Irreducibility depends on the field: x²+1 is irreducible over R, reducible over C; x²-2 is irreducible over Q, reducible over R.",
+        "Low degrees — degree 2 or 3 over a field: irreducible iff no root in the field (any factorization must include a linear factor). Degree ≥ 4 can factor as quadratics with no roots, e.g. (x²+1)(x²+2) over Q.",
+        "Eisenstein's criterion — if a prime p divides every coefficient of f ∈ Z[x] except the leading one, p does not divide the leading coefficient, and p² does not divide the constant term, then f is irreducible over Q. Classic use: xⁿ - p, and cyclotomic x^{p-1} + ... + 1 after shifting x ↦ x+1.",
+        "Mod p and Gauss — if f mod p is irreducible in F_p[x] (same degree), then f is irreducible over Q. Gauss's lemma: a primitive polynomial factoring over Q factors over Z, so irreducibility over Z and Q coincide for primitive f."
+      ],
+      "example": {
+        "q": "Show f = x³ + 6x + 12 is irreducible over Q, and g = x² + x + 1 is irreducible over F_2 but reducible over C.",
+        "steps": [
+          "Eisenstein with p = 3: coefficients are 1, 0, 6, 12. 3 divides 0, 6, 12; 3 does not divide the leading 1; 9 does not divide 12. So f is irreducible over Q.",
+          "For g over F_2: degree 2, test roots: g(0) = 1, g(1) = 1+1+1 = 1 mod 2. No roots, so irreducible over F_2.",
+          "Over C, g = (x - ω)(x - ω²) with ω = e^{2πi/3} = (-1 + i√3)/2, since ω² + ω + 1 = 0."
+        ],
+        "a": "x³ + 6x + 12 irreducible over Q (Eisenstein, p = 3); x² + x + 1 irreducible over F_2, splits over C."
+      },
+      "practice": [
+        {
+          "q": "Show x² - 2 is irreducible over Q in two ways.",
+          "a": "Eisenstein with p = 2: 2 | 0 and 2 | -2, 4 ∤ -2. Or: degree 2 with no rational root — rational root test gives candidates ±1, ±2, none works (equivalently √2 is irrational)."
+        },
+        {
+          "q": "Is x³ + x + 1 irreducible over F_2? Over Q?",
+          "a": "Over F_2: values at 0 and 1 are both 1, no root, degree 3, so irreducible. Over Q: rational root candidates ±1 give 1+1+1 = 3 and -1-1+1 = -1, no root, degree 3, so irreducible over Q as well (mod-2 irreducibility already implies it)."
+        }
+      ],
+      "takeaway": "Roots settle degrees 2–3; Eisenstein and mod-p reduction handle higher degrees over Q. Always name the field — irreducibility is relative to it.",
+      "module": "Polynomial Rings"
+    },
+    "Unique Factorization Domains (UFDs)": {
+      "intro": "In a UFD every element factors into irreducibles uniquely, like integers into primes. Z and F[x] are UFDs; Z[√-5] famously is not, and seeing why clarifies what 'prime' really requires.",
+      "concepts": [
+        "Irreducible vs prime element — a is irreducible if a = bc forces b or c a unit. a is a prime element if a | bc implies a | b or a | c. Prime ⇒ irreducible in any domain; the converse holds in UFDs but not in general.",
+        "UFD — a domain where every nonzero nonunit factors into irreducibles, uniquely up to order and units. Chain of implications: Euclidean domain ⇒ PID ⇒ UFD. So Z, F[x] are UFDs; Z[x] is a UFD but not a PID.",
+        "Failure example — in Z[√-5], 6 = 2·3 = (1+√-5)(1-√-5). Norms N(a+b√-5) = a²+5b²: N(2) = 4, N(3) = 9, N(1±√-5) = 6, and no element has norm 2 or 3, so all four factors are irreducible yet the factorizations differ.",
+        "Gcds — in a UFD, gcds exist and are computed from factorizations (min exponents), even when Bezout's identity fails (as in Z[x]: gcd(2, x) = 1 but 1 is not a combination 2u + xv)."
+      ],
+      "example": {
+        "q": "Factor x⁴ - 1 into irreducibles over Q, over R, and over C.",
+        "steps": [
+          "Difference of squares: x⁴ - 1 = (x²-1)(x²+1) = (x-1)(x+1)(x²+1).",
+          "x²+1 has no real (hence no rational) root and degree 2, so it is irreducible over both Q and R. That finishes Q and R.",
+          "Over C, x²+1 = (x-i)(x+i), giving four linear factors: (x-1)(x+1)(x-i)(x+i) — the 4th roots of unity."
+        ],
+        "a": "Q and R: (x-1)(x+1)(x²+1). C: (x-1)(x+1)(x-i)(x+i)."
+      },
+      "practice": [
+        {
+          "q": "Compute gcd(x²-1, x²-2x+1) in Q[x].",
+          "a": "x²-1 = (x-1)(x+1) and x²-2x+1 = (x-1)². Common irreducible factor with min exponent: (x-1)¹. Gcd is x-1 (up to a nonzero constant)."
+        },
+        {
+          "q": "In Z[√-5], verify (1+√-5)(1-√-5) = 6 and that 2 is irreducible but not prime.",
+          "a": "(1+√-5)(1-√-5) = 1 - (√-5)² = 1 + 5 = 6. If 2 = αβ then N(α)N(β) = 4; norms a²+5b² equal to 2 have no integer solutions, so one factor has norm 1 (a unit, ±1): 2 is irreducible. But 2 divides (1+√-5)(1-√-5) = 6 while dividing neither factor (halves would need half-integer coefficients), so 2 is not a prime element."
+        }
+      ],
+      "takeaway": "Euclidean ⇒ PID ⇒ UFD. Unique factorization is a real theorem, not a given: Z[√-5] shows irreducible ≠ prime without it.",
+      "module": "Polynomial Rings"
+    },
+    "Field Extensions": {
+      "intro": "A field extension F ⊆ K makes K a vector space over F; its dimension is the degree. The tower law multiplies degrees, letting us compute sizes of fields built by adjoining roots.",
+      "concepts": [
+        "Degree — [K:F] = dim_F K. [C:R] = 2 with basis {1, i}; [Q(√2):Q] = 2 with basis {1, √2}; [Q(∛2):Q] = 3 with basis {1, ∛2, ∛4}, since x³-2 is irreducible over Q (Eisenstein).",
+        "Tower law — for F ⊆ E ⊆ K, [K:F] = [K:E]·[E:F]. Degrees multiply; in particular [E:F] divides [K:F], a powerful obstruction tool.",
+        "Simple extensions — F(α) is the smallest field containing F and α. If α is algebraic with minimal polynomial of degree n, [F(α):F] = n and {1, α, ..., α^{n-1}} is a basis; F(α) ≅ F[x]/(min poly).",
+        "Finite vs infinite — finite extensions are algebraic (every element algebraic). R over Q is infinite-degree; Q̄ (algebraic numbers) is infinite-degree but algebraic."
+      ],
+      "example": {
+        "q": "Compute [Q(√2, √3) : Q] and give a basis.",
+        "steps": [
+          "First adjoin √2: [Q(√2):Q] = 2 since x²-2 is irreducible over Q.",
+          "Claim √3 ∉ Q(√2): if √3 = a + b√2 with a, b ∈ Q, squaring gives 3 = (a²+2b²) + 2ab√2, so ab = 0. If b = 0, √3 = a ∈ Q, false; if a = 0, 3 = 2b², so b² = 3/2, no rational b. Contradiction.",
+          "So x²-3 is irreducible over Q(√2) (degree 2, no root there), giving [Q(√2,√3):Q(√2)] = 2.",
+          "Tower law: total degree 2·2 = 4, basis {1, √2, √3, √6}."
+        ],
+        "a": "[Q(√2, √3):Q] = 4 with basis {1, √2, √3, √6}."
+      },
+      "practice": [
+        {
+          "q": "Compute [Q(i, √2):Q] and give a basis.",
+          "a": "[Q(√2):Q] = 2, and i ∉ Q(√2) ⊆ R, so adjoining i doubles again: degree 4, basis {1, √2, i, i√2}."
+        },
+        {
+          "q": "Show √2 ∉ Q(∛2) using degrees. (Hint: [Q(∛2):Q] = 3.)",
+          "a": "If √2 ∈ Q(∛2), then Q ⊆ Q(√2) ⊆ Q(∛2), so [Q(√2):Q] = 2 would divide [Q(∛2):Q] = 3 by the tower law. It does not, so √2 ∉ Q(∛2)."
+        }
+      ],
+      "takeaway": "Extension degree = vector-space dimension; the tower law multiplies degrees and divisibility obstructions settle many membership questions.",
+      "module": "Field Extensions"
+    },
+    "Algebraic and Transcendental Elements": {
+      "intro": "An element is algebraic over F if it satisfies a polynomial over F, transcendental otherwise. The minimal polynomial captures everything about an algebraic element, and transcendental numbers like e and π are deep theorems, not computations.",
+      "concepts": [
+        "Definitions — α algebraic over F if some nonzero f ∈ F[x] has f(α) = 0; otherwise transcendental. √2, i, ∛5 are algebraic over Q; e and π are transcendental over Q (Hermite 1873, Lindemann 1882 — quoted, not proved, here).",
+        "Minimal polynomial — the monic irreducible f ∈ F[x] with f(α) = 0; unique, and it divides every polynomial vanishing at α. deg min poly = [F(α):F].",
+        "Algebraic numbers form a field — sums and products of algebraic numbers are algebraic (they live in a finite extension, where powers must be linearly dependent). Q̄ is countable, while R is not, so transcendental numbers exist in abundance.",
+        "Finding minimal polynomials — isolate radicals and square repeatedly, then verify irreducibility (degree count or Eisenstein after a shift). Conjugates of α are the other roots of its minimal polynomial."
+      ],
+      "example": {
+        "q": "Find the minimal polynomial of α = √2 + √3 over Q.",
+        "steps": [
+          "α² = 2 + 2√6 + 3 = 5 + 2√6, so α² - 5 = 2√6.",
+          "Square again: (α²-5)² = 24, i.e. α⁴ - 10α² + 25 = 24, so α⁴ - 10α² + 1 = 0.",
+          "α generates Q(√2, √3) (e.g. α⁻¹ = √3 - √2, so √3 = (α + α⁻¹)/2 and √2 = (α - α⁻¹)/2), a degree-4 extension, so no lower-degree polynomial kills α.",
+          "Hence x⁴ - 10x² + 1 is the minimal polynomial; conjugates are ±√2 ± √3 (all sign choices)."
+        ],
+        "a": "Minimal polynomial of √2 + √3 is x⁴ - 10x² + 1."
+      },
+      "practice": [
+        {
+          "q": "Find the minimal polynomial of 1 + √2 over Q.",
+          "a": "Let α = 1 + √2; α - 1 = √2, so (α-1)² = 2, giving α² - 2α - 1 = 0. Degree 2 and α ∉ Q, so x² - 2x - 1 is minimal. Conjugate: 1 - √2."
+        },
+        {
+          "q": "Show ∛5 is algebraic of degree 3 over Q.",
+          "a": "It satisfies x³ - 5 = 0, irreducible by Eisenstein with p = 5 (5 | 0, 0, -5; 25 ∤ -5). So the minimal polynomial is x³ - 5 and [Q(∛5):Q] = 3."
+        }
+      ],
+      "takeaway": "Algebraic = root of a polynomial; the minimal polynomial is unique, irreducible, and its degree is the extension degree. e and π being transcendental is a hard theorem; countability shows most reals are.",
+      "module": "Field Extensions"
+    },
+    "Splitting Fields": {
+      "intro": "A splitting field of a polynomial is the smallest extension where it factors completely into linear factors. They always exist, are unique up to isomorphism, and their degrees measure how entangled the roots are.",
+      "concepts": [
+        "Definition — K ⊇ F is a splitting field for f ∈ F[x] if f splits into linear factors in K[x] and K is generated over F by the roots (no smaller field works).",
+        "Existence — adjoin roots one at a time: factor f, quotient F[x] by an irreducible factor to adjoin one root, repeat. Each step is a field because the factor is irreducible. Uniqueness: any two splitting fields are isomorphic over F.",
+        "Degree bounds — splitting field of a degree-n polynomial has degree at most n! over F. x³-2 needs degree 6 = 3! (adjoin ∛2 and a cube root of unity); x²+1 over R needs C, degree 2.",
+        "Normal extensions — an algebraic extension is normal if every irreducible polynomial with one root in it splits completely; splitting fields are exactly the finite normal extensions (with separability added for Galois theory)."
+      ],
+      "example": {
+        "q": "Find a splitting field for x³ - 2 over Q and its degree.",
+        "steps": [
+          "Roots: ∛2, ω∛2, ω²∛2 where ω = e^{2πi/3} = (-1+i√3)/2 satisfies ω²+ω+1 = 0.",
+          "Q(∛2) ⊆ R contains only the real root; the complex roots are not in it. Adjoin ω: K = Q(∛2, ω) contains all three roots and is generated by them.",
+          "Degrees: [Q(∛2):Q] = 3 (x³-2 Eisenstein); ω ∉ Q(∛2) ⊆ R and ω has degree 2 over Q, so [K:Q(∛2)] = 2.",
+          "Tower law: [K:Q] = 3·2 = 6."
+        ],
+        "a": "Splitting field Q(∛2, ω), degree 6 over Q."
+      },
+      "practice": [
+        {
+          "q": "Find a splitting field for x² - 3 over Q and for x³ - 1 over Q, with degrees.",
+          "a": "x²-3: roots ±√3, splitting field Q(√3), degree 2. x³-1 = (x-1)(x²+x+1): roots 1, ω, ω², splitting field Q(ω) = Q(i√3), degree 2 since x²+x+1 is irreducible over Q."
+        },
+        {
+          "q": "What is the splitting field of x⁴ - 2 over Q, and its degree?",
+          "a": "Roots are ±2^{1/4}, ±i·2^{1/4}, so adjoin 2^{1/4} (degree 4, Eisenstein) and i (not in the real field Q(2^{1/4}), doubles): Q(2^{1/4}, i), degree 8."
+        }
+      ],
+      "takeaway": "Adjoin roots until the polynomial splits; degree ≤ n!, with x³-2 attaining 6. Splitting fields exist and are unique up to F-isomorphism.",
+      "module": "Field Extensions"
+    },
+    "Finite Fields": {
+      "intro": "Finite fields exist exactly in prime-power orders pⁿ, are unique for each such order, and are built as F_p[x] modulo an irreducible polynomial. They power coding theory, cryptography, and combinatorics.",
+      "concepts": [
+        "Classification — a finite field has pⁿ elements for a prime p (its characteristic) and some n ≥ 1, and for each pⁿ there is exactly one such field up to isomorphism, written F_{pⁿ} or GF(pⁿ). It is the splitting field of x^{pⁿ} - x over F_p.",
+        "Construction — F_{pⁿ} ≅ F_p[x]/(f) for any irreducible f of degree n. Elements are polynomials of degree < n with arithmetic mod f. GF(4) = F_2[x]/(x²+x+1); GF(8) = F_2[x]/(x³+x+1).",
+        "Multiplicative group — F_q* is cyclic of order q-1: every nonzero element satisfies a^{q-1} = 1, and there are primitive elements generating all of F_q*. In GF(4), the class α of x has order 3, generating {1, α, α²}.",
+        "Frobenius and subfields — a ↦ a^p is an automorphism (freshman's dream in char p) generating the Galois group. Subfields of F_{pⁿ} are exactly F_{pᵈ} for d | n."
+      ],
+      "example": {
+        "q": "In GF(4) = F_2[x]/(x²+x+1), let α be the class of x. Compute α², α³, (α+1)², and α⁻¹.",
+        "steps": [
+          "The relation is α² + α + 1 = 0, so α² = α + 1 (characteristic 2: -α-1 = α+1).",
+          "α³ = α·α² = α(α+1) = α² + α = (α+1) + α = 1. So α has multiplicative order 3 = 4-1, generating GF(4)*.",
+          "(α+1)² = α² + 1 (Frobenius) = (α+1) + 1 = α. Consistent: α+1 = α², and (α²)² = α⁴ = α.",
+          "Since α³ = 1, α⁻¹ = α² = α + 1."
+        ],
+        "a": "α² = α+1, α³ = 1, (α+1)² = α, α⁻¹ = α+1."
+      },
+      "practice": [
+        {
+          "q": "How many elements does GF(8) have, what is the order of its multiplicative group, and what are its subfields?",
+          "a": "8 elements; multiplicative group cyclic of order 7 (so every nonidentity element has order 7). Subfields correspond to divisors of 3: only GF(2) and GF(8) itself."
+        },
+        {
+          "q": "List the subfields of GF(2⁶) and their sizes.",
+          "a": "Subfields are GF(2ᵈ) for d | 6: d = 1, 2, 3, 6, giving fields of sizes 2, 4, 8, 64. Note GF(4) and GF(8) are both subfields but neither contains the other."
+        }
+      ],
+      "takeaway": "Finite fields: exactly one of each order pⁿ, built as F_p[x]/(irreducible degree n), cyclic multiplicative group, Frobenius automorphism, subfields indexed by divisors of n.",
+      "module": "Field Extensions"
+    }
+  }
+}
