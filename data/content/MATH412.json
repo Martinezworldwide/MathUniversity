@@ -1,0 +1,247 @@
+{
+  "course_id": "MATH412",
+  "title": "Algebraic Number Theory",
+  "lesson_count": 8,
+  "lessons": {
+    "Algebraic Integers": {
+      "intro": "Algebraic integers are the right generalization of Z to number fields: elements satisfying a monic polynomial with integer coefficients. The monic condition is what excludes denominators — and it produces surprises like (1 + √5)/2 being an integer.",
+      "concepts": [
+        "Definition — α is an algebraic integer if it satisfies a monic polynomial in Z[x]. Equivalently, Z[α] is a finitely generated Z-module, or α lies in some ring that is a finite Z-module. Sums and products of algebraic integers are algebraic integers, so they form a ring.",
+        "Rationals — the only rational algebraic integers are ordinary integers: if p/q in lowest terms satisfies a monic integer polynomial, q divides 1 (rational root theorem). So the ring of integers of Q is Z, as it should be.",
+        "Quadratic integers — in Q(√d) with d squarefree, the integers are Z[√d] if d ≢ 1 (mod 4), but Z[(1 + √d)/2] if d ≡ 1 (mod 4). Thus (1 + √5)/2 and (1 + √-3)/2 are integers, while (1 + √3)/2 is not.",
+        "Examples — Gaussian integers Z[i], Eisenstein integers Z[ω] with ω = e^(2πi/3) = (-1 + √-3)/2, and Z[√-5]. Norms of algebraic integers are ordinary integers, which restricts units and factorizations."
+      ],
+      "example": {
+        "q": "Show (1 + √5)/2 is an algebraic integer but (1 + √3)/2 is not.",
+        "steps": [
+          "α = (1 + √5)/2: 2α - 1 = √5, square: 4α^2 - 4α + 1 = 5, so α^2 - α - 1 = 0 — monic with integer coefficients. α is an algebraic integer (the golden ratio φ).",
+          "β = (1 + √3)/2: 2β - 1 = √3 gives 4β^2 - 4β + 1 = 3, so β^2 - β - 1/2 = 0. This is β's minimal polynomial over Q (β ∉ Q), and it is not in Z[x].",
+          "The minimal polynomial of an algebraic integer must lie in Z[x] (Gauss's lemma), so β is not an algebraic integer."
+        ],
+        "a": "(1 + √5)/2 satisfies x^2 - x - 1 = 0, an integer; (1 + √3)/2 has minimal polynomial x^2 - x - 1/2 ∉ Z[x], not an integer."
+      },
+      "practice": [
+        {
+          "q": "Find the minimal polynomial of 1 + √2 and its norm; is it a unit in Z[√2]?",
+          "a": "α = 1 + √2 satisfies (α - 1)^2 = 2, i.e. α^2 - 2α - 1 = 0, monic in Z[x], so α is an algebraic integer. Its conjugate is 1 - √2, norm = (1+√2)(1-√2) = -1. Norm ±1 means α is a unit (inverse √2 - 1... indeed (1+√2)(√2-1) = 1)."
+        },
+        {
+          "q": "Show √2/2 is not an algebraic integer.",
+          "a": "Its minimal polynomial over Q is x^2 - 1/2, which is not in Z[x]. By Gauss's lemma an algebraic integer's minimal polynomial has integer coefficients, so √2/2 is not an algebraic integer."
+        }
+      ],
+      "takeaway": "Algebraic integer = root of a monic integer polynomial. Denominators sometimes survive ((1+√5)/2) and sometimes don't ((1+√3)/2) — the mod-4 rule for quadratic fields decides.",
+      "module": "Algebraic Integers and Number Fields"
+    },
+    "Number Fields": {
+      "intro": "A number field is a finite extension of Q — the stage on which algebraic number theory plays out. Its embeddings into C, its discriminant, and its ring of integers are the basic invariants.",
+      "concepts": [
+        "Definition — a number field K is a finite extension of Q, so K = Q(α) for some algebraic α (primitive element theorem) and [K:Q] = n is its degree. Examples: Q(i), Q(√5), Q(∛2), cyclotomic fields Q(ζ_n).",
+        "Embeddings and signature — there are n embeddings K ↪ C: r_1 real ones and r_2 pairs of complex conjugate ones, with r_1 + 2r_2 = n. The pair (r_1, r_2) is the signature: Q(√5) has (2,0), Q(i) has (0,1), Q(∛2) has (1,1).",
+        "Ring of integers — O_K = {algebraic integers in K} is a Dedekind domain, a free Z-module of rank n. Arithmetic in K means arithmetic in O_K: Z for Q, Z[i] for Q(i), Z[(1+√5)/2] for Q(√5).",
+        "Discriminant — disc(K) measures ramification: a prime p ramifies in K iff p divides disc(K). For Q(√d), d squarefree: disc = d if d ≡ 1 (mod 4), else 4d. So disc Q(√5) = 5, disc Q(√2) = 8, disc Q(i) = -4."
+      ],
+      "example": {
+        "q": "Describe Q(∛2): degree, signature, and embeddings.",
+        "steps": [
+          "x^3 - 2 is irreducible over Q (Eisenstein), so [Q(∛2):Q] = 3.",
+          "Embeddings send ∛2 to the three roots ∛2, ω∛2, ω^2∛2: one real, one complex-conjugate pair.",
+          "Signature (r_1, r_2) = (1, 1), and indeed r_1 + 2r_2 = 1 + 2 = 3 = n."
+        ],
+        "a": "Q(∛2) has degree 3, signature (1,1): one real and two complex embeddings."
+      },
+      "practice": [
+        {
+          "q": "Find disc(Q(√-3)) and disc(Q(√3)), and which primes ramify in each.",
+          "a": "-3 ≡ 1 (mod 4), so disc(Q(√-3)) = -3; only p = 3 ramifies. 3 ≢ 1 (mod 4), so disc(Q(√3)) = 12 = 4·3; primes 2 and 3 ramify."
+        },
+        {
+          "q": "What are the degree and signature of Q(ζ_5)?",
+          "a": "[Q(ζ_5):Q] = φ(5) = 4. Embeddings send ζ_5 to ζ_5, ζ_5^2, ζ_5^3, ζ_5^4, all nonreal, forming two conjugate pairs: signature (0, 2), and 0 + 2·2 = 4."
+        }
+      ],
+      "takeaway": "Number field = finite extension of Q. Degree, signature (r_1, r_2), ring of integers O_K, and discriminant are its core data; p ramifies iff p | disc(K).",
+      "module": "Algebraic Integers and Number Fields"
+    },
+    "Integral Bases": {
+      "intro": "The ring of integers of a number field is a free abelian group, and an integral basis is a Z-basis for it. Finding one is the first computational step in any number field — and the discriminant falls out of the basis.",
+      "concepts": [
+        "Integral basis — elements ω_1, ..., ω_n ∈ O_K such that every algebraic integer in K is uniquely Σ a_i ω_i with a_i ∈ Z. O_K ≅ Z^n as an abelian group; any Q-basis of K can be scaled into O_K, and integral bases are the minimal ones.",
+        "Discriminant from a basis — disc(ω_1,...,ω_n) = det(Tr(ω_i ω_j)) = (det σ_i(ω_j))^2 over the embeddings σ_i. For an integral basis this is disc(K), independent of the basis chosen; a non-integral basis gives disc(K) times a square (the index squared).",
+        "Quadratic case — Q(√d), d squarefree: integral basis {1, √d} with disc 4d if d ≢ 1 (mod 4); basis {1, (1+√d)/2} with disc d if d ≡ 1 (mod 4).",
+        "Power bases — {1, α, ..., α^(n-1)} is an integral basis only sometimes (monogenic fields). Q(ζ_p) is monogenic; many fields are not, and then no single element generates O_K as a ring."
+      ],
+      "example": {
+        "q": "Verify {1, (1 + √5)/2} is an integral basis of Q(√5) and compute the discriminant.",
+        "steps": [
+          "φ = (1 + √5)/2 satisfies φ^2 - φ - 1 = 0, so φ ∈ O_K; its conjugate is φ' = (1 - √5)/2.",
+          "Trace matrix: Tr(1) = 2, Tr(φ) = φ + φ' = 1, Tr(φ^2) = Tr(φ + 1) = 1 + 2 = 3.",
+          "det [[2, 1], [1, 3]] = 6 - 1 = 5. Since 5 is squarefree, no larger lattice can sit between Z[φ] and O_K (the index would square-divide 5), so {1, φ} is an integral basis and disc = 5."
+        ],
+        "a": "{1, (1+√5)/2} is an integral basis of Q(√5); disc(Q(√5)) = 5."
+      },
+      "practice": [
+        {
+          "q": "Compute disc(Q(i)) from the integral basis {1, i}.",
+          "a": "Tr(1) = 2, Tr(i) = i + (-i) = 0, Tr(i^2) = Tr(-1) = -2. det [[2, 0], [0, -2]] = -4, so disc(Q(i)) = -4, and only p = 2 ramifies (indeed (2) = (1+i)^2 up to a unit)."
+        },
+        {
+          "q": "Show {1, √2} gives disc 8 for Q(√2), and conclude it is an integral basis.",
+          "a": "Tr(1) = 2, Tr(√2) = 0, Tr(2) = 4, so det [[2,0],[0,4]] = 8. If Z[√2] had index m in O_K then 8 = m^2·disc(K); m = 2 would give disc(K) = 2, but discriminants of quadratic fields are ≡ 0 or 1 mod 4, and 2 is neither. So m = 1: {1, √2} is an integral basis, disc = 8."
+        }
+      ],
+      "takeaway": "O_K ≅ Z^n; an integral basis computes the discriminant via the trace determinant, and squarefree discriminant certifies the basis is complete.",
+      "module": "Algebraic Integers and Number Fields"
+    },
+    "Dedekind Domains": {
+      "intro": "Dedekind domains are the rings where ideal factorization behaves like prime factorization of integers. Rings of integers of number fields are the prime examples — this is the machinery that repairs unique factorization when elements fail to have it.",
+      "concepts": [
+        "Definition — a Dedekind domain is a Noetherian, integrally closed domain of dimension 1 (every nonzero prime ideal is maximal) that is not a field. Equivalent working form: every nonzero ideal factors uniquely into prime ideals.",
+        "Examples — Z, O_K for any number field K, k[x] for a field k (a PID), and discrete valuation rings. Non-examples: k[x,y] (dimension 2), Z[√-3] (not integrally closed — it misses (1 + √-3)/2).",
+        "Local structure — localizing at a nonzero prime p gives a discrete valuation ring: a local PID whose maximal ideal is principal, generated by a uniformizer. Ideals are determined by their valuations at each prime.",
+        "Why it matters — in O_K, elements may factor non-uniquely (6 = 2·3 = (1+√-5)(1-√-5) in Z[√-5]), but ideals always factor uniquely. Dedekind's theory moves unique factorization from elements to ideals."
+      ],
+      "example": {
+        "q": "Show Z[√-3] is not a Dedekind domain, but Z[(1 + √-3)/2] is.",
+        "steps": [
+          "ω = (1 + √-3)/2 satisfies ω^2 - ω + 1 = 0, monic in Z[x], so ω is an algebraic integer in Q(√-3).",
+          "ω ∉ Z[√-3] (its coefficients are halves), so Z[√-3] is not integrally closed — it is not the full ring of integers.",
+          "The full ring of integers is Z[ω] (Eisenstein integers, since -3 ≡ 1 mod 4), and O_K for a number field is always Dedekind (in fact Z[ω] is even a PID)."
+        ],
+        "a": "Z[√-3] fails integral closedness; the Eisenstein integers Z[(1+√-3)/2] form a Dedekind domain."
+      },
+      "practice": [
+        {
+          "q": "Why is k[x,y] not a Dedekind domain, though it is a UFD?",
+          "a": "It has dimension 2: (0) ⊂ (x) ⊂ (x, y) is a chain of prime ideals, and the nonzero prime (x) is not maximal. Dedekind requires dimension 1. Unique factorization of elements does not imply the Dedekind property."
+        },
+        {
+          "q": "In Z[i], factor the ideal (2) and identify the ramification.",
+          "a": "(1 + i)^2 = 2i, and i is a unit, so (2) = (1 + i)^2 as ideals: the prime 2 ramifies, with prime ideal (1 + i) of norm 2 above it. This matches 2 | disc(Q(i)) = -4."
+        }
+      ],
+      "takeaway": "Dedekind = Noetherian + integrally closed + dimension 1. O_K always qualifies, which is why ideals in number fields factor uniquely even when elements don't.",
+      "module": "Dedekind Domains and Ideal Theory"
+    },
+    "Fractional Ideals": {
+      "intro": "Fractional ideals allow denominators: they are ideals scaled by a fraction, and in a Dedekind domain they form a group under multiplication. That group, modulo principal ideals, is the class group — the measure of non-unique factorization.",
+      "concepts": [
+        "Definition — a fractional ideal of a Dedekind domain R (fraction field K) is a nonzero finitely generated R-submodule of K; equivalently d·I ⊆ R for some nonzero d ∈ R, i.e. I = (1/d)·J for an ordinary ideal J. Ordinary ideals are the integral ones.",
+        "Group structure — fractional ideals multiply, and every one is invertible: I·I^{-1} = R where I^{-1} = {x ∈ K : xI ⊆ R}. Unique factorization extends: I = ∏ p^{e_p} with exponents e_p ∈ Z, almost all zero.",
+        "Principal fractional ideals — (α) = αR for α ∈ K^×. In Z every fractional ideal is principal, e.g. (2/3) = (2/3)Z; in general principality is the exception that class groups measure.",
+        "Norm — N(I) = |R/I| for integral I, extended multiplicatively to fractional ideals; N((α)) = |N_{K/Q}(α)|. The norm of a prime ideal above p is p^f for the residue degree f."
+      ],
+      "example": {
+        "q": "In Z[√-5], let I = (2, 1 + √-5). Show I^2 = (2) and find I^{-1}.",
+        "steps": [
+          "I^2 is generated by 4, 2(1 + √-5), and (1 + √-5)^2 = -4 + 2√-5. Each generator is divisible by 2, so I^2 ⊆ (2).",
+          "Divide by 2: I^2/(2) contains 2, 1 + √-5, and -2 + √-5. Their differences give (1 + √-5) - (-2 + √-5) = 3, and gcd(2, 3) = 1, so I^2/(2) = (1), i.e. I^2 = (2).",
+          "Thus I^{-1} = I/(2) = (1, (1 + √-5)/2) as a fractional ideal, and N(I)^2 = N((2)) = 4 gives N(I) = 2."
+        ],
+        "a": "I^2 = (2), I^{-1} = (1, (1+√-5)/2), N(I) = 2."
+      },
+      "practice": [
+        {
+          "q": "In Z, write the fractional ideal (6/35) as a product of prime ideals with integer exponents.",
+          "a": "(6/35) = (2)(3)(5)^{-1}(7)^{-1}: exponents +1 at 2 and 3, -1 at 5 and 7. Every fractional ideal of Z is principal, generated by a rational number."
+        },
+        {
+          "q": "Show the fractional ideal (1/2)Z[i] is the inverse of (2) in Z[i], and compute its norm.",
+          "a": "(2)·(1/2)Z[i] = Z[i], so (1/2)Z[i] = (2)^{-1} = (1/2) as a principal fractional ideal. N((2)) = |N(2)| = 4, so N((2)^{-1}) = 1/4."
+        }
+      ],
+      "takeaway": "Fractional ideals = ideals with denominators allowed; in a Dedekind domain they form a group with unique factorization into prime powers with integer exponents.",
+      "module": "Dedekind Domains and Ideal Theory"
+    },
+    "Unique Factorization of Ideals": {
+      "intro": "The founding miracle of algebraic number theory: in the ring of integers of a number field, every nonzero ideal factors uniquely into prime ideals — even where element factorization fails, as in Z[√-5] with 6 = 2·3 = (1 + √-5)(1 - √-5).",
+      "concepts": [
+        "The theorem — in a Dedekind domain, every nonzero ideal I = ∏ p_i^{e_i} uniquely (order aside), with p_i nonzero prime ideals. Divisibility reverses inclusion: I | J iff J ⊆ I.",
+        "Splitting of rational primes — for p ∈ Z, (p) in O_K factors as ∏ P_i^{e_i} with residue degrees f_i and Σ e_i f_i = [K:Q]. p ramifies iff some e_i > 1 (iff p | disc K); p is inert if (p) stays prime; otherwise it splits.",
+        "The Z[√-5] repair — element factorization of 6 is not unique, but ideal factorization is: both sides give (6) = P_2^2 P_3 P_3' with P_2 = (2, 1+√-5), P_3 = (3, 1+√-5), P_3' = (3, 1-√-5). The 'missing' common factors are ideals, not elements.",
+        "Norms check factorizations — N(IJ) = N(I)N(J) and N((α)) = |N(α)|, so any claimed factorization must match norms — a fast consistency test."
+      ],
+      "example": {
+        "q": "Factor (6) in Z[√-5] into prime ideals and reconcile 6 = 2·3 = (1 + √-5)(1 - √-5).",
+        "steps": [
+          "Let P_2 = (2, 1 + √-5), P_3 = (3, 1 + √-5), P_3' = (3, 1 - √-5), of norms 2, 3, 3 respectively (quotients are F_2, F_3, F_3).",
+          "(2) = P_2^2 (shown via generators), and (3) = P_3 P_3' since P_3 P_3' ⊆ (3) with norm 9 = N((3)). So (6) = (2)(3) = P_2^2 P_3 P_3'.",
+          "Also (1 + √-5) = P_2 P_3 and (1 - √-5) = P_2 P_3' (norms: 6 = 2·3 on both sides, and the inclusions hold since 1 ± √-5 lies in the claimed prime ideals). Hence (6) = (1+√-5)(1-√-5) = P_2^2 P_3 P_3' — the same factorization."
+        ],
+        "a": "(6) = P_2^2 P_3 P_3' uniquely; the two element factorizations are two regroupings of the same prime ideals."
+      },
+      "practice": [
+        {
+          "q": "How does 5 factor in Z[i], and what are e, f?",
+          "a": "5 = (2 + i)(2 - i) with N(2 ± i) = 5, so (5) = (2 + i)(2 - i) is a product of two distinct prime ideals of norm 5: 5 splits, e = 1, f = 1 for each, and 1·1 + 1·1 = 2 = [Q(i):Q]."
+        },
+        {
+          "q": "Show 3 is inert in Z[i] (the ideal (3) stays prime).",
+          "a": "If (3) factored nontrivially there would be an ideal of norm 3, hence (in this PID) an element of norm 3: a^2 + b^2 = 3 has no integer solutions. So (3) is prime in Z[i], with e = 1, f = 2. (Equivalently, -1 is a non-residue mod 3.)"
+        }
+      ],
+      "takeaway": "Ideals in O_K factor uniquely into prime ideals; rational primes split, ramify, or stay inert with Σ e_i f_i = degree. Non-unique element factorization is just regrouping.",
+      "module": "Dedekind Domains and Ideal Theory"
+    },
+    "Class Group": {
+      "intro": "The ideal class group measures exactly how far a ring of integers is from having unique factorization: it is fractional ideals modulo principal ones. It is always finite — its order, the class number, is 1 precisely for UFDs.",
+      "concepts": [
+        "Definition — Cl(K) = {fractional ideals} / {principal fractional ideals (α)}. The class number h_K = |Cl(K)| is finite (Minkowski). h_K = 1 iff O_K is a PID iff O_K is a UFD.",
+        "Minkowski bound — every class contains an integral ideal of norm at most (n!/n^n)(4/π)^{r_2}√|disc K|. This makes class numbers computable: only finitely many small-norm ideals need checking.",
+        "Examples — h = 1 for Q, Q(i), Q(√-3) (Eisenstein), Q(√2), Q(√5); h = 2 for Q(√-5); Heegner numbers: Q(√-d) has h = 1 only for d = 1, 2, 3, 7, 11, 19, 43, 67, 163.",
+        "Structure — Cl(K) is a finite abelian group; an ideal class has finite order, so some power of every ideal is principal (e.g. I^2 = (2) for the nonprincipal I in Z[√-5])."
+      ],
+      "example": {
+        "q": "Show Q(√-5) has class number 2.",
+        "steps": [
+          "disc = -20, n = 2, r_2 = 1, so the Minkowski bound is (2!/2^2)(4/π)√20 = (2/π)·2√5 ≈ 2.85. Every class has an integral ideal of norm ≤ 2.",
+          "Norm 1 is the unit ideal (principal). The only norm-2 ideal is I = (2, 1 + √-5). I is not principal: a generator would have norm ±2, but a^2 + 5b^2 = 2 has no integer solutions.",
+          "I^2 = (2) is principal, so [I] has order 2 in Cl. With only the classes [O_K] and [I], h = 2."
+        ],
+        "a": "Cl(Q(√-5)) ≅ C_2; class number 2, generated by the class of (2, 1 + √-5)."
+      },
+      "practice": [
+        {
+          "q": "Use the Minkowski bound to show Q(i) has class number 1.",
+          "a": "disc = -4, bound = (1/2)(4/π)√4 = 4/π ≈ 1.27. Every class contains an ideal of norm ≤ 1.27, hence norm 1, hence the unit ideal — so there is only one class: h = 1 and Z[i] is a UFD (indeed Euclidean)."
+        },
+        {
+          "q": "Use the Minkowski bound to show Q(√-3) has class number 1.",
+          "a": "disc = -3, bound = (2/π)√3 ≈ 1.10 < 2. Every class contains an ideal of norm 1, so h = 1: the Eisenstein integers Z[(1+√-3)/2] form a UFD."
+        }
+      ],
+      "takeaway": "Cl(K) = fractional ideals mod principal ones, always finite; h_K = 1 ⟺ UFD. The Minkowski bound reduces computing h_K to checking small-norm ideals.",
+      "module": "Class Group and Units"
+    },
+    "Dirichlet's Unit Theorem": {
+      "intro": "Units in a ring of integers can be infinite — Z[√2] has infinitely many — but Dirichlet's theorem says they are always finitely generated: roots of unity times a free abelian group whose rank is read off from the signature.",
+      "concepts": [
+        "The theorem — O_K^× ≅ μ_K × Z^{r_1 + r_2 - 1}, where μ_K is the finite cyclic group of roots of unity in K. The rank r = r_1 + r_2 - 1 depends only on the signature.",
+        "Imaginary quadratic fields — signature (0,1), rank 0: only finitely many units. Q(i) has 4 units {±1, ±i}; Q(√-3) has 6 (Eisenstein); all others have just {±1}.",
+        "Real quadratic fields — signature (2,0), rank 1: units are ±ε^n for a fundamental unit ε > 1. Q(√2): ε = 1 + √2 (norm -1). Q(√5): ε = (1 + √5)/2, the golden ratio.",
+        "Regulator — the covolume of the log-embedding of units; it appears in the analytic class number formula linking h_K, the regulator, and the residue of the Dedekind zeta function at s = 1."
+      ],
+      "example": {
+        "q": "Describe all units of Z[√2] and verify the rank from Dirichlet's theorem.",
+        "steps": [
+          "Q(√2) has signature (2, 0), so rank = 2 + 0 - 1 = 1, and μ_K = {±1} (only real roots of unity).",
+          "ε = 1 + √2 has norm (1+√2)(1-√2) = -1, so ε is a unit; it is the fundamental unit, the smallest unit > 1.",
+          "All units are ±(1 + √2)^n for n ∈ Z: e.g. (1+√2)^2 = 3 + 2√2, (1+√2)^3 = 7 + 5√2, with norms alternating -1, 1, -1."
+        ],
+        "a": "Z[√2]^× = {±(1 + √2)^n : n ∈ Z} ≅ {±1} × Z, rank 1 as Dirichlet predicts."
+      },
+      "practice": [
+        {
+          "q": "What is the unit rank of Q(∛2), and what is its torsion?",
+          "a": "Signature (1, 1), so rank = 1 + 1 - 1 = 1. The only roots of unity in Q(∛2) ⊆ R are ±1, so O_K^× ≅ {±1} × Z. A fundamental unit is 1 + ∛2 + (∛2)^2 = 1/(∛2 - 1) ≈ 3.85, of norm 1 (since (∛2 - 1)(1 + ∛2 + (∛2)^2) = 2 - 1 = 1)."
+        },
+        {
+          "q": "Find all units of Z[√-5].",
+          "a": "Q(√-5) has signature (0,1), rank 0, so units are roots of unity. Norm a^2 + 5b^2 = 1 forces b = 0, a = ±1. Units: {±1} only."
+        }
+      ],
+      "takeaway": "O_K^× ≅ (roots of unity) × Z^{r_1+r_2-1}. Imaginary quadratic: finite units; real quadratic: ±ε^n from one fundamental unit.",
+      "module": "Class Group and Units"
+    }
+  }
+}
