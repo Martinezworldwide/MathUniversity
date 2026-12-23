@@ -38,7 +38,9 @@
     "MATH410",
     "MATH411",
     "MATH412",
-    "MATH413"
+    "MATH413",
+    "MATH420",
+    "MATH421"
   ],
   "counts": {
     "MATH101": 24,
@@ -79,7 +81,9 @@
     "MATH410": 15,
     "MATH411": 9,
     "MATH412": 8,
-    "MATH413": 16
+    "MATH413": 16,
+    "MATH420": 10,
+    "MATH421": 12
   },
   "note": "Courses listed here have full written lesson content (intro, concepts, worked example, practice with answers, takeaway) for every lesson in their outline."
 }

@@ -1,0 +1,367 @@
+{
+  "course_id": "MATH421",
+  "title": "Functional Analysis I",
+  "lesson_count": 12,
+  "lessons": {
+    "Normed Vector Spaces": {
+      "intro": "Functional analysis studies infinite-dimensional vector spaces equipped with a notion of size. A norm generalizes length from Euclidean geometry, and everything else in the subject — convergence, continuity, completeness — is built on it.",
+      "concepts": [
+        "Norm axioms — a norm on a vector space X is a function ‖·‖: X → [0, ∞) with (i) ‖x‖ = 0 iff x = 0, (ii) ‖αx‖ = |α|·‖x‖, (iii) triangle inequality ‖x + y‖ ≤ ‖x‖ + ‖y‖. It induces a metric d(x, y) = ‖x − y‖, so normed spaces are metric spaces where the geometry respects the algebra.",
+        "The ℓᵖ norms on ℝⁿ — ‖x‖₁ = Σ|xᵢ|, ‖x‖₂ = √(Σxᵢ²), ‖x‖∞ = max|xᵢ|. Their unit balls are a diamond, a disc, and a square in ℝ²; different norms give genuinely different geometry even though they give the same topology in finite dimensions.",
+        "Norm equivalence in finite dimensions — on ℝⁿ all norms are equivalent: each is trapped between constant multiples of any other, e.g. ‖x‖∞ ≤ ‖x‖₂ ≤ √n‖x‖∞. So convergence, Cauchy sequences, and continuity of linear maps do not depend on the norm chosen. This fails completely in infinite dimensions.",
+        "Convergence and Cauchy sequences — xₙ → x means ‖xₙ − x‖ → 0; (xₙ) is Cauchy if ‖xₙ − xₘ‖ → 0 as n, m → ∞. Addition and scalar multiplication are continuous, and the norm itself is continuous: |‖x‖ − ‖y‖| ≤ ‖x − y‖."
+      ],
+      "example": {
+        "q": "Compute the ℓ¹, ℓ², and ℓ∞ norms of x = (3, 4) in ℝ², and check the equivalence inequalities ‖x‖∞ ≤ ‖x‖₂ ≤ ‖x‖₁.",
+        "steps": [
+          "‖x‖₁ = |3| + |4| = 7 (taxicab length).",
+          "‖x‖₂ = √(3² + 4²) = √25 = 5 (Euclidean length, the 3-4-5 triangle).",
+          "‖x‖∞ = max(3, 4) = 4. Indeed 4 ≤ 5 ≤ 7, and also ‖x‖₂ = 5 ≤ √2·‖x‖∞ ≈ 5.66."
+        ],
+        "a": "‖(3,4)‖₁ = 7, ‖(3,4)‖₂ = 5, ‖(3,4)‖∞ = 4, satisfying ‖x‖∞ ≤ ‖x‖₂ ≤ ‖x‖₁."
+      },
+      "practice": [
+        {
+          "q": "Compute the three norms of x = (1, −2, 2) in ℝ³.",
+          "a": "‖x‖₁ = 1 + 2 + 2 = 5; ‖x‖₂ = √(1 + 4 + 4) = √9 = 3; ‖x‖∞ = 2. Again 2 ≤ 3 ≤ 5."
+        },
+        {
+          "q": "For x = (1, 1) in ℝ², verify ‖x‖₂ ≤ √2‖x‖∞ and say when equality holds in ‖x‖∞ ≤ ‖x‖₂ ≤ √n‖x‖∞.",
+          "a": "‖x‖∞ = 1 and ‖x‖₂ = √2, so ‖x‖₂ = √2‖x‖∞ exactly — equality on the right when all coordinates have equal modulus. Equality on the left, ‖x‖∞ = ‖x‖₂, holds when at most one coordinate is nonzero."
+        }
+      ],
+      "takeaway": "A norm turns a vector space into a metric space compatible with its algebra. In finite dimensions all norms are equivalent; the interesting phenomena of functional analysis come from infinite dimensions, where they are not.",
+      "module": "Normed Spaces and Banach Spaces"
+    },
+    "Banach Spaces": {
+      "intro": "A Banach space is a normed space that is complete: every Cauchy sequence converges to a point of the space. Completeness is what lets analysis run — limits of approximations stay inside the space where you can use them.",
+      "concepts": [
+        "Completeness — X is a Banach space if every Cauchy sequence in X converges in X. ℝⁿ with any norm is complete; ℚ with |·| is not (Cauchy sequences of rationals converge to √2, which is missing).",
+        "Completion — every normed space embeds isometrically as a dense subspace of a Banach space, its completion, unique up to isometric isomorphism: ℚ completes to ℝ, and the polynomials with sup norm complete to C[0,1].",
+        "Absolute convergence criterion — X is complete iff every absolutely convergent series converges: Σ‖xₙ‖ < ∞ implies Σxₙ converges in X. This is often the easiest way to prove completeness of a concrete space.",
+        "Closed subspaces — a subspace of a Banach space is itself a Banach space (in the induced norm) iff it is closed. Finite-dimensional subspaces are always closed, hence always complete."
+      ],
+      "example": {
+        "q": "Show that c₀₀, the finitely supported sequences with the ℓ² norm, is not complete, by exhibiting a Cauchy sequence with no limit in c₀₀.",
+        "steps": [
+          "Let x⁽ᴺ⁾ = (1, 1/2, 1/4, …, 1/2ᴺ⁻¹, 0, 0, …) ∈ c₀₀. For M > N, ‖x⁽ᴹ⁾ − x⁽ᴺ⁾‖₂² = Σₖ₌ᴺ^{M−1} 1/4ᵏ ≤ (1/4ᴺ)·(4/3) → 0, so (x⁽ᴺ⁾) is Cauchy.",
+          "Its only possible limit is x = (1, 1/2, 1/4, …), since coordinates converge individually; ‖x‖₂² = Σₖ₌₀^∞ 1/4ᵏ = 1/(1 − 1/4) = 4/3, so ‖x‖₂ = 2/√3 ≈ 1.155 and x ∈ ℓ².",
+          "But x has infinitely many nonzero terms, so x ∉ c₀₀. The Cauchy sequence escapes the space: c₀₀ is incomplete, and its completion in this norm is ℓ²."
+        ],
+        "a": "c₀₀ is not a Banach space: (x⁽ᴺ⁾) is Cauchy but its limit (2⁻ᵏ)ₖ≥₀ lies in ℓ² \\ c₀₀. The completion of c₀₀ under ‖·‖₂ is ℓ²."
+      },
+      "practice": [
+        {
+          "q": "Use absolute convergence to show Σₙ₌₁^∞ 2⁻ⁿeₙ converges in ℓ¹, and find its sum's norm.",
+          "a": "‖2⁻ⁿeₙ‖₁ = 2⁻ⁿ and Σ2⁻ⁿ = 1 < ∞, so the series converges in the Banach space ℓ¹. The sum is (1/2, 1/4, 1/8, …) with ℓ¹ norm Σ2⁻ⁿ = 1."
+        },
+        {
+          "q": "Why is ℚ not a Banach space, and what is its completion?",
+          "a": "Decimal truncations of √2 form a Cauchy sequence in ℚ with no rational limit, so ℚ is incomplete. Its completion is ℝ."
+        }
+      ],
+      "takeaway": "Completeness — every Cauchy sequence converges in the space — is the defining property of a Banach space. Incomplete spaces like ℚ and c₀₀ are repaired by completion, and absolutely convergent series are the practical test.",
+      "module": "Normed Spaces and Banach Spaces"
+    },
+    "Examples of Banach Spaces": {
+      "intro": "The working Banach spaces of analysis are sequence spaces ℓᵖ, function spaces C(K) and Lᵖ, and their subspaces. Knowing which sequences and functions belong to which space, and what the norms are, is basic fluency.",
+      "concepts": [
+        "Sequence spaces — for 1 ≤ p < ∞, ℓᵖ = {x : Σ|xₙ|ᵖ < ∞} with ‖x‖ₚ = (Σ|xₙ|ᵖ)^{1/p}; ℓ∞ is the bounded sequences with sup norm, and c₀ ⊂ ℓ∞ is the sequences tending to 0. All are Banach spaces. For p < q, ℓᵖ ⊊ ℓᵠ: smaller p is the stronger condition.",
+        "Function spaces — C[0,1] with ‖f‖∞ = max|f| is a Banach space (uniform limits of continuous functions are continuous). Lᵖ[0,1] with ‖f‖ₚ = (∫|f|ᵖ)^{1/p} is complete by the Riesz–Fischer theorem; on a finite measure space Lᵠ ⊂ Lᵖ for p < q, the reverse inclusion of the sequence case.",
+        "Hölder and Minkowski — |Σxₙyₙ| ≤ ‖x‖ₚ‖y‖q and |∫fg| ≤ ‖f‖ₚ‖g‖q when 1/p + 1/q = 1; the triangle inequality ‖x + y‖ₚ ≤ ‖x‖ₚ + ‖y‖ₚ is Minkowski's inequality. These are what make ℓᵖ and Lᵖ normed spaces at all.",
+        "Duals of the classical spaces — (ℓᵖ)* = ℓq for 1 ≤ p < ∞ (1/p + 1/q = 1), so (ℓ¹)* = ℓ∞ and ℓ² is self-dual; but (ℓ∞)* is strictly larger than ℓ¹. Likewise (Lᵖ)* = Lq for 1 ≤ p < ∞."
+      ],
+      "example": {
+        "q": "Show that x = (1, 1/2, 1/3, …) lies in ℓ² but not in ℓ¹, and compute ‖x‖₂. Also compute ‖f‖∞ and ‖f‖₁ for f(t) = t² on [0,1].",
+        "steps": [
+          "Σ1/n diverges (harmonic series), so x ∉ ℓ¹. But Σ1/n² = π²/6 ≈ 1.645 < ∞, so x ∈ ℓ² with ‖x‖₂ = π/√6 ≈ 1.2825.",
+          "This shows ℓ¹ ⊊ ℓ² strictly: membership in ℓ² is genuinely weaker.",
+          "For f(t) = t² on [0,1]: ‖f‖∞ = max t² = 1, while ‖f‖₁ = ∫₀¹ t² dt = 1/3. Same function, very different sizes in different norms."
+        ],
+        "a": "(1/n) ∈ ℓ² \\ ℓ¹ with ‖(1/n)‖₂ = π/√6 ≈ 1.2825; ‖t²‖∞ = 1 but ‖t²‖₁ = 1/3 on [0,1]."
+      },
+      "practice": [
+        {
+          "q": "Compute the L² norm of f(t) = t on [0,1], and compare with ‖f‖∞ and ‖f‖₁.",
+          "a": "‖f‖₂ = √(∫₀¹ t² dt) = √(1/3) = 1/√3 ≈ 0.577; ‖f‖∞ = 1 and ‖f‖₁ = ∫₀¹ t dt = 1/2. On a probability space ‖f‖₁ ≤ ‖f‖₂ ≤ ‖f‖∞: 0.5 ≤ 0.577 ≤ 1. ✓"
+        },
+        {
+          "q": "Which of ℓ¹, ℓ², ℓ∞ contain the constant sequence (1, 1, 1, …)? Which contain (1/√n)?",
+          "a": "(1,1,…) is bounded so it is in ℓ∞ only (Σ1 and Σ1 both diverge). (1/√n) → 0 so it is in ℓ∞ (and c₀), but Σ1/n diverges so it is not in ℓ², hence not in ℓ¹ either."
+        }
+      ],
+      "takeaway": "ℓᵖ, c₀, C(K), and Lᵖ are the standard Banach spaces. Inclusions run ℓ¹ ⊊ ℓ² ⊊ ℓ∞ for sequences but reverse for Lᵖ on finite measure spaces, and Hölder/Minkowski underpin all the norms.",
+      "module": "Normed Spaces and Banach Spaces"
+    },
+    "Linear Operators and Functionals": {
+      "intro": "A linear operator between normed spaces is useful analytically only when it is bounded — when it does not amplify small inputs uncontrollably. Boundedness and continuity turn out to be the same thing, and the operator norm measures the amplification.",
+      "concepts": [
+        "Bounded operators — T: X → Y linear is bounded if ‖Tx‖ ≤ C‖x‖ for some constant C and all x. The operator norm is ‖T‖ = sup_{‖x‖≤1} ‖Tx‖, the smallest such C. B(X, Y) with this norm is itself a normed space, complete when Y is.",
+        "Continuity = boundedness — a linear map is continuous at one point iff it is continuous everywhere iff it is bounded. In finite dimensions every linear map is bounded; in infinite dimensions unbounded linear maps exist (differentiation on C[0,1] with sup norm).",
+        "Linear functionals and the dual — a bounded linear functional is a bounded linear map φ: X → 𝕂; the dual space X* = B(X, 𝕂) is always a Banach space. For φ ≠ 0, ker φ is a closed hyperplane and ‖φ‖ = 1/dist(x₀, ker φ) for any x₀ with φ(x₀) = 1.",
+        "Composition — ‖ST‖ ≤ ‖S‖‖T‖, so B(X) is a Banach algebra when X is Banach. Invertible operators form an open set, and ‖T‖ < 1 implies I − T is invertible with inverse Σₙ₌₀^∞ Tⁿ (Neumann series)."
+      ],
+      "example": {
+        "q": "Find the norm of the functional φ(x) = 3x₁ + 4x₂ on ℝ² with the Euclidean norm, and a unit vector where it is attained.",
+        "steps": [
+          "By Cauchy–Schwarz, |φ(x)| = |⟨(3,4), x⟩| ≤ ‖(3,4)‖₂‖x‖₂ = 5‖x‖₂, so ‖φ‖ ≤ 5.",
+          "Equality in Cauchy–Schwarz holds when x is a positive multiple of (3,4). Take the unit vector x = (3/5, 4/5): ‖x‖₂ = √(9/25 + 16/25) = 1.",
+          "φ(x) = 3·(3/5) + 4·(4/5) = 9/5 + 16/5 = 25/5 = 5. So the bound 5 is attained and ‖φ‖ = 5."
+        ],
+        "a": "‖φ‖ = 5 = ‖(3,4)‖₂, attained at the unit vector (3/5, 4/5). In general ‖⟨a, ·⟩‖ = ‖a‖."
+      },
+      "practice": [
+        {
+          "q": "Find the operator norm of T(x, y) = (2x, 3y) on ℝ² with the Euclidean norm.",
+          "a": "‖T(x,y)‖² = 4x² + 9y² ≤ 9(x² + y²), so ‖T‖ ≤ 3; at (0,1), T(0,1) = (0,3) has norm 3, so ‖T‖ = 3 — the largest diagonal entry, i.e. the largest singular value."
+        },
+        {
+          "q": "Show differentiation Df = f′ is unbounded as a map C¹[0, 2π] → C[0, 2π] when both carry the sup norm.",
+          "a": "Take fₙ(t) = sin(nt): ‖fₙ‖∞ = 1 for all n, but fₙ′(t) = n cos(nt) has ‖fₙ′‖∞ = n → ∞. No constant C can satisfy ‖Df‖∞ ≤ C‖f‖∞, so D is unbounded (hence discontinuous) in the sup norm."
+        }
+      ],
+      "takeaway": "For linear maps, boundedness, continuity at 0, and continuity everywhere coincide, and ‖T‖ = sup_{‖x‖≤1}‖Tx‖ quantifies the worst-case amplification. Functionals φ ∈ X* are the scalar-valued case.",
+      "module": "Normed Spaces and Banach Spaces"
+    },
+    "Inner Product Spaces": {
+      "intro": "An inner product adds angles and orthogonality to a normed space: it is geometry, not just size. The parallelogram law characterizes exactly which norms come from inner products.",
+      "concepts": [
+        "Inner product axioms — ⟨·,·⟩ is linear in the first argument (convention varies), conjugate-symmetric ⟨x,y⟩ = conj(⟨y,x⟩), and positive definite ⟨x,x⟩ ≥ 0 with equality iff x = 0. It induces the norm ‖x‖ = √⟨x,x⟩.",
+        "Cauchy–Schwarz — |⟨x,y⟩| ≤ ‖x‖‖y‖, with equality iff x and y are linearly dependent. This makes ⟨·,·⟩ continuous and lets one define the angle between vectors by cos θ = ⟨x,y⟩/(‖x‖‖y‖) in real spaces; x ⊥ y means ⟨x,y⟩ = 0.",
+        "Parallelogram law — every inner-product norm satisfies ‖x+y‖² + ‖x−y‖² = 2‖x‖² + 2‖y‖². By the Jordan–von Neumann theorem the converse holds: a norm satisfying the parallelogram law for all x, y comes from an inner product, recovered by polarization.",
+        "Polarization identity — in real spaces ⟨x,y⟩ = (‖x+y‖² − ‖x−y‖²)/4, so the norm determines the inner product. The ℓᵖ norms for p ≠ 2 fail the parallelogram law, so they are not inner-product norms."
+      ],
+      "example": {
+        "q": "For x = (3, 4) and y = (1, −2) in ℝ² with the standard inner product, verify the parallelogram law and recover ⟨x, y⟩ by polarization.",
+        "steps": [
+          "‖x‖² = 9 + 16 = 25 and ‖y‖² = 1 + 4 = 5, so 2‖x‖² + 2‖y‖² = 2(25 + 5) = 60.",
+          "x + y = (4, 2), ‖x+y‖² = 16 + 4 = 20; x − y = (2, 6), ‖x−y‖² = 4 + 36 = 40. Sum: 20 + 40 = 60. ✓ Parallelogram law holds.",
+          "Polarization: ⟨x,y⟩ = (20 − 40)/4 = −5, matching the direct computation 3·1 + 4·(−2) = 3 − 8 = −5. Cauchy–Schwarz: |−5| ≤ 5√5 ≈ 11.18, and cos θ = −5/(5√5) = −1/√5 ≈ −0.447."
+        ],
+        "a": "‖x+y‖² + ‖x−y‖² = 60 = 2‖x‖² + 2‖y‖², and polarization recovers ⟨x,y⟩ = −5."
+      },
+      "practice": [
+        {
+          "q": "Show the ℓ¹ norm on ℝ² does not come from an inner product, using x = (1,0), y = (0,1).",
+          "a": "‖x+y‖₁ = ‖(1,1)‖₁ = 2 and ‖x−y‖₁ = ‖(1,−1)‖₁ = 2, so ‖x+y‖₁² + ‖x−y‖₁² = 4 + 4 = 8. But 2‖x‖₁² + 2‖y‖₁² = 2 + 2 = 4 ≠ 8. The parallelogram law fails, so no inner product induces ‖·‖₁."
+        },
+        {
+          "q": "If ‖x‖ = 3, ‖y‖ = 4, and x ⊥ y, compute ‖x + y‖ and ‖x − y‖.",
+          "a": "Pythagoras: ‖x ± y‖² = ‖x‖² + ‖y‖² = 9 + 16 = 25, so both norms equal 5. Orthogonality is exactly what makes the parallelogram a rectangle with equal diagonals."
+        }
+      ],
+      "takeaway": "Inner products give angles, orthogonality, and Pythagoras. The parallelogram law is the exact test for whether a norm comes from an inner product, and polarization recovers the inner product from the norm.",
+      "module": "Hilbert Spaces"
+    },
+    "Hilbert Spaces": {
+      "intro": "A Hilbert space is a complete inner product space — Euclidean geometry that survives in infinite dimensions. Its signature theorem is the projection theorem: every point has a unique nearest point in a closed convex set.",
+      "concepts": [
+        "Definition and examples — ℓ² and L² are the model Hilbert spaces; every separable infinite-dimensional Hilbert space is isometrically isomorphic to ℓ². Finite-dimensional inner product spaces are automatically complete.",
+        "Projection theorem — if M is a nonempty closed convex subset of a Hilbert space H and x ∈ H, there is a unique point of M nearest to x. For a closed subspace M, the nearest point Px is characterized by x − Px ⊥ M, and P is a bounded linear operator with ‖P‖ = 1 (unless M = {0}).",
+        "Orthogonal decomposition — for a closed subspace M, H = M ⊕ M⊥: every x decomposes uniquely as x = Px + (x − Px) with the two parts orthogonal, and ‖x‖² = ‖Px‖² + ‖x − Px‖². Also M⊥⊥ = closure of M.",
+        "Best approximation — Px is the best approximation to x from M, and the error ‖x − Px‖ is the distance from x to M. This is the theory behind least squares, Fourier partial sums, and conditional expectation in probability."
+      ],
+      "example": {
+        "q": "Project x = (3, 4) onto the line M = span{(1,1)} in ℝ², and verify the residual is orthogonal to M.",
+        "steps": [
+          "The projection onto span{u} is Px = (⟨x,u⟩/⟨u,u⟩)u. Here ⟨x,u⟩ = 3 + 4 = 7 and ⟨u,u⟩ = 2, so Px = (7/2)(1,1) = (3.5, 3.5).",
+          "Residual: x − Px = (3 − 3.5, 4 − 3.5) = (−0.5, 0.5). Check orthogonality: ⟨(−0.5, 0.5), (1,1)⟩ = −0.5 + 0.5 = 0. ✓",
+          "Distance from x to M is ‖x − Px‖ = √(0.25 + 0.25) = √0.5 ≈ 0.707, and Pythagoras checks: ‖Px‖² + ‖x−Px‖² = 24.5 + 0.5 = 25 = ‖x‖²."
+        ],
+        "a": "Px = (3.5, 3.5), residual (−0.5, 0.5) ⊥ M, distance √0.5 ≈ 0.707."
+      },
+      "practice": [
+        {
+          "q": "Find the point on the line y = x closest to (2, 0), and the distance.",
+          "a": "Project onto span{(1,1)}: coefficient ⟨(2,0),(1,1)⟩/2 = 2/2 = 1, so the closest point is (1,1). Residual (1,−1) has norm √2 ≈ 1.414, the distance; (1,−1) ⊥ (1,1) since 1 − 1 = 0. ✓"
+        },
+        {
+          "q": "In ℓ², let M = {x : x₁ = 0}. Describe M⊥ and the projection onto M.",
+          "a": "M⊥ = span{e₁}: a vector orthogonal to every sequence vanishing in the first coordinate must vanish in all others. The projection is P(x₁, x₂, …) = (0, x₂, x₃, …), and ℓ² = M ⊕ span{e₁}."
+        }
+      ],
+      "takeaway": "Completeness plus inner product gives the projection theorem: unique nearest points in closed convex sets, orthogonal decomposition H = M ⊕ M⊥, and best approximation with Pythagorean error accounting.",
+      "module": "Hilbert Spaces"
+    },
+    "Orthonormal Sets and Bases": {
+      "intro": "Orthonormal bases are the infinite-dimensional analogue of coordinate axes: every vector expands in a convergent series of coordinates, with Parseval's identity saying the coordinates preserve the norm exactly.",
+      "concepts": [
+        "Orthonormal sets — {eₙ} with ⟨eₙ, eₘ⟩ = δₙₘ. For any x, the Fourier coefficients ⟨x, eₙ⟩ satisfy Bessel's inequality Σ|⟨x,eₙ⟩|² ≤ ‖x‖², and Σₙ₌₁ᴺ ⟨x,eₙ⟩eₙ is the projection of x onto span{e₁,…,e_N}, the best approximation from that span.",
+        "Orthonormal bases — an orthonormal set is a basis (complete) iff its span is dense, iff x ⊥ all eₙ implies x = 0, iff Parseval's identity ‖x‖² = Σ|⟨x,eₙ⟩|² holds for all x. Then x = Σ⟨x,eₙ⟩eₙ with convergence in norm. Every Hilbert space has an orthonormal basis; separable ones have countable bases.",
+        "Gram–Schmidt — any linearly independent sequence can be orthonormalized: subtract projections onto previous vectors, then normalize. Applied to {1, x, x², …} in L²[−1,1] it produces the Legendre polynomials.",
+        "Classical bases — {e^{inx}/√(2π)} is an orthonormal basis of L²[−π, π] (Fourier series); the standard unit vectors are a basis of ℓ². Parseval turns L² norms into ℓ² norms of coefficients — the Plancherel philosophy."
+      ],
+      "example": {
+        "q": "For f(x) = x on [−π, π], the Fourier series is f(x) = Σₙ₌₁^∞ bₙ sin(nx) with bₙ = 2(−1)ⁿ⁺¹/n. Verify Parseval's identity and Bessel's inequality for the first two terms.",
+        "steps": [
+          "Since f is odd, only sine terms appear. The functions sin(nx) are orthogonal on [−π,π] with ‖sin(nx)‖² = π, so Parseval reads ‖f‖² = π Σbₙ².",
+          "‖f‖² = ∫_{−π}^{π} x² dx = 2π³/3. And π Σbₙ² = π Σ4/n² = 4π·(π²/6) = 2π³/3. ✓ Parseval holds, using Σ1/n² = π²/6.",
+          "Bessel with two terms: π(b₁² + b₂²) = π(4 + 1) = 5π ≈ 15.71 ≤ 2π³/3 ≈ 20.67. The first two harmonics already capture 5π/(2π³/3) = 15/(2π²) ≈ 76% of the energy."
+        ],
+        "a": "Parseval: ‖f‖² = 2π³/3 = πΣ4/n²; Bessel: 5π ≤ 2π³/3, with two terms capturing ≈76% of ‖f‖²."
+      },
+      "practice": [
+        {
+          "q": "Apply Gram–Schmidt to v₁ = (1,1), v₂ = (1,0) in ℝ².",
+          "a": "e₁ = v₁/‖v₁‖ = (1/√2, 1/√2). ⟨v₂,e₁⟩ = 1/√2, so v₂ − ⟨v₂,e₁⟩e₁ = (1,0) − (1/2,1/2) = (1/2,−1/2), of norm 1/√2. Normalizing: e₂ = (1/√2, −1/√2). Check: ⟨e₁,e₂⟩ = 1/2 − 1/2 = 0. ✓"
+        },
+        {
+          "q": "For x = (3,4) in ℝ², verify Bessel's inequality using only e₁ = (1,0), and say what the deficit means.",
+          "a": "⟨x,e₁⟩ = 3, so |⟨x,e₁⟩|² = 9 ≤ ‖x‖² = 25. The deficit 25 − 9 = 16 = 4² is exactly the squared component in the missing direction e₂; adding e₂ turns Bessel into Parseval: 9 + 16 = 25."
+        }
+      ],
+      "takeaway": "Orthonormal bases give coordinates in Hilbert space: x = Σ⟨x,eₙ⟩eₙ, Bessel bounds partial energy, and Parseval ‖x‖² = Σ|⟨x,eₙ⟩|² says no energy is lost. Fourier series is the prototype.",
+      "module": "Hilbert Spaces"
+    },
+    "Riesz Representation Theorem": {
+      "intro": "The Riesz representation theorem says every bounded linear functional on a Hilbert space is just an inner product against a fixed vector. The dual of a Hilbert space is itself — the cleanest duality in functional analysis.",
+      "concepts": [
+        "Statement — for every φ ∈ H* there is a unique y ∈ H with φ(x) = ⟨x, y⟩ for all x, and ‖φ‖ = ‖y‖. The map y ↦ ⟨·, y⟩ is a conjugate-linear isometric isomorphism H → H*.",
+        "Proof idea — if φ ≠ 0, ker φ is a closed hyperplane; pick a unit vector z ⊥ ker φ. Then every x decomposes along z and ker φ, and φ is determined by φ(z): the representer is y = conj(φ(z))·z. The projection theorem does all the work.",
+        "Consequences — Hilbert spaces are reflexive (H** = H canonically); weak convergence xₙ ⇀ x means ⟨xₙ, y⟩ → ⟨x, y⟩ for all y; adjoints of operators exist because x ↦ ⟨Tx, y⟩ is a bounded functional for each fixed y.",
+        "Contrast with Banach spaces — in general X* is a different, often larger space than X (e.g. (ℓ¹)* = ℓ∞). Self-duality is special to Hilbert spaces (and, via ℓq, nearly so for ℓᵖ)."
+      ],
+      "example": {
+        "q": "Find the Riesz representer and norm of φ(x) = Σₙ₌₁^∞ xₙ/2ⁿ on ℓ².",
+        "steps": [
+          "φ(x) = ⟨x, y⟩ with y = (1/2, 1/4, 1/8, …), since ⟨x,y⟩ = Σxₙ·(1/2ⁿ) for real sequences.",
+          "y ∈ ℓ² because ‖y‖² = Σₙ₌₁^∞ 1/4ⁿ = (1/4)/(1 − 1/4) = 1/3, so ‖y‖ = 1/√3 ≈ 0.577.",
+          "By Riesz, ‖φ‖ = ‖y‖ = 1/√3, attained at x = y/‖y‖. Direct check via Cauchy–Schwarz gives the same bound |φ(x)| ≤ ‖x‖/√3."
+        ],
+        "a": "The representer is y = (2⁻ⁿ)ₙ≥₁ and ‖φ‖ = ‖y‖ = 1/√3 ≈ 0.577."
+      },
+      "practice": [
+        {
+          "q": "Find the representer and norm of φ(x) = x₁ − 2x₂ + 2x₃ on ℝ³ with the standard inner product.",
+          "a": "φ(x) = ⟨x, y⟩ with y = (1, −2, 2). ‖φ‖ = ‖y‖ = √(1 + 4 + 4) = √9 = 3, attained at x = y/3 = (1/3, −2/3, 2/3)."
+        },
+        {
+          "q": "On L²[0,1], what is the representer of φ(f) = ∫₀¹ f(t)·t dt, and what is ‖φ‖?",
+          "a": "φ(f) = ⟨f, g⟩ with g(t) = t. ‖φ‖ = ‖g‖₂ = √(∫₀¹ t² dt) = 1/√3 ≈ 0.577."
+        }
+      ],
+      "takeaway": "Every bounded functional on a Hilbert space is φ(x) = ⟨x, y⟩ for a unique y with ‖φ‖ = ‖y‖. Duality, weak convergence, and adjoints all flow from this identification of H* with H.",
+      "module": "Hilbert Spaces"
+    },
+    "Hahn-Banach Theorem": {
+      "intro": "The Hahn–Banach theorem says bounded linear functionals can always be extended from a subspace to the whole space without increasing their norm. It is the reason dual spaces are rich enough to separate points and detect norms.",
+      "concepts": [
+        "Extension theorem — if M is a subspace of a normed space X and f ∈ M*, there exists φ ∈ X* extending f with ‖φ‖ = ‖f‖. The proof extends one dimension at a time (choosing the value on the new direction inside an interval forced by the norm constraint) and finishes with Zorn's lemma.",
+        "Dominated version — more generally, if p is sublinear (p(x+y) ≤ p(x)+p(y), p(tx) = t·p(x) for t ≥ 0) and f ≤ p on M, then f extends to φ ≤ p on X. The norm version is the case p(x) = ‖f‖‖x‖.",
+        "Separation consequences — for every nonzero x₀ there is φ ∈ X* with ‖φ‖ = 1 and φ(x₀) = ‖x₀‖ (a support functional); hence ‖x‖ = sup_{‖φ‖≤1} |φ(x)|, the dual norm formula. Disjoint convex sets, one open, can be separated by a functional (geometric Hahn–Banach).",
+        "Non-uniqueness — extensions need not be unique: the geometry of the unit ball decides. In strictly convex duals (Hilbert spaces) the extension is unique; in spaces like (ℝ², ‖·‖∞) there can be a whole family of norm-preserving extensions."
+      ],
+      "example": {
+        "q": "On X = (ℝ², ‖·‖∞), let M = span{(1,1)} and f(t, t) = t. Find ‖f‖ and show it has many norm-preserving extensions to X.",
+        "steps": [
+          "On M, ‖(t,t)‖∞ = |t| = |f(t,t)|, so ‖f‖ = 1.",
+          "For any a, φₐ(x, y) = ax + (1−a)y extends f, since φₐ(t,t) = at + (1−a)t = t. The dual norm on (ℝ², ‖·‖∞) is the ℓ¹ norm of the coefficient vector: ‖φₐ‖ = |a| + |1−a|.",
+          "For a ∈ [0,1], |a| + |1−a| = a + (1−a) = 1 = ‖f‖. So every a ∈ [0,1] — e.g. φ₀(x,y) = y, φ_{1/2}(x,y) = (x+y)/2, φ₁(x,y) = x — is a norm-preserving extension: infinitely many."
+        ],
+        "a": "‖f‖ = 1, and φₐ(x,y) = ax + (1−a)y is a norm-preserving extension for every a ∈ [0,1]; Hahn–Banach extensions are not unique in general."
+      },
+      "practice": [
+        {
+          "q": "Find a support functional for x₀ = (3,4) in Euclidean ℝ²: φ with ‖φ‖ = 1 and φ(x₀) = ‖x₀‖.",
+          "a": "‖x₀‖ = 5. Take φ(x) = ⟨x, x₀⟩/‖x₀‖ = (3x₁ + 4x₂)/5. Then ‖φ‖ = ‖(3,4)‖/5 = 1 and φ(x₀) = (9 + 16)/5 = 25/5 = 5 = ‖x₀‖. ✓"
+        },
+        {
+          "q": "Use Hahn–Banach to explain why X* separates points: if x ≠ y in X, some φ ∈ X* has φ(x) ≠ φ(y).",
+          "a": "Apply the support-functional consequence to x₀ = x − y ≠ 0: there is φ with ‖φ‖ = 1 and φ(x − y) = ‖x − y‖ > 0, so φ(x) ≠ φ(y). The dual sees every nonzero vector — this underlies weak topologies and reflexivity arguments."
+        }
+      ],
+      "takeaway": "Hahn–Banach extends functionals from subspaces to the whole space with no norm increase. Corollaries — support functionals, ‖x‖ = sup_{‖φ‖≤1}|φ(x)|, separation of convex sets — make dual spaces powerful, though extensions need not be unique.",
+      "module": "Fundamental Theorems of Functional Analysis"
+    },
+    "Uniform Boundedness Principle": {
+      "intro": "The uniform boundedness principle (Banach–Steinhaus) upgrades pointwise control to uniform control: if a family of operators is bounded at each point separately, it is bounded uniformly. It is a first triumph of the Baire category method.",
+      "concepts": [
+        "Statement — let {Tᵢ} be a family of bounded operators from a Banach space X to a normed space Y. If supᵢ ‖Tᵢx‖ < ∞ for every x ∈ X, then supᵢ ‖Tᵢ‖ < ∞. Pointwise boundedness implies uniform boundedness; completeness of X is essential.",
+        "Proof idea — the sets E_N = {x : supᵢ ‖Tᵢx‖ ≤ N} are closed and cover X; by Baire, some E_N has nonempty interior, and scaling/translating that ball bounds every ‖Tᵢ‖ by a multiple of N.",
+        "Resonance form — if supᵢ ‖Tᵢ‖ = ∞, then there is a dense Gδ of points x where supᵢ ‖Tᵢx‖ = ∞: unbounded operator norms resonate at most points. Classic use: there are continuous functions whose Fourier series diverges at a point.",
+        "Applications — weak boundedness implies norm boundedness (every weakly bounded set in X is norm bounded, via X**); pointwise limits of operators Tₙx → Tx give a bounded limit T with ‖T‖ ≤ liminf ‖Tₙ‖; numerical quadrature and interpolation convergence criteria."
+      ],
+      "example": {
+        "q": "On c₀, consider the functionals φₙ(x) = n·xₙ. Compute ‖φₙ‖ and find a point x ∈ c₀ where φₙ(x) is unbounded, illustrating resonance.",
+        "steps": [
+          "|φₙ(x)| = n|xₙ| ≤ n‖x‖∞, and x = eₙ (unit sup norm) gives φₙ(eₙ) = n, so ‖φₙ‖ = n → ∞: the family is not uniformly bounded.",
+          "By the contrapositive of uniform boundedness, some x ∈ c₀ must have supₙ |φₙ(x)| = ∞. Explicitly, x = (1, 1/√2, 1/√3, …) ∈ c₀ since 1/√n → 0.",
+          "φₙ(x) = n·(1/√n) = √n → ∞; e.g. φ₁₀₀(x) = √100 = 10, φ₁₀₀₀₀(x) = 100. The pointwise values blow up exactly as resonance predicts."
+        ],
+        "a": "‖φₙ‖ = n, and at x = (1/√n) ∈ c₀, φₙ(x) = √n → ∞ — pointwise unboundedness forced by unbounded norms."
+      },
+      "practice": [
+        {
+          "q": "On c₀, let ψₙ(x) = Σₖ₌₁ⁿ xₖ. Compute ‖ψₙ‖ and evaluate ψₙ at x = (1, 1/2, 1/3, …).",
+          "a": "|ψₙ(x)| ≤ n‖x‖∞, with equality at x = (1,…,1,0,…) (n ones), so ‖ψₙ‖ = n. At x = (1/k), ψₙ(x) = Hₙ = Σₖ₌₁ⁿ 1/k → ∞ (H₁₀ ≈ 2.929), again resonance: unbounded norms, pointwise blow-up somewhere."
+        },
+        {
+          "q": "Suppose Tₙ ∈ B(X, Y), X Banach, and Tₙx converges for every x. What can you say about the limit operator?",
+          "a": "Convergence implies supₙ ‖Tₙx‖ < ∞ for each x, so uniform boundedness gives supₙ ‖Tₙ‖ = M < ∞. The pointwise limit Tx = lim Tₙx is linear and bounded with ‖T‖ ≤ M (indeed ‖T‖ ≤ liminf ‖Tₙ‖)."
+        }
+      ],
+      "takeaway": "Pointwise bounded families of operators on a Banach space are uniformly bounded. Contrapositively, if ‖Tₙ‖ → ∞ then Tₙx blows up at most points x — the resonance phenomenon behind divergent Fourier series.",
+      "module": "Fundamental Theorems of Functional Analysis"
+    },
+    "Open Mapping Theorem": {
+      "intro": "The open mapping theorem says a surjective bounded operator between Banach spaces is an open map: it sends open sets to open sets. Its corollary, the bounded inverse theorem, is why bijective bounded operators automatically have bounded inverses.",
+      "concepts": [
+        "Statement — if T: X → Y is a bounded linear surjection between Banach spaces, then T is open: T(U) is open in Y whenever U is open in X. In particular the image of the unit ball contains a ball around 0 of some radius r > 0.",
+        "Bounded inverse theorem — if T: X → Y is a bounded linear bijection between Banach spaces, then T⁻¹ is automatically bounded. Continuity of the inverse never needs checking separately — completeness of both spaces is the price.",
+        "Proof idea — Baire category: Y = ∪ₙ T(n·B_X) forces some T(n·B_X) to have nonempty interior; a series argument (successive approximation) upgrades closure to actual containment of a ball in T(B_X).",
+        "Equivalent norms — if ‖·‖₁ ≤ C‖·‖₂ and both make X a Banach space, the norms are equivalent. This is how one shows, e.g., that all the usual Sobolev-space norms that are complete must agree up to constants."
+      ],
+      "example": {
+        "q": "For T(x, y) = (2x, 3y) on ℝ² (Euclidean), find the largest ball contained in the image of the unit ball, and ‖T⁻¹‖.",
+        "steps": [
+          "T maps the unit disc to the ellipse with semi-axes 2 (x-direction) and 3 (y-direction): {(u,v) : (u/2)² + (v/3)² < 1}.",
+          "The largest centered ball inside this ellipse has radius min(2, 3) = 2: if u² + v² < 4 then (u/2)² + (v/3)² ≤ (u²+v²)/4 < 1. So T(B) ⊇ 2B, the quantitative openness the theorem guarantees.",
+          "T⁻¹(u, v) = (u/2, v/3), with ‖T⁻¹‖ = max(1/2, 1/3) = 1/2 = 1/(ball radius). In general ‖T⁻¹‖ = 1/r where r is the openness radius."
+        ],
+        "a": "T(unit ball) is an ellipse containing the ball of radius 2, and ‖T⁻¹‖ = 1/2."
+      },
+      "practice": [
+        {
+          "q": "Let T(x, y) = (x + y, x − y) on Euclidean ℝ². Compute ‖T‖ and ‖T⁻¹‖.",
+          "a": "‖T(x,y)‖² = (x+y)² + (x−y)² = 2x² + 2y², so T is √2 times an isometry (a rotated reflection) and ‖T‖ = √2. The inverse T⁻¹(u,v) = ((u+v)/2, (u−v)/2) has ‖T⁻¹‖ = 1/√2 ≈ 0.707."
+        },
+        {
+          "q": "Why does the bounded inverse theorem fail for the identity map I: (C[0,1], ‖·‖∞) → (C[0,1], ‖·‖₁)?",
+          "a": "I is a bounded bijection (‖f‖₁ ≤ ‖f‖∞ on [0,1]), but the codomain with the L¹ norm is not complete, so the theorem does not apply — and indeed I⁻¹ is unbounded: spike functions with ‖f‖₁ = 1 can have arbitrarily large ‖f‖∞. Both spaces must be Banach."
+        }
+      ],
+      "takeaway": "Surjective bounded operators between Banach spaces are open, and bijective ones have bounded inverses automatically. Completeness of both domain and codomain is essential.",
+      "module": "Fundamental Theorems of Functional Analysis"
+    },
+    "Closed Graph Theorem": {
+      "intro": "The closed graph theorem gives a practical test for boundedness: an everywhere-defined linear operator between Banach spaces whose graph is closed must be bounded. It is how unbounded-looking operators like differentiation get tamed by choosing the right domain norm.",
+      "concepts": [
+        "Closed graph — T: X → Y has closed graph if xₙ → x and Txₙ → y together imply y = Tx. Every bounded operator has closed graph; the theorem is the converse under completeness hypotheses.",
+        "Statement — if X, Y are Banach spaces and T: X → Y is linear, defined on all of X, with closed graph, then T is bounded. It follows from the open mapping theorem applied to the graph with the norm ‖(x, Tx)‖ = ‖x‖ + ‖Tx‖.",
+        "Differentiation revisited — D: C¹[0,1] → C[0,1], Df = f′, with sup norm on both sides has closed graph (uniform convergence fₙ → f and fₙ′ → g forces f′ = g) yet D is unbounded. No contradiction: C¹[0,1] with the sup norm is not complete. With the norm ‖f‖ = ‖f‖∞ + ‖f′‖∞, C¹ is Banach and D is bounded with ‖D‖ ≤ 1.",
+        "Use pattern — to prove an operator bounded, instead of estimating ‖Tx‖ directly, check the sequential closed-graph condition, which is often easier because it lets you use pointwise or distributional convergence. Closed unbounded operators (densely defined) are the backbone of PDE and quantum mechanics."
+      ],
+      "example": {
+        "q": "Illustrate the closed-graph condition for differentiation: with fₙ(x) = x + x²/n on [0,1], compute the uniform limits of fₙ and fₙ′ and check consistency.",
+        "steps": [
+          "fₙ(x) = x + x²/n → f(x) = x uniformly, since ‖fₙ − f‖∞ = 1/n → 0. At x = 1: fₙ(1) = 1 + 1/n, e.g. 1.1 when n = 10.",
+          "fₙ′(x) = 1 + 2x/n → g(x) = 1 uniformly, since ‖fₙ′ − 1‖∞ = 2/n → 0. At x = 1: fₙ′(1) = 1 + 2/n, e.g. 1.2 when n = 10.",
+          "Consistency check: g = 1 = f′, exactly as closedness of the graph demands — the limit of the derivatives is the derivative of the limit. (In general this is the theorem on termwise differentiation under uniform convergence.)"
+        ],
+        "a": "fₙ → x and fₙ′ → 1 uniformly, and 1 = (x)′: the graph of D is closed, even though D is unbounded in sup norms because C¹[0,1] is incomplete there."
+      },
+      "practice": [
+        {
+          "q": "The integration operator (Tf)(x) = ∫₀ˣ f(t) dt on C[0,1] with sup norm: show ‖T‖ = 1.",
+          "a": "|(Tf)(x)| ≤ ∫₀ˣ |f| ≤ ‖f‖∞, so ‖T‖ ≤ 1. For f ≡ 1, (Tf)(x) = x with ‖Tf‖∞ = 1 = ‖f‖∞, so ‖T‖ = 1. Integration smooths and is bounded — the opposite behavior from differentiation."
+        },
+        {
+          "q": "State exactly which hypotheses of the closed graph theorem fail for D: C¹[0,1] → C[0,1] with sup norms, given D is unbounded with closed graph.",
+          "a": "Only completeness of the domain: C¹[0,1] under ‖·‖∞ is not a Banach space (its completion is C[0,1]). C[0,1] is complete, D is linear and everywhere defined on C¹, and its graph is closed. Renorming C¹ by ‖f‖∞ + ‖f′‖∞ makes it Banach and D bounded, as the theorem requires."
+        }
+      ],
+      "takeaway": "For everywhere-defined linear operators between Banach spaces, closed graph ⟺ bounded. Differentiation shows why completeness of the domain cannot be dropped, and why graph norms are the right fix.",
+      "module": "Fundamental Theorems of Functional Analysis"
+    }
+  }
+}

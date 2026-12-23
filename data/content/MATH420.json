@@ -1,0 +1,307 @@
+{
+  "course_id": "MATH420",
+  "title": "Real Analysis II (Measure Theory)",
+  "lesson_count": 10,
+  "lessons": {
+    "Outer Measure": {
+      "intro": "Outer measure assigns a size to every subset of ℝ, measurable or not, by covering it as cheaply as possible with open intervals. It is the raw material from which Lebesgue measure is carved: first measure everything from outside, then keep the sets that behave well.",
+      "concepts": [
+        "Definition — the Lebesgue outer measure of E ⊆ ℝ is m*(E) = inf { Σₙ ℓ(Iₙ) : E ⊆ ∪ₙ Iₙ, Iₙ open intervals }, where ℓ((a,b)) = b − a. The infimum is over all countable open-interval covers.",
+        "Basic properties — m*(∅) = 0, monotonicity (A ⊆ B implies m*(A) ≤ m*(B)), translation invariance (m*(E + t) = m*(E)), and countable subadditivity: m*(∪ₙ Eₙ) ≤ Σₙ m*(Eₙ). Equality can fail for arbitrary sets — that failure is why measurability is needed.",
+        "Intervals and points — m*([a,b]) = b − a exactly: covers must have total length at least b − a (compactness), and (a−ε, b+ε) shows b − a + 2ε is achievable. A single point has m*({x}) = 0, covered by (x−ε, x+ε) of length 2ε for any ε > 0.",
+        "Countable sets are null — any countable set has outer measure 0: cover the n-th point by an interval of length ε/2ⁿ, total ε, and ε was arbitrary. In particular m*(ℚ) = 0 even though ℚ is dense in ℝ."
+      ],
+      "example": {
+        "q": "Show that ℚ ∩ [0,1] has outer measure 0, with an explicit cover of total length 0.01.",
+        "steps": [
+          "Enumerate the rationals in [0,1] as q₁, q₂, q₃, … and cover qₙ by an open interval of length 0.01/2ⁿ.",
+          "Total length = Σ_{n≥1} 0.01/2ⁿ = 0.01 · (1/2)/(1 − 1/2) = 0.01 · 1 = 0.01.",
+          "The same construction with ε in place of 0.01 gives a cover of total length ε for every ε > 0, so the infimum m*(ℚ ∩ [0,1]) = 0."
+        ],
+        "a": "m*(ℚ ∩ [0,1]) = 0: the rationals, though dense, occupy no length."
+      },
+      "practice": [
+        {
+          "q": "Compute m*([0,1] ∪ {2}) and justify it.",
+          "a": "Subadditivity gives m* ≤ m*([0,1]) + m*({2}) = 1 + 0 = 1, and monotonicity gives m* ≥ m*([0,1]) = 1. So m*([0,1] ∪ {2}) = 1: adding a point changes nothing."
+        },
+        {
+          "q": "A set E is covered by intervals of lengths 1/2, 1/4, 1/8, …. What can you conclude about m*(E)? Can you conclude m*(E) equals that sum?",
+          "a": "Only m*(E) ≤ Σ 1/2ⁿ = 1. The infimum over all covers could be much smaller — for E = ℚ ∩ [0,1] such a cover exists yet m*(E) = 0."
+        }
+      ],
+      "takeaway": "Outer measure m*(E) is the infimum of total lengths of countable open covers. It is monotone, translation invariant, and countably subadditive, gives intervals their length, and makes every countable set null.",
+      "module": "Measure Theory Fundamentals"
+    },
+    "Lebesgue Measure": {
+      "intro": "Lebesgue measure μ is outer measure restricted to the measurable sets, where it becomes genuinely countably additive. It extends length from intervals to a vast class of sets — including fractal null sets like the Cantor set and, surprisingly, nowhere-dense sets of positive measure.",
+      "concepts": [
+        "Definition — μ(E) = m*(E) for Lebesgue measurable E (next lesson). On intervals μ([a,b]) = b − a, μ is translation invariant, and for pairwise disjoint measurable sets μ(∪ₙ Eₙ) = Σₙ μ(Eₙ): countable additivity, the property outer measure lacked in general.",
+        "The Cantor set — start with [0,1], delete the open middle third, repeat. At stage n there are 2ⁿ intervals of length 1/3ⁿ, total length (2/3)ⁿ → 0, so the Cantor set C has μ(C) = 0. Yet C is uncountable (ternary expansions with digits 0,2), perfect, and nowhere dense: measure zero does not mean small in cardinality or topology.",
+        "Fat Cantor sets — delete less: at stage n remove 2^{n−1} open intervals of length 1/4ⁿ. Total removed = Σ_{n≥1} 2^{n−1}/4ⁿ = 1/4 + 1/8 + 1/16 + ⋯ = 1/2, leaving a closed nowhere-dense set of measure 1 − 1/2 = 1/2. Positive measure does not imply containing an interval.",
+        "Regularity and nonmeasurable sets — every measurable E can be approximated from outside by open sets and from inside by closed sets (and compact sets if μ(E) < ∞). But not every set is measurable: a Vitali set, choosing one representative from each coset of ℚ in ℝ (using the axiom of choice), cannot be assigned a translation-invariant countably additive measure."
+      ],
+      "example": {
+        "q": "Compute the total length removed in constructing the standard Cantor set, and the length remaining after 10 stages.",
+        "steps": [
+          "At stage n, 2^{n−1} intervals of length 1/3ⁿ are removed, contributing 2^{n−1}/3ⁿ.",
+          "Total removed = Σ_{n≥1} 2^{n−1}/3ⁿ = (1/3)/(1 − 2/3) = 1: essentially all of [0,1] is removed, in length.",
+          "After 10 stages the remaining length is (2/3)¹⁰ = 1024/59049 ≈ 0.01734, already under 2% of the original, and it tends to 0."
+        ],
+        "a": "Total removed length is 1, so μ(C) = 0; after 10 stages only (2/3)¹⁰ ≈ 0.01734 of length remains."
+      },
+      "practice": [
+        {
+          "q": "What is μ([0,1] ∖ ℚ), the measure of the irrationals in [0,1]?",
+          "a": "μ([0,1]) = μ(ℚ ∩ [0,1]) + μ([0,1] ∖ ℚ) by additivity (both pieces measurable), so 1 = 0 + μ(irrationals), giving μ([0,1] ∖ ℚ) = 1. Almost every number in [0,1] is irrational."
+        },
+        {
+          "q": "A fat Cantor set is built by removing total length 1/2 from [0,1] as in the concepts. Why is its indicator function not Riemann integrable?",
+          "a": "The set F is closed and nowhere dense with μ(F) = 1/2, so its boundary is F itself, of measure 1/2 > 0. The indicator 1_F is discontinuous at every point of F, a set of positive measure, so by the Lebesgue criterion it is not Riemann integrable — but its Lebesgue integral is μ(F) = 1/2."
+        }
+      ],
+      "takeaway": "Lebesgue measure is countably additive length on the measurable sets: μ([a,b]) = b − a, μ(Cantor set) = 0 despite uncountability, and fat Cantor sets show positive measure without intervals. Vitali sets show some sets must be excluded.",
+      "module": "Measure Theory Fundamentals"
+    },
+    "Measurable Sets": {
+      "intro": "A set is Lebesgue measurable if it splits every test set additively — Carathéodory's criterion. The measurable sets form a σ-algebra containing all Borel sets and all null sets, which is exactly the structure integration needs.",
+      "concepts": [
+        "Carathéodory criterion — E is measurable if for every A ⊆ ℝ, m*(A) = m*(A ∩ E) + m*(A ∩ Eᶜ). Intuition: E cuts every set into two pieces whose outer measures add up, with no length created or destroyed at the boundary.",
+        "σ-algebra — the measurable sets contain ∅ and ℝ, are closed under complements and countable unions (hence countable intersections and differences), and μ is countably additive on them. Open sets, closed sets, intervals, and countable sets are all measurable.",
+        "Borel vs Lebesgue — Borel sets are generated from open sets by countable unions, intersections, and complements; there are only continuum-many (𝔠) of them. Lebesgue measure is complete: every subset of a null set is measurable with measure 0. Since the Cantor set has cardinality 𝔠 and measure 0, all 2^𝔠 of its subsets are Lebesgue measurable — vastly more than the Borel sets.",
+        "Approximation (Littlewood's first principle) — every measurable set of finite measure is nearly a finite union of intervals: for each ε > 0 there is an open U ⊇ E with μ(U ∖ E) < ε and a closed F ⊆ E with μ(E ∖ F) < ε. Measurable sets are only slightly more complicated than intervals."
+      ],
+      "example": {
+        "q": "Compute μ(E) for E = [0,1] ∪ ([2,3] ∩ ℚ), and explain why E is measurable.",
+        "steps": [
+          "[0,1] is closed, hence measurable, with μ([0,1]) = 1. [2,3] ∩ ℚ is countable, hence measurable with measure 0.",
+          "The two pieces are disjoint, so countable additivity gives μ(E) = 1 + 0 = 1.",
+          "E is a union of two measurable sets, so E is measurable — even though E is neither open, closed, nor a finite union of intervals."
+        ],
+        "a": "μ(E) = 1: the rational dust in [2,3] adds no measure."
+      },
+      "practice": [
+        {
+          "q": "Compute μ(∪_{n≥1} (n, n + 1/2ⁿ)).",
+          "a": "The intervals are pairwise disjoint (the n-th lies inside (n, n+1/2) ⊆ (n, n+1)) and measurable, so μ = Σ_{n≥1} 1/2ⁿ = 1."
+        },
+        {
+          "q": "True or false: every subset of [0,1] with outer measure 0 is measurable. What about a subset of the Cantor set?",
+          "a": "True in both cases: if m*(N) = 0 then for any A, m*(A ∩ N) = 0 and m*(A ∩ Nᶜ) ≤ m*(A), while subadditivity gives m*(A) ≤ m*(A ∩ N) + m*(A ∩ Nᶜ) = m*(A ∩ Nᶜ); so equality holds and N is measurable. Every subset of the Cantor set is therefore measurable with measure 0."
+        }
+      ],
+      "takeaway": "Measurable sets are those satisfying Carathéodory's splitting condition; they form a complete σ-algebra containing the Borel sets and all null sets, and μ is countably additive on them.",
+      "module": "Measure Theory Fundamentals"
+    },
+    "Measurable Functions": {
+      "intro": "A function is measurable if preimages of open sets are measurable — the condition that makes ∫ f dμ definable. Measurable functions are closed under the operations analysis needs: arithmetic, suprema, and pointwise limits.",
+      "concepts": [
+        "Definition — f: ℝ → ℝ (or [−∞, ∞]) is Lebesgue measurable if f⁻¹(U) is measurable for every open U; equivalently {x : f(x) > a} is measurable for every a ∈ ℝ. Every continuous function is measurable, and so is every monotone function.",
+        "Closure properties — sums, products, max, min, |f|, and pointwise suprema/infima/limits of measurable functions are measurable: {supₙ fₙ > a} = ∪ₙ {fₙ > a}. Unlike Riemann integrability, measurability survives pointwise limits — the key to the convergence theorems. Composition g ∘ f is measurable if g is continuous and f measurable (not in general if g is merely measurable).",
+        "Simple functions — finite linear combinations Σ aₖ 1_{Eₖ} with Eₖ measurable: finitely many values, each level set measurable. Every nonnegative measurable f is the increasing pointwise limit of simple functions (Littlewood's second principle: measurable functions are nearly simple).",
+        "Almost everywhere — a property holds a.e. if it fails only on a null set. Changing f on a null set preserves measurability (completeness) and will not change its integral. Egorov's theorem: on a finite-measure set, a.e. convergence is nearly uniform; Lusin's theorem: measurable functions are nearly continuous."
+      ],
+      "example": {
+        "q": "Approximate f(x) = x on [0,1] by the simple function s₃ that rounds down to the nearest multiple of 1/8. How large is the error?",
+        "steps": [
+          "s₃(x) = k/8 on [k/8, (k+1)/8) for k = 0, …, 7, and s₃(1) = 1. Each level set is an interval, hence measurable, so s₃ is simple.",
+          "On each subinterval, 0 ≤ f(x) − s₃(x) < 1/8 = 0.125.",
+          "In general sₙ rounding down to multiples of 1/2ⁿ satisfies 0 ≤ f − sₙ ≤ 1/2ⁿ, and sₙ ↑ f pointwise — the standard simple-function approximation, here even uniform."
+        ],
+        "a": "s₃ approximates f(x) = x from below with error at most 1/8 = 0.125; sₙ ↑ f with error ≤ 1/2ⁿ."
+      },
+      "practice": [
+        {
+          "q": "Show the Dirichlet function f = 1_ℚ on [0,1] is measurable, and identify it as a simple function.",
+          "a": "f = 1·1_{ℚ∩[0,1]} + 0·1_{[0,1]∖ℚ}: two values with measurable level sets (ℚ is countable, hence measurable), so f is simple, hence measurable — despite being discontinuous everywhere."
+        },
+        {
+          "q": "Show f(x) = 1/x on (0,1), f(0) = 0, is measurable even though it is unbounded near 0.",
+          "a": "For a > 1, {x ∈ (0,1) : 1/x > a} = (0, 1/a), an interval; for a ≤ 1 it is all of (0,1) (plus possibly 0). All these are measurable, so f is measurable. Unboundedness is no obstacle to measurability — only, possibly, to integrability."
+        }
+      ],
+      "takeaway": "Measurable means preimages of open sets are measurable. The class is closed under arithmetic and pointwise limits, every nonnegative measurable f is an increasing limit of simple functions, and null-set changes do not matter.",
+      "module": "Measure Theory Fundamentals"
+    },
+    "The Lebesgue Integral": {
+      "intro": "The Lebesgue integral is built in layers: simple functions first, then nonnegative measurable functions by supremum, then general functions by positive and negative parts. The payoff is an integral that handles unbounded functions and behaves perfectly under limits.",
+      "concepts": [
+        "Simple functions — for s = Σ aₖ 1_{Eₖ} with aₖ ≥ 0 and disjoint measurable Eₖ, ∫ s dμ = Σ aₖ μ(Eₖ): value times measure of where it is taken. E.g. ∫ 1_E dμ = μ(E).",
+        "Nonnegative functions — for measurable f ≥ 0, ∫ f dμ = sup { ∫ s dμ : 0 ≤ s ≤ f, s simple }, possibly +∞. Equivalently ∫ f = lim ∫ sₙ for the standard simple approximations sₙ ↑ f. The integral is monotone and linear on nonnegative functions.",
+        "General functions — write f = f⁺ − f⁻ with f⁺ = max(f, 0), f⁻ = max(−f, 0). f is (Lebesgue) integrable if ∫ |f| dμ = ∫ f⁺ + ∫ f⁻ < ∞, and then ∫ f dμ = ∫ f⁺ − ∫ f⁻. Integrability is absolute: f integrable iff |f| is, unlike conditionally convergent improper Riemann integrals.",
+        "Null sets and a.e. equality — if f = g a.e. then ∫ f = ∫ g; if f ≥ 0 and ∫ f = 0 then f = 0 a.e. Integration over a null set is always 0, however wild f is there."
+      ],
+      "example": {
+        "q": "Compute ∫₀¹ 1/√x dx as a Lebesgue integral, via truncations.",
+        "steps": [
+          "f(x) = x^{−1/2} is continuous on (0,1], hence measurable, and nonnegative, so its integral is the limit of integrals of truncations f·1_{[1/n, 1]} increasing to f.",
+          "∫_{1/n}¹ x^{−1/2} dx = [2√x]_{1/n}¹ = 2 − 2/√n. For n = 100 this is 2 − 0.2 = 1.8.",
+          "As n → ∞, 2 − 2/√n → 2, so ∫₀¹ x^{−1/2} dμ = 2 < ∞: f is integrable despite blowing up at 0."
+        ],
+        "a": "∫₀¹ 1/√x dμ = 2; the singularity at 0 is mild enough to integrate."
+      },
+      "practice": [
+        {
+          "q": "Compute ∫₀¹ 1_ℚ dμ for the Dirichlet function.",
+          "a": "1_ℚ is simple: ∫₀¹ 1_ℚ dμ = 1·μ(ℚ ∩ [0,1]) + 0·μ([0,1] ∖ ℚ) = 1·0 + 0·1 = 0. The function equals 0 a.e., so its integral is 0."
+        },
+        {
+          "q": "Is f(x) = 1/x integrable on (0,1)? Compute ∫_ε¹ dx/x and conclude. Also compute ∫ (2·1_{[0,1]} + 3·1_{(1,4]}) dμ.",
+          "a": "∫_ε¹ dx/x = −ln ε → ∞ as ε → 0⁺, so ∫₀¹ |f| dμ = ∞ and 1/x is not Lebesgue integrable on (0,1) — a stronger singularity than 1/√x. The simple function integrates to 2·μ([0,1]) + 3·μ((1,4]) = 2·1 + 3·3 = 11."
+        }
+      ],
+      "takeaway": "∫ s = Σ aₖ μ(Eₖ) for simple s; ∫ f = sup over simple s ≤ f for f ≥ 0; f integrable iff ∫ |f| < ∞. Thus ∫₀¹ x^{−1/2} = 2 but ∫₀¹ x⁻¹ = ∞, and a.e.-equal functions have equal integrals.",
+      "module": "Lebesgue Integration"
+    },
+    "Comparison with Riemann Integral": {
+      "intro": "Lebesgue's integral extends Riemann's: every Riemann integrable function is Lebesgue integrable with the same value, but Lebesgue integrates far more — functions discontinuous on dense sets, and unbounded functions, without improper-limit patches.",
+      "concepts": [
+        "Agreement — if f is Riemann integrable on [a,b] (properly), then f is Lebesgue measurable and ∫ₐᵇ f dx (Riemann) = ∫_{[a,b]} f dμ. Continuous functions, monotone functions, and piecewise continuous functions are covered by both theories with identical values.",
+        "Lebesgue criterion — a bounded f on [a,b] is Riemann integrable iff f is continuous almost everywhere (the discontinuity set has measure 0). This characterizes Riemann's reach exactly, in Lebesgue's language.",
+        "Dirichlet vs Thomae — the Dirichlet function 1_ℚ is discontinuous everywhere, so not Riemann integrable (every upper sum is 1, every lower sum 0), but its Lebesgue integral on [0,1] is 0. Thomae's function (1/q at p/q in lowest terms, 0 at irrationals) is discontinuous exactly on ℚ, a null set, so it is Riemann integrable with integral 0 — both theories give 0.",
+        "Improper integrals — ∫₀¹ x^{−1/2} dx exists as an improper Riemann integral and equals the Lebesgue integral 2. But conditional convergence has no Lebesgue analogue: sin x / x on [1, ∞) is improperly Riemann integrable while ∫ |sin x / x| dμ = ∞, so it is not Lebesgue integrable. Lebesgue integrability is absolute."
+      ],
+      "example": {
+        "q": "Show the Dirichlet function f = 1_ℚ on [0,1] is not Riemann integrable, but has Lebesgue integral 0.",
+        "steps": [
+          "Every subinterval of any partition contains rationals and irrationals, so sup f = 1 and inf f = 0 on each piece: every upper sum U = 1 and every lower sum L = 0.",
+          "U − L = 1 for all partitions, never small, so f is not Riemann integrable. Equivalently, f is discontinuous at every point of [0,1], a set of measure 1 ≠ 0.",
+          "But f = 0 a.e. (it is nonzero only on ℚ, a null set), so ∫₀¹ f dμ = 0 by the simple-function formula 1·μ(ℚ ∩ [0,1]) = 0."
+        ],
+        "a": "Riemann: upper sums 1, lower sums 0, not integrable. Lebesgue: ∫₀¹ 1_ℚ dμ = 0."
+      },
+      "practice": [
+        {
+          "q": "Thomae's function t(x) = 1/q if x = p/q in lowest terms, t(x) = 0 if x is irrational, on [0,1]. Is it Riemann integrable? Lebesgue integrable? Values?",
+          "a": "t is continuous exactly at the irrationals and discontinuous on ℚ, a null set, and t is bounded, so by the Lebesgue criterion t is Riemann integrable. Since t = 0 a.e., both integrals equal 0."
+        },
+        {
+          "q": "Compute ∫₀¹ x dx in both theories, and state the general agreement principle.",
+          "a": "Both give [x²/2]₀¹ = 1/2. In general, Riemann integrable on [a,b] implies Lebesgue integrable on [a,b] with the same value; Lebesgue strictly extends Riemann (Dirichlet function, fat-Cantor indicator)."
+        }
+      ],
+      "takeaway": "Riemann integrable ⟹ Lebesgue integrable, same value; bounded f is Riemann integrable iff continuous a.e. Dirichlet (discontinuous everywhere) has Lebesgue integral 0 but no Riemann integral; Thomae (discontinuous only on ℚ) has both, equal to 0.",
+      "module": "Lebesgue Integration"
+    },
+    "Convergence Theorems (Monotone, Dominated)": {
+      "intro": "The convergence theorems are the Lebesgue integral's raison d'être: they say exactly when limit and integral may be swapped. Monotone convergence needs only monotonicity; dominated convergence needs an integrable ceiling; without one, mass can escape or concentrate and the swap fails.",
+      "concepts": [
+        "Monotone Convergence Theorem — if 0 ≤ f₁ ≤ f₂ ≤ ⋯ and fₙ → f pointwise, then ∫ fₙ → ∫ f (possibly ∞). No domination needed: increasing nonnegative mass cannot disappear. This is also how ∫ f for f ≥ 0 is computed from simple approximations.",
+        "Fatou's lemma — for fₙ ≥ 0, ∫ liminf fₙ ≤ liminf ∫ fₙ: mass can be lost in the limit (escape to infinity or concentrate on shrinking sets) but never created. Fatou is the engine inside the Dominated Convergence Theorem.",
+        "Dominated Convergence Theorem — if fₙ → f a.e. and |fₙ| ≤ g a.e. for all n with g integrable, then ∫ fₙ → ∫ f, indeed ∫ |fₙ − f| → 0. On a finite-measure set, a constant bound suffices (bounded convergence).",
+        "Failure modes — concentration: n·1_{(0,1/n)} → 0 pointwise but each integral is 1. Escape: 1_{[n, n+1]} → 0 pointwise with each integral 1. Spreading: (1/n)·1_{[0,n]} → 0 with each integral 1. In each case no integrable dominator exists. The typewriter sequence (indicators of sliding intervals of length 1, 1/2, 1/2, 1/3, 1/3, 1/3, …) has integrals → 0 but converges at no point: L¹ convergence does not imply pointwise convergence."
+      ],
+      "example": {
+        "q": "Let fₙ = n·1_{(0,1/n)} on [0,1]. Find lim fₙ pointwise, lim ∫ fₙ, and explain which theorems apply or fail.",
+        "steps": [
+          "For each fixed x > 0, eventually 1/n < x, so fₙ(x) = 0 for all large n; also fₙ(0) = 0. Hence fₙ → 0 everywhere, and ∫ lim fₙ = 0.",
+          "Each integral: ∫₀¹ fₙ dμ = n · μ((0,1/n)) = n · (1/n) = 1, so lim ∫ fₙ = 1 ≠ 0. Fatou's inequality is strict: 0 < 1.",
+          "DCT does not apply: any dominator must exceed supₙ fₙ(x) ≈ 1/x near 0, and 1/x is not integrable on (0,1). The mass concentrates at 0 and vanishes from the pointwise limit."
+        ],
+        "a": "fₙ → 0 pointwise but ∫ fₙ = 1 for all n: without an integrable dominator, limit and integral cannot be swapped."
+      },
+      "practice": [
+        {
+          "q": "Use a convergence theorem to compute lim ∫₀¹ xⁿ dx, justifying the swap. (Direct computation gives 1/(n+1); confirm the theorem agrees.)",
+          "a": "xⁿ → 0 for x ∈ [0,1) and xⁿ = 1 at x = 1, so xⁿ → 0 a.e.; |xⁿ| ≤ 1, an integrable dominator on [0,1]. By DCT, lim ∫₀¹ xⁿ = ∫₀¹ 0 = 0, matching 1/(n+1) → 0."
+        },
+        {
+          "q": "Let fₙ = 1_{[0, 1−1/n]} on [0,1]. Compute lim ∫ fₙ two ways.",
+          "a": "Directly, ∫ fₙ = 1 − 1/n → 1. By MCT, fₙ ↑ 1_{[0,1)} pointwise (fₙ(1) = 0 for all n), and ∫ 1_{[0,1)} dμ = 1, so ∫ fₙ → 1. The single point x = 1 is a null set and does not affect the integral."
+        }
+      ],
+      "takeaway": "MCT: increasing nonnegative fₙ ⟹ ∫ fₙ → ∫ f. Fatou: ∫ liminf ≤ liminf ∫. DCT: a.e. convergence plus an integrable dominator ⟹ ∫ fₙ → ∫ f. Concentration like n·1_{(0,1/n)} (integrals 1, limit 0) shows domination is essential.",
+      "module": "Lebesgue Integration"
+    },
+    "Definition of Lp Spaces": {
+      "intro": "Lᵖ spaces collect the functions whose p-th power is integrable, equipped with the norm ‖f‖ₚ = (∫ |f|ᵖ)^{1/p}. They are the natural homes for Fourier series (p = 2), probability (expectation is L¹), and PDE weak solutions.",
+      "concepts": [
+        "Definition — for 1 ≤ p < ∞, Lᵖ(μ) = { measurable f : ∫ |f|ᵖ dμ < ∞ } with ‖f‖ₚ = (∫ |f|ᵖ dμ)^{1/p}. L^∞ is the essentially bounded functions with ‖f‖_∞ = ess sup |f|, the smallest M with |f| ≤ M a.e.",
+        "A.e. equivalence — ‖f‖ₚ = 0 iff f = 0 a.e., so Lᵖ elements are equivalence classes of functions equal a.e. Changing f on a null set does not change its class or norm. With this identification ‖·‖ₚ is a genuine norm (Minkowski gives the triangle inequality).",
+        "Membership depends on p and the domain — on [0,1], x^{−1/2} ∈ L¹ (∫ = 2) but ∉ L² since ∫₀¹ x⁻¹ dx = ∞. On a finite-measure set, L^q ⊆ Lᵖ for q > p (higher p is stricter); on ℝ neither inclusion holds in general. For p < 1, ‖·‖ₚ is not a norm — the triangle inequality fails — so the theory starts at p = 1.",
+        "Norm growth in p — on a probability space (or [0,1]), ‖f‖ₚ increases with p and tends to ‖f‖_∞. E.g. f(x) = x on [0,1]: ‖f‖₁ = 1/2, ‖f‖₂ = 1/√3 ≈ 0.577, ‖f‖_∞ = 1."
+      ],
+      "example": {
+        "q": "Compute ‖f‖₁, ‖f‖₂, and ‖f‖_∞ for f(x) = x on [0,1], and check the ordering.",
+        "steps": [
+          "‖f‖₁ = ∫₀¹ x dx = 1/2 = 0.5.",
+          "‖f‖₂ = (∫₀¹ x² dx)^{1/2} = (1/3)^{1/2} = 1/√3 ≈ 0.577.",
+          "‖f‖_∞ = ess sup |x| on [0,1] = 1. Indeed 0.5 ≤ 0.577 ≤ 1: on a finite-measure space the norms increase with p."
+        ],
+        "a": "‖x‖₁ = 0.5, ‖x‖₂ = 1/√3 ≈ 0.577, ‖x‖_∞ = 1 on [0,1]."
+      },
+      "practice": [
+        {
+          "q": "Compute ‖f‖₂ for the constant function f = 2 on [0,3].",
+          "a": "‖f‖₂ = (∫₀³ 4 dx)^{1/2} = (12)^{1/2} = √12 ≈ 3.464. Note ‖f‖₂ ≠ 2: the norm sees the size of the domain too."
+        },
+        {
+          "q": "For which p ≥ 1 is f(x) = x^{−1/2} in Lᵖ(0,1)?",
+          "a": "∫₀¹ x^{−p/2} dx converges iff p/2 < 1, i.e. p < 2. So f ∈ Lᵖ for 1 ≤ p < 2 (in particular L¹, with ‖f‖₁ = 2) but f ∉ L² and f ∉ L^∞."
+        }
+      ],
+      "takeaway": "Lᵖ = {f measurable : ∫ |f|ᵖ < ∞} modulo a.e. equality, normed by ‖f‖ₚ = (∫ |f|ᵖ)^{1/p} (ess sup for p = ∞). On finite-measure sets higher p means smaller space and larger norm.",
+      "module": "Lp Spaces"
+    },
+    "Hölder's and Minkowski's Inequalities": {
+      "intro": "Hölder's inequality bounds the integral of a product by the product of Lᵖ and L^q norms for conjugate exponents; Minkowski's inequality is the triangle inequality for ‖·‖ₚ. Together they make Lᵖ a normed space and power duality, convolution estimates, and interpolation.",
+      "concepts": [
+        "Conjugate exponents — p, q ∈ (1, ∞) with 1/p + 1/q = 1 (e.g. p = q = 2; p = 4, q = 4/3; p = 3, q = 3/2), plus the endpoint pair p = 1, q = ∞. Young's inequality ab ≤ aᵖ/p + b^q/q for a, b ≥ 0 is the pointwise seed of Hölder.",
+        "Hölder's inequality — if f ∈ Lᵖ and g ∈ L^q with 1/p + 1/q = 1, then fg ∈ L¹ and ∫ |fg| dμ ≤ ‖f‖ₚ ‖g‖_q. For p = q = 2 this is Cauchy–Schwarz. Equality holds iff |f|ᵖ and |g|q are proportional a.e. (and fg has constant argument).",
+        "Minkowski's inequality — ‖f + g‖ₚ ≤ ‖f‖ₚ + ‖g‖ₚ for 1 ≤ p ≤ ∞: the triangle inequality making Lᵖ a normed vector space. It is proved from Hölder, and it fails for 0 < p < 1.",
+        "Useful corollaries — on a finite-measure set, ‖f‖₁ ≤ μ(E)^{1/q} ‖f‖ₚ (Hölder with g = 1), giving Lᵖ ⊆ L¹; and |∫ fg| ≤ ‖f‖ₚ‖g‖_q identifies L^q as (for 1 ≤ p < ∞) the dual space of Lᵖ."
+      ],
+      "example": {
+        "q": "Verify Hölder with p = q = 2 for f(x) = x and g(x) = 1 on [0,1], and give an equality case.",
+        "steps": [
+          "∫₀¹ |fg| dx = ∫₀¹ x dx = 1/2 = 0.5.",
+          "‖f‖₂ = 1/√3 ≈ 0.577 and ‖g‖₂ = (∫₀¹ 1 dx)^{1/2} = 1, so ‖f‖₂‖g‖₂ ≈ 0.577 ≥ 0.5. ✓ Strict, since |f|² = x² is not proportional to |g|² = 1.",
+          "Equality case: f = 2·1_{[0,1]}, g = 3·1_{[0,1]} gives ∫ fg = 6 and ‖f‖₂‖g‖₂ = 2·3 = 6, with |f|² and |g|² both constant, hence proportional."
+        ],
+        "a": "∫₀¹ x dx = 0.5 ≤ ‖x‖₂‖1‖₂ ≈ 0.577 (strict); constant multiples of the same indicator give equality, e.g. 6 = 2·3."
+      },
+      "practice": [
+        {
+          "q": "Check Minkowski numerically for f = 1_{[0,1]}, g = 1_{[1,2]} in L²(ℝ). Is it strict?",
+          "a": "f + g = 1_{[0,2]} (a.e.), so ‖f + g‖₂ = √2 ≈ 1.414, while ‖f‖₂ + ‖g‖₂ = 1 + 1 = 2. Indeed 1.414 ≤ 2, strict: disjointly supported functions are far from the equality case (positive proportionality)."
+        },
+        {
+          "q": "Verify Hölder with p = 3, q = 3/2 for f(x) = x, g(x) = 1 on [0,1].",
+          "a": "1/3 + 2/3 = 1 ✓. ∫₀¹ x dx = 0.5; ‖f‖₃ = (∫₀¹ x³ dx)^{1/3} = (1/4)^{1/3} ≈ 0.630 and ‖g‖_{3/2} = 1, so 0.5 ≤ 0.630 ✓."
+        }
+      ],
+      "takeaway": "Hölder: ∫ |fg| ≤ ‖f‖ₚ‖g‖_q for 1/p + 1/q = 1, equality iff |f|ᵖ ∝ |g|q a.e. Minkowski: ‖f + g‖ₚ ≤ ‖f‖ₚ + ‖g‖ₚ, the triangle inequality for Lᵖ. Cauchy–Schwarz is the p = q = 2 case.",
+      "module": "Lp Spaces"
+    },
+    "Completeness of Lp Spaces": {
+      "intro": "Lᵖ spaces are complete: every Cauchy sequence converges to an element of Lᵖ (Riesz–Fischer theorem). This is what licenses infinite processes — Fourier series, iterative PDE schemes, conditional expectation — inside Lᵖ, and it fails for Riemann-integrable functions with the L¹ norm.",
+      "concepts": [
+        "Riesz–Fischer theorem — for 1 ≤ p ≤ ∞, Lᵖ(μ) is a Banach space: if ‖fₙ − fₘ‖ₚ → 0 as n, m → ∞, there exists f ∈ Lᵖ with ‖fₙ − f‖ₚ → 0. The proof extracts a fast subsequence converging a.e. (via monotone convergence applied to Σ |f_{nₖ₊₁} − f_{nₖ}|) and shows the a.e. limit is the Lᵖ limit.",
+        "Subsequence a.e. convergence — Lᵖ convergence implies some subsequence converges a.e. to the same limit, but the full sequence need not converge anywhere: the typewriter sequence tends to 0 in L¹ (its norms are the interval lengths 1, 1/2, 1/2, 1/3, … → 0) yet at every x it takes values 0 and 1 infinitely often.",
+        "Why Riemann fails — continuous functions on [0,1] with the L¹ norm are not complete: ramps steepening toward a jump, or truncations min(x^{−1/2}, n), form L¹-Cauchy sequences whose limit is discontinuous or unbounded — Lebesgue integrable but not Riemann integrable (or not continuous). Completeness forces the Lebesgue enlargement.",
+        "Consequences — L² is a Hilbert space with inner product ⟨f, g⟩ = ∫ fḡ dμ, so orthogonal projection, orthonormal bases, and Fourier series convergence in L² all work. Completeness also underlies existence proofs via minimizing sequences in variational problems."
+      ],
+      "example": {
+        "q": "Show the truncations fₙ = min(x^{−1/2}, n) on (0,1) converge in L¹, find the limit, and compute ‖f − fₙ‖₁.",
+        "steps": [
+          "fₙ(x) = n for x < 1/n² and fₙ(x) = x^{−1/2} for x ≥ 1/n². Each fₙ is bounded and measurable, hence in L¹, and fₙ ↑ f(x) = x^{−1/2} pointwise.",
+          "‖f − fₙ‖₁ = ∫₀^{1/n²} (x^{−1/2} − n) dx = [2√x − nx]₀^{1/n²} = 2/n − 1/n = 1/n.",
+          "So ‖f − fₙ‖₁ = 1/n → 0 (e.g. 0.1 at n = 10): fₙ is L¹-Cauchy with limit f ∈ L¹, ‖f‖₁ = 2 — an unbounded limit of bounded functions, exactly what completeness permits."
+        ],
+        "a": "fₙ → x^{−1/2} in L¹ with ‖f − fₙ‖₁ = 1/n; the limit is in L¹ though unbounded and not Riemann integrable on [0,1] in the proper sense."
+      },
+      "practice": [
+        {
+          "q": "The typewriter sequence (indicators of sliding intervals of lengths 1; 1/2, 1/2; 1/3, 1/3, 1/3; …) — show it converges in L¹ but at no point of [0,1].",
+          "a": "‖fₙ‖₁ equals the interval length, which tends to 0 through the stages, so fₙ → 0 in L¹. But every x lies in some interval at every stage and outside others, so fₙ(x) = 1 infinitely often and = 0 infinitely often: lim sup fₙ(x) = 1, lim inf = 0, no pointwise limit anywhere. L¹ convergence gives a.e. convergence only along a subsequence."
+        },
+        {
+          "q": "Show fₙ(x) = xⁿ is Cauchy in L¹[0,1] and find its limit; why is the limit unique only up to a.e. equality?",
+          "a": "‖fₙ − 0‖₁ = ∫₀¹ xⁿ dx = 1/(n+1) → 0, so fₙ → 0 in L¹ and is therefore Cauchy. Pointwise fₙ(1) = 1 for all n, but {1} is null: the L¹ limit is the equivalence class of 0, which also contains 1_{{1}}. Uniqueness in Lᵖ is uniqueness of the a.e. class."
+        }
+      ],
+      "takeaway": "Riesz–Fischer: Lᵖ is complete for 1 ≤ p ≤ ∞; Cauchy sequences converge in norm, and a subsequence converges a.e. Truncations of x^{−1/2} converge in L¹ with error 1/n, while the typewriter sequence shows L¹ convergence need not be pointwise.",
+      "module": "Lp Spaces"
+    }
+  }
+}
