@@ -1,0 +1,487 @@
+{
+  "course_id": "MATH413",
+  "title": "Analytic Number Theory",
+  "lesson_count": 16,
+  "lessons": {
+    "Average Orders of Arithmetic Functions": {
+      "intro": "Arithmetic functions like d(n), φ(n), and σ(n) jump around wildly, but their averages are smooth and predictable. Analytic number theory begins by replacing erratic pointwise behavior with clean average orders.",
+      "concepts": [
+        "Summatory functions — for an arithmetic function f, study S(x) = Σ_{n≤x} f(n). The average order of f is a simple function g with S(x) ~ Σ_{n≤x} g(n), or equivalently S(x)/x ~ average of g.",
+        "Divisor function — d(n) counts divisors. Its average order is log n: Σ_{n≤x} d(n) = x log x + (2γ − 1)x + O(√x), where γ ≈ 0.5772 is Euler's constant. The proof counts lattice points under the hyperbola uv ≤ x.",
+        "Totient and sigma — Σ_{n≤x} φ(n) ~ (3/π²)x², so φ(n) averages (6/π²)n ≈ 0.608n: a random integer is coprime to n with probability 6/π² in the limit. Σ_{n≤x} σ(n) ~ (π²/12)x², so σ(n) averages (π²/6)n.",
+        "Prime divisors — ω(n), the number of distinct prime factors, has average order log log n (Hardy–Ramanujan): most numbers near x have about log log x prime factors, with normal distribution around that mean (Erdős–Kac)."
+      ],
+      "example": {
+        "q": "Compare Σ_{n≤10} d(n) and Σ_{n≤10} φ(n) with their average-order predictions.",
+        "steps": [
+          "d(1..10) = 1,2,2,3,2,4,2,4,3,4, summing to 27, an average of 2.7 per number.",
+          "Prediction: average of log n + 2γ − 1 at n = 10 is log 10 + 1.1544 − 1 ≈ 2.457, so Σ d(n) ≈ 24.6 — close to 27 already at x = 10.",
+          "φ(1..10) = 1,1,2,2,4,2,6,4,6,4 sums to 32; prediction (3/π²)·100 ≈ 30.40. Both averages are within a few percent at tiny x."
+        ],
+        "a": "Σ_{n≤10} d(n) = 27 (predicted ≈ 24.6); Σ_{n≤10} φ(n) = 32 (predicted ≈ 30.4)."
+      },
+      "practice": [
+        {
+          "q": "Compute Σ_{n≤5} d(n) and the average of d(n) for n ≤ 5.",
+          "a": "d(1..5) = 1,2,2,3,2, sum 10, average 2. The formula log 5 + 2γ − 1 ≈ 1.609 + 0.154 ≈ 1.76 is the predicted average — still rough at x = 5."
+        },
+        {
+          "q": "What fraction of integers is φ(n)/n on average, and what does 6/π² have to do with squarefree numbers?",
+          "a": "φ(n) averages (6/π²)n ≈ 0.608n. The same constant 6/π² = 1/ζ(2) is the density of squarefree integers and the probability that two random integers are coprime."
+        }
+      ],
+      "takeaway": "Averages tame arithmetic functions: d(n) ~ log n on average, φ(n) ~ (6/π²)n, σ(n) ~ (π²/6)n, ω(n) ~ log log n. Summatory functions are the basic objects of the subject.",
+      "module": "Arithmetic Functions and Summation"
+    },
+    "Partial Summation": {
+      "intro": "Partial summation (Abel summation) is integration by parts for sums: it trades a weight f(n) for its derivative and the summatory function of the coefficients. It is the workhorse that turns estimates for counting functions into estimates for weighted prime sums.",
+      "concepts": [
+        "Abel's identity — if A(x) = Σ_{n≤x} a_n, then Σ_{n≤x} a_n f(n) = A(x)f(x) − ∫₁ˣ A(t) f'(t) dt for differentiable f. Discrete analogue of ∫ u dv = uv − ∫ v du.",
+        "Harmonic numbers — with a_n = 1, A(t) = ⌊t⌋, f(t) = 1/t: Σ_{n≤x} 1/n = ⌊x⌋/x + ∫₁ˣ ⌊t⌋/t² dt = log x + γ + O(1/x). Euler's constant γ ≈ 0.5772 is born here.",
+        "Prime sums — partial summation converts between π(x), θ(x) = Σ_{p≤x} log p, and Σ_{p≤x} 1/p. From the prime number theorem one gets Σ_{p≤x} 1/p = log log x + M + o(1), where M ≈ 0.2615 is the Meissel–Mertens constant.",
+        "Use pattern — whenever you know an asymptotic for a summatory function A(x), partial summation gives asymptotics for Σ a_n f(n) for any smooth weight f, with the error controlled by ∫ |error| |f'|."
+      ],
+      "example": {
+        "q": "Estimate H₁₀₀ = Σ_{n≤100} 1/n using log x + γ + 1/(2x), and compare with the true value.",
+        "steps": [
+          "Partial summation gives H_x = log x + γ + 1/(2x) − 1/(12x²) + ⋯ (Euler–Maclaurin).",
+          "At x = 100: log 100 + γ + 1/200 = 4.605170 + 0.577216 + 0.005 = 5.187386.",
+          "The true H₁₀₀ = 5.187378, so the three-term estimate is accurate to about 8×10⁻⁶."
+        ],
+        "a": "H₁₀₀ ≈ 5.18739 predicted vs 5.18738 true — partial summation plus the γ correction is extremely accurate."
+      },
+      "practice": [
+        {
+          "q": "Compute Σ_{p≤10} 1/p exactly as a fraction, and compare with log log 10 + M (M ≈ 0.2615).",
+          "a": "1/2 + 1/3 + 1/5 + 1/7 = 247/210 ≈ 1.1762. Prediction: log log 10 + 0.2615 ≈ 0.8340 + 0.2615 = 1.0955. The sum runs ahead of the asymptotic at small x, as it does for a long range."
+        },
+        {
+          "q": "Use partial summation's consequence Σ_{n≤x} log n = x log x − x + O(log x) to estimate log(10!) and compare with the true value.",
+          "a": "10 log 10 − 10 = 23.026 − 10 = 13.026, vs log(10!) = log 3628800 ≈ 15.104. Adding the next Stirling term ½ log(2π·10) ≈ 2.070 gives 15.096, within 0.01 of the truth."
+        }
+      ],
+      "takeaway": "Partial summation is integration by parts for arithmetic sums. It produces log x + γ for harmonic numbers and log log x + M for reciprocal primes, and it is how π(x) estimates become θ(x) estimates and back.",
+      "module": "Arithmetic Functions and Summation"
+    },
+    "Dirichlet Convolution": {
+      "intro": "Dirichlet convolution is multiplication for arithmetic functions, mirroring multiplication of Dirichlet series. The classical identities — μ * 1 = ε, φ * 1 = id, Λ * 1 = log — encode deep facts about primes in pure algebra.",
+      "concepts": [
+        "Definition — (f * g)(n) = Σ_{d|n} f(d) g(n/d). Convolution is commutative and associative; the identity is ε with ε(1) = 1, ε(n) = 0 for n > 1. f has a convolution inverse iff f(1) ≠ 0.",
+        "Key functions — 1(n) = 1, id(n) = n, μ the Möbius function, φ Euler's totient, Λ von Mangoldt's function (Λ(p^k) = log p, else 0).",
+        "Fundamental identities — 1 * 1 = d (divisor count); μ * 1 = ε (Möbius inversion); φ * 1 = id, i.e. Σ_{d|n} φ(d) = n; Λ * 1 = log, i.e. Σ_{d|n} Λ(d) = log n; μ * id = φ.",
+        "Möbius inversion — if F(n) = Σ_{d|n} f(d) then f(n) = Σ_{d|n} μ(d) F(n/d). This extracts f from its divisor sums and underlies inclusion–exclusion over primes."
+      ],
+      "example": {
+        "q": "Verify (μ * 1)(6) = 0 and (φ * 1)(12) = 12 by listing divisors.",
+        "steps": [
+          "Divisors of 6: 1, 2, 3, 6 with μ values 1, −1, −1, +1 (μ(6) = (−1)² = 1). Sum: 1 − 1 − 1 + 1 = 0 = ε(6). ✓",
+          "Divisors of 12: 1, 2, 3, 4, 6, 12 with φ values 1, 1, 2, 2, 2, 4.",
+          "Sum: 1 + 1 + 2 + 2 + 2 + 4 = 12 = id(12). ✓ The fractions with denominator dividing 12 partition by reduced denominator."
+        ],
+        "a": "(μ * 1)(6) = 0 and (φ * 1)(12) = 12, confirming μ * 1 = ε and φ * 1 = id at these values."
+      },
+      "practice": [
+        {
+          "q": "Compute (1 * 1)(36) and interpret it.",
+          "a": "(1 * 1)(36) = d(36) = number of divisors of 36 = 2²·3², which is (2+1)(2+1) = 9: 1,2,3,4,6,9,12,18,36."
+        },
+        {
+          "q": "Use μ * id = φ to compute φ(10) from divisors.",
+          "a": "φ(10) = Σ_{d|10} μ(d)·(10/d) = 1·10 + (−1)·5 + (−1)·2 + 1·1 = 10 − 5 − 2 + 1 = 4. ✓ (Units mod 10: 1, 3, 7, 9.)"
+        }
+      ],
+      "takeaway": "Dirichlet convolution turns divisor-sum identities into algebra: μ * 1 = ε, φ * 1 = id, Λ * 1 = log. Under Dirichlet series it becomes ordinary multiplication — the bridge to analysis.",
+      "module": "Arithmetic Functions and Summation"
+    },
+    "Elementary Estimates for Primes": {
+      "intro": "Before complex analysis entered, Chebyshev proved with elementary means that π(x) is trapped between constant multiples of x/log x. The Chebyshev functions θ and ψ are still the right language for prime distribution.",
+      "concepts": [
+        "Chebyshev functions — θ(x) = Σ_{p≤x} log p and ψ(x) = Σ_{p^k≤x} log p = Σ_{n≤x} Λ(n). The prime number theorem is equivalent to θ(x) ~ x, to ψ(x) ~ x, and to π(x) ~ x/log x.",
+        "Chebyshev's bounds (1852) — there are constants with 0.92x < ψ(x) < 1.11x for large x (his constants), so π(x) ≍ x/log x: primes have the right order of magnitude, proved from binomial coefficient estimates like ∏_{p≤x} p ≤ 4ˣ.",
+        "Euclid and Bertrand — Euclid: infinitely many primes (product plus one). Bertrand's postulate (Chebyshev): for n ≥ 1 there is always a prime between n and 2n — an elementary consequence of the same binomial estimates.",
+        "Why ψ — ψ(x) = log lcm(1, 2, …, ⌊x⌋), tying prime distribution to factorials and binomial coefficients; and −ζ'(s)/ζ(s) = Σ Λ(n)/nˢ makes ψ the natural function for analytic methods."
+      ],
+      "example": {
+        "q": "Compute θ(10) and ψ(10) exactly, and compare ψ(100) with 100.",
+        "steps": [
+          "θ(10) = log 2 + log 3 + log 5 + log 7 = log 210 ≈ 5.347.",
+          "ψ(10) adds prime powers 4, 8, 9: ψ(10) = 3 log 2 + 2 log 3 + log 5 + log 7 = log 2520 ≈ 7.832.",
+          "At x = 100, ψ(100) ≈ 94.05, so ψ(x)/x ≈ 0.940 — already within Chebyshev's band and closing on 1, as the prime number theorem requires."
+        ],
+        "a": "θ(10) = log 210 ≈ 5.347; ψ(10) = log 2520 ≈ 7.832; ψ(100) ≈ 94.05 ≈ 0.94·100."
+      },
+      "practice": [
+        {
+          "q": "π(50) = 15. Compare with 50/log 50 and check Bertrand's postulate for n = 25.",
+          "a": "50/log 50 = 50/3.912 ≈ 12.78, so π(50) = 15 runs about 17% above x/log x (li(x) is the better approximation). Bertrand: primes between 25 and 50 include 29, 31, 37, 41, 43, 47. ✓"
+        },
+        {
+          "q": "θ(7) = log 210 ≈ 5.347. What is θ(7)/7, and what should θ(x)/x approach?",
+          "a": "5.347/7 ≈ 0.764. By the prime number theorem θ(x)/x → 1; at x = 100, θ(100) ≈ 83.73, ratio 0.837, climbing slowly toward 1."
+        }
+      ],
+      "takeaway": "θ and ψ measure primes with logarithmic weights; Chebyshev trapped ψ(x) between constant multiples of x elementarily, and ψ(x) ~ x is the prime number theorem in its most usable form.",
+      "module": "Arithmetic Functions and Summation"
+    },
+    "Dirichlet Series and Euler Products": {
+      "intro": "A Dirichlet series Σ a(n)/nˢ packages an arithmetic function into a complex function; when a is multiplicative, the series factors over primes as an Euler product. This factorization is why zeta functions know about primes.",
+      "concepts": [
+        "Definition — F(s) = Σ_{n≥1} a(n) n^{−s} for complex s. For bounded a(n) it converges absolutely for Re s > 1. Dirichlet convolution of coefficients corresponds to multiplication of series.",
+        "Euler product — if a is multiplicative, Σ a(n)/nˢ = ∏_p (Σ_{k≥0} a(p^k)/p^{ks}). For ζ(s) = Σ 1/nˢ this gives ζ(s) = ∏_p (1 − p^{−s})^{−1}: unique factorization, expressed analytically.",
+        "Catalog — 1/ζ(s) = Σ μ(n)/nˢ; −ζ'(s)/ζ(s) = Σ Λ(n)/nˢ; ζ(s)ζ(s−1) = Σ σ(n)/nˢ; ζ(s−1)/ζ(s) = Σ φ(n)/nˢ. Each convolution identity becomes a product identity.",
+        "Values — ζ(2) = π²/6 ≈ 1.644934 (Basel problem), ζ(4) = π⁴/90 ≈ 1.082323, ζ(3) ≈ 1.202057 (Apéry's constant, irrational). Even values are rational multiples of π^{2k}; odd values are mysterious."
+      ],
+      "example": {
+        "q": "Approximate ζ(2) by its first 10 terms and by the Euler product over p ≤ 5; compare with π²/6.",
+        "steps": [
+          "Series: Σ_{n≤10} 1/n² = 1 + 1/4 + 1/9 + ⋯ + 1/100 ≈ 1.549768, still 0.095 below the limit — the tail is about 1/10.",
+          "Euler product over 2, 3, 5: (1 − 1/4)^{−1}(1 − 1/9)^{−1}(1 − 1/25)^{−1} = (4/3)(9/8)(25/24) = 1.5625.",
+          "True value π²/6 ≈ 1.644934. Both truncations underestimate; the Euler product over three primes already beats ten series terms."
+        ],
+        "a": "Series to 10 terms: 1.5498; Euler product over p ≤ 5: 1.5625; true ζ(2) = π²/6 ≈ 1.6449."
+      },
+      "practice": [
+        {
+          "q": "What Dirichlet series has coefficients μ(n), and what is Σ_{n≤100} μ(n)/n approximately?",
+          "a": "Σ μ(n)/nˢ = 1/ζ(s), so at s = 1 the sum should tend to 1/ζ(1) = 0 (ζ has a pole). Indeed Σ_{n≤100} μ(n)/n ≈ 0.0311, heading to 0 — equivalent in strength to the prime number theorem."
+        },
+        {
+          "q": "Compute ζ(4) = π⁴/90 numerically and the Euler factor at p = 2.",
+          "a": "π⁴ ≈ 97.4091, so ζ(4) ≈ 1.082323. The p = 2 factor is (1 − 2^{−4})^{−1} = 16/15 ≈ 1.0667, most of the value already."
+        }
+      ],
+      "takeaway": "Dirichlet series turn convolution into multiplication and multiplicativity into Euler products over primes. ζ(s) = ∏_p (1 − p^{−s})^{−1} is the analytic face of unique factorization.",
+      "module": "Dirichlet Series and Characters"
+    },
+    "Dirichlet Characters": {
+      "intro": "Dirichlet characters are the multiplicative analogues of Fourier characters, adapted to residue classes modulo q. They are the tool that separates primes into arithmetic progressions.",
+      "concepts": [
+        "Definition — a Dirichlet character mod q is a completely multiplicative periodic function χ: Z → C with period q, χ(n) = 0 iff gcd(n, q) > 1, and |χ(n)| = 1 otherwise. Characters mod q form a group of order φ(q), dual to (Z/qZ)×.",
+        "Principal character — χ₀(n) = 1 if gcd(n, q) = 1, else 0. Its L-function is ζ(s) with the Euler factors at p | q removed.",
+        "Examples — mod 4: χ(1) = 1, χ(3) = −1, χ(even) = 0 (the character behind sums of two squares). Mod 3: χ(1) = 1, χ(2) = −1. Real characters correspond to quadratic fields; complex ones detect finer classes.",
+        "Orthogonality — (1/φ(q)) Σ_χ χ(a)χ̄(b) = 1 if a ≡ b (mod q) with gcd(a, q) = 1, else 0. Averaging over characters isolates a single residue class — the key move in Dirichlet's theorem."
+      ],
+      "example": {
+        "q": "For the nonprincipal character χ mod 4, compute the partial sum of L(1, χ) = Σ χ(n)/n through n = 7 and compare with π/4.",
+        "steps": [
+          "χ(n) is 1, 0, −1, 0, 1, 0, −1 for n = 1..7, so L(1, χ) = 1 − 1/3 + 1/5 − 1/7 + ⋯ (the Leibniz series).",
+          "Through n = 7: 1 − 0.3333 + 0.2 − 0.1429 = 0.7238.",
+          "The full sum is π/4 ≈ 0.7854. Convergence is slow (alternating, terms ~1/n), but the value is a clean closed form — and crucially, it is not zero."
+        ],
+        "a": "Partial sum through 7 is 0.7238, converging to L(1, χ) = π/4 ≈ 0.7854 ≠ 0."
+      },
+      "practice": [
+        {
+          "q": "How many Dirichlet characters are there mod 5? If χ(2) = i, find χ(3) and χ(4).",
+          "a": "φ(5) = 4 characters. 2 generates (Z/5)×: 2¹ = 2, 2² = 4, 2³ = 3, 2⁴ = 1. So χ(4) = i² = −1 and χ(3) = i³ = −i. Check: χ(3)χ(4) = (−i)(−1) = i = χ(12) = χ(2). ✓"
+        },
+        {
+          "q": "Compute L(1, χ) for the nonprincipal character mod 3 as a closed form, and its partial sum through n = 5.",
+          "a": "χ = 1, −1, 0, 1, −1, 0, … so the sum through 5 is 1 − 1/2 + 1/4 − 1/5 = 0.55. The full value is π/(3√3) ≈ 0.6046."
+        }
+      ],
+      "takeaway": "Characters mod q are completely multiplicative, vanish on non-coprime residues, and satisfy orthogonality — averaging over them isolates one arithmetic progression, which is exactly what Dirichlet's theorem needs.",
+      "module": "Dirichlet Series and Characters"
+    },
+    "Dirichlet's Theorem on Primes in Arithmetic Progressions": {
+      "intro": "Dirichlet proved in 1837 that every reduced residue class a mod q contains infinitely many primes — indeed, the φ(q) classes share the primes equally. The proof founded analytic number theory.",
+      "concepts": [
+        "Statement — if gcd(a, q) = 1, there are infinitely many primes p ≡ a (mod q), and π(x; q, a) ~ li(x)/φ(q): each reduced class gets an equal share 1/φ(q) of the primes (prime number theorem for arithmetic progressions).",
+        "Proof idea — orthogonality expresses Σ_{p≡a} p^{−s} as (1/φ(q)) Σ_χ χ̄(a) log L(s, χ). As s → 1⁺, the principal character contributes (1/φ(q)) log(1/(s−1)) → ∞; if every other L(1, χ) ≠ 0, the other terms stay bounded, so the prime sum diverges — infinitely many such primes.",
+        "The crux — L(1, χ) ≠ 0 for nonprincipal χ. Dirichlet proved it (for real χ via class numbers: L(1, χ) > 0 because it counts ideal classes). Nonvanishing at s = 1 is the analytic heart of the theorem.",
+        "Chebyshev bias — classes that are quadratic nonresidues (like 3 mod 4) usually lead the race π(x; q, a) for long stretches, though the lead changes infinitely often. The bias comes from prime squares landing in residue classes."
+      ],
+      "example": {
+        "q": "Count primes ≤ 100 in the classes 1 mod 4 and 3 mod 4, and compare with the predicted equal split.",
+        "steps": [
+          "1 mod 4: 5, 13, 17, 29, 37, 41, 53, 61, 73, 89, 97 — 11 primes.",
+          "3 mod 4: 3, 7, 11, 19, 23, 31, 43, 47, 59, 67, 71, 79, 83 — 13 primes. (Plus the prime 2; total π(100) = 25.)",
+          "Prediction: each class gets li(100)/φ(4) = 30.126/2 ≈ 15.06 asymptotically; at x = 100 both counts are below that (li overestimates π at this range) and 3 mod 4 leads 13–11, the Chebyshev bias in action."
+        ],
+        "a": "π(100; 4, 1) = 11 and π(100; 4, 3) = 13, vs an eventual equal share; the nonresidue class leads, as Chebyshev bias predicts."
+      },
+      "practice": [
+        {
+          "q": "Which residue classes mod 10 contain infinitely many primes, and what share of primes does each get?",
+          "a": "Classes coprime to 10: 1, 3, 7, 9 — φ(10) = 4 classes, each receiving asymptotically 1/4 of all primes (primes > 5 must end in 1, 3, 7, or 9)."
+        },
+        {
+          "q": "List the primes ≤ 100 ending in 9 and compare their count with π(100)/4.",
+          "a": "19, 29, 59, 79, 89 — 5 primes. π(100)/4 = 6.25, so the 9 class is slightly below its quarter share at x = 100; small-x fluctuations are normal."
+        }
+      ],
+      "takeaway": "Dirichlet: reduced classes mod q each contain infinitely many primes, equally distributed with density 1/φ(q). The proof runs through characters and the nonvanishing L(1, χ) ≠ 0.",
+      "module": "Dirichlet Series and Characters"
+    },
+    "L-Functions": {
+      "intro": "Dirichlet L-functions generalize ζ(s) by twisting with a character. They govern primes in progressions, class numbers of quadratic fields, and — via the generalized Riemann hypothesis — the error terms in every equidistribution statement.",
+      "concepts": [
+        "Definition — L(s, χ) = Σ χ(n)/nˢ = ∏_p (1 − χ(p)p^{−s})^{−1} for Re s > 1. For nonprincipal χ it extends to an entire function; for principal χ₀ it is ζ(s) times finitely many Euler factors, with a pole at s = 1.",
+        "Functional equation — completed L-functions satisfy Λ(s, χ) = ε(χ) Λ(1 − s, χ̄) with gamma factors depending on χ(−1) = ±1 and a root number ε(χ) of modulus 1 built from a Gauss sum.",
+        "Class number formula — for the quadratic character χ_d of Q(√d), L(1, χ_d) determines the class number: h(d) = w√|d|/(2π) · L(1, χ_d) for d < 0. Dirichlet's nonvanishing proof is this formula: L(1, χ) > 0 because h ≥ 1.",
+        "GRH — the generalized Riemann hypothesis says all nontrivial zeros of every L(s, χ) lie on Re s = 1/2. It would give π(x; q, a) = li(x)/φ(q) + O(√x log x), the strongest possible equidistribution."
+      ],
+      "example": {
+        "q": "Use the class number formula to verify h(−3) = 1 from L(1, χ₋₃) = π/(3√3).",
+        "steps": [
+          "For d = −3: w = 6 roots of unity in Q(√−3) (the Eisenstein integers), √|d| = √3.",
+          "h(−3) = (w√|d|/(2π)) · L(1, χ₋₃) = (6√3/(2π)) · (π/(3√3)).",
+          "Simplify: (6√3 · π)/(2π · 3√3) = 6/6 = 1. ✓ The Eisenstein integers have class number 1 — they are a UFD, as MATH412 showed."
+        ],
+        "a": "h(−3) = (6√3/(2π))·(π/(3√3)) = 1, confirming the class number formula and L(1, χ₋₃) ≠ 0."
+      },
+      "practice": [
+        {
+          "q": "Write L(s, χ₀) for the principal character mod 5 in terms of ζ(s), and evaluate at s = 2.",
+          "a": "L(s, χ₀) = ζ(s)(1 − 5^{−s}) (remove the p = 5 Euler factor). At s = 2: (π²/6)(1 − 1/25) = 1.644934 × 0.96 ≈ 1.579137."
+        },
+        {
+          "q": "Why does L(s, χ) for nonprincipal χ have no pole at s = 1, unlike ζ?",
+          "a": "The character values cancel: partial sums Σ_{n≤x} χ(n) are bounded (period q, sum over a full period is 0), so partial summation makes Σ χ(n)/nˢ converge for Re s > 0, and the continuation is entire. The pole of ζ comes from the non-cancelling principal character."
+        }
+      ],
+      "takeaway": "L(s, χ) is ζ twisted by χ: entire for nonprincipal χ, functional equation, class numbers from L(1, χ), and GRH controlling prime equidistribution. One family of functions runs the whole subject.",
+      "module": "Dirichlet Series and Characters"
+    },
+    "Analytic Continuation of Zeta": {
+      "intro": "The series Σ 1/nˢ only converges for Re s > 1, yet ζ(s) lives on the whole complex plane (minus a pole at s = 1). Analytic continuation is what gives meaning to ζ(0) = −1/2 and ζ(−1) = −1/12 — and what makes the zeros, hence the primes, accessible.",
+      "concepts": [
+        "The pole at s = 1 — ζ(s) = 1/(s−1) + γ + O(s−1): a simple pole with residue 1, the analytic shadow of Σ_{n≤x} 1 ~ x and of the divergence of Σ 1/n. The constant term is Euler's γ ≈ 0.5772.",
+        "Continuation via eta — the Dirichlet eta function η(s) = Σ (−1)^{n−1}/nˢ = (1 − 2^{1−s})ζ(s) converges for Re s > 0, extending ζ there; integral representations (Riemann) continue ζ to all of C \\ {1}.",
+        "Special values — ζ(0) = −1/2, ζ(−1) = −1/12, ζ(−2k) = 0 for k ≥ 1 (trivial zeros), ζ(−3) = 1/120. In general ζ(1−2k) = −B_{2k}/(2k) with Bernoulli numbers. These are values of the continued function, not sums of divergent series.",
+        "Why it matters — continuation exposes the zeros in the critical strip 0 < Re s < 1, and the explicit formula turns those zeros into the error term in the prime number theorem. No continuation, no zeros, no PNT proof."
+      ],
+      "example": {
+        "q": "Compute η(2) from ζ(2), and check it against the alternating series 1 − 1/4 + 1/9 − ⋯.",
+        "steps": [
+          "η(s) = (1 − 2^{1−s})ζ(s), so η(2) = (1 − 2^{−1})ζ(2) = ½ · π²/6 = π²/12 ≈ 0.822467.",
+          "Alternating partial sums: 1 − 1/4 = 0.75; +1/9 ≈ 0.8611; −1/16 ≈ 0.7986; +1/25 ≈ 0.8386 — oscillating around 0.8225 with shrinking amplitude. ✓",
+          "At s = 1 the same identity gives η(1) = ln 2 = (1 − 2⁰)ζ(1) in the limit: the zero of (1 − 2^{1−s}) cancels ζ's pole, leaving ln 2 ≈ 0.6931."
+        ],
+        "a": "η(2) = π²/12 ≈ 0.8225, matching 1 − 1/4 + 1/9 − 1/16 + ⋯; η(1) = ln 2."
+      },
+      "practice": [
+        {
+          "q": "ζ(3/2) ≈ 2.612375. Why does the series definition work at s = 3/2 but not at s = 1/2, and what is ζ(1/2)?",
+          "a": "Σ 1/n^{3/2} converges (p-series, p > 1), giving ζ(3/2) ≈ 2.6124. Σ 1/√n diverges, so ζ(1/2) must come from continuation: ζ(1/2) ≈ −1.460354, a negative value no sum of positive terms could produce."
+        },
+        {
+          "q": "State ζ(0), ζ(−1), ζ(−2), and explain why '1 + 2 + 3 + ⋯ = −1/12' is a misstatement.",
+          "a": "ζ(0) = −1/2, ζ(−1) = −1/12, ζ(−2) = 0. The series 1 + 2 + 3 + ⋯ diverges; −1/12 is the value at s = −1 of the analytic continuation of ζ, a different function from the divergent sum, agreeing with Σ n^{−s} only where that converges."
+        }
+      ],
+      "takeaway": "ζ continues meromorphically to C with one pole (s = 1, residue 1). Values like ζ(−1) = −1/12 belong to the continued function; the continuation is what exposes the zeros that control the primes.",
+      "module": "The Riemann Zeta Function"
+    },
+    "Functional Equation": {
+      "intro": "Riemann's functional equation relates ζ(s) to ζ(1−s), reflecting the critical strip about the line Re s = 1/2. It computes values at negative integers from values at positive ones and forces the trivial zeros.",
+      "concepts": [
+        "Completed zeta — ξ(s) = ½ s(s−1) π^{−s/2} Γ(s/2) ζ(s) is entire and satisfies ξ(s) = ξ(1−s). The gamma factor π^{−s/2}Γ(s/2) is the archimedean Euler factor, at the 'prime at infinity'.",
+        "Asymmetric form — ζ(1−s) = 2(2π)^{−s} Γ(s) cos(πs/2) ζ(s). The cosine factor vanishes at odd positive s, producing the trivial zeros ζ(−2), ζ(−4), …; the gamma poles cancel ζ's pole to give finite values at s = 0, −1, −3, ….",
+        "Bernoulli values — ζ(1−2k) = −B_{2k}/(2k): ζ(−1) = −1/12, ζ(−3) = 1/120, ζ(−5) = −1/252. Rational values at negative odd integers mirror the π^{2k} values at positive even integers.",
+        "Symmetry of zeros — if ρ is a nontrivial zero, so are ρ̄, 1−ρ, and 1−ρ̄. The functional equation is why the critical line Re s = 1/2 is the axis of symmetry the Riemann hypothesis is about."
+      ],
+      "example": {
+        "q": "Derive ζ(−1) = −1/12 from ζ(2) = π²/6 using the functional equation.",
+        "steps": [
+          "Use ζ(1−s) = 2(2π)^{−s} Γ(s) cos(πs/2) ζ(s) with s = 2: then 1 − s = −1.",
+          "Γ(2) = 1! = 1 and cos(π) = −1, so ζ(−1) = 2(2π)^{−2} · 1 · (−1) · ζ(2) = −(2/(4π²)) · (π²/6).",
+          "Simplify: −(1/(2π²))(π²/6) = −1/12. ✓ The π² cancels, leaving a rational number."
+        ],
+        "a": "ζ(−1) = −(2/(4π²))·(π²/6) = −1/12, computed from ζ(2) by reflection."
+      },
+      "practice": [
+        {
+          "q": "Derive ζ(−3) = 1/120 from ζ(4) = π⁴/90.",
+          "a": "Set s = 4: ζ(−3) = 2(2π)^{−4} Γ(4) cos(2π) ζ(4) = 2 · (1/(16π⁴)) · 6 · 1 · (π⁴/90) = 12/(16·90) = 12/1440 = 1/120. ✓"
+        },
+        {
+          "q": "Why is ζ(−2) = 0 but ζ(−1) ≠ 0, from the functional equation?",
+          "a": "ζ(−2) comes from s = 3: cos(3π/2) = 0 while Γ(3)ζ(3) is finite, so ζ(−2) = 0. ζ(−1) comes from s = 2: cos π = −1 ≠ 0, giving the nonzero −1/12. The cosine kills exactly the negative even integers."
+        }
+      ],
+      "takeaway": "ξ(s) = ξ(1−s): reflection about Re s = 1/2. It yields ζ(−1) = −1/12 from ζ(2), the trivial zeros at negative evens, and the symmetry behind the critical line.",
+      "module": "The Riemann Zeta Function"
+    },
+    "Zeros of Zeta": {
+      "intro": "The nontrivial zeros of ζ all lie in the critical strip 0 < Re s < 1, and the Riemann hypothesis says they all lie on the center line Re s = 1/2. Their heights and spacing encode the fine structure of the primes.",
+      "concepts": [
+        "Location — trivial zeros at s = −2, −4, …; all other zeros lie in 0 < Re s < 1 (Euler product: no zeros for Re s > 1; functional equation reflects). The Riemann hypothesis (1859): every nontrivial zero has Re s = 1/2.",
+        "First zeros — ½ + 14.134725i, ½ + 21.022040i, ½ + 25.010858i, ½ + 30.424876i, … Over 10¹³ zeros have been verified on the line; none off it. Hardy (1914): infinitely many zeros are on the line.",
+        "Zero counting — N(T), the number of zeros with 0 < Im ρ ≤ T, satisfies N(T) ~ (T/2π) log(T/(2πe)). Average gap between consecutive zero heights near T is about 2π/log(T/2π), shrinking slowly.",
+        "Zero-free region — classically no zeros with Re s ≥ 1 − c/log(|t|+2) (de la Vallée Poussin, 1896 — this alone proves the PNT); the best current region (Vinogradov–Korobov) is slightly wider. RH would widen it to the half-plane Re s > 1/2."
+      ],
+      "example": {
+        "q": "Estimate N(100) and N(1000) from (T/2π) log(T/(2πe)) and compare with the true counts 29 and 649.",
+        "steps": [
+          "T = 100: T/(2π) ≈ 15.915; log(100/(2πe)) = log(5.854) ≈ 1.767. Product ≈ 28.13.",
+          "True N(100) = 29 (the 29th zero is near height 98.83). The smooth formula is within 1.",
+          "T = 1000: T/(2π) ≈ 159.155; log(1000/(2πe)) ≈ log(58.54) ≈ 4.070. Product ≈ 647.7, vs true N(1000) = 649."
+        ],
+        "a": "N(100) ≈ 28.1 predicted vs 29 true; N(1000) ≈ 647.7 vs 649 — the Riemann–von Mangoldt formula is strikingly accurate."
+      },
+      "practice": [
+        {
+          "q": "What is the average spacing between zero heights near T = 1000?",
+          "a": "About 2π/log(1000/(2π)) = 6.283/log(159.15) = 6.283/5.069 ≈ 1.24. Zeros get denser with height, like primes get sparser — the two are dual."
+        },
+        {
+          "q": "If ρ = 0.7 + 30i were a zero, which other zeros must exist, and what would break?",
+          "a": "By conjugation and the functional equation: 0.7 − 30i, 0.3 + 30i, 0.3 − 30i. RH would be false, and ψ(x) − x would have oscillations of size about x^{0.7} instead of O(√x log²x)."
+        }
+      ],
+      "takeaway": "Nontrivial zeros live in the critical strip, conjecturally all on Re s = 1/2, counted by N(T) ~ (T/2π) log(T/2πe). A zero-free region near Re s = 1 already proves the prime number theorem.",
+      "module": "The Riemann Zeta Function"
+    },
+    "Explicit Formulas Linking Zeros and Primes": {
+      "intro": "The explicit formula is an exact identity: ψ(x) equals x minus a sum over zeta zeros. Primes and zeros are Fourier-dual — each zero contributes a wave x^ρ/ρ to the prime counting function.",
+      "concepts": [
+        "Von Mangoldt's formula — ψ(x) = x − Σ_ρ x^ρ/ρ − log(2π) − ½ log(1 − x^{−2}), summed over nontrivial zeros ρ (paired by height). The main term x is the pole at s = 1; each zero corrects it by a wave.",
+        "Reading the waves — a zero ρ = β + iγ contributes oscillation of size x^β/√(β²+γ²) with frequency γ in log x. RH (all β = 1/2) makes every wave size ~√x: ψ(x) = x + O(√x log²x), the best possible error.",
+        "Equivalences — RH ⟺ ψ(x) = x + O(x^{1/2+ε}) for all ε > 0 ⟺ π(x) = li(x) + O(√x log x) ⟺ |M(x)| = O(x^{1/2+ε}) for the Mertens function M(x) = Σ_{n≤x} μ(n).",
+        "Duality — zeros ↔ primes as spectrum ↔ signal: the explicit formula is a trace formula, the number-theoretic cousin of formulas relating eigenvalues to periodic orbits in chaotic systems (hence random-matrix statistics of zero spacings, Montgomery–Odlyzko)."
+      ],
+      "example": {
+        "q": "Compute ψ(100) exactly from prime powers and compare with the main term x = 100; what does RH predict about the error's size?",
+        "steps": [
+          "ψ(100) = Σ_{p^k≤100} log p ≈ 94.045 (summing log p over 25 primes plus squares 4, 9, 25, 49, cubes 8, 27, and 16, 32, 64, 81).",
+          "Error: ψ(100) − 100 ≈ −5.955, about −6.0 — the zero waves sum to roughly −6 at x = 100 (plus the −log 2π ≈ −1.838 constant).",
+          "RH scale: √100 = 10, and |−5.955| < 10, consistent with waves of size √x. At x = 1000, ψ(1000) ≈ 996.68, error −3.32 vs √1000 ≈ 31.6 — well inside."
+        ],
+        "a": "ψ(100) ≈ 94.05, error −5.95 vs the RH wave scale √x = 10; ψ(1000) ≈ 996.68, error −3.32."
+      },
+      "practice": [
+        {
+          "q": "The first zero is ρ = ½ + 14.134725i. Estimate the size of its wave's contribution to ψ(x) at x = 10⁶.",
+          "a": "|x^ρ/ρ| = √x/|ρ| = 1000/√(0.25 + 199.79) ≈ 1000/14.14 ≈ 70.7. Together with its conjugate the pair contributes up to about 141 in magnitude, oscillating with log-period 2π/14.13 ≈ 0.445 — the largest single wave in ψ(x) − x."
+        },
+        {
+          "q": "M(100) = Σ_{n≤100} μ(n) = 1. What does RH predict for the growth of |M(x)|, and what did Mertens conjecture?",
+          "a": "RH is equivalent to M(x) = O(x^{1/2+ε}) for every ε > 0. Mertens conjectured the stronger |M(x)| < √x for all x > 1; it is false (Odlyzko–te Riele, 1985, non-constructively), though M(100) = 1 is far inside the bound."
+        }
+      ],
+      "takeaway": "ψ(x) = x − Σ_ρ x^ρ/ρ − log 2π − ⋯: primes are the main term plus waves from zeros. RH says every wave has size √x, giving the optimal error in the prime number theorem.",
+      "module": "The Riemann Zeta Function"
+    },
+    "Chebyshev's Estimates": {
+      "intro": "Chebyshev's 1852 estimates pinned ψ(x) between constant multiples of x using only factorials and binomial coefficients — no complex analysis. They nearly prove the prime number theorem and already yield Bertrand's postulate.",
+      "concepts": [
+        "Central binomial coefficient — log C(2n, n) = ψ(2n) − 2ψ(n) + O(√n log n)-type identities link ψ to factorials, while 2^{2n}/(2n+1) ≤ C(2n, n) ≤ 2^{2n} bounds the same quantity. Comparing gives c₁x < ψ(x) < c₂x.",
+        "Chebyshev's constants — he obtained 0.92129x < ψ(x) < 1.1056x for large x (refinements of his 0.92/1.11), hence π(x) is between about 0.92x/log x and 1.11x/log x. The constants are tantalizingly close to 1 but elementary methods of this type cannot reach 1.",
+        "Consequences — Bertrand's postulate (a prime between n and 2n), π(x) → ∞ at the right rate, Σ_{p≤x} log p ≍ x, and the divergence of Σ 1/p with the right order: Σ_{p≤x} 1/p = log log x + O(1).",
+        "Limits of elementary — Erdős and Selberg (1949) finally gave an 'elementary' proof of ψ(x) ~ x, but it is far harder than the analytic proof. Chebyshev's bounds remain the model of what soft methods give cheaply."
+      ],
+      "example": {
+        "q": "Check Chebyshev's band 0.92129x < ψ(x) < 1.1056x at x = 100, and bound π(100) using θ.",
+        "steps": [
+          "ψ(100) ≈ 94.045. Band: 92.129 < 94.045 < 110.56. ✓ (The lower bound is the tight side here.)",
+          "θ(100) ≈ 83.728, and θ(x) ≤ π(x) log x gives π(100) ≥ 83.728/log 100 = 83.728/4.605 ≈ 18.18, so π(100) ≥ 19.",
+          "True π(100) = 25. Chebyshev-grade bounds get the order right with room to spare; the PNT sharpens 18.2–25-ish to li(100) ≈ 30.1 as the asymptotic, with π(100) = 25 below it."
+        ],
+        "a": "ψ(100) ≈ 94.05 sits inside (92.13, 110.56); θ gives π(100) ≥ 19 vs the true 25."
+      },
+      "practice": [
+        {
+          "q": "Use ∏_{p≤x} p ≤ 4ˣ to bound θ(30), and compare with the true θ(30).",
+          "a": "θ(30) = log ∏_{p≤30} p ≤ 30 log 4 ≈ 41.59. True value: θ(30) ≈ 22.59 (primes 2..29). The crude 4ˣ bound overshoots by nearly a factor of 2 in the exponent — Chebyshev's refinements close most of that gap."
+        },
+        {
+          "q": "Bertrand's postulate guarantees a prime between 50 and 100. How many are there actually?",
+          "a": "π(100) − π(50) = 25 − 15 = 10 primes: 53, 59, 61, 67, 71, 73, 79, 83, 89, 97. Bertrand only promises one; the PNT density predicts about 50/log 75 ≈ 11.6, close to 10."
+        }
+      ],
+      "takeaway": "Chebyshev trapped ψ(x) between 0.92x and 1.11x elementarily via binomial coefficients — right order, Bertrand's postulate included, but constants stuck away from 1 until analytic methods arrived.",
+      "module": "Prime Number Theorem"
+    },
+    "The Prime Number Theorem: Statement and Proof Outline": {
+      "intro": "The prime number theorem (Hadamard and de la Vallée Poussin, 1896) says π(x) ~ x/log x, more precisely π(x) ~ li(x). Its proof is the template for analytic number theory: continuation, zero-free region, contour integration.",
+      "concepts": [
+        "Statement — π(x) ~ x/log x ⟺ π(x) ~ li(x) ⟺ θ(x) ~ x ⟺ ψ(x) ~ x. The logarithmic integral li(x) = ∫₂ˣ dt/log t is far more accurate: π(1000) = 168, li(1000) ≈ 177.61, 1000/log 1000 ≈ 144.76.",
+        "Proof outline — (1) ζ continues meromorphically with pole at s = 1. (2) ζ(1 + it) ≠ 0 for all real t (the 3-4-1 trick: |ζ(σ)³ ζ(σ+it)⁴ ζ(σ+2it)| ≥ 1 forces nonvanishing on Re s = 1). (3) Perron/contour integration of −ζ'(s)/ζ(s) · xˢ/s picks up the pole's residue x, with the zero-free region making the rest o(x). Hence ψ(x) ~ x.",
+        "The 3-4-1 inequality — 3 + 4cos θ + cos 2θ = 2(1 + cos θ)² ≥ 0 applied to log|ζ| shows ζ cannot vanish on Re s = 1: a zero at 1 + it would make |ζ(σ)|³|ζ(σ+it)|⁴|ζ(σ+2it)| → 0 as σ → 1⁺, contradicting the lower bound 1.",
+        "Quantitative form — the classical zero-free region gives ψ(x) = x + O(x exp(−c√(log x))); Vinogradov–Korobov improves the exponent slightly. RH would give O(√x log²x). The error term and the zero-free region are the same information."
+      ],
+      "example": {
+        "q": "Compare π(1000) = 168 with x/log x and li(x) at x = 1000, and with ψ(1000).",
+        "steps": [
+          "x/log x = 1000/6.908 ≈ 144.76 — underestimates π(1000) = 168 by 14%.",
+          "li(1000) ≈ 177.61 — overestimates by 5.7%, much closer. (li(x) > π(x) for all computed x, though Littlewood proved the sign changes infinitely often.)",
+          "ψ(1000) ≈ 996.68 vs x = 1000: the ψ form is within 0.34% — the cleanest statement of the theorem."
+        ],
+        "a": "π(1000) = 168; x/log x ≈ 144.8 (14% low), li(x) ≈ 177.6 (5.7% high), ψ(1000) ≈ 996.7 (0.34% from x)."
+      },
+      "practice": [
+        {
+          "q": "Estimate π(10⁶) using x/log x. (True value: 78,498.)",
+          "a": "10⁶/log(10⁶) = 10⁶/13.816 ≈ 72,382, about 7.8% below the true 78,498. li(10⁶) ≈ 78,627.5 is within 0.17% — always prefer li(x) for numerics."
+        },
+        {
+          "q": "Why does a zero of ζ at s = 1 + it₀ threaten the prime number theorem?",
+          "a": "In the explicit formula it would contribute a wave x^{1+it₀}/(1+it₀) of size ~x/|1+it₀| to ψ(x) − x — as large as the main term itself, so ψ(x)/x could not tend to 1. Nonvanishing on Re s = 1 is exactly the statement that no wave rivals the main term."
+        }
+      ],
+      "takeaway": "PNT: ψ(x) ~ x, π(x) ~ li(x). Proof = analytic continuation + ζ(1+it) ≠ 0 (3-4-1 trick) + contour integration. Stronger zero-free regions give stronger error terms; RH is the endpoint.",
+      "module": "Prime Number Theorem"
+    },
+    "Error Terms and the Riemann Hypothesis": {
+      "intro": "How wrong is li(x) as an approximation to π(x)? The error term is governed by the zeros, and the Riemann hypothesis is precisely the claim that the error is as small as the explicit formula allows.",
+      "concepts": [
+        "Known error terms — unconditionally π(x) = li(x) + O(x exp(−c (log x)^{3/5}/(log log x)^{1/5})) (Vinogradov–Korobov region). Under RH: π(x) = li(x) + O(√x log x), and this √x scale is best possible up to logs.",
+        "Oscillation — Littlewood (1914): π(x) − li(x) changes sign infinitely often, despite li(x) > π(x) for all x ever computed (up to enormous ranges). The first crossing (Skewes number) is now known to occur below about 1.4×10³¹⁶ — far beyond direct computation.",
+        "Equivalent forms of RH — ψ(x) = x + O(x^{1/2+ε}); M(x) = O(x^{1/2+ε}); Farey fractions equidistribute with error O(x^{−1/2+ε}); Robin's inequality σ(n) < e^γ n log log n for n > 5040. Each is a different face of 'zeros on the line'.",
+        "Why √x is the floor — prime squares contribute about ½√x to ψ(x) through θ(√x), and the first zero's wave has size ~√x/14. The error genuinely oscillates at √x scale; RH says it never exceeds that scale by more than logarithms."
+      ],
+      "example": {
+        "q": "Compare |π(x) − li(x)| with the RH scale √x log x at x = 1000.",
+        "steps": [
+          "π(1000) = 168, li(1000) ≈ 177.61, so the error is −9.61.",
+          "RH scale: √1000 · log 1000 ≈ 31.62 × 6.908 ≈ 218.4. The actual error 9.61 is far inside — RH's bound has generous constants.",
+          "Even √x alone is 31.6, triple the actual error. At x = 10⁶: π = 78,498, li ≈ 78,627.5, error ≈ −129.5 vs √x = 1000. The error hugs well below √x in practice, but only RH proves it always does (up to logs)."
+        ],
+        "a": "At x = 1000 the error is −9.61 vs RH scale √x log x ≈ 218; at 10⁶, −129.5 vs √x = 1000."
+      },
+      "practice": [
+        {
+          "q": "Robin's criterion: RH holds iff σ(n) < e^γ n log log n for all n > 5040. Test the shape at n = 5040 using σ(5040) = 19344 (given).",
+          "a": "e^γ ≈ 1.7811; log log 5040 = log(8.525) ≈ 2.143. RHS ≈ 1.7811 × 5040 × 2.143 ≈ 19,237. σ(5040) = 19,344 > 19,237 — the inequality fails at n = 5040 itself, which is why the criterion starts above 5040 (5040 is colossally abundant)."
+        },
+        {
+          "q": "If RH were false with a zero at β = 0.6, how would ψ(x) − x behave, roughly?",
+          "a": "The explicit formula would include waves of size x^{0.6}/|ρ|, eventually dwarfing √x: ψ(x) = x + Ω(x^{0.6}) oscillations. Error terms like O(x^{0.55}) would be provably false, and π(x) − li(x) would reach size ~x^{0.6}/log x infinitely often."
+        }
+      ],
+      "takeaway": "The PNT error term is the zeros in disguise. Unconditional bounds come from zero-free regions; RH ⟺ error O(√x log x), the optimal scale, with sign changes guaranteed but the first one astronomically far out.",
+      "module": "Prime Number Theorem"
+    },
+    "Prime Gaps and Twin Primes (Survey)": {
+      "intro": "Average prime gaps near x are about log x, but the extremes — huge gaps and twin primes — are where elementary constructions, sieve methods, and deep conjectures meet.",
+      "concepts": [
+        "Large gaps — between (n+1)! + 2 and (n+1)! + n + 1 there are n consecutive composites, so gaps are unbounded. Maximal gaps grow faster than log x: the record gap below 10¹⁸ exceeds 1400, while log(10¹⁸) ≈ 41.4. Cramér's conjecture: gaps are O((log x)²).",
+        "Small gaps and twins — twin primes (p, p+2): 8 pairs ≤ 100, 35 pairs ≤ 1000. The Hardy–Littlewood conjecture predicts ~2C₂ x/(log x)² pairs ≤ x with twin constant C₂ ≈ 0.66016. Whether infinitely many exist is open.",
+        "Bounded gaps breakthrough — Zhang (2013): infinitely many prime pairs with gap ≤ 70,000,000. Polymath project reduced this to 246 (2014). Still far from 2, but the first proof that gaps do not grow to infinity along a subsequence.",
+        "Sieve limits — Brun's sieve shows Σ 1/p over twin primes converges (Brun's constant ≈ 1.902), unlike Σ 1/p over all primes. The parity problem blocks sieves from proving twin primes directly; bounded-gap results circumvent it with multidimensional weights."
+      ],
+      "example": {
+        "q": "Find the largest prime gap below 100 and below 200, and compare with the average gap log x.",
+        "steps": [
+          "Below 100 the largest gap is 89 → 97, a gap of 8 (90–96 all composite). Average gap near 100 is log 100 ≈ 4.6.",
+          "The first gap of 14 occurs at 113 → 127 (114–126 composite), just above 100.",
+          "Cramér's model predicts maximal gaps near x of about (log x)²: at x = 127, (log 127)² ≈ 23.5, comfortably above the observed 14."
+        ],
+        "a": "Largest gap below 100 is 8 (89 to 97); first gap of 14 is 113 to 127; average gap there is only ≈ 4.6–4.8."
+      },
+      "practice": [
+        {
+          "q": "Use Hardy–Littlewood to predict twin pairs ≤ 1000 and compare with the true 35.",
+          "a": "2C₂x/(log x)² = 2 × 0.66016 × 1000/(6.908)² = 1320.3/47.72 ≈ 27.7 predicted vs 35 actual. The conjecture is asymptotic; at x = 1000 it still undershoots by about 20%."
+        },
+        {
+          "q": "Exhibit 6 consecutive composite numbers using the factorial construction, with the smallest n that works.",
+          "a": "Take (6+1)! = 5040: 5042, 5043, 5044, 5045, 5046, 5047 are divisible by 2, 3, 4, 5, 6, 7 respectively — 6 consecutive composites (in fact 5040+2 through 5040+7). In general (n+1)! + 2, …, (n+1)! + n + 1 gives n consecutive composites."
+        }
+      ],
+      "takeaway": "Gaps average log x, grow unboundedly (factorial construction, Cramér O((log x)²) conjectured), yet infinitely often stay ≤ 246 (Zhang–Polymath). Twin primes — gap 2 infinitely often — remain open, with Hardy–Littlewood predicting ~2C₂x/(log x)² pairs.",
+      "module": "Prime Number Theorem"
+    }
+  }
+}
