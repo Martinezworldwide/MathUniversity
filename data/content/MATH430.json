@@ -1,0 +1,427 @@
+{
+  "course_id": "MATH430",
+  "title": "Differential Geometry I",
+  "lesson_count": 14,
+  "lessons": {
+    "Parametrized Curves": {
+      "intro": "Differential geometry studies shapes through calculus. A parametrized curve is a moving point r(t) in space; its derivatives describe velocity, direction, and how sharply it bends. The parametrization is a tool, not the curve itself — the same path can be traversed at many speeds.",
+      "concepts": [
+        "Parametrized curve — a smooth map r: I → ℝ³, r(t) = (x(t), y(t), z(t)). The image is the trace; the parameter t is like time. The velocity is r′(t) and the speed is |r′(t)|.",
+        "Regular curve — r is regular if r′(t) ≠ 0 for every t, so there is always a well-defined tangent direction. Points where r′ = 0 are singular: the parametrization stalls, and the trace may have a cusp there.",
+        "Tangent line — at a regular point the tangent line is r(t₀) + s·r′(t₀). It is the best linear approximation to the curve near t₀.",
+        "Examples to know — line r(t) = p + tv; circle r(t) = (R cos t, R sin t, 0); helix r(t) = (a cos t, a sin t, bt), which winds around a cylinder while rising at a constant rate."
+      ],
+      "example": {
+        "q": "For the helix r(t) = (cos t, sin t, t), find the point, velocity, and speed at t = π/2, and check regularity.",
+        "steps": [
+          "r(π/2) = (cos(π/2), sin(π/2), π/2) = (0, 1, π/2).",
+          "r′(t) = (−sin t, cos t, 1), so r′(π/2) = (−1, 0, 1).",
+          "Speed = |r′(π/2)| = √(1 + 0 + 1) = √2. In fact |r′(t)| = √(sin²t + cos²t + 1) = √2 for all t, never zero."
+        ],
+        "a": "At t = π/2 the helix is at (0, 1, π/2) moving with velocity (−1, 0, 1) at constant speed √2; since r′ never vanishes, the helix is regular."
+      },
+      "practice": [
+        {
+          "q": "Compute the speed of r(t) = (3 cos t, 3 sin t, 0) and say whether it is regular.",
+          "a": "r′(t) = (−3 sin t, 3 cos t, 0), so |r′| = 3√(sin²t + cos²t) = 3 ≠ 0: regular, traversed at constant speed 3 (radius 3, one revolution in time 2π)."
+        },
+        {
+          "q": "Show r(t) = (t², t³, 0) is not regular at t = 0, and describe its trace.",
+          "a": "r′(t) = (2t, 3t², 0) = (0, 0, 0) at t = 0, so it is singular there. The trace satisfies y² = t⁶ = x³ with x ≥ 0: a semicubical cusp at the origin."
+        }
+      ],
+      "takeaway": "A parametrized curve r(t) separates the path from the motion along it. Regularity (r′ ≠ 0) guarantees a tangent direction everywhere; speed |r′| measures how fast the parameter traverses the trace.",
+      "module": "Curves in R^3"
+    },
+    "Arc Length and Reparametrization": {
+      "intro": "Arc length is the distance actually travelled along a curve, independent of how it is parametrized. Reparametrizing by arc length gives every curve a canonical 'unit-speed' description in which the geometry — curvature, torsion — is cleanest.",
+      "concepts": [
+        "Arc length — L = ∫ₐᵇ |r′(t)| dt. This is independent of parametrization (for orientation-preserving changes), because it is really ∫ ds where ds = |r′(t)| dt is the length element.",
+        "Arc-length function — s(t) = ∫ₐᵗ |r′(u)| du is strictly increasing for a regular curve, hence invertible; reparametrizing by s gives a unit-speed curve with |dr/ds| = 1.",
+        "Reparametrization — replacing t by φ(u) with φ′ ≠ 0. If φ′ > 0 orientation is preserved; if φ′ < 0 it reverses. Geometric quantities like length and curvature do not change; velocity and acceleration vectors do.",
+        "Unit speed simplifies everything — with s as parameter, r′(s) is already the unit tangent, and r″(s) is perpendicular to r′(s), pointing in the direction the curve turns."
+      ],
+      "example": {
+        "q": "Find the arc length of one turn of the helix r(t) = (cos t, sin t, t), 0 ≤ t ≤ 2π, and its unit-speed reparametrization.",
+        "steps": [
+          "|r′(t)| = √2 (constant), so L = ∫₀^{2π} √2 dt = 2π√2 ≈ 8.886.",
+          "s(t) = √2·t, so t = s/√2.",
+          "Unit-speed form: r̃(s) = (cos(s/√2), sin(s/√2), s/√2), and indeed |r̃′(s)| = √(½ + ½) = 1."
+        ],
+        "a": "One turn has length 2π√2 ≈ 8.886; dividing the parameter by the constant speed √2 gives the unit-speed parametrization."
+      },
+      "practice": [
+        {
+          "q": "Find the length of a quarter of the circle of radius 2, r(t) = (2 cos t, 2 sin t, 0), 0 ≤ t ≤ π/2.",
+          "a": "|r′| = 2, so L = 2·(π/2) = π ≈ 3.142 — one quarter of the circumference 4π, as expected."
+        },
+        {
+          "q": "A curve is reparametrized by t = 2u. How do velocity and speed at corresponding points change? Does length change?",
+          "a": "d/du r(2u) = 2r′(2u): velocity and speed double. Length is unchanged — the dt in ∫|r′|dt absorbs the factor, since the same trace is traversed."
+        }
+      ],
+      "takeaway": "Length L = ∫|r′| dt belongs to the trace, not the parametrization. Arc-length parametrization (unit speed) is the canonical choice: tangent vectors become unit vectors and bending is measured directly by r″.",
+      "module": "Curves in R^3"
+    },
+    "Tangent, Normal, and Binormal Vectors": {
+      "intro": "At each point of a space curve there is a natural moving frame: tangent T (direction of motion), normal N (direction of turning), and binormal B = T × N (perpendicular to the plane of bending). This Frenet frame rides along the curve and encodes its local geometry.",
+      "concepts": [
+        "Unit tangent — T = r′/|r′|. For a unit-speed curve T = r′(s), and T′ is perpendicular to T since |T| is constant.",
+        "Principal normal — N = T′/|T′| (when T′ ≠ 0): the direction in which the tangent is turning, pointing toward the centre of the best-fitting circle.",
+        "Binormal — B = T × N completes a right-handed orthonormal frame. The osculating plane is spanned by T and N; B is its normal. A curve is planar iff B is constant.",
+        "Frenet frame — (T, N, B) is an orthonormal basis at each point. Its rate of rotation along the curve is measured by curvature and torsion (next lessons)."
+      ],
+      "example": {
+        "q": "Compute T, N, B for the helix r(t) = (cos t, sin t, t).",
+        "steps": [
+          "r′(t) = (−sin t, cos t, 1), |r′| = √2, so T = (−sin t, cos t, 1)/√2.",
+          "dT/dt = (−cos t, −sin t, 0)/√2. Since ds/dt = √2, dT/ds = (−cos t, −sin t, 0)/2, with |dT/ds| = 1/2. Hence N = (−cos t, −sin t, 0), pointing horizontally toward the z-axis.",
+          "B = T × N = (sin t, −cos t, 1)/√2 (check: the three vectors are orthonormal and right-handed)."
+        ],
+        "a": "T = (−sin t, cos t, 1)/√2, N = (−cos t, −sin t, 0), B = (sin t, −cos t, 1)/√2. The normal always points at the axis of the helix."
+      },
+      "practice": [
+        {
+          "q": "Compute the Frenet frame of the circle r(t) = (R cos t, R sin t, 0).",
+          "a": "T = (−sin t, cos t, 0); dT/ds = (−cos t, −sin t, 0)/R so N = (−cos t, −sin t, 0) (toward the centre); B = T × N = (0, 0, 1), constant — confirming the curve is planar."
+        },
+        {
+          "q": "Why does a straight line have no well-defined principal normal?",
+          "a": "For a line T is constant, so T′ = 0 and N = T′/|T′| is 0/0: the curve never turns, so there is no preferred normal direction. Curvature is zero and any unit vector perpendicular to T could serve as N."
+        }
+      ],
+      "takeaway": "The Frenet frame (T, N, B) is a moving orthonormal coordinate system attached to the curve: T along the motion, N toward the centre of bending, B = T × N normal to the osculating plane.",
+      "module": "Curves in R^3"
+    },
+    "Curvature and Torsion": {
+      "intro": "Curvature κ measures how fast the tangent turns per unit length — how sharply the curve bends. Torsion τ measures how fast the osculating plane twists — how strongly the curve leaves its plane. Together they determine a curve up to rigid motion.",
+      "concepts": [
+        "Curvature — for unit speed, κ = |dT/ds| ≥ 0, and dT/ds = κN. For a general parameter, κ = |r′ × r″|/|r′|³. A circle of radius R has κ = 1/R; a line has κ = 0.",
+        "Radius of curvature — ρ = 1/κ is the radius of the osculating circle, the circle that best fits the curve at the point (same tangent, same curvature).",
+        "Torsion — dB/ds = −τN. τ = 0 iff the curve is planar (where κ > 0). Sign of τ records handedness: a right-handed helix has τ > 0. Formula: τ = det(r′, r″, r‴)/|r′ × r″|².",
+        "Plane curves — for a graph y = f(x), κ = |f″|/(1 + f′²)^{3/2}; signed curvature keeps the sign of f″ to record which way it bends."
+      ],
+      "example": {
+        "q": "Compute κ and τ for the helix r(t) = (3 cos t, 3 sin t, 4t).",
+        "steps": [
+          "For a helix (a cos t, a sin t, bt) the formulas are κ = a/(a² + b²) and τ = b/(a² + b²). Here a = 3, b = 4, a² + b² = 25.",
+          "κ = 3/25 = 0.12, so the radius of curvature is ρ = 25/3 ≈ 8.33 — larger than the cylinder radius 3, because the curve also rises instead of turning fully.",
+          "τ = 4/25 = 0.16 > 0: the osculating plane twists steadily, right-handed screw sense."
+        ],
+        "a": "κ = 3/25 = 0.12 (ρ = 25/3 ≈ 8.33) and τ = 4/25 = 0.16, both constant — the helix bends and twists uniformly."
+      },
+      "practice": [
+        {
+          "q": "Find κ and τ for a circle of radius 5 in a plane.",
+          "a": "κ = 1/R = 1/5 = 0.2; the curve is planar so B is constant and τ = 0."
+        },
+        {
+          "q": "Find the curvature of the parabola y = x² at its vertex.",
+          "a": "κ = |y″|/(1 + y′²)^{3/2} with y′ = 2x, y″ = 2: at x = 0, κ = 2/1 = 2, so ρ = 1/2 — the osculating circle at the vertex has radius 1/2."
+        }
+      ],
+      "takeaway": "κ = |dT/ds| is bending per unit length (1/R for a circle); τ is the twisting rate of the osculating plane (0 exactly for planar curves). Constant κ and τ characterize helices, including lines and circles as degenerate cases.",
+      "module": "Curves in R^3"
+    },
+    "Frenet-Serret Formulas": {
+      "intro": "The Frenet–Serret formulas describe exactly how the moving frame rotates as it travels along the curve: the derivatives of T, N, B are linear combinations governed by κ and τ alone. They are the fundamental equations of curve theory.",
+      "concepts": [
+        "The formulas (unit speed) — dT/ds = κN; dN/ds = −κT + τB; dB/ds = −τN. The coefficient matrix is skew-symmetric, as it must be for a rotating orthonormal frame.",
+        "Reading them — T rotates toward N at rate κ (bending); B rotates toward −N at rate τ (twisting); N does both, keeping the frame orthonormal.",
+        "Fundamental theorem of curves — given smooth κ(s) > 0 and τ(s), there exists a unit-speed curve with that curvature and torsion, unique up to rigid motion (rotation + translation). κ and τ are a complete set of invariants.",
+        "General parameter — with speed v = |r′|, dT/dt = vκN etc.; in computations it is usually easier to use κ = |r′ × r″|/|r′|³ and τ = det(r′, r″, r‴)/|r′ × r″|²."
+      ],
+      "example": {
+        "q": "Verify the first Frenet–Serret formula for the circle of radius 2 in arc-length form r(s) = (2 cos(s/2), 2 sin(s/2), 0).",
+        "steps": [
+          "T = r′(s) = (−sin(s/2), cos(s/2), 0), a unit vector as required.",
+          "dT/ds = (−½cos(s/2), −½sin(s/2), 0) = ½·(−cos(s/2), −sin(s/2), 0).",
+          "N = (−cos(s/2), −sin(s/2), 0) points to the centre, and κ = 1/R = 1/2, so dT/ds = κN exactly. B = (0,0,1) is constant, so dB/ds = 0 = −τN gives τ = 0."
+        ],
+        "a": "dT/ds = ½N with κ = 1/2 and τ = 0, confirming Frenet–Serret for the circle."
+      },
+      "practice": [
+        {
+          "q": "A unit-speed curve has constant κ = 3/25 and τ = 4/25. What curve is it (up to rigid motion)?",
+          "a": "A helix: κ = a/(a²+b²), τ = b/(a²+b²) with a = 3, b = 4 gives exactly these values, and the fundamental theorem says the curve is congruent to r(t) = (3 cos t, 3 sin t, 4t)."
+        },
+        {
+          "q": "Use Frenet–Serret to show that if τ ≡ 0 (and κ > 0) the curve lies in a plane.",
+          "a": "dB/ds = −τN = 0, so B is a constant vector. Then d/ds ⟨r, B⟩ = ⟨T, B⟩ = 0, so ⟨r, B⟩ is constant: the curve lies in the plane perpendicular to B with that constant offset."
+        }
+      ],
+      "takeaway": "dT/ds = κN, dN/ds = −κT + τB, dB/ds = −τN: the frame's rotation is fully encoded by curvature and torsion, and by the fundamental theorem κ(s), τ(s) determine the curve up to rigid motion.",
+      "module": "Curves in R^3"
+    },
+    "Parametrized Surfaces": {
+      "intro": "A parametrized surface is a smooth map x(u, v) from a region of the plane into ℝ³ — a curved sheet described by two parameters. Its partial derivatives span the tangent plane wherever they are linearly independent.",
+      "concepts": [
+        "Parametrized surface — x: U ⊂ ℝ² → ℝ³ smooth. Curves u = const and v = const on the surface are the coordinate (parameter) curves.",
+        "Regular point — x is regular (an immersion) at (u, v) if x_u × x_v ≠ 0, i.e. x_u, x_v are linearly independent. Then they span the tangent plane. Where the cross product vanishes the parametrization is singular (e.g. poles of spherical coordinates, apex of a cone).",
+        "Standard examples — graph x(u,v) = (u, v, f(u,v)); cylinder (cos u, sin u, v); sphere (R sin u cos v, R sin u sin v, R cos u); torus ((R + r cos v) cos u, (R + r cos v) sin u, r sin v).",
+        "Change of parameters — composing with a diffeomorphism of U gives the same surface with a different grid; geometric quantities (area, curvature) are independent of the choice."
+      ],
+      "example": {
+        "q": "For the paraboloid x(u, v) = (u, v, u² + v²), compute x_u, x_v, and x_u × x_v at (u, v) = (1, 0), and check regularity everywhere.",
+        "steps": [
+          "x_u = (1, 0, 2u), x_v = (0, 1, 2v).",
+          "x_u × x_v = (−2u, −2v, 1); at (1, 0) this is (−2, 0, 1), with magnitude √5.",
+          "The third component is always 1, so x_u × x_v never vanishes: the graph parametrization is regular everywhere."
+        ],
+        "a": "x_u × x_v = (−2u, −2v, 1) ≠ 0 always; at (1,0) it is (−2, 0, 1). Every graph z = f(x, y) is a regular parametrized surface."
+      },
+      "practice": [
+        {
+          "q": "Show the cylinder x(u, v) = (cos u, sin u, v) is regular everywhere.",
+          "a": "x_u = (−sin u, cos u, 0), x_v = (0, 0, 1), so x_u × x_v = (cos u, sin u, 0), which has magnitude 1 ≠ 0 everywhere."
+        },
+        {
+          "q": "Where is the cone x(u, v) = (v cos u, v sin u, v), v ≥ 0, singular?",
+          "a": "x_u = (−v sin u, v cos u, 0), x_v = (cos u, sin u, 1); x_u × x_v = (v cos u, v sin u, −v), which vanishes exactly at v = 0 — the apex, where the cone genuinely has no tangent plane."
+        }
+      ],
+      "takeaway": "A parametrized surface x(u,v) is regular where x_u × x_v ≠ 0; there x_u, x_v span the tangent plane. Singularities of a parametrization may be artifacts (sphere poles) or genuine (cone apex).",
+      "module": "Surfaces in R^3"
+    },
+    "Tangent Planes and Normal Vectors": {
+      "intro": "At a regular point a surface has a tangent plane — the best flat approximation — and a unit normal vector perpendicular to it. Choosing the normal consistently over the whole surface is orientability; the normal is the key to measuring how the surface bends.",
+      "concepts": [
+        "Tangent plane — spanned by x_u, x_v at the point p: {p + a·x_u + b·x_v}. Every curve on the surface through p has its velocity in this plane.",
+        "Unit normal — N = (x_u × x_v)/|x_u × x_v|. The sign depends on the parametrization's orientation; a surface is orientable if a continuous choice of N exists globally (Möbius band: no; sphere, torus: yes).",
+        "Implicit surfaces — for F(x,y,z) = c with ∇F ≠ 0, the normal is ∇F/|∇F| and the tangent plane is ∇F(p)·(x − p) = 0.",
+        "Gauss map — N as a function from the surface to the unit sphere S². How fast N changes as you move on the surface is exactly the surface's curvature (shape operator, later)."
+      ],
+      "example": {
+        "q": "Find the unit normal and tangent plane to the paraboloid z = x² + y² at (1, 2, 5).",
+        "steps": [
+          "Write F = x² + y² − z = 0; ∇F = (2x, 2y, −1), so at (1,2,5), ∇F = (2, 4, −1) with |∇F| = √(4+16+1) = √21. (Equivalently the upward normal is (−2, −4, 1)/√21.)",
+          "Tangent plane: 2(x − 1) + 4(y − 2) − (z − 5) = 0.",
+          "Solving for z: z = 2x + 4y − 5. Check: at x=1, y=2, z = 2 + 8 − 5 = 5 ✓ — the linearization of x² + y² at (1,2)."
+        ],
+        "a": "Unit normal ±(2, 4, −1)/√21; tangent plane z = 2x + 4y − 5 at (1, 2, 5)."
+      },
+      "practice": [
+        {
+          "q": "Find the tangent plane to the sphere x² + y² + z² = 25 at (3, 0, 4).",
+          "a": "∇F = (2x, 2y, 2z) = (6, 0, 8) at the point, unit normal (3/5, 0, 4/5) (radially outward). Plane: 3(x−3) + 4(z−4) = 0, i.e. 3x + 4z = 25."
+        },
+        {
+          "q": "Why is the Möbius band not orientable, in terms of the normal?",
+          "a": "Carrying a unit normal continuously once around the centre circle returns it pointing the opposite way, so no globally continuous choice of N exists. The Gauss map cannot be defined consistently."
+        }
+      ],
+      "takeaway": "The tangent plane is spanned by x_u, x_v (or is perpendicular to ∇F); the unit normal N = (x_u × x_v)/|x_u × x_v| records orientation, and its variation — the Gauss map — carries the curvature information.",
+      "module": "Surfaces in R^3"
+    },
+    "First Fundamental Form": {
+      "intro": "The first fundamental form is the surface's internal ruler: it computes lengths of curves, angles, and areas using only measurements made within the surface. It is the induced metric, and everything intrinsic — including Gaussian curvature — comes from it.",
+      "concepts": [
+        "Coefficients — E = ⟨x_u, x_u⟩, F = ⟨x_u, x_v⟩, G = ⟨x_v, x_v⟩. The first fundamental form is I = E du² + 2F du dv + G dv², i.e. |a·x_u + b·x_v|² for a tangent vector with components (a, b).",
+        "Lengths and angles — a curve (u(t), v(t)) on the surface has speed √(E u′² + 2F u′v′ + G v′²); angles between tangent vectors come from the same inner product. Coordinate curves are orthogonal iff F = 0.",
+        "Area element — dA = √(EG − F²) du dv = |x_u × x_v| du dv.",
+        "Intrinsic geometry — a quantity is intrinsic if it depends only on E, F, G (and derivatives). Lengths, angles, areas, geodesics are intrinsic; an ant living on the surface can measure them without leaving it."
+      ],
+      "example": {
+        "q": "Compute E, F, G for the sphere x(u, v) = (R sin u cos v, R sin u sin v, R cos u) (u = colatitude, v = longitude).",
+        "steps": [
+          "x_u = (R cos u cos v, R cos u sin v, −R sin u), so E = R²(cos²u + sin²u) = R².",
+          "x_v = (−R sin u sin v, R sin u cos v, 0), so G = R² sin²u.",
+          "F = ⟨x_u, x_v⟩ = −R² cos u sin u cos v sin v + R² cos u sin u sin v cos v + 0 = 0: meridians meet parallels at right angles."
+        ],
+        "a": "I = R² du² + R² sin²u dv². Near the equator (u = π/2) longitude circles have full radius R; near the poles G → 0 as the parallels shrink to points."
+      },
+      "practice": [
+        {
+          "q": "Compute E, F, G for the plane in polar coordinates x(r, θ) = (r cos θ, r sin θ, 0).",
+          "a": "x_r = (cos θ, sin θ, 0), x_θ = (−r sin θ, r cos θ, 0): E = 1, F = 0, G = r², so I = dr² + r² dθ² — the familiar polar length element."
+        },
+        {
+          "q": "Compute E, F, G for the unit cylinder x(u, v) = (cos u, sin u, v) and interpret.",
+          "a": "x_u = (−sin u, cos u, 0), x_v = (0,0,1): E = 1, F = 0, G = 1, so I = du² + dv² — identical to the plane's metric. The cylinder is intrinsically flat; it unrolls without stretching."
+        }
+      ],
+      "takeaway": "E, F, G encode all intrinsic measurement: lengths, angles, and area dA = √(EG−F²) du dv. Identical first fundamental forms mean locally indistinguishable geometry from inside the surface.",
+      "module": "Surfaces in R^3"
+    },
+    "Surface Area": {
+      "intro": "Surface area is computed by adding up the areas of infinitesimal parallelograms spanned by x_u du and x_v dv: Area = ∫∫|x_u × x_v| du dv = ∫∫√(EG − F²) du dv. It is intrinsic — it depends only on the first fundamental form.",
+      "concepts": [
+        "Area formula — A = ∫∫_U √(EG − F²) du dv. For a graph z = f(x, y): A = ∫∫√(1 + f_x² + f_y²) dx dy, the tilt factor √(1 + |∇f|²) ≥ 1.",
+        "Parallelogram picture — |x_u × x_v| du dv is the area of the tangent parallelogram approximating each small patch; the integral is the limit of patch sums.",
+        "Independence of parametrization — changing parameters multiplies √(EG−F²) by the Jacobian determinant, exactly compensating the change in du dv. Area belongs to the surface, not the chart.",
+        "Surfaces of revolution — rotating y = f(x) ≥ 0 about the x-axis: A = ∫ 2π f(x)√(1 + f′(x)²) dx (circumference × arc-length element)."
+      ],
+      "example": {
+        "q": "Compute the area of the sphere of radius R from I = R² du² + R² sin²u dv², and evaluate for R = 3.",
+        "steps": [
+          "√(EG − F²) = √(R² · R² sin²u) = R² sin u for u ∈ [0, π].",
+          "A = ∫₀^{2π}∫₀^{π} R² sin u du dv = 2πR²[−cos u]₀^{π} = 2πR²(1 + 1) = 4πR².",
+          "For R = 3: A = 36π ≈ 113.10."
+        ],
+        "a": "Area = 4πR² (36π ≈ 113.10 for R = 3), recovered by integrating the area element R² sin u du dv."
+      },
+      "practice": [
+        {
+          "q": "Find the lateral area of a cylinder of radius 2 and height 5.",
+          "a": "With x(u,v) = (2 cos u, 2 sin u, v), √(EG−F²) = 2, so A = ∫₀^{2π}∫₀⁵ 2 dv du = 2·2π·5 = 20π ≈ 62.83 — circumference 4π times height 5, as unrolling suggests."
+        },
+        {
+          "q": "Find the area of the graph z = x over the unit square [0,1]×[0,1].",
+          "a": "f_x = 1, f_y = 0, so the tilt factor is √(1+1) = √2 and A = √2·1 = √2 ≈ 1.414: a plane tilted at 45° has √2 times its shadow's area."
+        }
+      ],
+      "takeaway": "Area = ∫∫√(EG − F²) du dv; for graphs the factor is √(1 + |∇f|²). It is parametrization-independent and intrinsic, and it reproduces 4πR² for the sphere and 2πrh for the cylinder.",
+      "module": "Surfaces in R^3"
+    },
+    "Shape Operator": {
+      "intro": "The shape operator (Weingarten map) measures how the unit normal tilts as you move across the surface: S(v) = −dN(v). It is a symmetric linear map on the tangent plane, and its eigenvalues — the principal curvatures — describe bending in the extreme directions.",
+      "concepts": [
+        "Definition — S: T_p → T_p, S(v) = −dN_p(v), where dN is the derivative of the Gauss map. Sign conventions vary between texts; here S = −dN throughout this course, so a sphere with outward normal has principal curvatures −1/R.",
+        "Symmetry — S is self-adjoint with respect to the first fundamental form, so it has real eigenvalues k₁, k₂ (principal curvatures) with orthogonal eigenvectors (principal directions).",
+        "Normal curvature — for a unit tangent vector v, κ_n(v) = ⟨S(v), v⟩ is the curvature of the normal section in direction v. Euler's formula: κ_n(θ) = k₁ cos²θ + k₂ sin²θ.",
+        "Matrix form — in the basis {x_u, x_v}, [S] = I⁻¹·II where I, II are the matrices of the first and second fundamental forms."
+      ],
+      "example": {
+        "q": "Compute the shape operator and principal curvatures of the cylinder of radius 2 (outward normal).",
+        "steps": [
+          "Parametrize x(u, v) = (2 cos u, 2 sin u, v); outward unit normal N = (cos u, sin u, 0).",
+          "Moving around the cylinder (u direction): dN(x_u) = (−sin u, cos u, 0) = (1/2)x_u, since x_u = (−2 sin u, 2 cos u, 0). So S(x_u) = −(1/2)x_u.",
+          "Moving vertically: N does not change, dN(x_v) = 0, so S(x_v) = 0. Principal curvatures: k₁ = −1/2 (around), k₂ = 0 (along the axis)."
+        ],
+        "a": "S has eigenvalues −1/2 and 0: the cylinder bends only around its circumference. Hence K = k₁k₂ = 0 and H = (k₁+k₂)/2 = −1/4."
+      },
+      "practice": [
+        {
+          "q": "Find the principal curvatures of a sphere of radius 4 with outward normal.",
+          "a": "N = x/4, so dN(v) = v/4 for every tangent v and S(v) = −v/4: k₁ = k₂ = −1/4 in every direction (an umbilic point everywhere). K = 1/16, H = −1/4."
+        },
+        {
+          "q": "What is the shape operator of a plane, and what are k₁, k₂?",
+          "a": "N is constant, so dN = 0 and S = 0: k₁ = k₂ = 0, K = H = 0. The plane does not bend at all."
+        }
+      ],
+      "takeaway": "S = −dN captures how the normal tilts; its eigenvalues k₁, k₂ are the principal curvatures in orthogonal principal directions, and Euler's formula interpolates normal curvature between them.",
+      "module": "Curvature of Surfaces"
+    },
+    "Second Fundamental Form": {
+      "intro": "The second fundamental form II(v) = ⟨S(v), v⟩ measures how the surface curves away from its tangent plane in direction v. Where the first form is intrinsic measurement, the second form is extrinsic bending — how the surface sits in space.",
+      "concepts": [
+        "Coefficients — e = ⟨x_uu, N⟩, f = ⟨x_uv, N⟩, g = ⟨x_vv, N⟩, and II = e du² + 2f du dv + g dv². Equivalently II(v) = ⟨S(v), v⟩ for v = a·x_u + b·x_v.",
+        "Normal curvature — κ_n = II(v)/I(v) for a tangent vector v; for unit v, κ_n = II(v). Its extremes over directions are the principal curvatures k₁, k₂.",
+        "Sign and shape — II positive definite: elliptic point (surface locally on one side of tangent plane, like a bowl); indefinite: hyperbolic (saddle, crosses its tangent plane); semidefinite: parabolic (cylinder-like).",
+        "Graph formula — for z = f(x, y) at a critical point (∇f = 0), II is exactly the Hessian quadratic form of f, and principal curvatures are the Hessian's eigenvalues."
+      ],
+      "example": {
+        "q": "Compute I and II for the paraboloid x(u, v) = (u, v, u² + v²) at the origin, and find the principal curvatures there.",
+        "steps": [
+          "At (0,0): x_u = (1,0,0), x_v = (0,1,0), N = (0,0,1), so E = G = 1, F = 0 and I = du² + dv².",
+          "x_uu = (0,0,2), x_uv = (0,0,0), x_vv = (0,0,2), so e = g = 2, f = 0 and II = 2 du² + 2 dv².",
+          "[S] = I⁻¹II = 2·identity: k₁ = k₂ = 2. The origin is umbilic; the paraboloid curves upward equally in all directions, K = 4, H = 2."
+        ],
+        "a": "I = du² + dv², II = 2du² + 2dv² at the origin; principal curvatures k₁ = k₂ = 2 (umbilic), K = 4, H = 2."
+      },
+      "practice": [
+        {
+          "q": "Compute II and the principal curvatures for the saddle z = xy at the origin.",
+          "a": "x(u,v) = (u, v, uv); at origin x_u = (1,0,0), x_v = (0,1,0), N = (0,0,1); x_uu = x_vv = 0, x_uv = (0,0,1), so e = g = 0, f = 1 and II = 2 du dv. [S] = [[0,1],[1,0]] has eigenvalues k₁ = 1, k₂ = −1: a hyperbolic point, K = −1, H = 0."
+        },
+        {
+          "q": "For a graph z = f(x,y) at a critical point, what are e, f, g in terms of f?",
+          "a": "N = (0,0,1) there, x_xx = (0,0,f_xx) etc., so e = f_xx, f = f_xy, g = f_yy: II is the Hessian form, matching the second-derivative test from calculus."
+        }
+      ],
+      "takeaway": "II = e du² + 2f du dv + g dv² with e = ⟨x_uu, N⟩ etc. measures departure from the tangent plane; κ_n = II/I, and [S] = I⁻¹II gives the principal curvatures. Definite II = bowl, indefinite = saddle.",
+      "module": "Curvature of Surfaces"
+    },
+    "Gaussian Curvature": {
+      "intro": "Gaussian curvature K = k₁k₂ is the product of the principal curvatures. Its sign classifies points (elliptic, hyperbolic, parabolic), and Gauss's Theorema Egregium says K is intrinsic — computable from E, F, G alone, despite being defined through bending in space.",
+      "concepts": [
+        "Definition — K = det S = k₁k₂ = (eg − f²)/(EG − F²). K > 0 elliptic (bowl/dome), K < 0 hyperbolic (saddle), K = 0 parabolic (cylinder, plane).",
+        "Examples — sphere radius R: K = 1/R² everywhere. Cylinder and plane: K = 0. Saddle z = xy at origin: K = −1. Pseudosphere: K = −1 constant.",
+        "Gauss–Bonnet (preview) — ∫∫_surface K dA = 2πχ for a closed surface, tying total curvature to topology: sphere 4π, torus 0, genus g surface 4π(1 − g).",
+        "Intrinsic nature — bending without stretching (isometry) preserves K. That is why a sphere cannot be flattened onto a plane without distortion: K = 1/R² ≠ 0."
+      ],
+      "example": {
+        "q": "Classify the origin for z = x² − y² by computing K there, and compare with the sphere of radius 2.",
+        "steps": [
+          "At the origin ∇f = 0, so principal curvatures are the Hessian eigenvalues: f_xx = 2, f_yy = −2, f_xy = 0 gives k₁ = 2, k₂ = −2.",
+          "K = k₁k₂ = −4 < 0: hyperbolic point, curving up in x and down in y — a saddle. (Formula check: K = det(Hess f)/(1+|∇f|²)² = −4/1 = −4.)",
+          "Sphere radius 2: k₁ = k₂ = −1/2 (outward normal), K = 1/4 > 0 everywhere: elliptic."
+        ],
+        "a": "z = x² − y² has K = −4 at the origin (saddle); the radius-2 sphere has K = +1/4 everywhere (dome). The sign of K is the local shape type."
+      },
+      "practice": [
+        {
+          "q": "A torus has major radius R = 3, minor radius r = 1. K = cos v/(r(R + r cos v)) where v is the angle around the tube. Find K at the outermost and innermost equators.",
+          "a": "Outermost (v = 0): K = 1/(1·(3+1)) = 1/4 > 0. Innermost (v = π): K = −1/(1·(3−1)) = −1/2 < 0. The outer half is elliptic, the inner half hyperbolic; total ∫K dA = 0 by Gauss–Bonnet (χ = 0)."
+        },
+        {
+          "q": "Why can a sheet of paper be rolled into a cylinder but not wrapped smoothly around a sphere?",
+          "a": "Paper and cylinder both have K = 0, and rolling is an isometry, which preserves K. The sphere has K = 1/R² > 0, so any flattening must stretch or tear — K cannot change under bending without stretching."
+        }
+      ],
+      "takeaway": "K = k₁k₂ = (eg − f²)/(EG − F²): positive at domes, negative at saddles, zero for cylinders and planes. By Gauss–Bonnet its total over a closed surface is 2πχ, a topological invariant.",
+      "module": "Curvature of Surfaces"
+    },
+    "Mean Curvature": {
+      "intro": "Mean curvature H = (k₁ + k₂)/2 is the average bending. Surfaces with H = 0 everywhere are minimal surfaces — the shapes of soap films — because they locally minimize area for their boundary.",
+      "concepts": [
+        "Definition — H = (k₁ + k₂)/2 = ½ trace S = (eG − 2fF + gE)/(2(EG − F²)). Unlike K, H depends on the choice of normal sign and is extrinsic.",
+        "Examples — sphere radius R (outward N): H = −1/R. Cylinder radius R: H = −1/(2R). Plane: H = 0. Catenoid and helicoid: H = 0 everywhere.",
+        "Minimal surfaces — H ≡ 0 iff the surface is a critical point of area under variations fixing the boundary: soap films spanning a wire frame. They are saddle-shaped at every point (k₁ = −k₂), so K ≤ 0.",
+        "Constant mean curvature — soap bubbles (enclosed volume, pressure difference) have constant H ≠ 0; by Alexandrov's theorem the only closed embedded CMC surface in ℝ³ is a sphere."
+      ],
+      "example": {
+        "q": "Compare H for a sphere of radius 3 and a cylinder of radius 2 (outward normals), and check the paraboloid z = x² + y² at its origin.",
+        "steps": [
+          "Sphere R = 3: k₁ = k₂ = −1/3, so H = −1/3 and K = 1/9.",
+          "Cylinder R = 2: k₁ = −1/2, k₂ = 0, so H = −1/4 and K = 0.",
+          "Paraboloid at origin: k₁ = k₂ = 2 (computed earlier), H = 2, K = 4. Note H and K together recover k₁, k₂ as roots of t² − 2Ht + K = 0: t² − 4t + 4 = (t−2)² ✓."
+        ],
+        "a": "H_sphere = −1/3, H_cylinder = −1/4, H_paraboloid(origin) = 2. The pair (H, K) determines {k₁, k₂} via t² − 2Ht + K = 0."
+      },
+      "practice": [
+        {
+          "q": "Show the saddle z = xy has H = 0 at the origin but is not a minimal surface.",
+          "a": "At the origin k₁ = 1, k₂ = −1, so H = 0 there. But H must vanish at every point for minimality; e.g. the graph mean-curvature formula gives H ≠ 0 away from the axes' neighbourhood — z = xy is not area-critical globally (the true minimal cousin is the helicoid)."
+        },
+        {
+          "q": "A minimal surface has k₁ = 3 at some point. Find k₂, H, and K there.",
+          "a": "H = 0 forces k₂ = −k₁ = −3; K = k₁k₂ = −9. Minimal surfaces are saddle-like (K ≤ 0) at every non-flat point."
+        }
+      ],
+      "takeaway": "H = (k₁+k₂)/2 averages the principal curvatures; H ≡ 0 characterizes minimal surfaces (soap films), which are saddle-shaped everywhere. H is extrinsic and sign-dependent, unlike K.",
+      "module": "Curvature of Surfaces"
+    },
+    "Theorema Egregium": {
+      "intro": "Gauss's Theorema Egregium ('remarkable theorem', 1827) states that Gaussian curvature depends only on the first fundamental form — it is intrinsic. A surface's K can be measured by inhabitants of the surface who never leave it, and no bending without stretching can change it.",
+      "concepts": [
+        "Statement — K is determined by E, F, G and their derivatives alone (Gauss's formula), even though K = (eg − f²)/(EG − F²) is defined using the embedding in ℝ³.",
+        "Isometry invariance — if two surfaces are locally isometric (same first fundamental form in corresponding coordinates), they have the same K at corresponding points. Plane and cylinder: both K = 0. Sphere: K = 1/R², never flattenable.",
+        "Cartography consequence — every flat map of Earth distorts distances, areas, or angles: the sphere (K > 0) admits no isometric flattening. Map projections choose what to sacrifice.",
+        "Intrinsic measurement — K can be detected from inside: e.g. by the angle excess of small geodesic triangles, or by how the circumference of a small geodesic circle deviates from 2πr: C(r) ≈ 2πr(1 − Kr²/6)."
+      ],
+      "example": {
+        "q": "Earth's radius is about 6371 km. Compute its Gaussian curvature and explain why no perfectly accurate flat map exists.",
+        "steps": [
+          "K = 1/R² = 1/6371² km⁻². 6371² ≈ 4.059 × 10⁷, so K ≈ 2.46 × 10⁻⁸ km⁻².",
+          "A flat map is a piece of plane with K = 0. An isometry (distance-preserving map) would force K to match by the Theorema Egregium.",
+          "Since 2.46 × 10⁻⁸ ≠ 0, every flat map must distort some distances — Mercator preserves angles but inflates areas near the poles; equal-area maps distort shapes instead."
+        ],
+        "a": "K_Earth ≈ 2.46 × 10⁻⁸ km⁻² ≠ 0 = K_plane, so by Theorema Egregium no distance-preserving flat map of any region of Earth exists."
+      },
+      "practice": [
+        {
+          "q": "A pizza slice is floppy, but bending it into a U-shape (curving across) makes it rigid along its length. Explain with K.",
+          "a": "The flat slice has K = 0. Bending across imposes k₁ ≠ 0 in one direction; since K = k₁k₂ must stay 0 (bending is (nearly) isometric), k₂ must be 0 — the slice cannot also droop along its length. One curvature kills the other."
+        },
+        {
+          "q": "Two surfaces have the same E, F, G in corresponding coordinates but different second fundamental forms. What can you conclude about K and H?",
+          "a": "K must agree at corresponding points (Theorema Egregium: K is intrinsic). H can differ — e.g. plane vs cylinder share I = du² + dv² and K = 0, but H = 0 vs H = −1/(2R)."
+        }
+      ],
+      "takeaway": "Theorema Egregium: K is intrinsic, a function of E, F, G alone, hence invariant under bending without stretching. It explains impossible flattenings (maps, sphere-wrapping) and why one-directional bending rigidifies a sheet.",
+      "module": "Curvature of Surfaces"
+    }
+  }
+}

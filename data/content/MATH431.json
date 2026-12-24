@@ -1,0 +1,307 @@
+{
+  "course_id": "MATH431",
+  "title": "Introduction to Algebraic Topology",
+  "lesson_count": 10,
+  "lessons": {
+    "Homotopy of Paths": {
+      "intro": "Algebraic topology turns shapes into algebra by studying loops up to continuous deformation. A homotopy is such a deformation: it lets us say when two paths are 'essentially the same' in a space, which is the first step toward the fundamental group.",
+      "concepts": [
+        "Path — a continuous map γ: [0,1] → X. A loop based at x₀ is a path with γ(0) = γ(1) = x₀.",
+        "Homotopy of paths — a continuous H: [0,1]×[0,1] → X with H(s,0) = γ₀(s), H(s,1) = γ₁(s), and endpoints fixed: H(0,t), H(1,t) constant in t. We write γ₀ ≃ γ₁ rel endpoints.",
+        "Convex spaces — in a convex subset of ℝⁿ any two paths with the same endpoints are homotopic by the straight-line homotopy H(s,t) = (1−t)γ₀(s) + tγ₁(s). Holes are exactly what obstruct such deformations.",
+        "Homotopy equivalence of spaces — X ≃ Y if there are maps f: X → Y, g: Y → X with g∘f and f∘g homotopic to the identities. A disc, a point, and ℝⁿ are all equivalent ('contractible'); a circle is equivalent to an annulus or a punctured plane."
+      ],
+      "example": {
+        "q": "Give an explicit homotopy in ℝ² between γ₀(s) = (s, 0) and γ₁(s) = (s, sin(πs)), paths from (0,0) to (1,0), and explain why the analogous deformation fails in ℝ² minus the point (1/2, 1/4).",
+        "steps": [
+          "Straight-line homotopy: H(s,t) = (1−t)(s, 0) + t(s, sin(πs)) = (s, t·sin(πs)). Endpoints: H(0,t) = (0,0), H(1,t) = (1,0) for all t ✓.",
+          "At t = 1/2 the path passes through H(1/2, 1/2) = (1/2, 1/2·sin(π/2)) = (1/2, 1/2) — fine in ℝ².",
+          "In the punctured plane the straight-line family hits the missing point when s = 1/2 and t·1 = 1/4, i.e. t = 1/4. More deeply, γ₀ passes below the puncture and γ₁ above it; any homotopy rel endpoints would have to cross it — the hole is a genuine obstruction."
+        ],
+        "a": "H(s,t) = (s, t sin πs) deforms γ₀ to γ₁ in ℝ²; with (1/2, 1/4) removed the two paths lie on opposite sides of the hole and are not homotopic rel endpoints."
+      },
+      "practice": [
+        {
+          "q": "Are the constant loop at (1,0) and the once-around loop γ(s) = (cos 2πs, sin 2πs) homotopic rel basepoint in S¹? In the disc D²?",
+          "a": "In S¹: no — γ winds once around the hole and cannot shrink without leaving the circle (made precise by lifting to ℝ: the lift of γ ends at 1, the constant loop's at 0). In D²: yes, H(s,t) = (1−t)γ(s) + t(1,0) stays in the convex disc and shrinks γ to the constant loop."
+        },
+        {
+          "q": "Show an annulus {1 ≤ |z| ≤ 2} is homotopy equivalent to S¹.",
+          "a": "Include i: S¹ → annulus and retract r(z) = z/|z|: annulus → S¹. r∘i = id exactly, and i∘r(z) = z/|z| is homotopic to id via H(z,t) = z/((1−t)|z| + t), radially sliding each point to the unit circle. So annulus ≃ S¹."
+        }
+      ],
+      "takeaway": "Homotopy = deformation with endpoints pinned. In convex spaces everything deforms to everything; holes create genuinely distinct path classes, and classifying loops up to homotopy is the job of the fundamental group.",
+      "module": "Homotopy and the Fundamental Group"
+    },
+    "The Fundamental Group": {
+      "intro": "The fundamental group π₁(X, x₀) is the set of loops at x₀ up to homotopy, with concatenation as the operation. It detects holes: trivial for contractible spaces, ℤ for the circle, and a free group for a figure eight.",
+      "concepts": [
+        "Definition — π₁(X, x₀) = {[γ] : loops γ at x₀} with [γ]·[δ] = [γ * δ] (traverse γ, then δ, each at double speed). Identity is the constant loop; inverse is the reversed loop γ⁻¹(s) = γ(1−s). Associativity holds up to homotopy, which is enough.",
+        "Basepoint independence — for path-connected X, π₁(X, x₀) ≅ π₁(X, x₁) (conjugate by a path); the isomorphism is canonical iff π₁ is abelian or X is simply connected.",
+        "Key examples — π₁(ℝⁿ) = 0, π₁(S¹) ≅ ℤ (winding number), π₁(Sⁿ) = 0 for n ≥ 2, π₁(torus) ≅ ℤ², π₁(figure eight) ≅ free group F₂ on two generators (non-abelian!).",
+        "Functoriality — a continuous map f: X → Y induces a homomorphism f_*: π₁(X) → π₁(Y); homotopy equivalences induce isomorphisms, so π₁ is a homotopy invariant. Simply connected means path-connected with π₁ = 0."
+      ],
+      "example": {
+        "q": "In π₁(S¹) ≅ ℤ, compute [γ]·[δ] where γ winds twice counterclockwise and δ winds five times clockwise, and find the inverse of the result.",
+        "steps": [
+          "Identify [γ] = 2 and [δ] = −5 under the winding-number isomorphism π₁(S¹) ≅ ℤ.",
+          "Concatenation adds winding numbers: [γ * δ] = 2 + (−5) = −3, a loop winding three times clockwise.",
+          "The inverse reverses orientation: ([γ][δ])⁻¹ has winding number +3."
+        ],
+        "a": "[γ][δ] = −3 in ℤ; its inverse is +3. Winding numbers add under concatenation."
+      },
+      "practice": [
+        {
+          "q": "Why is π₁(torus) ≅ ℤ² abelian while π₁(figure eight) is not?",
+          "a": "On the torus the two standard loops (around each cycle) can be slid past each other — the square model shows ab ≃ ba, giving ℤ². On a figure eight with loops a, b around the two circles, ab and ba are genuinely different: there is no surface to slide across, and π₁ is the free group F₂ where ab ≠ ba."
+        },
+        {
+          "q": "Use π₁ to show S¹ is not homotopy equivalent to a point, and ℝ² minus a point is not simply connected.",
+          "a": "π₁(S¹) = ℤ ≠ 0 = π₁(point), and π₁ is a homotopy invariant, so they are not equivalent. ℝ²∖{0} ≃ S¹, so its π₁ is ℤ ≠ 0: not simply connected — the loop around the puncture does not contract."
+        }
+      ],
+      "takeaway": "π₁(X) packages loops up to deformation into a group under concatenation. ℤ for the circle, ℤ² for the torus, F₂ for the figure eight, 0 for simply connected spaces — holes become algebra.",
+      "module": "Homotopy and the Fundamental Group"
+    },
+    "Covering Spaces and the Fundamental Group": {
+      "intro": "A covering space is a space that lies over another like a stack of sheets, locally indistinguishable from it. Coverings are the main tool for computing π₁: the universal cover ℝ → S¹ is exactly how one proves π₁(S¹) ≅ ℤ.",
+      "concepts": [
+        "Covering map — p: E → X is a covering if every x ∈ X has a neighbourhood U whose preimage is a disjoint union of open sets in E, each mapped homeomorphically onto U by p. E is the total space, X the base.",
+        "Standard examples — ℝ → S¹, t ↦ e^{2πit}; S¹ → S¹, z ↦ zⁿ (n sheets); ℝ² → torus; S² → ℝP² (antipodal points identified, 2 sheets); Sⁿ → ℝPⁿ.",
+        "Fibres and sheets — p⁻¹(x) is discrete; its cardinality (number of sheets) is constant over each path component of X. Deck transformations are homeomorphisms of E commuting with p, permuting the sheets.",
+        "Relation to π₁ — loops in X lift to paths in E; a loop lifts to a loop iff its class lies in p_*(π₁(E)). For ℝ → S¹, the endpoint of the lifted loop is its winding number — this proves π₁(S¹) ≅ ℤ."
+      ],
+      "example": {
+        "q": "For the covering p: ℝ → S¹, p(t) = e^{2πit}, lift the loop γ(s) = e^{−4πis} starting at 0 ∈ ℝ, and interpret the endpoint.",
+        "steps": [
+          "γ winds clockwise twice: γ(s) = e^{2πi(−2s)}, so a lift is γ̃(s) = −2s, satisfying p(γ̃(s)) = e^{−4πis} = γ(s) ✓ and γ̃(0) = 0.",
+          "The lift ends at γ̃(1) = −2, an integer in the fibre p⁻¹(1) = ℤ.",
+          "That endpoint is the winding number −2, identifying [γ] = −2 ∈ π₁(S¹) ≅ ℤ. Loops lift to loops iff the winding number is 0."
+        ],
+        "a": "The lift is γ̃(s) = −2s, ending at −2: the endpoint of the lifted loop is exactly the winding number, giving π₁(S¹) ≅ ℤ."
+      },
+      "practice": [
+        {
+          "q": "For the double cover p: S¹ → S¹, p(z) = z², lift the once-around loop γ(s) = e^{2πis} starting at 1. Does it lift to a loop?",
+          "a": "γ̃(s) = e^{πis} satisfies p(γ̃(s)) = e^{2πis} = γ(s), but γ̃(1) = e^{πi} = −1 ≠ 1: the lift is a half-circle path, not a loop. Only even-winding loops lift to loops, matching p_*(π₁) = 2ℤ ⊂ ℤ."
+        },
+        {
+          "q": "How many sheets does ℝ² → T² = S¹×S¹ have, and what are the deck transformations?",
+          "a": "Infinitely many sheets: the fibre over a point is a copy of ℤ². Deck transformations are translations (x, y) ↦ (x + m, y + n) for (m, n) ∈ ℤ², acting freely and properly discontinuously."
+        }
+      ],
+      "takeaway": "A covering p: E → X is locally a homeomorphism with discrete fibres. Lifting loops to E and watching endpoints computes π₁: ℝ → S¹ gives π₁(S¹) ≅ ℤ, and p_*(π₁(E)) is the subgroup of loops that lift to loops.",
+      "module": "Homotopy and the Fundamental Group"
+    },
+    "Lifting Properties": {
+      "intro": "Paths and homotopies in the base of a covering lift uniquely to the total space once a starting point is chosen. This unique lifting property is the engine behind covering-space theory and the classification of coverings by subgroups of π₁.",
+      "concepts": [
+        "Path lifting — given p: E → X a covering, a path γ in X, and e₀ ∈ p⁻¹(γ(0)), there is a unique lift γ̃ in E with γ̃(0) = e₀ and p∘γ̃ = γ.",
+        "Homotopy lifting — homotopies lift too: if γ₀ ≃ γ₁ rel endpoints in X, their lifts from the same start are homotopic rel endpoints in E, in particular ending at the same point. So the endpoint of a lifted loop depends only on [γ] ∈ π₁(X).",
+        "Lifting criterion — a map f: (Y, y₀) → (X, x₀) from a path-connected, locally path-connected Y lifts to E (with chosen basepoint lift) iff f_*(π₁(Y, y₀)) ⊆ p_*(π₁(E, e₀)).",
+        "Injectivity — p_*: π₁(E) → π₁(X) is always injective: a loop in E that contracts in X lifts its contraction back, so it already contracted in E."
+      ],
+      "example": {
+        "q": "Let p: S¹ → S¹, p(z) = z². Which maps fₙ: S¹ → S¹, fₙ(z) = zⁿ, lift through p?",
+        "steps": [
+          "(fₙ)_*: ℤ → ℤ is multiplication by n; p_*: ℤ → ℤ is multiplication by 2, with image 2ℤ.",
+          "Lifting criterion: fₙ lifts iff nℤ ⊆ 2ℤ, i.e. iff n is even.",
+          "For n = 2 the lift is the identity map z ↦ z (since p(z) = z² = f₂(z)); for n = 4 the lift is z ↦ z²; for n = 1 no lift exists — the identity cannot be 'halved' continuously."
+        ],
+        "a": "fₙ lifts through the double cover iff n is even; the lift of z⁴ is z², and z¹ has no lift because ℤ ⊄ 2ℤ."
+      },
+      "practice": [
+        {
+          "q": "Lift the path γ(s) = e^{πis} in S¹ (upper half-circle from 1 to −1) to ℝ via p(t) = e^{2πit}, starting at t = 1.",
+          "a": "γ̃(s) = 1 + s/2: p(γ̃(s)) = e^{2πi(1+s/2)} = e^{πis} = γ(s) ✓, starting at 1 and ending at 3/2, which indeed lies over e^{3πi} = −1. Uniqueness says this is the only lift from that start."
+        },
+        {
+          "q": "Why is p_*: π₁(E) → π₁(X) injective for a covering p?",
+          "a": "If a loop α in E has p∘α contractible in X, lift the contraction (homotopy lifting) to E starting from α; the lifted homotopy contracts α in E. So ker(p_*) is trivial."
+        }
+      ],
+      "takeaway": "Unique path and homotopy lifting make endpoints of lifted loops a homotopy invariant. The lifting criterion f_*(π₁(Y)) ⊆ p_*(π₁(E)) decides exactly when maps lift, and p_* is always injective.",
+      "module": "Covering Spaces"
+    },
+    "Universal Covering Space": {
+      "intro": "The universal cover of a space is its largest covering: a simply connected space Ẽ covering X, through which every other covering factors. Its deck transformation group is π₁(X) itself — the fundamental group made geometric.",
+      "concepts": [
+        "Definition — a universal cover is a covering p: Ẽ → X with Ẽ simply connected (path-connected, π₁(Ẽ) = 0). It exists when X is path-connected, locally path-connected, and semilocally simply connected — true for all reasonable spaces (manifolds, CW complexes).",
+        "Examples — ℝ → S¹; ℝ² → T² and ℝ² → Klein bottle; S² → ℝP²; Sⁿ → ℝPⁿ (n ≥ 2); an infinite 4-regular tree → figure eight.",
+        "Deck group = π₁ — deck transformations of the universal cover act freely and transitively on each fibre, and the group is isomorphic to π₁(X). Thus X ≅ Ẽ/π₁(X): every nice space is a simply connected space modulo its fundamental group.",
+        "Classification of coverings — connected coverings of X correspond to conjugacy classes of subgroups of π₁(X); the universal cover corresponds to the trivial subgroup, X itself to the whole group."
+      ],
+      "example": {
+        "q": "Identify the universal cover of ℝP², its deck group, and hence π₁(ℝP²).",
+        "steps": [
+          "ℝP² is S² with antipodal points identified; the quotient map p: S² → ℝP² is a 2-sheeted covering.",
+          "S² is simply connected (π₁(S²) = 0), so p is the universal cover.",
+          "Deck transformations: identity and the antipodal map x ↦ −x, forming a group of order 2. Hence π₁(ℝP²) ≅ ℤ/2: a loop from a point to its antipode is non-contractible, but traversing it twice contracts."
+        ],
+        "a": "Universal cover S² → ℝP² with deck group {id, antipodal} ≅ ℤ/2, so π₁(ℝP²) ≅ ℤ/2."
+      },
+      "practice": [
+        {
+          "q": "What is the universal cover of a figure eight, and what does that say about π₁?",
+          "a": "An infinite tree in which every vertex has degree 4 (edges labelled a, a⁻¹, b, b⁻¹): the Cayley tree of the free group. It is contractible, hence simply connected; its deck group is F₂, confirming π₁(figure eight) ≅ F₂."
+        },
+        {
+          "q": "A space X has universal cover ℝ³. What are the possibilities for π₁(X) if X is a closed 3-manifold quotient by translations only?",
+          "a": "Deck transformations would be a group of translations acting freely and cocompactly: ℤ³ (the 3-torus T³ = ℝ³/ℤ³), or subgroups like ℤ², ℤ, 0 for non-compact quotients. For a closed manifold, π₁ = ℤ³ and X = T³ in the translation-only case."
+        }
+      ],
+      "takeaway": "The universal cover Ẽ → X is simply connected, dominates all other coverings, and has deck group π₁(X): X = Ẽ/π₁(X). ℝ→S¹, S²→ℝP², and the tree over the figure eight are the model examples.",
+      "module": "Covering Spaces"
+    },
+    "Group Actions": {
+      "intro": "Covering spaces often arise as quotients by group actions: if a group G acts freely and properly discontinuously on a space E, then E → E/G is a covering with deck group G. This is how tori, projective spaces, and lens spaces are built.",
+      "concepts": [
+        "Group action — G acts on E by homeomorphisms; the action is free if g·x = x implies g = identity (no fixed points), and properly discontinuous if every x has a neighbourhood U with gU ∩ U = ∅ for all g ≠ identity.",
+        "Quotient covering — free + properly discontinuous implies E → E/G is a covering map with deck group G (when the action is also... these two conditions suffice for the evenly-covered property).",
+        "Fundamental group of quotient — if E is simply connected, π₁(E/G) ≅ G. In general there is an exact sequence 1 → π₁(E) → π₁(E/G) → G → 1 for connected E.",
+        "Examples — ℤ acting on ℝ by translation gives S¹; ℤ² on ℝ² gives T²; ℤ/2 antipodally on Sⁿ gives ℝPⁿ; ℤ/p on S³ by complex rotation gives a lens space with π₁ = ℤ/p."
+      ],
+      "example": {
+        "q": "Show ℤ acting on ℝ by n·x = x + n gives a covering ℝ → S¹ with π₁(S¹) ≅ ℤ.",
+        "steps": [
+          "Free: x + n = x forces n = 0. Properly discontinuous: U = (x − 1/4, x + 1/4) satisfies (U + n) ∩ U = ∅ for n ≠ 0, since distinct translates are at least 1 − 1/2 = 1/2 apart... precisely, centres differ by ≥ 1 and radii are 1/4.",
+          "The quotient ℝ/ℤ is S¹ via t ↦ e^{2πit}, and the projection is the standard covering.",
+          "ℝ is simply connected, so π₁(S¹) ≅ deck group = ℤ."
+        ],
+        "a": "Translation action of ℤ on ℝ is free and properly discontinuous; quotient is S¹ and π₁(S¹) ≅ ℤ."
+      },
+      "practice": [
+        {
+          "q": "ℤ/2 acts on ℝ by x ↦ −x. Why is ℝ → ℝ/(ℤ/2) not a covering?",
+          "a": "The action is not free: 0 is fixed. The quotient is [0, ∞), and near 0 every neighbourhood in the quotient has preimage a single interval folded in half, not two disjoint copies — the projection is not a local homeomorphism at 0."
+        },
+        {
+          "q": "ℤ² acts on ℝ² by translations. Identify the quotient and its fundamental group.",
+          "a": "Quotient is the torus T² = ℝ²/ℤ²; the action is free and properly discontinuous and ℝ² is simply connected, so π₁(T²) ≅ ℤ²."
+        }
+      ],
+      "takeaway": "Free, properly discontinuous group actions produce coverings E → E/G with deck group G; when E is simply connected, π₁(E/G) ≅ G. Translations give S¹ and T², the antipodal action gives ℝPⁿ.",
+      "module": "Covering Spaces"
+    },
+    "Simplicial Complexes": {
+      "intro": "Simplicial complexes build spaces from elementary blocks — vertices, edges, triangles, tetrahedra — glued along faces. They are the combinatorial backbone of homology: once a space is triangulated, its topology becomes linear algebra.",
+      "concepts": [
+        "Simplices — a k-simplex is the convex hull of k+1 affinely independent points: 0-simplex vertex, 1-simplex edge, 2-simplex (filled) triangle, 3-simplex tetrahedron. Its faces are the simplices spanned by subsets of the vertices.",
+        "Simplicial complex — a collection of simplices closed under taking faces, where any two simplices intersect in a common face (or not at all). The underlying space (geometric realization) is their union.",
+        "Triangulation — many spaces admit simplicial structures: sphere as boundary of a tetrahedron or octahedron, torus as a triangulated square with edge identifications, surfaces via polygon gluings.",
+        "Orientation — an oriented k-simplex [v₀,…,v_k] records an ordering of vertices up to even permutation; reversing orientation negates it. Orientations are what make boundary formulas with signs work."
+      ],
+      "example": {
+        "q": "Compare the hollow triangle (3 edges, no filled face) with the filled triangle as simplicial complexes: count simplices of each dimension.",
+        "steps": [
+          "Both have vertices {0,1,2}: 3 zero-simplices, and edges [01], [12], [20]: 3 one-simplices.",
+          "The hollow triangle has no 2-simplex; its realization is homeomorphic to S¹.",
+          "The filled triangle adds the 2-simplex [012]; its realization is a disc D², contractible. Same 1-skeleton, different topology — the 2-simplex is what fills the hole."
+        ],
+        "a": "Hollow: 3 vertices, 3 edges, 0 triangles (≃ S¹). Filled: 3, 3, 1 (≃ D²). The extra 2-simplex kills the loop, which homology will detect."
+      },
+      "practice": [
+        {
+          "q": "Count vertices, edges, and triangular faces in the boundary of a tetrahedron. What space is it?",
+          "a": "4 vertices, 6 edges (all pairs), 4 triangular faces (all triples), no 3-simplex: the boundary is homeomorphic to S². Check: 4 − 6 + 4 = 2 = χ(S²)."
+        },
+        {
+          "q": "Two triangles share exactly one edge (a 'book' with two pages, flat). Count simplices and compute V − E + F.",
+          "a": "Vertices: 4 (the shared edge's 2 plus one apex each). Edges: 5 (shared edge + 2 per triangle). Faces: 2. V − E + F = 4 − 5 + 2 = 1, matching a disc (the union is contractible)."
+        }
+      ],
+      "takeaway": "A simplicial complex glues simplices along faces; its realization can model spheres, tori, and surfaces. Counting simplices by dimension is the raw data for Euler characteristic and homology.",
+      "module": "Introduction to Homology"
+    },
+    "Simplicial Homology": {
+      "intro": "Simplicial homology converts a triangulated space into algebra: chain groups of formal sums of simplices, a boundary operator, and homology groups H_k = cycles modulo boundaries — k-dimensional holes made precise.",
+      "concepts": [
+        "Chain groups — C_k is the free abelian group on oriented k-simplices. A 1-chain is a formal sum of edges with integer coefficients, like a network flow.",
+        "Boundary operator — ∂[v₀,…,v_k] = Σᵢ (−1)ⁱ [v₀,…,v̂ᵢ,…,v_k] (delete the i-th vertex with sign). Key identity: ∂∘∂ = 0 — the boundary of a boundary is empty.",
+        "Cycles and boundaries — Z_k = ker(∂: C_k → C_{k−1}) are cycles (closed chains); B_k = im(∂: C_{k+1} → C_k) are boundaries. Since ∂² = 0, B_k ⊆ Z_k, and H_k = Z_k/B_k measures cycles that do not bound — genuine k-dimensional holes.",
+        "Invariance — H_k depends only on the space, not the triangulation (proved via singular homology or subdivision). H₀ counts path components; H₁ detects loop-holes; H₂ detects enclosed voids."
+      ],
+      "example": {
+        "q": "Compute H₀ and H₁ of the hollow triangle with vertices 0,1,2 and edges [01], [12], [20].",
+        "steps": [
+          "C₁ = ℤ³, C₀ = ℤ³. ∂[01] = [1]−[0], ∂[12] = [2]−[1], ∂[20] = [0]−[2]. The image of ∂: C₁ → C₀ is the subgroup of vertex-sums with total coefficient 0 (rank 2), so H₀ = C₀/im ∂ ≅ ℤ: one component.",
+          "A 1-chain a[01] + b[12] + c[20] has boundary (c−a)[0] + (a−b)[1] + (b−c)[2]; this is zero iff a = b = c. So Z₁ ≅ ℤ, generated by the loop [01]+[12]+[20].",
+          "There are no 2-simplices, so B₁ = 0 and H₁ = Z₁ ≅ ℤ: one 1-dimensional hole, as befits S¹. (Filling the triangle adds C₂ = ℤ with ∂[012] = [12]−[02]+[01] = the generating cycle, making H₁ = 0.)"
+        ],
+        "a": "H₀ ≅ ℤ (connected), H₁ ≅ ℤ (one loop-hole). Adding the filled 2-simplex makes the cycle a boundary and H₁ becomes 0."
+      },
+      "practice": [
+        {
+          "q": "Compute the homology of two isolated points.",
+          "a": "C₀ = ℤ², all higher C_k = 0, ∂ = 0. H₀ = ℤ² (two components), H_k = 0 for k ≥ 1."
+        },
+        {
+          "q": "The boundary of a tetrahedron triangulates S². What are its homology groups, and which chain generates H₂?",
+          "a": "H₀ ≅ ℤ, H₁ = 0, H₂ ≅ ℤ. H₂ is generated by the sum of the four faces with consistent (outward) orientations — a 2-cycle since each edge appears twice with opposite signs and cancels; it is not a boundary because there is no 3-simplex."
+        }
+      ],
+      "takeaway": "H_k = ker ∂_k / im ∂_{k+1}: cycles modulo boundaries, well-defined because ∂² = 0. H₀ counts components, H₁ loop-holes, H₂ voids — topology computed by linear algebra over ℤ.",
+      "module": "Introduction to Homology"
+    },
+    "Betti Numbers": {
+      "intro": "Betti numbers b_k are the ranks of the homology groups: b₀ counts components, b₁ counts independent loops, b₂ counts enclosed voids. They are the most quotable numerical summary of a space's holes — with torsion as the fine print.",
+      "concepts": [
+        "Definition — b_k = rank of H_k(X; ℤ) = dim of H_k(X; ℚ). Torsion in H_k (e.g. ℤ/2 in H₁(ℝP²)) contributes nothing to b_k but is real topological information.",
+        "Examples — sphere S²: (b₀,b₁,b₂) = (1,0,1). Torus: (1,2,1). Genus-g surface: (1, 2g, 1). Figure eight: b₀ = 1, b₁ = 2. Circle: (1,1).",
+        "Abelianization link — H₁(X) is the abelianization of π₁(X) (for path-connected X), so b₁ is the rank of π₁ made abelian: figure eight F₂ → ℤ², b₁ = 2.",
+        "Poincaré duality (preview) — for a closed orientable n-manifold, b_k = b_{n−k}: on a surface b₀ = b₂ = 1, and the interesting number is b₁ = 2g."
+      ],
+      "example": {
+        "q": "Give the Betti numbers of a genus-3 orientable surface and its Euler characteristic.",
+        "steps": [
+          "Genus g: b₀ = 1 (connected), b₁ = 2g, b₂ = 1 (closed orientable). For g = 3: (b₀, b₁, b₂) = (1, 6, 1).",
+          "Each handle contributes two independent loops (around and through), hence 2g = 6.",
+          "χ = b₀ − b₁ + b₂ = 1 − 6 + 1 = −4 = 2 − 2g ✓."
+        ],
+        "a": "Genus 3: Betti numbers (1, 6, 1), Euler characteristic −4."
+      },
+      "practice": [
+        {
+          "q": "Find the Betti numbers of a figure eight and of S¹ ∨ S² (wedge).",
+          "a": "Figure eight: b₀ = 1, b₁ = 2 (two loops), b₂ = 0. S¹ ∨ S²: b₀ = 1, b₁ = 1 (the circle), b₂ = 1 (the sphere): homology adds over wedge summands in positive degrees."
+        },
+        {
+          "q": "H₁(ℝP²; ℤ) ≅ ℤ/2. What is b₁(ℝP²), and what does the torsion mean geometrically?",
+          "a": "b₁ = 0 since ℤ/2 has rank 0. The torsion records that the generating loop is non-contractible but twice around it contracts — information Betti numbers alone would miss."
+        }
+      ],
+      "takeaway": "b_k = rank H_k counts k-dimensional holes: (1,2g,1) for genus-g surfaces, (1,2,1) for the torus. Torsion in homology is extra data beyond Betti numbers, as ℝP² shows.",
+      "module": "Introduction to Homology"
+    },
+    "Euler Characteristic": {
+      "intro": "The Euler characteristic χ = V − E + F generalizes Euler's polyhedron formula to all triangulated spaces, and equals the alternating sum of Betti numbers. It is one of the oldest and most robust topological invariants.",
+      "concepts": [
+        "Definition — for a finite simplicial complex, χ = Σ_k (−1)ᵏ (number of k-simplices) = V − E + F − (tetrahedra) + ⋯. It is independent of triangulation.",
+        "Homology formula — χ = Σ_k (−1)ᵏ b_k (Euler–Poincaré). So χ is determined by homology, and conversely constrains it: knowing all but one Betti number and χ gives the last.",
+        "Values — point/disc: 1; S¹: 0; S²: 2; torus: 0; genus-g surface: 2 − 2g; ℝP²: 1. Odd-dimensional closed manifolds have χ = 0.",
+        "Gauss–Bonnet link — for a closed surface, ∫∫ K dA = 2πχ: total Gaussian curvature is quantized by topology (sphere 4π, torus 0)."
+      ],
+      "example": {
+        "q": "Compute χ for the cube, the octahedron, and the torus from a square with opposite edges identified, and interpret.",
+        "steps": [
+          "Cube: V = 8, E = 12, F = 6, so χ = 8 − 12 + 6 = 2 — the cube's surface is a sphere.",
+          "Octahedron: V = 6, E = 12, F = 8, so χ = 6 − 12 + 8 = 2 again, same sphere topology with a different triangulation.",
+          "Torus from one square: all 4 corners become 1 vertex, opposite edges identified give 2 edges, 1 face: χ = 1 − 2 + 1 = 0."
+        ],
+        "a": "χ(cube) = χ(octahedron) = 2 = χ(S²); χ(torus) = 0. Same χ for different triangulations of the sphere confirms triangulation-independence."
+      },
+      "practice": [
+        {
+          "q": "A closed orientable surface has χ = −6. What is its genus, and what is b₁?",
+          "a": "χ = 2 − 2g = −6 gives g = 4; b₁ = 2g = 8. (Check: 1 − 8 + 1 = −6 ✓.)"
+        },
+        {
+          "q": "Compute χ of a disc triangulated as one filled triangle, and of an annulus, using Betti numbers.",
+          "a": "Disc: contractible, b₀ = 1, rest 0, χ = 1 (also V−E+F = 3−3+1 = 1). Annulus ≃ S¹: b₀ = b₁ = 1, χ = 1 − 1 = 0."
+        }
+      ],
+      "takeaway": "χ = V − E + F − ⋯ = Σ(−1)ᵏb_k is a triangulation-independent invariant: 2 for spheres, 0 for tori and circles, 2 − 2g for genus-g surfaces, and 2πχ equals total Gaussian curvature.",
+      "module": "Introduction to Homology"
+    }
+  }
+}
