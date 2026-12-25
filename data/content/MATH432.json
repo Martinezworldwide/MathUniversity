@@ -1,0 +1,490 @@
+{
+  "course_id": "MATH432",
+  "title": "Algebraic Geometry",
+  "lesson_count": 16,
+  "lessons": {
+    "Affine Space and Polynomial Rings": {
+      "intro": "Algebraic geometry studies solution sets of polynomial equations. The stage is affine space, and the functions on it are polynomials — so geometry on one side is mirrored by algebra in a polynomial ring on the other.",
+      "concepts": [
+        "Affine n-space — A^n(k) is just k^n as a set, but we only allow polynomial equations and polynomial maps, not arbitrary set-theoretic ones. Points of A^2 are pairs (a, b).",
+        "Polynomial ring — k[x_1, ..., x_n] is the ring of polynomial functions on A^n. Evaluation at a point p gives a number f(p); two polynomials agreeing at every point of A^n over an infinite field are the same polynomial.",
+        "Monomials and degree — a monomial x^a y^b has total degree a + b. The number of monomials of degree at most d in n variables is C(n + d, d): for n = 2, d = 2 that is C(4, 2) = 6 (1, x, y, x^2, xy, y^2).",
+        "Units — the only units of k[x_1, ..., x_n] are the nonzero constants: if fg = 1 then deg f + deg g = 0, forcing both degrees to be 0. This is why polynomial geometry has no '1/x' until we localize."
+      ],
+      "example": {
+        "q": "Let f = x^2 + y in k[x, y]. Evaluate f at (2, 3) and at (-1, 1), and find all points (a, 0) where f vanishes.",
+        "steps": [
+          "f(2, 3) = 2^2 + 3 = 7, and f(-1, 1) = (-1)^2 + 1 = 2.",
+          "On the x-axis, f(a, 0) = a^2, which is zero only when a = 0.",
+          "So f vanishes at exactly one point of the x-axis, the origin — geometrically the parabola y = -x^2 is tangent to the x-axis there, touching with multiplicity 2."
+        ],
+        "a": "f(2, 3) = 7, f(-1, 1) = 2; f(a, 0) = a^2 vanishes only at a = 0, a double (tangent) intersection of the parabola y = -x^2 with the x-axis."
+      },
+      "practice": [
+        {
+          "q": "How many monomials of degree at most 3 are there in k[x, y, z]?",
+          "a": "C(3 + 3, 3) = C(6, 3) = 20."
+        },
+        {
+          "q": "Show that x + 1 is not a unit in k[x], but is a unit in the ring of rational functions k(x).",
+          "a": "If (x + 1)g(x) = 1 in k[x], degrees add: 1 + deg g = 0, impossible. In k(x) the inverse 1/(x + 1) exists as a rational function, though it is undefined at x = -1 as a function — exactly the phenomenon algebraic geometry must handle carefully."
+        }
+      ],
+      "takeaway": "Affine space A^n carries exactly the polynomial functions k[x_1, ..., x_n]. Every geometric question about solution sets becomes an algebraic question about ideals in this ring.",
+      "module": "Affine Varieties"
+    },
+    "Varieties and Ideals": {
+      "intro": "An (affine) variety is the common zero set of a collection of polynomials. Passing from equations to their zero set and back to all equations vanishing there sets up the fundamental dictionary of the subject.",
+      "concepts": [
+        "Variety of an ideal — V(I) = {p in A^n : f(p) = 0 for all f in I}. Only the ideal matters, not the chosen generators: V(f) = V(f^2) as sets, even though the equations differ.",
+        "Ideal of a set — I(X) = {f : f vanishes at every point of X}. Always I(V(I)) contains I, and V(I(X)) = X when X is a variety. The gap between I and I(V(I)) is measured by the Nullstellensatz.",
+        "Union and intersection — V(I) union V(J) = V(I cap J) = V(IJ), and V(I) cap V(J) = V(I + J). Bigger ideal, smaller variety: the correspondence reverses inclusions.",
+        "Irreducibility — a variety is irreducible if it is not a union of two proper subvarieties, equivalently its ideal is prime. V(xy) = the two coordinate axes is reducible; V(y - x^2), a parabola, is irreducible."
+      ],
+      "example": {
+        "q": "Find V(y - x^2, x - 1) in A^2 and describe V(xy).",
+        "steps": [
+          "The second equation forces x = 1; substituting into y = x^2 gives y = 1. So V(y - x^2, x - 1) = {(1, 1)}, a single point.",
+          "xy = 0 iff x = 0 or y = 0, so V(xy) is the union of the y-axis V(x) and the x-axis V(y).",
+          "Correspondingly (xy) = (x) cap (y): the ideal of a union is the intersection of the ideals."
+        ],
+        "a": "V(y - x^2, x - 1) = {(1, 1)}; V(xy) is the union of the two axes, and (xy) = (x) cap (y)."
+      },
+      "practice": [
+        {
+          "q": "Find V(x^2 - 1) in A^1 and I of that set.",
+          "a": "x^2 - 1 = (x - 1)(x + 1), so V(x^2 - 1) = {1, -1} (characteristic not 2). A polynomial vanishing at both points is divisible by both x - 1 and x + 1, hence by their product: I({1, -1}) = (x^2 - 1)."
+        },
+        {
+          "q": "Compare V(x^2 + y^2) over R and over C.",
+          "a": "Over R, x^2 + y^2 = 0 forces x = y = 0: V = {(0, 0)}. Over C, x^2 + y^2 = (x + iy)(x - iy), so V is the union of the two lines y = ix and y = -ix. The field matters — this is why we usually work over an algebraically closed field."
+        }
+      ],
+      "takeaway": "V turns ideals into geometric sets and I turns sets back into ideals, reversing inclusions: unions correspond to intersections of ideals, intersections to sums. Irreducible varieties correspond to prime ideals.",
+      "module": "Affine Varieties"
+    },
+    "Hilbert's Nullstellensatz": {
+      "intro": "The Nullstellensatz ('theorem of zeros') is the bridge between algebra and geometry: it says exactly which polynomials vanish on a variety, and guarantees that consistent polynomial systems over an algebraically closed field have solutions.",
+      "concepts": [
+        "Weak Nullstellensatz — over an algebraically closed field k, every proper ideal of k[x_1, ..., x_n] has a common zero: V(I) is nonempty iff 1 is not in I. Equivalently, maximal ideals are exactly (x_1 - a_1, ..., x_n - a_n), the ideals of points.",
+        "Strong Nullstellensatz — I(V(I)) = sqrt(I), the radical: f vanishes on V(I) iff some power f^m lies in I. So varieties correspond bijectively to radical ideals.",
+        "Radical ideals — sqrt(I) = {f : f^m in I for some m >= 1}. I is radical if I = sqrt(I); prime ideals are radical, and sqrt(I) is the intersection of the primes containing I.",
+        "Why algebraically closed — over R the ideal (x^2 + 1) in R[x] is proper but V is empty. Over C it has zeros x = i and x = -i, and (x^2 + 1) = (x - i) cap (x + i) is radical."
+      ],
+      "example": {
+        "q": "Compute I(V(x^2)) in k[x] and check the strong Nullstellensatz.",
+        "steps": [
+          "V(x^2) = {0}, since a^2 = 0 iff a = 0.",
+          "I({0}) = {f : f(0) = 0} = (x), the polynomials with zero constant term.",
+          "sqrt((x^2)) = (x): x^2 is in (x^2) so x is in the radical, and (x) is prime hence radical, so nothing more is added. I(V(I)) = (x) = sqrt(I), as promised."
+        ],
+        "a": "I(V(x^2)) = (x) = sqrt((x^2)). The equation x^2 = 0 and x = 0 define the same set, but the ideal remembers the multiplicity 2 — information the variety alone forgets."
+      },
+      "practice": [
+        {
+          "q": "Show V(x, x - 1) is empty using the weak Nullstellensatz.",
+          "a": "1 = x - (x - 1) lies in the ideal (x, x - 1), so the ideal is the whole ring, not proper, and V is empty — indeed no number is both 0 and 1."
+        },
+        {
+          "q": "Find sqrt((x^2, xy)) in k[x, y].",
+          "a": "x^2 is in the ideal, so x is in the radical: (x) is contained in sqrt(I). Conversely I is contained in the prime ideal (x), which is radical, so sqrt(I) is contained in (x). Hence sqrt((x^2, xy)) = (x), and V(I) = V(x) is the y-axis."
+        }
+      ],
+      "takeaway": "Over an algebraically closed field: proper ideals have zeros (weak form), and I(V(I)) = sqrt(I) (strong form). Varieties are the same thing as radical ideals; points are maximal ideals.",
+      "module": "Affine Varieties"
+    },
+    "Coordinate Rings and Morphisms": {
+      "intro": "The coordinate ring of a variety is its ring of polynomial functions. Maps between varieties correspond, in reverse, to homomorphisms between coordinate rings — geometry becomes algebra.",
+      "concepts": [
+        "Coordinate ring — k[X] = k[x_1, ..., x_n]/I(X). Elements are polynomial functions on X; two polynomials give the same function iff their difference vanishes on X.",
+        "Morphisms — a morphism X to Y is given by polynomials: p maps to (f_1(p), ..., f_m(p)) landing in Y. Pullback of functions gives a k-algebra homomorphism k[Y] to k[X], and every such homomorphism arises this way (contravariance).",
+        "Isomorphism — X and Y are isomorphic as varieties iff their coordinate rings are isomorphic as k-algebras. The parabola y = x^2 has k[X] = k[x, y]/(y - x^2), isomorphic to k[t] via x maps to t, y maps to t^2: the parabola is A^1 in disguise.",
+        "Not every bijection is an isomorphism — the cusp y^2 = x^3 has coordinate ring k[t^2, t^3], a proper subring of k[t]; the normalization map A^1 to the cusp is bijective but not an isomorphism, because t is not a polynomial function on the cusp."
+      ],
+      "example": {
+        "q": "Show the parabola X = V(y - x^2) is isomorphic to A^1.",
+        "steps": [
+          "Define phi: A^1 to X by t maps to (t, t^2); it lands in X since t^2 = t^2.",
+          "Define psi: X to A^1 by (x, y) maps to x, a polynomial map.",
+          "psi after phi sends t to t; phi after psi sends (x, y) on X to (x, x^2) = (x, y) since y = x^2 on X. Both composites are identities.",
+          "On rings: k[X] = k[x, y]/(y - x^2) is isomorphic to k[t] with x maps to t, y maps to t^2."
+        ],
+        "a": "t maps to (t, t^2) and (x, y) maps to x are inverse morphisms, so the parabola is isomorphic to A^1 and k[X] is isomorphic to k[t]."
+      },
+      "practice": [
+        {
+          "q": "Find the coordinate ring of the hyperbola xy = 1 and a parametrization.",
+          "a": "k[X] = k[x, y]/(xy - 1) is isomorphic to k[t, t^{-1}] (Laurent polynomials) via x maps to t, y maps to t^{-1}. Parametrization: t maps to (t, 1/t) for t nonzero. Unlike A^1, this ring has nonconstant units (t itself), so the hyperbola is not isomorphic to A^1."
+        },
+        {
+          "q": "A morphism phi: A^2 to A^2 is phi(x, y) = (x + y, xy). What is the pullback of the coordinate function u on the target, and of u^2 - 4v?",
+          "a": "Pullback substitutes: phi^*(u) = x + y and phi^*(v) = xy, so phi^*(u^2 - 4v) = (x + y)^2 - 4xy = (x - y)^2. Note (x - y)^2 vanishes exactly where the two roots coincide — the discriminant."
+        }
+      ],
+      "takeaway": "k[X] = k[x_1, ..., x_n]/I(X) is the ring of functions on X, and morphisms X to Y are the same as k-algebra maps k[Y] to k[X]. Isomorphic varieties have isomorphic coordinate rings.",
+      "module": "Affine Varieties"
+    },
+    "Monomial Orders": {
+      "intro": "To compute with polynomial ideals we need to divide, and division needs a notion of 'leading term'. A monomial order is a well-ordering of monomials compatible with multiplication — the multivariate analogue of degree.",
+      "concepts": [
+        "Monomial order — a total order on monomials such that 1 is smallest and u > v implies uw > vw for any monomial w. These two axioms force it to be a well-order, so division algorithms terminate.",
+        "Lexicographic (lex) — compare exponent of x first, then y: x > y^100 in lex with x > y. Lex is ideal for elimination but leading terms can have huge degree.",
+        "Graded lex (grlex) — compare total degree first, break ties by lex. Graded reverse lex (grevlex) — total degree first, ties broken by last differing exponent being smaller. Grevlex usually gives the fastest Groebner computations.",
+        "Leading term — LT(f) is the largest monomial term of f under the order, with its coefficient. The leading term ideal LT(I) collects LT(f) for all f in I; it is generated by finitely many monomials (Dickson's lemma)."
+      ],
+      "example": {
+        "q": "For f = 2x^2y + 3xy^2 + y^3 in k[x, y] with x > y, find LT(f) under lex, grlex, and grevlex.",
+        "steps": [
+          "Lex compares x-exponents first: x^2y has x-exponent 2, the others 1 and 0, so LT_lex(f) = 2x^2y.",
+          "Grlex compares total degree first: all three terms have degree 3, tie broken by lex, so LT_grlex(f) = 2x^2y again.",
+          "Grevlex: degree tie, look at the last variable y: the term with the smaller y-exponent wins. y-exponents are 1, 2, 3, so x^2y (exponent 1) is largest: LT_grevlex(f) = 2x^2y. Here all three agree; they differ on other inputs."
+        ],
+        "a": "All three orders give LT(f) = 2x^2y for this f. Orders disagree in general: lex ranks x above y^100, while any graded order ranks y^100 (degree 100) above x (degree 1)."
+      },
+      "practice": [
+        {
+          "q": "Compare x^2 and xy^3 under lex (x > y) and under grlex.",
+          "a": "Lex: x-exponent 2 > 1, so x^2 > xy^3. Grlex: total degrees 2 vs 4, so xy^3 > x^2. Same monomials, opposite ranking."
+        },
+        {
+          "q": "Under grevlex with x > y > z, which is larger: x^2z or xy^2?",
+          "a": "Both have degree 3. Compare exponents from the last variable: z-exponents are 1 vs 0; in grevlex the smaller last exponent is larger, so xy^2 > x^2z. (Lex would say x^2z > xy^2 since its x-exponent is bigger.)"
+        }
+      ],
+      "takeaway": "A monomial order (lex, grlex, grevlex) picks leading terms so multivariate division terminates. The choice affects computation speed and what the answer looks like, not the ideal itself.",
+      "module": "Groebner Bases and Computation"
+    },
+    "Buchberger's Algorithm": {
+      "intro": "A Groebner basis is a generating set of an ideal whose leading terms generate the whole leading term ideal, making division decisive: f is in I iff its remainder is 0. Buchberger's algorithm computes one by repeatedly cancelling leading terms via S-polynomials.",
+      "concepts": [
+        "Groebner basis — G generating I is a Groebner basis (for a fixed order) if LT(I) = (LT(g) : g in G). Then division of any f by G gives a unique remainder, and f in I iff remainder 0.",
+        "S-polynomial — S(f, g) = (lcm(LM f, LM g)/LT f) f - (lcm/LT g) g, engineered so the leading terms cancel. It is the smallest combination where something new can appear.",
+        "Buchberger's criterion — G is a Groebner basis iff every S-polynomial S(g_i, g_j) reduces to 0 on division by G. The algorithm: while some S-polynomial has nonzero remainder, add the remainder to G; this terminates because LT ideals strictly grow in a Noetherian ring.",
+        "Reduced basis — making each basis element monic and reduced by the others gives a unique reduced Groebner basis for the ideal and order: a canonical form, like row-reduced echelon form for linear systems."
+      ],
+      "example": {
+        "q": "Compute a Groebner basis (lex, x > y) for I = (x + y - 1, x - y - 1).",
+        "steps": [
+          "f = x + y - 1 and g = x - y - 1 both have LT = x. S(f, g) = f - g = 2y.",
+          "2y does not reduce by f or g (neither LT x divides y), so add h = y to the basis (scaling by 1/2).",
+          "Now reduce f and g by h: f - y = x - 1 and g + y = x - 1. Candidate basis G = {x - 1, y}.",
+          "Check the criterion: S(x - 1, y) = y(x - 1) - x(y) = -y, which reduces to 0 by y. So G is a Groebner basis — indeed the reduced one."
+        ],
+        "a": "The reduced Groebner basis is {x - 1, y}: the system x + y = 1, x - y = 1 has the unique solution (1, 0), read straight off the basis."
+      },
+      "practice": [
+        {
+          "q": "Is {x, y^2 - 1} a Groebner basis for its ideal under lex x > y?",
+          "a": "S(x, y^2 - 1) = y^2(x) - x(y^2 - 1) = x, which reduces to 0 by x. By Buchberger's criterion, yes. The variety is {(0, 1), (0, -1)}."
+        },
+        {
+          "q": "Is {x^2 - x, x^2 - y} a Groebner basis under lex x > y? If not, what must be added?",
+          "a": "S = (x^2 - x) - (x^2 - y) = y - x, whose leading term -x is not divisible by x^2, so the remainder is nonzero: not a Groebner basis. Add x - y (the remainder up to sign) and continue; the variety is where x = y and x^2 = x, i.e. (0, 0) and (1, 1)."
+        }
+      ],
+      "takeaway": "Groebner bases make ideal membership decidable by division. Buchberger's algorithm builds one by adjoining nonzero remainders of S-polynomials until every S-polynomial reduces to 0.",
+      "module": "Groebner Bases and Computation"
+    },
+    "Elimination Theory": {
+      "intro": "Elimination asks: given polynomial equations in several variables, what equations must a subset of the variables satisfy alone? Lex Groebner bases answer this by literally containing the eliminated equations.",
+      "concepts": [
+        "Elimination ideal — I cap k[x_{l+1}, ..., x_n] is the set of consequences involving only the last variables. Geometrically its variety is (almost) the projection of V(I) onto those coordinates — the closure of the projection, by the elimination theorem.",
+        "Lex order eliminates — with lex x_1 > x_2 > ... > x_n, a Groebner basis G of I satisfies: G cap k[x_{l+1}, ..., x_n] is a Groebner basis of the elimination ideal. The basis is triangular: solve from the last variable up.",
+        "Extension theorem — a partial solution of the eliminated system usually extends to a full solution; failures occur only where leading coefficients (as polynomials in the remaining variables) vanish.",
+        "Resultants — for two polynomials in one variable, the resultant is the elimination ideal's generator: it vanishes iff they share a root. Groebner elimination is the multivariate generalization."
+      ],
+      "example": {
+        "q": "Solve x + y = 3, xy = 2 by elimination.",
+        "steps": [
+          "From the first equation y = 3 - x. Substituting: x(3 - x) = 2, i.e. x^2 - 3x + 2 = 0.",
+          "x^2 - 3x + 2 = (x - 1)(x - 2), so x = 1 or x = 2: this is the elimination ideal (x^2 - 3x + 2) in k[x] (with lex y > x).",
+          "Back-substitute: x = 1 gives y = 2; x = 2 gives y = 1. Both check: 1 + 2 = 3, 1*2 = 2."
+        ],
+        "a": "Solutions (1, 2) and (2, 1). Elimination reduced the system to x^2 - 3x + 2 = 0, then back-substitution finished the job — exactly what a lex Groebner basis automates."
+      },
+      "practice": [
+        {
+          "q": "Eliminate y from y = x^2 and x + y = 2, and solve.",
+          "a": "x + x^2 = 2, so x^2 + x - 2 = (x + 2)(x - 1) = 0: x = 1 or x = -2, giving points (1, 1) and (-2, 4). The line meets the parabola in two points."
+        },
+        {
+          "q": "The projection of the hyperbola xy = 1 onto the x-axis is all x nonzero, but the elimination ideal is (0). Explain.",
+          "a": "No nonzero polynomial in x alone vanishes on all x nonzero (a polynomial with infinitely many roots is zero), so the elimination ideal is (0) and its variety is the whole x-axis — the Zariski closure of the projection, which adds the missing point x = 0. Elimination sees closures, not exact projections."
+        }
+      ],
+      "takeaway": "Lex Groebner bases eliminate variables: the basis elements avoiding the first variables generate all consequences in the remaining ones, and the system becomes triangular and solvable by back-substitution.",
+      "module": "Groebner Bases and Computation"
+    },
+    "Solving Polynomial Systems": {
+      "intro": "Groebner bases turn solving polynomial systems into a routine: compute a lex basis, solve the univariate equation in the last variable, and back-substitute. Finiteness of the solution set is visible in the basis.",
+      "concepts": [
+        "Zero-dimensional ideals — V(I) is finite iff for each variable x_i some pure power x_i^{m_i} is a leading term of the Groebner basis. Then k[x]/I is a finite-dimensional vector space whose dimension counts solutions with multiplicity.",
+        "Shape lemma — for a zero-dimensional radical ideal in 'general position', the lex basis has the shape {x_1 - g_1(x_n), ..., x_{n-1} - g_{n-1}(x_n), g_n(x_n)}: one univariate polynomial plus formulas for everything else.",
+        "Multiplicity — dim_k k[x]/I counts points with multiplicity: (x^2) in k[x] has quotient with basis {1, x}, dimension 2, matching the double root at 0. For radical ideals it is just the number of points.",
+        "Practical solving — lex bases can be expensive; often compute a grevlex basis first (fast), then convert order (FGLM) or solve via eigenvalues of multiplication maps on k[x]/I."
+      ],
+      "example": {
+        "q": "Solve x^2 + y^2 = 5, y = x + 1 completely.",
+        "steps": [
+          "Substitute y = x + 1: x^2 + (x + 1)^2 = 5, so 2x^2 + 2x - 4 = 0, i.e. x^2 + x - 2 = 0.",
+          "x^2 + x - 2 = (x + 2)(x - 1), so x = 1 or x = -2.",
+          "x = 1 gives y = 2; x = -2 gives y = -1. Check: 1 + 4 = 5 and 4 + 1 = 5."
+        ],
+        "a": "Two solutions, (1, 2) and (-2, -1): a line meets a circle in at most 2 points, and here both are real. The quotient ring has dimension 2, counting both points once each."
+      },
+      "practice": [
+        {
+          "q": "How many solutions (with multiplicity) does the system x^2 = 0, y^2 = 0 have, and what is dim k[x, y]/(x^2, y^2)?",
+          "a": "Only the origin as a set, but the quotient has basis {1, x, y, xy}, dimension 4: one point of multiplicity 4. Bezout-style counting (2 * 2 = 4) sees the multiplicity, not just the point."
+        },
+        {
+          "q": "Solve the triangular system y^2 - 3y + 2 = 0, x - y^2 = 0.",
+          "a": "y^2 - 3y + 2 = (y - 1)(y - 2), so y = 1 or y = 2; then x = y^2 gives x = 1 or x = 4. Solutions: (1, 1) and (4, 2). Triangular systems — the output of lex elimination — solve bottom-up like this."
+        }
+      ],
+      "takeaway": "Finite solution sets are detected by pure powers among leading terms; dim k[x]/I counts solutions with multiplicity. Lex bases triangularize the system so it solves by univariate factoring and back-substitution.",
+      "module": "Groebner Bases and Computation"
+    },
+    "Projective Space": {
+      "intro": "Projective space adds points at infinity so that parallel lines meet and polynomial equations stop 'losing' solutions. It is the natural home for homogeneous equations.",
+      "concepts": [
+        "Definition — P^n is the set of lines through the origin in k^{n+1}, written in homogeneous coordinates [x_0 : ... : x_n], where scaling all coordinates by a nonzero lambda gives the same point. [0 : ... : 0] is excluded.",
+        "Affine charts — the open set U_i = {x_i nonzero} is a copy of A^n (divide through by x_i). P^n is glued from n + 1 affine charts; the complement of one chart is a hyperplane 'at infinity'.",
+        "Points at infinity — in P^2 with coordinates [X : Y : Z], the affine plane Z nonzero is A^2 via (X/Z, Y/Z); points with Z = 0 are directions: [1 : 0 : 0] is the horizontal direction where all horizontal lines meet.",
+        "Homogeneous equations — only homogeneous polynomials (all terms same degree) define subsets of P^n, because scaling coordinates must not change whether f = 0."
+      ],
+      "example": {
+        "q": "Show [2 : 4 : 6] = [1 : 2 : 3] in P^2 and find its coordinates in the chart Z nonzero and the chart X nonzero.",
+        "steps": [
+          "[2 : 4 : 6] scaled by 1/2 is [1 : 2 : 3]: same line through the origin in k^3, same point of P^2.",
+          "Chart Z nonzero: divide by Z = 3 to get [1/3 : 2/3 : 1], i.e. affine point (1/3, 2/3).",
+          "Chart X nonzero: divide by X = 1 to get [1 : 2 : 3], affine coordinates (2, 3) in that chart. Same point, different chart coordinates."
+        ],
+        "a": "[2 : 4 : 6] = [1 : 2 : 3]; in the Z-chart it is (1/3, 2/3), in the X-chart it is (2, 3)."
+      },
+      "practice": [
+        {
+          "q": "Where do the parallel lines y = 0 and y = 1 meet in P^2?",
+          "a": "Homogenize: Y = 0 and Y = Z. Together Y = 0 and Z = 0, so the intersection is [1 : 0 : 0], the point at infinity in the horizontal direction. Parallel lines meet at infinity, as advertised."
+        },
+        {
+          "q": "How many points does P^1 over the finite field F_q have?",
+          "a": "q + 1: the affine chart gives q points [a : 1], plus the single point at infinity [1 : 0]. (Equivalently (q^2 - 1)/(q - 1) = q + 1.)"
+        }
+      ],
+      "takeaway": "P^n is lines through the origin in k^{n+1}, with homogeneous coordinates defined up to scale. It is glued from affine charts, and the extra hyperplane at infinity makes intersection theory behave.",
+      "module": "Projective Varieties"
+    },
+    "Homogeneous Ideals and Varieties": {
+      "intro": "Projective varieties are zero sets of homogeneous ideals. Homogenizing an affine variety closes it up by adding its points at infinity; dehomogenizing cuts a projective variety by an affine chart.",
+      "concepts": [
+        "Homogeneous ideal — generated by homogeneous polynomials; equivalently, if f is in I then each homogeneous component of f is in I. Its zero set in P^n is a projective variety.",
+        "Homogenization — given f of degree d in x, y, its homogenization is F(X, Y, Z) = Z^d f(X/Z, Y/Z): multiply each term up to degree d using Z. The projective closure of V(f) is V(F) for the homogenized ideal (careful: homogenize the whole ideal, not just generators, in general).",
+        "Dehomogenization — set Z = 1 to recover the affine piece. Points of the projective variety with Z = 0 are the points at infinity, found by setting Z = 0 in the homogenized equations, keeping only top-degree terms.",
+        "Irrelevant ideal — (X_0, ..., X_n) has empty zero set in P^n (its only affine zero is the origin, which is not a projective point). The Nullstellensatz in P^n: V(I) empty iff sqrt(I) contains the irrelevant ideal."
+      ],
+      "example": {
+        "q": "Find the projective closure of the parabola y = x^2 and its points at infinity.",
+        "steps": [
+          "f = y - x^2 has degree 2. Homogenize: F(X, Y, Z) = YZ - X^2 (the term y needs one factor of Z).",
+          "Projective closure: V(YZ - X^2) in P^2. Setting Z = 1 recovers y = x^2.",
+          "Points at infinity: Z = 0 gives -X^2 = 0, so X = 0 and the point is [0 : 1 : 0] — one point, but X^2 = 0 says it counts with multiplicity 2: the parabola is tangent to the line at infinity."
+        ],
+        "a": "Closure V(YZ - X^2); the single point at infinity is [0 : 1 : 0], with multiplicity 2 — both 'ends' of the parabola head in the same vertical direction."
+      },
+      "practice": [
+        {
+          "q": "Find the projective closure of the circle x^2 + y^2 = 1 and its points at infinity.",
+          "a": "Homogenize: X^2 + Y^2 = Z^2. At infinity Z = 0: X^2 + Y^2 = 0, so Y = iX or Y = -iX, giving [1 : i : 0] and [1 : -i : 0] — the two circular points at infinity, through which every circle passes."
+        },
+        {
+          "q": "Dehomogenize F = X^3 + XY^2 - YZ^2 with respect to Z, and find the degree of the affine curve.",
+          "a": "Set Z = 1: f = x^3 + xy^2 - y, of degree 3 (terms x^3 and xy^2). The missing degree in the term -y records that the curve meets infinity where X^3 + XY^2 = X(X^2 + Y^2) = 0."
+        }
+      ],
+      "takeaway": "Homogeneous ideals define projective varieties; homogenization adds points at infinity (top-degree terms govern them), dehomogenization recovers an affine chart. The irrelevant ideal is the projective empty set.",
+      "module": "Projective Varieties"
+    },
+    "Bezout's Theorem": {
+      "intro": "Bezout's theorem says two plane curves of degrees d and e meet in exactly de points — provided you count complex points, points at infinity, and multiplicities. It is the model for all intersection theory.",
+      "concepts": [
+        "Statement — if C, D in P^2 are curves of degrees d, e with no common component, then the sum of intersection multiplicities over all points of C cap D equals de.",
+        "Three corrections to naive counting — count over C (not just R), in P^2 (include infinity), and with multiplicity (a tangent counts double). Each correction is forced by examples where points 'disappear' otherwise.",
+        "Intersection multiplicity — at a point p, dim_k O_{p}/(f, g) in the local ring; for a line meeting a curve it is the order of vanishing of the restricted equation. Transverse crossings have multiplicity 1.",
+        "Consequences — a line meets a degree d curve in d points counting multiplicity; two conics meet in 4; a cubic and a conic in 6. A line meeting a cubic in 3 points is the engine of the elliptic curve group law."
+      ],
+      "example": {
+        "q": "Verify Bezout for the line y = 1 and the circle x^2 + y^2 = 1 (degrees 1 and 2, expect 2 points with multiplicity).",
+        "steps": [
+          "Substitute y = 1: x^2 + 1 = 1, so x^2 = 0, giving x = 0 as a double root.",
+          "The only affine intersection is (0, 1), the top of the circle, where the line is tangent.",
+          "Check infinity: homogenized line Y = Z and circle X^2 + Y^2 = Z^2; Z = 0 forces Y = 0 and X = 0, impossible in P^2. No points at infinity.",
+          "Total: one point of multiplicity 2, and 2 = 1 * 2. Bezout holds."
+        ],
+        "a": "The tangent line meets the circle only at (0, 1), but with multiplicity 2 (x^2 = 0), totalling 2 = 1 * 2 as Bezout requires."
+      },
+      "practice": [
+        {
+          "q": "Find all intersections of the conics x^2 + y^2 = 5 and xy = 2, and check Bezout's count 2 * 2 = 4.",
+          "a": "From xy = 2, y = 2/x; substitute: x^2 + 4/x^2 = 5, so x^4 - 5x^2 + 4 = (x^2 - 1)(x^2 - 4) = 0, x = 1, -1, 2, -2. Points: (1, 2), (-1, -2), (2, 1), (-2, -1): four distinct points, each multiplicity 1, total 4 = 2 * 2. No points at infinity since X^2 + Y^2 = 0 and XY = 0 force X = Y = 0."
+        },
+        {
+          "q": "A line meets a cubic curve at two known rational points. Why is the third intersection automatically rational (over Q)?",
+          "a": "Parametrize the line and substitute into the cubic: a cubic equation in one variable with rational coefficients. Two roots are rational; the sum of all three roots is (minus) a coefficient ratio, hence rational, so the third root is rational too. This is the chord process behind the elliptic curve group law."
+        }
+      ],
+      "takeaway": "Curves of degrees d and e in P^2 meet in exactly de points counting complex points, points at infinity, and multiplicities — no exceptions once you count correctly.",
+      "module": "Projective Varieties"
+    },
+    "Rational Maps and Blow-Ups": {
+      "intro": "Rational maps are given by rational functions and may be undefined at some points. Blowing up replaces a point by the set of directions through it, which resolves indeterminacy and separates tangent branches.",
+      "concepts": [
+        "Rational map — given by tuples of rational functions, defined on a dense open set. On curves every rational map to projective space extends everywhere; in higher dimensions indeterminacy is real.",
+        "Standard Cremona transformation — [x : y : z] maps to [yz : xz : xy] on P^2, undefined at the three coordinate points [1:0:0], [0:1:0], [0:0:1]. It is its own inverse where defined: applying twice gives [x^2 yz : ...] = [x : y : z] after cancelling xyz.",
+        "Blow-up of A^2 at the origin — replace (0, 0) by the P^1 of lines through it. In the chart with coordinates (x, t), y = tx, the exceptional divisor is x = 0 and t records the slope of approach.",
+        "Strict transform — substitute y = tx into a curve's equation and divide out powers of x (the exceptional factor). Branches through the origin with different tangents meet the exceptional divisor at different points: they are separated."
+      ],
+      "example": {
+        "q": "Blow up the origin in A^2 and find the strict transform of the parabola y = x^2 in the chart y = tx.",
+        "steps": [
+          "Substitute y = tx: tx = x^2, i.e. x(t - x) = 0.",
+          "The factor x = 0 is the exceptional divisor (the preimage of the origin); the strict transform is t - x = 0, i.e. t = x.",
+          "It meets the exceptional divisor x = 0 at t = 0: the point recording slope 0, the tangent direction of the parabola at the origin."
+        ],
+        "a": "Total transform x(t - x) = 0 splits into exceptional divisor x = 0 and strict transform t = x, meeting at t = 0 — the horizontal tangent direction."
+      },
+      "practice": [
+        {
+          "q": "Find the strict transform of the cusp y^2 = x^3 under the blow-up chart y = tx, and where it meets the exceptional divisor.",
+          "a": "t^2 x^2 = x^3, i.e. x^2(t^2 - x) = 0. Strict transform: x = t^2, meeting x = 0 at t = 0 (slope 0, the cusp's tangent). The strict transform x = t^2 is smooth — one blow-up resolves the cusp's singularity in this chart."
+        },
+        {
+          "q": "Where is the Cremona map [x : y : z] maps to [yz : xz : xy] undefined, and what does it do to the line x = 0 (away from undefined points)?",
+          "a": "Undefined where yz = xz = xy = 0, i.e. at [1:0:0], [0:1:0], [0:0:1]. On x = 0 with y, z nonzero, the image is [yz : 0 : 0] = [1 : 0 : 0]: the whole line (minus two points) collapses to a point. Blowing up the three base points resolves this."
+        }
+      ],
+      "takeaway": "Rational maps can be undefined in codimension 2 and up; blow-ups replace points by direction spaces, factoring total transforms into exceptional plus strict parts and separating branches by tangent direction.",
+      "module": "Projective Varieties"
+    },
+    "Sheaves on a Topological Space": {
+      "intro": "A sheaf is a machine for keeping local data that glues: sections over open sets, restriction maps, and the rule that compatible local sections come from a unique global one. Schemes are spaces equipped with a sheaf of rings.",
+      "concepts": [
+        "Presheaf — assigns to each open U a set (or ring) F(U) of sections, and to each inclusion V inside U a restriction map F(U) to F(V), compatible with composition and identity.",
+        "Sheaf axioms — (locality) sections agreeing on an open cover are equal; (gluing) sections on a cover that agree on overlaps come from a section on the union. Continuous functions, differentiable functions, and holomorphic functions all form sheaves.",
+        "Stalk — the stalk F_p is the colimit of F(U) over neighborhoods U of p: germs of sections near p, where two sections are identified if they agree on some smaller neighborhood. Local properties are checked stalkwise.",
+        "Structure sheaf — a ringed space is a topological space with a sheaf of rings O_X; for a variety, O_X(U) is the regular functions on U, and the stalk at p is the local ring of rational functions defined near p."
+      ],
+      "example": {
+        "q": "Let F be the sheaf of continuous real functions on R. Glue the sections f(x) = x^2 on U = (-1, 1) and g(x) = x^2 on V = (0, 2), and describe the germ at 0.",
+        "steps": [
+          "On the overlap U cap V = (0, 1), f and g both equal x^2, so they are compatible.",
+          "By the gluing axiom there is a unique section on U union V = (-1, 2), namely h(x) = x^2.",
+          "The germ of h at 0 is its equivalence class under agreement near 0: h and, say, x^2 + (bump supported away from 0) have the same germ, but x^2 and x^2 + x do not, since they differ on every neighborhood of 0."
+        ],
+        "a": "Compatible local sections glue uniquely to x^2 on (-1, 2); the stalk at 0 remembers only the behavior of a function arbitrarily close to 0."
+      },
+      "practice": [
+        {
+          "q": "Show that 'bounded continuous functions' is a presheaf on R but not a sheaf.",
+          "a": "Restriction of a bounded function is bounded, so it is a presheaf. Cover R by U_n = (-n, n); f(x) = x is bounded on each U_n (by n) and the pieces agree on overlaps, but the glued function f(x) = x is unbounded on R, so no global section exists: gluing fails."
+        },
+        {
+          "q": "For the structure sheaf of A^1, what is the stalk at 0, and is 1/x in it? Is x/(x + 1)?",
+          "a": "The stalk is the local ring k[x]_(x): rational functions p/q with q(0) nonzero. 1/x is not in it (denominator vanishes at 0; no representative works). x/(x + 1) is in it since the denominator at 0 is 1; its value at 0 is 0, so it lies in the maximal ideal of the stalk."
+        }
+      ],
+      "takeaway": "Sheaves formalize 'local data that glues'. Stalks capture germs at points, and a variety's structure sheaf of regular functions — with local rings as stalks — is the template for schemes.",
+      "module": "Schemes (Introduction)"
+    },
+    "The Spectrum of a Ring": {
+      "intro": "The spectrum Spec R turns a commutative ring into a topological space whose points are prime ideals. It generalizes varieties: maximal ideals are the classical points, but non-maximal primes add generic points that see whole subvarieties at once.",
+      "concepts": [
+        "Points — Spec R = {prime ideals of R}. For k[x] (k algebraically closed): the zero ideal (0) plus maximal ideals (x - a) for each a in k. For Z: (0) plus (p) for each prime number p.",
+        "Zariski topology — closed sets are V(I) = {primes containing I}. Closure of a point {p} is V(p): so (0) in Spec k[x] is dense (a generic point), while maximal ideals are closed points.",
+        "Basic open sets — D(f) = {primes not containing f} = Spec R minus V(f). These form a basis; D(f) cap D(g) = D(fg), and D(f) is empty iff f is nilpotent.",
+        "Residue fields — at a prime p, the residue field is Frac(R/p). At a closed point (x - a) of Spec k[x] it is k (evaluation at a); at the generic point (0) it is k(x), the function field."
+      ],
+      "example": {
+        "q": "Describe the closed set V(6) in Spec Z and the open set D(6).",
+        "steps": [
+          "V(6) = {prime ideals (p) containing 6} = {(2), (3)}, since a prime p divides 6 iff p = 2 or p = 3; (0) does not contain 6.",
+          "D(6) = Spec Z minus {(2), (3)}: it contains (0) and all (p) for p other than 2, 3.",
+          "Note V(6) = V(2) union V(3) = {(2)} union {(3)}: closed sets in Spec Z are finite sets of closed points, plus the whole space."
+        ],
+        "a": "V(6) = {(2), (3)} and D(6) is everything else, including the generic point (0). Arithmetic (prime divisors of 6) becomes geometry (points of a closed set)."
+      },
+      "practice": [
+        {
+          "q": "What are the points of Spec C[x]/(x^2), and what does the ring remember that the point does not?",
+          "a": "Prime ideals containing (x^2) must contain x, so the only point is (x)/(x^2): a single point. But the ring C[x]/(x^2) has the nonzero nilpotent x with x^2 = 0 — a 'double point' remembering multiplicity 2, invisible to classical varieties."
+        },
+        {
+          "q": "In Spec k[x, y], which primes lie in D(x), and what is the closure of the point (x)?",
+          "a": "D(x) = primes not containing x: it excludes the y-axis V(x) = {(x)} union {(x, y - a)} and keeps (0), (y - a), (x - a, y - b) for a nonzero, etc. The closure of {(x)} is V(x), the whole y-axis: (x) is the generic point of that axis."
+        }
+      ],
+      "takeaway": "Spec R is the set of prime ideals with the Zariski topology: closed points are maximal ideals, generic points correspond to irreducible subvarieties, and D(f) are the basic opens. Rings become spaces.",
+      "module": "Schemes (Introduction)"
+    },
+    "Affine Schemes": {
+      "intro": "An affine scheme is Spec R equipped with its structure sheaf, whose sections over D(f) are the localization R_f. This package — space plus sheaf of rings — is fully equivalent to the ring R itself.",
+      "concepts": [
+        "Structure sheaf — O(D(f)) = R_f (invert f), and the stalk at a prime p is the localization R_p. Global sections O(Spec R) = R: the ring is recoverable from the scheme.",
+        "Morphisms — a ring homomorphism phi: R to S induces a morphism of schemes Spec S to Spec R (contravariant again), sending a prime q of S to its preimage phi^{-1}(q), which is prime in R.",
+        "Classical varieties inside — for a variety X with coordinate ring k[X], Spec k[X] contains X as its closed points, plus generic points of subvarieties. Regular functions match: O(D(f)) is functions allowed poles only where f = 0.",
+        "Gluing — general schemes glue affine schemes along open subsets, exactly as P^n glues affine charts. Projective space, blow-ups, and moduli spaces are built this way."
+      ],
+      "example": {
+        "q": "Describe the affine scheme Spec k[x, y]/(y - x^2) and the morphism from Spec k[t] given by x maps to t, y maps to t^2.",
+        "steps": [
+          "R = k[x, y]/(y - x^2) is isomorphic to k[t] (x maps to t, y maps to t^2), so this scheme is Spec k[t]: generic point (0) plus closed points (t - a), i.e. points (a, a^2) of the parabola.",
+          "The ring map R to k[t] is an isomorphism, so the induced scheme morphism Spec k[t] to Spec R is an isomorphism — the parabola is A^1 as a scheme, matching the variety statement.",
+          "Sections over D(x) are R_x: functions on the parabola allowed a pole only at x = 0, e.g. y/x = x (since y = x^2) extends, while 1/x genuinely blows up at the origin."
+        ],
+        "a": "Spec of the parabola's coordinate ring is A^1 as a scheme; the parametrization is an isomorphism, and O(D(x)) = R_x captures functions with poles only at the origin."
+      },
+      "practice": [
+        {
+          "q": "Describe Spec k[x]/(x(x - 1)) and its ring of global sections.",
+          "a": "By the Chinese remainder theorem k[x]/(x(x - 1)) is isomorphic to k x k (evaluate at 0 and 1), so the scheme is two reduced points, (x) and (x - 1), with no generic point joining them: it is disconnected. Global sections are k x k: independent values at the two points."
+        },
+        {
+          "q": "The inclusion Z to Q induces a morphism Spec Q to Spec Z. Where does the unique point of Spec Q go, and is the map surjective?",
+          "a": "Spec Q = {(0)}; its preimage under Z to Q is (0) in Z, the generic point. The map is not surjective: no closed point (p) is hit. Geometrically Q is the function field — Spec Q is the generic point of the arithmetic curve Spec Z."
+        }
+      ],
+      "takeaway": "Affine schemes Spec R with O(D(f)) = R_f are exactly commutative rings in geometric form; ring maps become scheme morphisms in reverse, and general schemes glue affines along opens.",
+      "module": "Schemes (Introduction)"
+    },
+    "Why Schemes: Motivation and Examples": {
+      "intro": "Schemes were invented to fix three defects of classical varieties: they remember multiplicities (nilpotents), they work over any ring including Z, and they make families and moduli problems representable.",
+      "concepts": [
+        "Nilpotents and multiplicity — Spec k[x]/(x^2) is a double point: one point, but functions include the nilpotent x, recording tangent direction data. Intersection multiplicities become lengths of such rings: y = 0 meeting y = x^2 gives k[x]/(x^2), length 2.",
+        "Arithmetic geometry — Spec Z is a 'curve' whose closed points are prime numbers with residue fields F_p. Equations over Z, like x^2 + y^2 = 1 in Spec Z[x, y], have fibers over each prime: number theory becomes geometry over Spec Z.",
+        "Generic points and families — a family of varieties over a base scheme has a generic fiber (over the generic point, a variety over a function field) and special fibers; schemes let degeneration be studied in one object.",
+        "Moduli — Hilbert schemes parametrize subschemes with fixed Hilbert polynomial, including nonreduced ones; without nilpotents the parameter space would not be a scheme at all. Dual numbers k[eps]/(eps^2) probe tangent vectors: maps from Spec k[eps]/(eps^2) are tangent vectors."
+      ],
+      "example": {
+        "q": "Use dual numbers to compute the tangent direction: expand f(x + eps) for f = x^2, where eps^2 = 0, and interpret.",
+        "steps": [
+          "(x + eps)^2 = x^2 + 2x eps + eps^2 = x^2 + 2x eps, since eps^2 = 0.",
+          "The coefficient of eps is 2x = f'(x): the derivative appears automatically.",
+          "A map Spec k[eps]/(eps^2) to A^1 sending the coordinate to a + b eps is a point a plus a tangent vector b. Nilpotents turn first-order calculus into algebra."
+        ],
+        "a": "(x + eps)^2 = x^2 + 2x eps: dual numbers compute derivatives exactly, and Spec k[eps]/(eps^2) is the universal tangent vector."
+      },
+      "practice": [
+        {
+          "q": "Compute the intersection multiplicity of y = 0 and y = x^3 at the origin as a length.",
+          "a": "The local ring quotient is k[x, y]_(x,y)/(y, y - x^3), isomorphic to k[x]_(x)/(x^3), with basis {1, x, x^2}: length 3. The cubic is tangent to the x-axis to order 3, matching Bezout's count for a line meeting a cubic."
+        },
+        {
+          "q": "What is the fiber of Spec Z[x]/(x^2 + 1) over the prime (5) in Spec Z, and over (3)?",
+          "a": "Fiber over (p) is Spec F_p[x]/(x^2 + 1). Over 5: x^2 + 1 = (x - 2)(x + 2) in F_5[x] since 2^2 = 4 = -1, so two F_5-points. Over 3: squares mod 3 are 0, 1, so x^2 + 1 has no root and F_3[x]/(x^2 + 1) is the field F_9: one point with residue field F_9. Same equation, different fibers — arithmetic as geometry."
+        }
+      ],
+      "takeaway": "Schemes add nilpotents (multiplicity and tangent data), base rings like Z (arithmetic), and generic points (families) to classical geometry — the language in which modern algebraic geometry is written.",
+      "module": "Schemes (Introduction)"
+    }
+  }
+}
