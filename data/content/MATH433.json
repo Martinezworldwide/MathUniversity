@@ -1,0 +1,487 @@
+{
+  "course_id": "MATH433",
+  "title": "Differential Topology",
+  "lesson_count": 16,
+  "lessons": {
+    "Smooth Manifolds and Smooth Maps": {
+      "intro": "A smooth manifold is a space that locally looks like R^n, with the local pictures glued together by smooth transition maps. Differential topology studies such spaces using calculus — derivatives, critical points, vector fields — rather than only continuous deformations.",
+      "concepts": [
+        "Charts and atlases — a chart is a homeomorphism from an open set U of M onto an open set of R^n. An atlas is a covering family of charts; n is the dimension of M.",
+        "Smooth compatibility — where two charts overlap, the transition map between their R^n pictures must be smooth (infinitely differentiable) with smooth inverse. This is what makes 'smooth function on M' well defined.",
+        "Examples — R^n, spheres S^n, tori, projective spaces, and graphs of smooth functions are manifolds. A figure-eight is not: removing the crossing point leaves 4 pieces, unlike removing a point from an interval.",
+        "Smooth maps — f: M -> N is smooth if in every pair of charts its coordinate representation is a smooth map between open subsets of Euclidean spaces. Diffeomorphisms are smooth bijections with smooth inverse."
+      ],
+      "example": {
+        "q": "On S^1 use stereographic charts: from the north pole, t = x/(1 - y); from the south pole, s = x/(1 + y). Find the transition map s(t) and its derivative at t = 2.",
+        "steps": [
+          "For a point on S^1, x^2 + y^2 = 1, so x^2 = (1 - y)(1 + y).",
+          "Then t*s = x^2/((1 - y)(1 + y)) = 1, so the transition map is s = 1/t, defined for t != 0.",
+          "ds/dt = -1/t^2, which at t = 2 equals -1/4. The transition is smooth on R \\ {0}, so the two charts are smoothly compatible."
+        ],
+        "a": "s = 1/t with ds/dt = -1/t^2; at t = 2 the derivative is -1/4. The charts glue smoothly, making S^1 a smooth 1-manifold."
+      },
+      "practice": [
+        {
+          "q": "The graph of y = x^2 in R^2: give a global chart and its dimension.",
+          "a": "Projection (x, x^2) -> x is a chart onto all of R, with smooth inverse x -> (x, x^2). It is a smooth 1-manifold, diffeomorphic to R."
+        },
+        {
+          "q": "Why is a cone tip not a smooth point of a 2-manifold surface?",
+          "a": "Every neighborhood of the tip, minus the tip, deformation-retracts to a circle but the tip has no neighborhood diffeomorphic to an open disk with the cone's natural smooth structure: tangent directions at the tip do not form a plane (the total angle around the tip is less than 2*pi). It is a topological manifold point but not a smooth one for the embedded surface structure."
+        }
+      ],
+      "takeaway": "Manifolds are locally Euclidean with smooth gluing. Once transition maps are smooth, calculus notions — derivatives, tangent vectors, critical points — become intrinsic to the space.",
+      "module": "Smooth Manifolds"
+    },
+    "Tangent Spaces and Differentials": {
+      "intro": "The tangent space T_p M is the vector space of velocities of curves through p. The differential of a smooth map is the best linear approximation, sending tangent vectors on M to tangent vectors on N.",
+      "concepts": [
+        "Tangent vectors — velocities gamma'(0) of smooth curves gamma through p; in coordinates they are vectors in R^n, and dim T_p M = dim M.",
+        "Tangent space of a level set — if M = {F = c} in R^{n+1} with grad F != 0 on M, then T_p M = {v : grad F(p) . v = 0}, the hyperplane perpendicular to the gradient.",
+        "Differential — df_p: T_p M -> T_{f(p)} N is linear; in coordinates it is multiplication by the Jacobian matrix of f at p. Chain rule: d(g o f)_p = dg_{f(p)} o df_p.",
+        "Critical points — p is critical for f: M -> R if df_p = 0; for f: M -> N, if df_p is not surjective. Critical points are where the local picture can change topology."
+      ],
+      "example": {
+        "q": "Let f(x, y) = x^2 y. Compute df at (1, 2) applied to v = (3, -1), and find T_p S^2 at p = (0, 0, 1).",
+        "steps": [
+          "grad f = (2xy, x^2), so at (1, 2) grad f = (4, 1) and df_(1,2)(v) = 4*3 + 1*(-1) = 11.",
+          "S^2 = {x^2 + y^2 + z^2 = 1}; grad F at (0,0,1) is (0,0,2).",
+          "T_p S^2 = {v : 2*v_z = 0} = the xy-plane, a 2-dimensional space; e.g. (1, 2, 0) is tangent with length sqrt(5)."
+        ],
+        "a": "df_(1,2)(3, -1) = 11. T_(0,0,1) S^2 is the horizontal plane z = 0 in velocity space, of dimension 2."
+      },
+      "practice": [
+        {
+          "q": "For gamma(t) = (t, t^2), find the tangent vector at t = 2 and the point it is attached to.",
+          "a": "gamma(2) = (2, 4) and gamma'(t) = (1, 2t), so gamma'(2) = (1, 4), tangent to the parabola at (2, 4) with slope 4."
+        },
+        {
+          "q": "Find all critical points of f(x, y) = x^2 + y^2 - 2x.",
+          "a": "grad f = (2x - 2, 2y) = 0 only at (1, 0), the global minimum with f(1, 0) = -1."
+        }
+      ],
+      "takeaway": "Differentials linearize smooth maps between tangent spaces. Rank of df_p — full, deficient, or zero — drives the local classification of maps in the next lessons.",
+      "module": "Smooth Manifolds"
+    },
+    "Immersions, Submersions, and Embeddings": {
+      "intro": "Three rank conditions organize smooth maps: immersions (df injective), submersions (df surjective), and embeddings (injective immersions that are also homeomorphisms onto their image). Each has a normal form making the map locally look like a standard inclusion or projection.",
+      "concepts": [
+        "Immersion — df_p injective for all p: locally like R^k -> R^n, x -> (x, 0). Self-intersections are allowed globally.",
+        "Submersion — df_p surjective for all p: locally like projection R^n -> R^k. By the implicit function theorem, each fiber f^{-1}(c) is a submanifold of dimension n - k.",
+        "Embedding — an injective immersion that is a topological embedding; its image is a submanifold diffeomorphic to the domain. Compact domain plus injective immersion implies embedding.",
+        "Rank theorem — a map of constant rank r is, in suitable coordinates, (x_1,...,x_n) -> (x_1,...,x_r, 0,...,0). Immersions and submersions are the extreme cases."
+      ],
+      "example": {
+        "q": "Show gamma(t) = (t^2 - 1, t^3 - t) is an immersion but not an embedding, and that f(x, y) = x^2 + y^2 is a submersion away from the origin.",
+        "steps": [
+          "gamma'(t) = (2t, 3t^2 - 1). Both components vanish only if t = 0 and 3t^2 = 1, impossible; so gamma' is never 0 and gamma is an immersion.",
+          "But gamma(1) = (0, 0) = gamma(-1): gamma is not injective, hence not an embedding. The image crosses itself at the origin.",
+          "grad f = (2x, 2y) is nonzero except at (0,0); at (3, 4) it is (6, 8). So f is a submersion on R^2 \\ {0}, and its fibers there are circles."
+        ],
+        "a": "gamma is an immersion (velocity never zero) but self-intersects at (0,0), so not an embedding. f is a submersion away from the origin, with circular fibers."
+      },
+      "practice": [
+        {
+          "q": "Is t -> (cos t, sin t), R -> R^2, an immersion? An embedding?",
+          "a": "The velocity (-sin t, cos t) has length 1, never zero: an immersion. It is periodic, hence not injective: not an embedding, though its restriction to any interval of length < 2*pi is."
+        },
+        {
+          "q": "Show f(x, y, z) = x + y + z is a submersion and describe its fibers.",
+          "a": "grad f = (1, 1, 1) never vanishes, so df is surjective everywhere. Each fiber x + y + z = c is a plane, a 2-dimensional submanifold of R^3."
+        }
+      ],
+      "takeaway": "Injective differential = locally an inclusion; surjective differential = locally a projection with manifold fibers. Embeddings add global injectivity and good topology.",
+      "module": "Smooth Manifolds"
+    },
+    "Whitney Embedding Theorem": {
+      "intro": "Whitney's theorems say every smooth n-manifold can be realized inside Euclidean space of dimension about 2n — abstract manifolds are no more general than submanifolds of R^N for N large enough.",
+      "concepts": [
+        "Weak Whitney — every smooth n-manifold embeds in R^{2n+1}. The proof projects a generic embedding in high dimensions down; a generic projection stays injective until dimension 2n + 1.",
+        "Strong Whitney — every smooth n-manifold embeds in R^{2n} and immerses in R^{2n-1} (for n >= 1). Removing self-intersections in codimension 2 uses the Whitney trick.",
+        "Sharpness — RP^2 embeds in R^4 but not in R^3, and immerses in R^3 (Boy's surface). The Klein bottle likewise embeds in R^4, not R^3. So 2n is best possible in general.",
+        "Many manifolds do better — S^n embeds in R^{n+1}, the torus in R^3. Whitney gives a universal bound, not the optimal dimension for a specific manifold."
+      ],
+      "example": {
+        "q": "What do Whitney's theorems guarantee for a closed 3-manifold, and for RP^2? Compare with the standard sphere.",
+        "steps": [
+          "For n = 3: embedding in R^{2n} = R^6 (weak version R^7), immersion in R^{2n-1} = R^5.",
+          "For RP^2 (n = 2): embedding in R^4, immersion in R^3 — and both bounds are sharp, since RP^2 does not embed in R^3.",
+          "S^3 embeds already in R^4 as the unit sphere, far better than the universal R^6 bound."
+        ],
+        "a": "A 3-manifold embeds in R^6 and immerses in R^5; RP^2 needs R^4 to embed and immerses in R^3. Specific manifolds like S^3 (in R^4) often beat the universal bound."
+      },
+      "practice": [
+        {
+          "q": "A 5-manifold: give Whitney embedding and immersion dimensions.",
+          "a": "Embeds in R^{10} (weak form R^{11}); immerses in R^9."
+        },
+        {
+          "q": "Why can the Klein bottle not embed in R^3, even though it immerses there?",
+          "a": "A closed embedded surface in R^3 separates space (Jordan-Brouwer) and is orientable, since it has a consistent outward normal. The Klein bottle is non-orientable, so any map into R^3 must self-intersect; it embeds in R^4."
+        }
+      ],
+      "takeaway": "Every n-manifold lives in R^{2n} and immerses in R^{2n-1}. Differential topology can therefore be done with concrete submanifolds without loss of generality.",
+      "module": "Smooth Manifolds"
+    },
+    "Sard's Theorem": {
+      "intro": "Sard's theorem says the critical values of a smooth map form a set of measure zero: almost every value is a regular value, whose preimage is a clean submanifold. It is the license to perturb problems into generic position.",
+      "concepts": [
+        "Critical value — the image f(p) of a critical point p (where df_p is not surjective). All other values in the target are regular values, including values not in the image at all.",
+        "Measure zero — a set that can be covered by boxes of arbitrarily small total volume; finite sets and countable sets have measure zero in R^n.",
+        "Sard's theorem — for smooth f: M -> N, the set of critical values has measure zero in N. Regular values are dense and of full measure.",
+        "Why it matters — to study f^{-1}(c) as a manifold, or to perturb a map into transversality, choose c regular: Sard guarantees such c exist arbitrarily close to any value."
+      ],
+      "example": {
+        "q": "For f(x) = x^3 - 3x and g(x, y) = x^2 + y^2, find critical points, critical values, and describe a regular fiber of each.",
+        "steps": [
+          "f'(x) = 3x^2 - 3 = 0 at x = 1 and x = -1, with f(1) = -2 and f(-1) = 2. Critical values {-2, 2}: two points, measure zero in R.",
+          "grad g = (2x, 2y) = 0 only at the origin, so the only critical value is g(0,0) = 0.",
+          "The value 9 is regular for g: g^{-1}(9) is the circle of radius 3, circumference 6*pi, a 1-manifold as the submersion picture predicts."
+        ],
+        "a": "f has critical values -2 and 2; g has the single critical value 0. Regular fibers like g^{-1}(9), a circle of radius 3, are submanifolds."
+      },
+      "practice": [
+        {
+          "q": "For f(x) = x^2, which values are regular, and what are their preimages?",
+          "a": "The only critical point is 0 with critical value 0. Every c > 0 is regular with preimage {sqrt(c), -sqrt(c)}; every c < 0 is regular with empty preimage."
+        },
+        {
+          "q": "A constant map f: R^2 -> R, f = 5. What does Sard say?",
+          "a": "Every point is critical, yet the critical value set is the single point {5}, still measure zero. Sard controls values, not critical points."
+        }
+      ],
+      "takeaway": "Almost every value is regular. Sard's theorem is the engine behind genericity arguments throughout differential topology.",
+      "module": "Transversality"
+    },
+    "Transversal Maps": {
+      "intro": "Transversality is the generic, stable way for submanifolds and maps to meet: their tangent spaces together span the ambient tangent space. Transverse intersections have the expected dimension and persist under small perturbations.",
+      "concepts": [
+        "Definition — submanifolds A, B of M meet transversally at p in A cap B if T_p A + T_p B = T_p M. A map f: M -> N is transverse to a submanifold S if df_p(T_p M) + T_{f(p)} S = T_{f(p)} N whenever f(p) in S.",
+        "Expected dimension — transverse A, B have dim(A cap B) = dim A + dim B - dim M; if this is negative, transversality means A cap B is empty.",
+        "Genericity — by Sard-type perturbation (Thom transversality), any map can be perturbed slightly to be transverse to a given submanifold; transversality is open and dense.",
+        "Stability — transverse intersections survive small perturbations with the same dimension; tangential touches (like y = x^2 meeting y = 0) can be perturbed away or into two crossings."
+      ],
+      "example": {
+        "q": "In R^2, check transversality of the x-axis with (a) the line y = x, (b) the parabola y = x^2, and (c) find where the line x = 1 meets the circle x^2 + y^2 = 25 transversally.",
+        "steps": [
+          "(a) At the origin the tangent lines are the x-axis and the diagonal; together they span R^2. Transverse, intersection a single point (dimension 1 + 1 - 2 = 0).",
+          "(b) The parabola is tangent to the x-axis at the origin: both tangent lines equal the x-axis, spanning only a line. Not transverse.",
+          "(c) x = 1 gives y^2 = 24, y = +/-2*sqrt(6). At those points the circle's tangent is not vertical, so it spans R^2 together with the vertical line: transverse crossings."
+        ],
+        "a": "y = x crosses the x-axis transversally; y = x^2 touches tangentially (not transverse). The line x = 1 crosses the circle transversally at (1, 2*sqrt(6)) and (1, -2*sqrt(6))."
+      },
+      "practice": [
+        {
+          "q": "Two surfaces in R^4 meet transversally. What is the dimension of their intersection?",
+          "a": "2 + 2 - 4 = 0: isolated points, generically."
+        },
+        {
+          "q": "Why do two generic curves in R^3 not intersect?",
+          "a": "Expected dimension 1 + 1 - 3 = -1 < 0, so transversality forces the intersection to be empty; a small perturbation of either curve removes any accidental crossing."
+        }
+      ],
+      "takeaway": "Transversality = tangent spaces span. It is generic, stable, and gives intersections of exactly the expected dimension.",
+      "module": "Transversality"
+    },
+    "Preimage and Intersection Theorems": {
+      "intro": "Two workhorse theorems: preimages of regular values (or of submanifolds under transverse maps) are submanifolds, and transverse intersections of submanifolds are submanifolds — with dimensions computed by codimension arithmetic.",
+      "concepts": [
+        "Regular value theorem — if c is a regular value of f: M -> N, then f^{-1}(c) is a submanifold of M of dimension dim M - dim N (empty if dim M < dim N).",
+        "Transverse preimage theorem — if f: M -> N is transverse to a submanifold S of N, then f^{-1}(S) is a submanifold of M with codimension equal to codim S.",
+        "Intersection theorem — transverse submanifolds A, B of M intersect in a submanifold of dimension dim A + dim B - dim M, with T_p(A cap B) = T_p A cap T_p B.",
+        "Codimension adds — each transverse condition cuts dimension by its codimension; this is the dimension-counting used in moduli problems and enumerative geometry."
+      ],
+      "example": {
+        "q": "Compute dimensions: (a) f^{-1}(25) for f(x, y) = x^2 + y^2 on R^2; (b) the intersection of the planes z = 0 and y = 0 in R^3; (c) f^{-1}(9) for f(x, y, z) = x^2 + y^2 + z^2.",
+        "steps": [
+          "(a) 25 is a regular value (gradient nonzero on the fiber), so f^{-1}(25) is a submanifold of dimension 2 - 1 = 1: the circle of radius 5.",
+          "(b) The planes meet transversally along the x-axis: dimension 2 + 2 - 3 = 1, matching.",
+          "(c) 9 is regular, so the preimage has dimension 3 - 1 = 2: the sphere of radius 3."
+        ],
+        "a": "Dimensions 1 (circle radius 5), 1 (x-axis), and 2 (sphere radius 3) — each equals ambient dimension minus codimension of the condition."
+      },
+      "practice": [
+        {
+          "q": "A smooth map f: R^5 -> R^2 has 0 as a regular value. What is dim f^{-1}(0)?",
+          "a": "5 - 2 = 3: a 3-dimensional submanifold of R^5."
+        },
+        {
+          "q": "A curve and a surface in R^3 meet transversally. Describe the intersection.",
+          "a": "Dimension 1 + 2 - 3 = 0: isolated crossing points where the curve pierces the surface."
+        }
+      ],
+      "takeaway": "Regular values and transversality turn equations into manifolds with predictable dimension: codimensions add.",
+      "module": "Transversality"
+    },
+    "Degree and Intersection Number": {
+      "intro": "Degree counts, with signs, how many times a map between closed oriented manifolds of the same dimension wraps the target around itself. Intersection numbers do the same for submanifolds of complementary dimension. Both are invariant under homotopy — counting with signs gives topology.",
+      "concepts": [
+        "Degree via regular values — for f: M -> N closed oriented, same dimension, pick a regular value y; deg f = sum over p in f^{-1}(y) of sign(det df_p). Sard guarantees regular values exist; the sum is independent of y.",
+        "Examples — z -> z^k on S^1 has degree k; conjugation z -> conjugate(z) has degree -1; a constant map has degree 0 (a regular value outside the image has empty preimage).",
+        "Intersection number — for transverse closed oriented A, B in M with dim A + dim B = dim M, I(A, B) is the signed count of intersection points; it depends only on homology classes.",
+        "Invariance — degree and intersection number are unchanged by homotopies/perturbations: intersections can be created or destroyed only in cancelling +/- pairs."
+      ],
+      "example": {
+        "q": "Compute the degree of f: S^1 -> S^1, f(z) = z^3, using the regular value 1.",
+        "steps": [
+          "f(z) = 1 when z is a cube root of unity: z = 1, e^{2*pi*i/3}, e^{4*pi*i/3} — three preimages at angles 0, 120, 240 degrees.",
+          "In angle coordinates f(theta) = 3*theta, so df multiplies tangent vectors by 3 > 0 at each preimage: each sign is +1.",
+          "deg f = 1 + 1 + 1 = 3: the circle wraps three times around itself, all in the same direction."
+        ],
+        "a": "deg(z -> z^3) = 3, the signed count of the three preimages of 1."
+      },
+      "practice": [
+        {
+          "q": "What is the degree of z -> z^{-1} = conjugate(z) on S^1, and of z -> z^2?",
+          "a": "Conjugation reverses orientation: degree -1 (one preimage of 1, sign -1). z^2 has degree 2 (preimages +/-1, both sign +1)."
+        },
+        {
+          "q": "In R^2, the x-axis and the line y = x intersect at one point. Why can their signed intersection number not be changed by perturbing the line slightly?",
+          "a": "The crossing is transverse; small perturbations move the crossing point but cannot remove it, and the sign (from the orientation of the two tangent directions) is locally constant. Only a large move, pushing the intersection off to infinity, changes the count — impossible for closed manifolds."
+        }
+      ],
+      "takeaway": "Signed counts of preimages and intersections are homotopy invariants. Degree generalizes winding number to all closed oriented manifolds.",
+      "module": "Transversality"
+    },
+    "Vector Fields on Manifolds": {
+      "intro": "A vector field assigns a tangent vector to every point, smoothly. Vector fields are the infinitesimal generators of motion on a manifold, and their zeros carry topological information.",
+      "concepts": [
+        "Definition — X assigns to each p a vector X_p in T_p M, varying smoothly; in coordinates X = sum a_i(x) d/dx_i with smooth coefficient functions a_i.",
+        "Zeros and dynamics — points where X_p = 0 are equilibria. Elsewhere the field points along the motion it generates; on R^2, X = -y d/dx + x d/dy rotates around the origin.",
+        "Hairy ball theorem — S^2 admits no nowhere-zero vector field: any tangent field on a sphere has a zero. S^1 and the torus do admit nowhere-zero fields; the obstruction is the Euler characteristic.",
+        "Gradient fields — for f: M -> R with a metric, grad f is a vector field whose zeros are exactly the critical points of f, linking dynamics to Morse theory."
+      ],
+      "example": {
+        "q": "For X = -y d/dx + x d/dy on R^2, evaluate X at (3, 4), find its zeros, and describe its integral curves.",
+        "steps": [
+          "X at (3, 4) is (-4, 3), of length 5, perpendicular to the position vector (3, 4) since (-4)(3) + (3)(4) = 0.",
+          "X = 0 requires x = 0 and y = 0: the only zero is the origin.",
+          "X is tangent to circles x^2 + y^2 = r^2 (dot product with (x, y) is 0), so integral curves are circles traversed counterclockwise at angular speed 1."
+        ],
+        "a": "X(3, 4) = (-4, 3) with length 5; the only zero is the origin, and integral curves are counterclockwise circles."
+      },
+      "practice": [
+        {
+          "q": "Find the zeros of the radial field X = x d/dx + y d/dy and describe its direction elsewhere.",
+          "a": "Only the origin is a zero; elsewhere X points straight outward along rays, with length equal to the distance from the origin."
+        },
+        {
+          "q": "Does the torus admit a nowhere-zero vector field? Why does S^2 not?",
+          "a": "Yes: rotate along one circle factor. S^2 does not, by the hairy ball theorem — its Euler characteristic is 2, not 0, and Poincare-Hopf forces the indices of zeros to sum to 2."
+        }
+      ],
+      "takeaway": "Vector fields generate motion; their zeros are forced by topology. Whether a nowhere-zero field exists is decided by the Euler characteristic.",
+      "module": "Vector Fields and Flows"
+    },
+    "Flows and Integral Curves": {
+      "intro": "Integrating a vector field gives its flow: the one-parameter family of diffeomorphisms obtained by following the field for time t. Existence, uniqueness, and completeness of flows are ODE theory on manifolds.",
+      "concepts": [
+        "Integral curve — gamma(t) with gamma'(t) = X_{gamma(t)}: velocity always equals the field. ODE theory gives local existence and uniqueness through each point.",
+        "Flow — phi_t(p) = gamma_p(t) where gamma_p starts at p. Where defined, phi_{s+t} = phi_s o phi_t and each phi_t is a diffeomorphism onto its image.",
+        "Completeness — X is complete if every integral curve exists for all t. On a compact manifold every vector field is complete; on R, X = x^2 d/dx is not (solutions blow up in finite time).",
+        "Examples — constant field: translation; rotation field on R^2: rotation through angle t, periodic with period 2*pi; gradient flow: motion uphill, equilibria at critical points."
+      ],
+      "example": {
+        "q": "Find the flow of X = x d/dx on R, evaluate phi_{ln 3}(2), and contrast with X = x^2 d/dx starting at x = 1.",
+        "steps": [
+          "dx/dt = x gives x(t) = x_0 e^t, so phi_t(x_0) = x_0 e^t, defined for all t: the field is complete.",
+          "phi_{ln 3}(2) = 2 e^{ln 3} = 2*3 = 6.",
+          "For dx/dt = x^2 with x(0) = 1: x(t) = 1/(1 - t), which blows up as t -> 1. The integral curve escapes to infinity in finite time, so this field is incomplete."
+        ],
+        "a": "phi_t(x_0) = x_0 e^t and phi_{ln 3}(2) = 6. By contrast x^2 d/dx has solution 1/(1 - t) from x = 1, incomplete."
+      },
+      "practice": [
+        {
+          "q": "Solve dx/dt = 2x with x(0) = 3 and find x at t = (1/2) ln 5.",
+          "a": "x(t) = 3 e^{2t}; at t = (1/2) ln 5, e^{2t} = 5, so x = 15."
+        },
+        {
+          "q": "What is the flow of the constant field X = 3 d/dx - d/dy on R^2?",
+          "a": "phi_t(x, y) = (x + 3t, y - t): uniform translation, complete for all t."
+        }
+      ],
+      "takeaway": "Flows integrate vector fields into motion. Compactness guarantees completeness; finite-time blow-up is the only obstruction.",
+      "module": "Vector Fields and Flows"
+    },
+    "Lie Bracket": {
+      "intro": "The Lie bracket [X, Y] measures the failure of two flows to commute: flowing along X then Y versus Y then X leaves a gap, and the bracket is that gap to second order. It also makes vector fields into a Lie algebra.",
+      "concepts": [
+        "Definition — [X, Y]f = X(Yf) - Y(Xf) for functions f; despite appearances this is again a vector field (second derivatives cancel).",
+        "Coordinates — if X = sum a_i d/dx_i and Y = sum b_i d/dx_i, then [X, Y] = sum (X(b_i) - Y(a_i)) d/dx_i.",
+        "Flow commutator — starting at p, flowing time t along X, then Y, then -X, then -Y returns to p + t^2 [X, Y]_p + O(t^3). Bracket zero means the flows commute.",
+        "Properties — [X, Y] = -[Y, X], bilinearity, and the Jacobi identity [[X,Y],Z] + [[Y,Z],X] + [[Z,X],Y] = 0. Coordinate fields d/dx_i commute pairwise."
+      ],
+      "example": {
+        "q": "Compute [X, Y] for X = d/dx and Y = x d/dy on R^2, and interpret via flows.",
+        "steps": [
+          "For a function f: Yf = x f_y, so X(Yf) = d/dx (x f_y) = f_y + x f_{yx}.",
+          "Xf = f_x, so Y(Xf) = x f_{xy}. Subtracting, [X, Y]f = f_y, i.e. [X, Y] = d/dy.",
+          "Flows: X translates x, Y shears y by x*t. Going right 1, then shearing, then left, then unshearing nets a vertical gain — the bracket d/dy made visible."
+        ],
+        "a": "[d/dx, x d/dy] = d/dy. The flows do not commute; the commutator loop produces motion in the y-direction."
+      },
+      "practice": [
+        {
+          "q": "Compute [d/dx, d/dy] and [x d/dx, d/dx].",
+          "a": "[d/dx, d/dy] = 0 (mixed partials agree). For X = x d/dx, Y = d/dx: X(Yf) = x f_{xx}, Y(Xf) = f_x + x f_{xx}, so [X, Y] = -d/dx."
+        },
+        {
+          "q": "If [X, Y] = 0 everywhere, what can you say about the flows?",
+          "a": "They commute wherever defined: phi_s o psi_t = psi_t o phi_s. Locally X and Y look like coordinate fields d/du, d/dv (Frobenius / flow-box theorem for commuting fields)."
+        }
+      ],
+      "takeaway": "The Lie bracket is the infinitesimal commutator of flows — the obstruction to treating two directions as independent coordinates.",
+      "module": "Vector Fields and Flows"
+    },
+    "Index of a Vector Field and Poincare-Hopf": {
+      "intro": "At an isolated zero, a vector field has an index: how many times the field rotates as you circle the zero. The Poincare-Hopf theorem says the indices always sum to the Euler characteristic — local dynamics, global topology.",
+      "concepts": [
+        "Index — for an isolated zero p, take a small sphere around p, normalize X to a map into the unit sphere, and take its degree. In the plane: source, sink, and center have index +1; a saddle has index -1.",
+        "Poincare-Hopf theorem — for a vector field with isolated zeros on a closed manifold M, sum of indices = chi(M), the Euler characteristic.",
+        "Consequences — S^2 (chi = 2) forces zeros (hairy ball); the torus (chi = 0) allows a nowhere-zero field; a genus-g surface has chi = 2 - 2g.",
+        "Gradient fields — at a nondegenerate critical point of index lambda (Morse index), grad f has vector-field index (-1)^lambda, tying Poincare-Hopf to Morse theory."
+      ],
+      "example": {
+        "q": "Verify Poincare-Hopf for (a) the height gradient on S^2, (b) a genus-2 surface, (c) the saddle X = x d/dx - y d/dy in the plane.",
+        "steps": [
+          "(a) Height function on S^2 has a minimum (south pole) and maximum (north pole); grad has index +1 at each (source and sink). Sum = 2 = chi(S^2).",
+          "(b) chi = 2 - 2g = 2 - 4 = -2, so indices of any field's zeros on a genus-2 surface sum to -2: e.g. one zero of index -2, or two saddles of index -1.",
+          "(c) Around the origin, X points outward along the x-axis and inward along the y-axis; the direction rotates once clockwise as you circle counterclockwise, giving index -1."
+        ],
+        "a": "Indices sum to chi: 1 + 1 = 2 on S^2; -2 total on genus 2; a planar saddle has index -1."
+      },
+      "practice": [
+        {
+          "q": "A vector field on S^2 has exactly one zero. What is its index?",
+          "a": "The sum must be chi(S^2) = 2, so the single zero has index 2 (like the field that flows from one pole around to a single sink with double winding)."
+        },
+        {
+          "q": "What is chi of a genus-3 surface, and can it carry a nowhere-zero vector field?",
+          "a": "chi = 2 - 6 = -4 != 0, so no: zeros are forced, with indices summing to -4."
+        }
+      ],
+      "takeaway": "Sum of indices = Euler characteristic. You cannot comb a sphere, but you can comb a torus — and Poincare-Hopf says exactly why.",
+      "module": "Vector Fields and Flows"
+    },
+    "Morse Functions and Critical Points": {
+      "intro": "A Morse function is a smooth function whose critical points are all nondegenerate — the Hessian is invertible there. Morse functions are generic, and their critical points encode the topology of the manifold.",
+      "concepts": [
+        "Nondegenerate critical point — df_p = 0 and the Hessian (matrix of second derivatives in coordinates) is invertible. Equivalently the critical point is isolated and quadratic to leading order.",
+        "Morse index — the number of negative eigenvalues of the Hessian: index 0 = local minimum, index n = local maximum, in between = saddles of various types.",
+        "Genericity — Morse functions are dense among smooth functions (a Sard/perturbation argument): any f can be perturbed slightly to be Morse.",
+        "Sublevel sets — as the level c increases past a critical value of index lambda, the sublevel set {f <= c} changes by attaching a lambda-handle; between critical values its topology is constant."
+      ],
+      "example": {
+        "q": "Analyze f(x, y) = x^2 - y^2 and the height function on a torus standing on end.",
+        "steps": [
+          "grad f = (2x, -2y) vanishes only at the origin. The Hessian diag(2, -2) has determinant -4 != 0, so the origin is nondegenerate.",
+          "One negative eigenvalue: Morse index 1, a saddle — f increases along the x-axis, decreases along the y-axis.",
+          "Height on an upright torus has 4 critical points: minimum (index 0), two saddles (index 1 each: inner bottom and inner top of the hole), maximum (index 2). All nondegenerate: a Morse function."
+        ],
+        "a": "x^2 - y^2 has one nondegenerate saddle of index 1 at the origin. The torus height function is Morse with indices 0, 1, 1, 2."
+      },
+      "practice": [
+        {
+          "q": "Find critical points and Morse indices of f(x) = x^3 - 3x on R.",
+          "a": "f'(x) = 3x^2 - 3 = 0 at x = -1 (f'' = -6 < 0, local max, index 1) and x = 1 (f'' = 6 > 0, local min, index 0). Both nondegenerate."
+        },
+        {
+          "q": "Why is f(x) = x^3 not a Morse function, and how can it be perturbed into one?",
+          "a": "f'(0) = 0 and f''(0) = 0: a degenerate critical point. Perturb to x^3 - 3*eps*x with small eps > 0: critical points at +/-sqrt(eps), both nondegenerate."
+        }
+      ],
+      "takeaway": "Morse functions have only quadratic, nondegenerate critical points, classified by index. They are generic, and their critical points build the manifold.",
+      "module": "Morse Theory"
+    },
+    "The Morse Lemma": {
+      "intro": "The Morse lemma says that near a nondegenerate critical point, a function looks exactly like a standard quadratic form in suitable coordinates. All the local complexity is captured by one integer: the index.",
+      "concepts": [
+        "Statement — if p is a nondegenerate critical point of f on an n-manifold with index lambda, there are coordinates (u_1,...,u_n) centered at p with f = f(p) - u_1^2 - ... - u_lambda^2 + u_{lambda+1}^2 + ... + u_n^2.",
+        "Meaning — nondegenerate critical points have no moduli: up to coordinate change, only the index matters. Minima look like bowls, maxima like caps, saddles like standard passes.",
+        "Proof idea — complete the square repeatedly (Hadamard's lemma plus Gram-Schmidt on the Hessian), using invertibility of the Hessian to keep coordinates valid.",
+        "Consequences — critical points are isolated; level sets near p are cones/hyperboloids; the local sublevel change is exactly a lambda-handle attachment."
+      ],
+      "example": {
+        "q": "Put f(x, y) = x^2 + 2xy + 2y^2 into Morse normal form at its critical point, and likewise g(x, y) = (x + y)^2 - y^2.",
+        "steps": [
+          "grad f = (2x + 2y, 2x + 4y) = 0 only at the origin; Hessian [[2, 2], [2, 4]] has determinant 8 - 4 = 4 > 0 and trace 6 > 0, so both eigenvalues positive: index 0.",
+          "Complete the square: f = (x + y)^2 + y^2. With u = x + y, v = y (a linear coordinate change), f = u^2 + v^2: the index-0 normal form.",
+          "g is already u^2 - v^2 with u = x + y, v = y: one minus sign, index 1, a standard saddle."
+        ],
+        "a": "f = u^2 + v^2 in coordinates u = x + y, v = y (index 0, minimum). g = u^2 - v^2 (index 1, saddle)."
+      },
+      "practice": [
+        {
+          "q": "A critical point in dimension 3 has Hessian eigenvalues 3, -1, 2. Give its index and normal form.",
+          "a": "One negative eigenvalue: index 1. Normal form f = f(p) - u_1^2 + u_2^2 + u_3^2."
+        },
+        {
+          "q": "Write the Morse normal form in dimension 3 with index 2.",
+          "a": "f = f(p) - u_1^2 - u_2^2 + u_3^2: decreases in two directions, increases in one."
+        }
+      ],
+      "takeaway": "Near a nondegenerate critical point every function is a standard quadratic form; the index is the complete local invariant.",
+      "module": "Morse Theory"
+    },
+    "Handle Attachments and CW Structure": {
+      "intro": "Morse theory builds a manifold from its critical points: start empty, and each critical point of index lambda attaches a lambda-handle. The result is a CW decomposition with one cell per critical point.",
+      "concepts": [
+        "Lambda-handle — D^lambda x D^{n-lambda} attached along (boundary of D^lambda) x D^{n-lambda}. Crossing a critical value of index lambda attaches exactly one lambda-handle to the sublevel set.",
+        "CW structure — a Morse function on a closed n-manifold gives a CW decomposition with one lambda-cell for each index-lambda critical point; the manifold is built cell by cell.",
+        "Euler characteristic — chi(M) = sum over critical points of (-1)^index = alternating count of cells. This is Poincare-Hopf for grad f, since grad index = (-1)^lambda.",
+        "Handle slides and cancellations — extra pairs of critical points of adjacent indices can often be cancelled; minimal Morse functions give minimal cell decompositions."
+      ],
+      "example": {
+        "q": "Build the torus and the sphere from their height functions, and compute chi each way.",
+        "steps": [
+          "Torus height: indices 0, 1, 1, 2. Start with a 0-handle (disk), attach two 1-handles (forming the tube with hole), cap with a 2-handle. Cells: 1, 2, 1 in dimensions 0, 1, 2.",
+          "chi(torus) = 1 - 2 + 1 = 0, matching the nowhere-zero vector field from Poincare-Hopf.",
+          "Sphere height: indices 0 and 2 only. chi(S^2) = 1 + 1 = 2: a 0-handle and a 2-handle, the standard two-cell decomposition."
+        ],
+        "a": "Torus = one 0-cell, two 1-cells, one 2-cell, chi = 0. Sphere = one 0-cell and one 2-cell, chi = 2."
+      },
+      "practice": [
+        {
+          "q": "A genus-2 surface has a Morse function with indices 0, 1, 1, 1, 1, 2. Compute chi.",
+          "a": "chi = 1 - 4 + 1 = -2 = 2 - 2g with g = 2. Correct."
+        },
+        {
+          "q": "What does attaching a 1-handle to a 2-disk do, topologically?",
+          "a": "It adds a tube/strip between two boundary arcs: the result is an annulus-like surface with boundary (a disk with a handle), whose boundary has two components if the strip is attached untwisted on one disk — the first step in building a torus or a pair of pants decomposition."
+        }
+      ],
+      "takeaway": "Critical points are handles: a Morse function is a recipe for assembling the manifold cell by cell, and chi is the alternating count.",
+      "module": "Morse Theory"
+    },
+    "Morse Inequalities": {
+      "intro": "The Morse inequalities bound the number of critical points of each index below by the Betti numbers of the manifold: topology forces at least so many critical points, and perfect Morse functions achieve the bound exactly.",
+      "concepts": [
+        "Setup — c_lambda = number of critical points of index lambda; b_lambda = lambda-th Betti number (rank of H_lambda). The Morse chain complex has c_lambda generators in degree lambda and homology H_lambda.",
+        "Weak inequalities — c_lambda >= b_lambda for each lambda: at least as many index-lambda critical points as the lambda-th homology requires.",
+        "Strong inequalities — alternating partial sums satisfy c_0 - c_1 + ... +/- c_lambda >= b_0 - b_1 + ... +/- b_lambda, with equality for lambda = n (the Euler characteristic).",
+        "Perfect Morse functions — equality throughout (c_lambda = b_lambda for all lambda): e.g. height on S^2, torus height, and the standard function on CP^n with one critical point in each even index."
+      ],
+      "example": {
+        "q": "Check the Morse inequalities for the torus height function and for a hypothetical Morse function on a closed orientable surface with c = (1, 3, 2).",
+        "steps": [
+          "Torus: c = (1, 2, 1) and b = (1, 2, 1). Weak: 1 >= 1, 2 >= 2, 1 >= 1. Strong: 1 >= 1, 1 - 2 >= 1 - 2, total 1 - 2 + 1 = 0 = chi. Perfect.",
+          "For c = (1, 3, 2): chi = 1 - 3 + 2 = 0, so the surface has chi 0, hence is a torus with b = (1, 2, 1).",
+          "Weak inequalities hold: 1 >= 1, 3 >= 2, 2 >= 1 — one extra cancelling pair (a saddle and a maximum) beyond the perfect count."
+        ],
+        "a": "Torus height is perfect: c = b = (1, 2, 1). c = (1, 3, 2) forces chi = 0 (a torus) and satisfies the inequalities with one extra cancelling pair."
+      },
+      "practice": [
+        {
+          "q": "CP^2 has Betti numbers b = (1, 0, 1, 0, 1). What is the minimum possible total number of critical points of a Morse function on it?",
+          "a": "At least c_lambda >= b_lambda, so at least 1 + 0 + 1 + 0 + 1 = 3 critical points (indices 0, 2, 4), and this is achieved: CP^2 has a perfect Morse function. chi = 3."
+        },
+        {
+          "q": "Can a Morse function on S^2 have exactly 3 critical points? What about 4?",
+          "a": "No: c_0 >= 1 and c_2 >= 1 with chi = c_0 - c_1 + c_2 = 2 forces c_1 = c_0 + c_2 - 2, so the total c_0 + c_1 + c_2 = 2(c_0 + c_2) - 2 is even. Four is possible: c = (1, 1, 2) (one minimum, one saddle, two maxima), chi = 1 - 1 + 2 = 2 — the saddle and extra maximum form a cancelling pair beyond the perfect c = (1, 0, 1)."
+        }
+      ],
+      "takeaway": "Betti numbers are lower bounds for critical-point counts. Morse theory turns analysis (critical points) into topology (homology) and back.",
+      "module": "Morse Theory"
+    }
+  }
+}
