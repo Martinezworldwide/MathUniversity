@@ -1,0 +1,490 @@
+{
+  "course_id": "MATH440",
+  "title": "Quantum Mechanics (Mathematical Physics II)",
+  "lesson_count": 16,
+  "lessons": {
+    "Hilbert Spaces and Dirac Notation": {
+      "intro": "Quantum states live in a complex Hilbert space: a complete inner-product space. Dirac notation writes vectors as kets |psi>, dual vectors as bras <psi|, and inner products as <phi|psi>, making probability amplitudes algebraic.",
+      "concepts": [
+        "Hilbert space — a complex vector space with an inner product, complete in the norm ||psi|| = sqrt(<psi|psi>). Standard examples: C^n for finite systems and L^2(R) for a particle on a line.",
+        "Dirac notation — |psi> is a vector, <psi| is its conjugate transpose (dual), <phi|psi> is the inner product (conjugate-linear in phi, linear in psi), and |phi><psi| is the rank-one operator sending |chi> to <psi|chi> |phi>.",
+        "Orthonormal bases — if {|n>} is orthonormal, |psi> = sum_n |n><n|psi>, and normalization reads sum_n |<n|psi>|^2 = 1. The coefficients are probability amplitudes.",
+        "Wavefunctions — in the position basis psi(x) = <x|psi>, with integral |psi(x)|^2 dx = 1; |psi(x)|^2 is the probability density for position."
+      ],
+      "example": {
+        "q": "A qubit is in |psi> = (3/5)|0> + (4/5)|1>. Find the measurement probabilities in the {|0>,|1>} basis and the expectation of Z, where Z|0> = |0> and Z|1> = -|1>.",
+        "steps": [
+          "The amplitudes are <0|psi> = 3/5 and <1|psi> = 4/5; check normalization: 9/25 + 16/25 = 1.",
+          "Probabilities are squared moduli: P(0) = 9/25 = 0.36 and P(1) = 16/25 = 0.64.",
+          "<Z> = (9/25)(+1) + (16/25)(-1) = -7/25 = -0.28."
+        ],
+        "a": "P(0) = 9/25, P(1) = 16/25, and <Z> = -7/25. The state is normalized and biased toward |1>."
+      },
+      "practice": [
+        {
+          "q": "Normalize |phi> = |0> + i|1> and give P(1) in the computational basis.",
+          "a": "||phi||^2 = 1 + |i|^2 = 2, so the normalized state is (|0> + i|1>)/sqrt(2). P(1) = |i/sqrt(2)|^2 = 1/2; the phase i does not affect this basis's probabilities."
+        },
+        {
+          "q": "For psi(x) = sqrt(2) sin(pi x) on [0,1] (zero outside), verify normalization and find the probability density at x = 1/2.",
+          "a": "Integral_0^1 2 sin^2(pi x) dx = 2*(1/2) = 1, so it is normalized. The density at x = 1/2 is 2 sin^2(pi/2) = 2, the maximum."
+        }
+      ],
+      "takeaway": "States are unit vectors in a Hilbert space; amplitudes are inner products with basis vectors, and probabilities are their squared moduli.",
+      "module": "Mathematical Foundations"
+    },
+    "Bounded and Unbounded Operators": {
+      "intro": "Observables are operators on Hilbert space, but the most important ones — position and momentum — are unbounded: they cannot be defined on every vector, only on a dense domain. Domain questions are not pedantry; they decide what the operator actually is.",
+      "concepts": [
+        "Bounded operators — A is bounded if ||A psi|| <= C ||psi|| for all psi; the smallest C is the operator norm. Bounded operators are defined everywhere and continuous. All operators on C^n are bounded.",
+        "Unbounded operators — position (X psi)(x) = x psi(x) and momentum (P psi)(x) = -i hbar psi'(x) are unbounded on L^2(R): their domains are the psi for which x psi, respectively psi', is still square-integrable.",
+        "Domains matter — an unbounded operator is the pair (action, domain). The same formal expression -i hbar d/dx on different domains (e.g. interval with different boundary conditions) gives different operators with different spectra.",
+        "Adjoints — A* is defined by <phi|A psi> = <A* phi|psi> for psi in the domain of A; for unbounded A the adjoint's domain is those phi for which this holds with a bounded right side."
+      ],
+      "example": {
+        "q": "Show differentiation D = d/dx is unbounded on L^2([0, 2pi]) with periodic boundary conditions, using psi_n(x) = e^{i n x}/sqrt(2pi).",
+        "steps": [
+          "Each psi_n is normalized: integral_0^{2pi} |psi_n|^2 dx = (1/(2pi))(2pi) = 1.",
+          "D psi_n = i n psi_n, so ||D psi_n|| = |n| ||psi_n|| = |n|.",
+          "As n -> infinity, ||D psi_n|| grows without bound while ||psi_n|| = 1, so no finite C works: D is unbounded. Its eigenvalues i n are unbounded, as they must be."
+        ],
+        "a": "D is unbounded: normalized inputs psi_n give outputs of norm |n|, arbitrarily large. Momentum P = -i hbar D inherits this, with eigenvalues n hbar here."
+      },
+      "practice": [
+        {
+          "q": "Find the operator norm of A = diag(1, -3) on C^2.",
+          "a": "For a diagonal (normal) matrix the norm is the largest |eigenvalue|: ||A|| = 3, attained at psi = (0,1)."
+        },
+        {
+          "q": "Why is psi(x) = 1/(1+|x|) in L^2(R) but not in the domain of position X?",
+          "a": "Integral |psi|^2 dx converges (integrand ~ 1/x^2 at infinity), so psi is in L^2. But x psi(x) ~ sign(x) at infinity, whose square is ~1, not integrable; so X psi is not in L^2 and psi is outside the domain of X."
+        }
+      ],
+      "takeaway": "Bounded operators act everywhere; position, momentum, and Hamiltonians are unbounded and come with domains. The domain is part of the operator's identity.",
+      "module": "Mathematical Foundations"
+    },
+    "Self-Adjoint Operators and Spectral Theorem": {
+      "intro": "An observable must have real measurement outcomes and a complete set of eigenstates. Mathematically that is a self-adjoint operator, and the spectral theorem is the machine that turns it into outcomes, probabilities, and functions of the observable.",
+      "concepts": [
+        "Hermitian vs self-adjoint — A is symmetric (Hermitian) if <phi|A psi> = <A phi|psi> on its domain; self-adjoint requires also domain(A*) = domain(A). In finite dimensions the two coincide; for unbounded operators only self-adjoint ones are true observables.",
+        "Spectral theorem (finite dim) — a Hermitian matrix has real eigenvalues and an orthonormal eigenbasis: A = sum_a a |a><a| with projectors onto eigenspaces.",
+        "Continuous spectrum — position X on L^2(R) has no normalizable eigenvectors; the spectral theorem becomes an integral over projection-valued measures, and probabilities for intervals are integrals of |psi(x)|^2.",
+        "Functions of operators — f(A) = sum_a f(a) |a><a|; in particular time evolution U(t) = exp(-i H t/hbar) is defined this way from the Hamiltonian's spectrum."
+      ],
+      "example": {
+        "q": "Diagonalize A = [[2,1],[1,2]]. If the state is |psi> = (1,0), find the probabilities of the two outcomes and <A>.",
+        "steps": [
+          "Eigenvalues: det(A - lambda I) = (2-lambda)^2 - 1 = 0 gives lambda = 3 and lambda = 1.",
+          "Normalized eigenvectors: |+> = (1,1)/sqrt(2) for 3, |-> = (1,-1)/sqrt(2) for 1.",
+          "Amplitudes: <+|psi> = 1/sqrt(2), <-|psi> = 1/sqrt(2), so each outcome has probability 1/2.",
+          "<A> = (1/2)(3) + (1/2)(1) = 2, matching the (1,1) entry of A as it should."
+        ],
+        "a": "Eigenvalues 3 and 1 with eigenvectors (1,±1)/sqrt(2); from (1,0) each occurs with probability 1/2 and <A> = 2."
+      },
+      "practice": [
+        {
+          "q": "Show eigenvalues of a Hermitian operator are real.",
+          "a": "If A|a> = a|a> with |a> nonzero, then a<a|a> = <a|A|a> = <A a|a> = conj(a)<a|a>, so a = conj(a): a is real."
+        },
+        {
+          "q": "For A above, compute exp(i pi A) using the spectral decomposition.",
+          "a": "exp(i pi A) = e^{3 i pi}|+><+| + e^{i pi}|-><-| = -|+><+| - |-><-| = -I, since the projectors sum to I. Equivalently both eigenvalues of the exponential equal -1."
+        }
+      ],
+      "takeaway": "Self-adjoint operators are exactly the observables: real spectrum, orthogonal eigenspaces, and a spectral decomposition that defines measurement probabilities and functions like exp(-iHt/hbar).",
+      "module": "Mathematical Foundations"
+    },
+    "States, Observables, and Measurement Postulates": {
+      "intro": "The postulates connect the mathematics to experiments: states are unit vectors (up to phase), observables are self-adjoint operators, measurement outcomes are eigenvalues with Born-rule probabilities, and the state collapses to the corresponding eigenspace.",
+      "concepts": [
+        "State postulate — a pure state is a ray: |psi> and e^{i theta}|psi> describe the same physics; only relative phases matter.",
+        "Born rule — measuring A = sum_a a P_a in state |psi> gives outcome a with probability ||P_a psi||^2 = <psi|P_a|psi>; expectation <A> = <psi|A|psi>.",
+        "Collapse — after outcome a, the state becomes P_a|psi>/||P_a psi||. Immediate repetition gives a with probability 1.",
+        "Uncertainty — noncommuting observables cannot both be sharp: Delta A Delta B >= (1/2)|<[A,B]>|, with [X,P] = i hbar giving Delta x Delta p >= hbar/2."
+      ],
+      "example": {
+        "q": "A spin-1/2 particle is in |psi> = (sqrt(3)/2)|up> + (1/2)|down>. Find P(up), P(down) for S_z, <S_z>, and <S_x> (S_x flips up/down with factor hbar/2).",
+        "steps": [
+          "P(up) = 3/4 and P(down) = 1/4 by the Born rule; they sum to 1.",
+          "<S_z> = (3/4)(hbar/2) + (1/4)(-hbar/2) = hbar/4.",
+          "S_x|psi> = (hbar/2)[(1/2)|up> + (sqrt(3)/2)|down>], so <S_x> = (hbar/2)*2*(sqrt(3)/2)(1/2) = sqrt(3) hbar/4."
+        ],
+        "a": "P(up) = 3/4, P(down) = 1/4, <S_z> = hbar/4, <S_x> = sqrt(3) hbar/4. The spin expectation vector has length hbar/2, pointing mostly along +z tilted toward +x."
+      },
+      "practice": [
+        {
+          "q": "Measure S_z on |psi> above and get 'down'. What is the state afterward, and what is P(up) if S_x is measured next?",
+          "a": "The state collapses to |down>. Since |down> = (|+x> - |-x>)/sqrt(2), measuring S_x gives +hbar/2 or -hbar/2 each with probability 1/2."
+        },
+        {
+          "q": "A state has Delta x = 0.1 nm. What is the minimum possible Delta p? (hbar = 1.055e-34 J s.)",
+          "a": "Delta p >= hbar/(2 Delta x) = 1.055e-34/(2e-10) = 5.3e-25 kg m/s."
+        }
+      ],
+      "takeaway": "Born rule plus collapse is the measurement postulate: probabilities from squared amplitudes, state projected onto the outcome eigenspace, and noncommuting observables limited by uncertainty.",
+      "module": "Mathematical Foundations"
+    },
+    "Time-Dependent and Time-Independent Equations": {
+      "intro": "Dynamics is the Schrodinger equation i hbar d|psi>/dt = H|psi>. For a time-independent Hamiltonian, separation of variables reduces it to the eigenvalue problem H|psi> = E|psi>, and general solutions are superpositions of stationary states.",
+      "concepts": [
+        "Time-dependent equation — i hbar partial_t psi = H psi with H = -(hbar^2/2m) d^2/dx^2 + V(x) in one dimension. It is first order in time, so psi(x,0) determines everything; total probability is conserved.",
+        "Stationary states — psi(x,t) = phi(x) e^{-iEt/hbar} with H phi = E phi. The density |psi|^2 = |phi|^2 is time-independent, hence 'stationary'.",
+        "Superposition — psi(x,t) = sum_n c_n phi_n(x) e^{-i E_n t/hbar}; cross terms oscillate at Bohr frequencies (E_m - E_n)/hbar, producing the observable dynamics.",
+        "Probability current — j = (hbar/m) Im(conj(psi) psi'), satisfying partial_t |psi|^2 + partial_x j = 0: probability flows, it is not created or destroyed."
+      ],
+      "example": {
+        "q": "In units hbar = m = 1, a free particle has psi(x,t) = exp(i(3x - omega t)). Find omega, the energy, and the probability current (unnormalized plane wave).",
+        "steps": [
+          "H psi = -(1/2) psi'' = -(1/2)(i*3)^2 psi = (9/2) psi, so E = 9/2.",
+          "i partial_t psi = i(-i omega) psi = omega psi, so the Schrodinger equation gives omega = E = 9/2 (with hbar = 1).",
+          "j = Im(conj(psi) psi') = Im(3i |psi|^2) = 3|psi|^2: probability flows right at speed p/m = 3."
+        ],
+        "a": "omega = E = 9/2 and j = 3|psi|^2. The dispersion relation is omega = hbar k^2/(2m), so phase velocity hbar k/(2m) is half the group (particle) velocity hbar k/m."
+      },
+      "practice": [
+        {
+          "q": "A system has energies E_0 = 0 and E_1 = 2 (hbar = 1) and starts in (|0> + |1>)/sqrt(2). When does it first return to the initial state up to overall phase?",
+          "a": "|psi(t)> = (|0> + e^{-2it}|1>)/sqrt(2). This equals the initial state up to phase when e^{-2it} = 1, first at t = pi. At t = pi/2 it is (|0> - |1>)/sqrt(2), orthogonal in relative phase."
+        },
+        {
+          "q": "Why must E be real for a stationary state of a self-adjoint H?",
+          "a": "E = <phi|H|phi>/<phi|phi>, and self-adjointness makes <phi|H|phi> equal to its own conjugate, hence real. Complex E would make |psi|^2 grow or decay, violating probability conservation."
+        }
+      ],
+      "takeaway": "Separate variables: energies are eigenvalues of H, time dependence is a phase per eigenstate, and all dynamics comes from interference between different energies.",
+      "module": "The Schrodinger Equation"
+    },
+    "Free Particle and Wave Packets": {
+      "intro": "A free particle has no normalizable energy eigenstates; physical states are wave packets — superpositions of plane waves. Packets move at the group velocity and inevitably spread, a direct consequence of the uncertainty principle.",
+      "concepts": [
+        "Plane waves — psi_k(x) = e^{ikx}/sqrt(2pi) with E = hbar^2 k^2/(2m), delta-normalized: <k|k'> = delta(k - k'). They are generalized eigenstates, not in L^2.",
+        "Wave packets — psi(x,t) = integral phi(k) e^{i(kx - hbar k^2 t/(2m))} dk/sqrt(2pi); |phi(k)|^2 is the momentum distribution (p = hbar k) and is constant in time for a free particle.",
+        "Group velocity — the packet center moves at v_g = d omega/dk = hbar k_0/m = p_0/m, the classical velocity; phase velocity is half that.",
+        "Spreading — a Gaussian of initial width sigma_0 spreads to sigma(t) = sigma_0 sqrt(1 + (hbar t/(2 m sigma_0^2))^2). Narrower initial packets spread faster."
+      ],
+      "example": {
+        "q": "In units hbar = m = 1, a Gaussian packet has sigma_0 = 1 and mean momentum p_0 = 2. Where is its center at t = 3, and what is its width then?",
+        "steps": [
+          "Center moves at v_g = p_0/m = 2, so <x>(3) = 0 + 2*3 = 6 (starting at 0).",
+          "sigma(3) = sqrt(1 + (3/(2*1*1))^2) = sqrt(1 + 9/4) = sqrt(13)/2 ≈ 1.80.",
+          "Momentum width stays Delta p = hbar/(2 sigma_0) = 1/2, so Delta x Delta p grows from 1/2 to about 0.90."
+        ],
+        "a": "Center at x = 6, width sigma(3) = sqrt(13)/2 ≈ 1.80. The packet travels like a classical particle but spreads as it goes."
+      },
+      "practice": [
+        {
+          "q": "An electron (m = 9.11e-31 kg) is localized to sigma_0 = 1 nm. Estimate the spreading time tau = 2 m sigma_0^2/hbar at which the width grows by sqrt(2).",
+          "a": "tau = 2*(9.11e-31)*(1e-9)^2/(1.055e-34) = 1.73e-14 s. Atomic-scale packets spread essentially instantly; macroscopic masses make tau astronomically large, which is why classical objects do not visibly spread."
+        },
+        {
+          "q": "Why is Delta p constant for a free packet while Delta x grows?",
+          "a": "Free evolution only adds k-dependent phases to phi(k), leaving |phi(k)|^2 — hence the momentum distribution and Delta p — unchanged. Position spreading comes from the different k components drifting apart at different group velocities."
+        }
+      ],
+      "takeaway": "Free packets move at p_0/m and spread at a rate set by hbar/(m sigma_0). Plane waves are the basis; packets are the physics.",
+      "module": "The Schrodinger Equation"
+    },
+    "Potential Wells and Barriers": {
+      "intro": "Piecewise-constant potentials are exactly solvable by matching psi and psi' at boundaries. Wells quantize energy; barriers allow tunneling — nonzero transmission where classical mechanics forbids motion entirely.",
+      "concepts": [
+        "Matching conditions — for finite jumps in V, psi and psi' are continuous (psi'' has a jump). At an infinite wall, psi = 0.",
+        "Infinite well — V = 0 on [0,L], infinite outside: phi_n = sqrt(2/L) sin(n pi x/L), E_n = n^2 pi^2 hbar^2/(2 m L^2), n = 1,2,... Zero-point energy E_1 > 0 is forced by uncertainty.",
+        "Finite well — bound states have E < V_0, oscillatory inside and exponentially decaying outside; only finitely many bound states, and in 1D there is always at least one.",
+        "Tunneling — for a barrier of height V_0 > E and width a, transmission T ≈ exp(-2 kappa a) with kappa = sqrt(2m(V_0 - E))/hbar (thick-barrier approximation). The exponential sensitivity drives scanning tunneling microscopy and alpha decay."
+      ],
+      "example": {
+        "q": "In units hbar = m = 1, an infinite well has L = pi. Find E_1, E_2, and the probability that the ground state is found in the middle half [pi/4, 3pi/4]. Separately, estimate tunneling through a barrier with kappa = 2, width a = 1.",
+        "steps": [
+          "E_n = n^2 pi^2/(2 L^2) = n^2/2, so E_1 = 1/2 and E_2 = 2.",
+          "Ground density (2/pi) sin^2 x; integral from pi/4 to 3pi/4 of (2/pi) sin^2 x dx = (1/pi)[x - sin(2x)/2] evaluated = (1/pi)(pi/2 + 1) = 1/2 + 1/pi ≈ 0.818.",
+          "T ≈ exp(-2*2*1) = e^{-4} ≈ 0.018: about 2% transmission."
+        ],
+        "a": "E_1 = 1/2, E_2 = 2; the ground state spends about 82% of its probability in the middle half. The barrier transmits roughly e^{-4} ≈ 1.8%."
+      },
+      "practice": [
+        {
+          "q": "For the infinite well, show <x> = L/2 and find <p> for every eigenstate.",
+          "a": "Density (2/L) sin^2(n pi x/L) is symmetric about L/2, so <x> = L/2. phi_n is real, so <p> = -i hbar integral phi_n phi_n' = -(i hbar/2)[phi_n^2]_0^L = 0: standing waves carry no net momentum, though <p^2> = 2mE_n > 0."
+        },
+        {
+          "q": "A barrier width increases by 0.1 nm with kappa = 10 per nm. By what factor does T change?",
+          "a": "T multiplies by exp(-2 kappa Delta a) = exp(-2*10*0.1) = e^{-2} ≈ 0.135, a roughly 7.4-fold drop — the extreme distance sensitivity exploited by the STM."
+        }
+      ],
+      "takeaway": "Match psi and psi' at boundaries: wells give discrete levels with zero-point energy, barriers give exponential tunneling T ~ exp(-2 kappa a).",
+      "module": "The Schrodinger Equation"
+    },
+    "Harmonic Oscillator: Operator Method": {
+      "intro": "The harmonic oscillator is solved algebraically with ladder operators a and a-dagger. The method gives the spectrum E_n = hbar omega (n + 1/2) without solving a differential equation, and it is the template for quantization of fields.",
+      "concepts": [
+        "Ladder operators — a = sqrt(m omega/(2 hbar)) (x + i p/(m omega)), a-dagger its adjoint, with [a, a-dagger] = 1 following from [x, p] = i hbar.",
+        "Number operator — H = hbar omega (a-dagger a + 1/2) = hbar omega (N + 1/2). N|n> = n|n>, a|n> = sqrt(n)|n-1>, a-dagger|n> = sqrt(n+1)|n+1>.",
+        "Ground state — a|0> = 0 gives a Gaussian psi_0(x) proportional to exp(-m omega x^2/(2 hbar)), with Delta x = sqrt(hbar/(2 m omega)) saturating uncertainty.",
+        "Position and momentum — x = sqrt(hbar/(2 m omega))(a + a-dagger), p = i sqrt(m hbar omega/2)(a-dagger - a); selection rule: x connects only n to n±1."
+      ],
+      "example": {
+        "q": "In units hbar = m = omega = 1, compute <1|x^2|1> and the matrix element <2|x|1>.",
+        "steps": [
+          "x = (a + a-dagger)/sqrt(2), so x^2 = (a^2 + a-dagger^2 + 2N + 1)/2.",
+          "In |1>, only the diagonal part contributes: <x^2> = (2*1 + 1)/2 = 3/2. (Equivalently <x^2> = (n + 1/2) hbar/(m omega) = 3/2.)",
+          "<2|x|1> = (1/sqrt(2)) <2|a-dagger|1> = (1/sqrt(2))*sqrt(2) = 1."
+        ],
+        "a": "<1|x^2|1> = 3/2 and <2|x|1> = 1. The rms displacement grows as sqrt(n + 1/2), and x only couples neighboring levels."
+      },
+      "practice": [
+        {
+          "q": "Show a|0> = 0 has no solution with N eigenvalue below 0, i.e. the ladder must terminate.",
+          "a": "||a|n>||^2 = <n|a-dagger a|n> = n, so n >= 0 for any eigenstate. Lowering repeatedly must stop, and it can only stop at a state annihilated by a, which therefore has n = 0. Hence eigenvalues are 0,1,2,... and E_0 = hbar omega/2."
+        },
+        {
+          "q": "For the ground state, verify Delta x Delta p = hbar/2.",
+          "a": "Delta x = sqrt(hbar/(2 m omega)) and Delta p = sqrt(m hbar omega/2); their product is hbar/2. The ground state is a minimum-uncertainty Gaussian."
+        }
+      ],
+      "takeaway": "Factor H with ladder operators: [a, a-dagger] = 1 forces equally spaced levels hbar omega apart, offset by the zero-point hbar omega/2.",
+      "module": "The Schrodinger Equation"
+    },
+    "Orbital Angular Momentum": {
+      "intro": "Angular momentum L = r cross p obeys [L_i, L_j] = i hbar epsilon_ijk L_k. That algebra alone — without any differential equation — forces L^2 = l(l+1) hbar^2 and L_z = m hbar with m = -l,...,l.",
+      "concepts": [
+        "Commutation relations — [L_x, L_y] = i hbar L_z and cyclic permutations; [L^2, L_i] = 0, so L^2 and one component (conventionally L_z) can be simultaneously sharp, but no two components can.",
+        "Eigenvalues — L^2|l,m> = l(l+1) hbar^2 |l,m>, L_z|l,m> = m hbar |l,m>, with l = 0,1,2,... for orbital angular momentum and m = -l,...,l: 2l+1 states per l.",
+        "Ladder operators — L± = L_x ± i L_y raise/lower m by 1: L±|l,m> = hbar sqrt(l(l+1) - m(m±1)) |l,m±1>. The ladder terminates because L^2 - L_z^2 = L_x^2 + L_y^2 >= 0.",
+        "Spherical harmonics — Y_l^m(theta, phi) are the angular eigenfunctions; the phi dependence e^{i m phi} must be single-valued, forcing integer m (hence integer l) for orbital motion."
+      ],
+      "example": {
+        "q": "A state has l = 2, m = -1. Give the eigenvalues of L^2 and L_z, and compute L_+|2,-1>.",
+        "steps": [
+          "L^2 eigenvalue: l(l+1) hbar^2 = 2*3 hbar^2 = 6 hbar^2, so |L| = sqrt(6) hbar.",
+          "L_z eigenvalue: m hbar = -hbar.",
+          "L_+ coefficient: hbar sqrt(l(l+1) - m(m+1)) = hbar sqrt(6 - (-1)(0)) = sqrt(6) hbar, so L_+|2,-1> = sqrt(6) hbar |2,0>."
+        ],
+        "a": "L^2 = 6 hbar^2, L_z = -hbar, and L_+|2,-1> = sqrt(6) hbar |2,0>. Note |L| = sqrt(6) hbar > |m| hbar always: the vector can never fully align with z."
+      },
+      "practice": [
+        {
+          "q": "For l = 1, m = 1, find Delta L_x and Delta L_y.",
+          "a": "By symmetry <L_x> = <L_y> = 0 and <L_x^2> = <L_y^2> = (1/2)(<L^2> - <L_z^2>) = (1/2)(2 - 1) hbar^2 = hbar^2/2. So Delta L_x = Delta L_y = hbar/sqrt(2), saturating Delta L_x Delta L_y >= (hbar/2)|<L_z>| = hbar^2/2."
+        },
+        {
+          "q": "Why can orbital l not be 1/2, even though the algebra allows half-integers?",
+          "a": "Orbital wavefunctions Y(theta, phi) must be single-valued under phi -> phi + 2pi, so e^{i m phi} requires integer m, hence integer l. Half-integer angular momentum exists only as intrinsic spin, which is not a function of position."
+        }
+      ],
+      "takeaway": "The angular momentum algebra quantizes L^2 = l(l+1) hbar^2 and L_z = m hbar; ladder operators move between the 2l+1 values of m.",
+      "module": "Angular Momentum and Spin"
+    },
+    "Spin and Pauli Matrices": {
+      "intro": "Spin is intrinsic angular momentum with no classical orbit. For spin-1/2 the state space is C^2 and the operators are S = (hbar/2) sigma, built from the Pauli matrices — the simplest nontrivial representation of the angular momentum algebra.",
+      "concepts": [
+        "Pauli matrices — sigma_x = [[0,1],[1,0]], sigma_y = [[0,-i],[i,0]], sigma_z = [[1,0],[0,-1]]. Each squares to I, has eigenvalues ±1, trace 0, and sigma_i sigma_j = delta_ij I + i epsilon_ijk sigma_k.",
+        "Spin operators — S_i = (hbar/2) sigma_i satisfy [S_i, S_j] = i hbar epsilon_ijk S_k and S^2 = (3/4) hbar^2 I = s(s+1) hbar^2 with s = 1/2.",
+        "Spinors and rotation — rotating by angle theta about axis n acts as exp(-i theta n.sigma/2) = cos(theta/2) I - i sin(theta/2) n.sigma. A 2pi rotation gives -I: spinors need 4pi to return, verified in neutron interferometry.",
+        "Stern-Gerlach — an inhomogeneous field splits a spin-1/2 beam into exactly two spots, measuring S along the field axis with outcomes ±hbar/2."
+      ],
+      "example": {
+        "q": "Verify (n.sigma)^2 = I for a unit vector n, and find the eigenvalues of S_n = (hbar/2) n.sigma. Then compute the state after rotating |up> by pi about the y-axis.",
+        "steps": [
+          "(n.sigma)^2 = sum_ij n_i n_j sigma_i sigma_j = sum_ij n_i n_j (delta_ij I + i epsilon_ijk sigma_k) = |n|^2 I + 0 = I, since epsilon_ijk n_i n_j = 0 by symmetry.",
+          "So n.sigma has eigenvalues ±1 (and trace 0 forces one of each), hence S_n has eigenvalues ±hbar/2 along every axis.",
+          "Rotation by pi about y: exp(-i pi sigma_y/2) = cos(pi/2) I - i sin(pi/2) sigma_y = -i sigma_y = [[0,-1],[1,0]]. Applied to |up> = (1,0) gives (0,1) = |down>."
+        ],
+        "a": "(n.sigma)^2 = I, so S_n = ±hbar/2 for any direction n. A pi rotation about y flips |up> to |down>, as expected."
+      },
+      "practice": [
+        {
+          "q": "Find the eigenstates of S_x and the probability that |up> (S_z eigenstate) gives S_x = +hbar/2.",
+          "a": "|+x> = (|up> + |down>)/sqrt(2) and |-x> = (|up> - |down>)/sqrt(2). |up> = (|+x> + |-x>)/sqrt(2), so P(+hbar/2) = 1/2."
+        },
+        {
+          "q": "Compute [S_x, S_y] from the Pauli matrices.",
+          "a": "sigma_x sigma_y = i sigma_z and sigma_y sigma_x = -i sigma_z, so [S_x, S_y] = (hbar/2)^2 (2 i sigma_z) = i hbar (hbar/2) sigma_z = i hbar S_z, matching the angular momentum algebra."
+        }
+      ],
+      "takeaway": "Spin-1/2 is C^2 with S = (hbar/2) sigma; every axis gives outcomes ±hbar/2, and spinors change sign under 2pi rotation.",
+      "module": "Angular Momentum and Spin"
+    },
+    "Addition of Angular Momenta": {
+      "intro": "Combining two angular momenta j_1 and j_2 gives total J = J_1 + J_2 with j ranging from |j_1 - j_2| to j_1 + j_2. Clebsch-Gordan coefficients translate between the product basis and the coupled |j,m> basis.",
+      "concepts": [
+        "Total angular momentum — J = J_1 + J_2 obeys the same algebra; [J^2, J_z] = 0, and m = m_1 + m_2 always. Allowed j: |j_1 - j_2|, |j_1 - j_2| + 1, ..., j_1 + j_2.",
+        "Dimension check — (2j_1+1)(2j_2+1) = sum over allowed j of (2j+1). No states are lost or created by coupling.",
+        "Two spin-1/2 — triplet j = 1: |1,1> = |up up>, |1,0> = (|up down> + |down up>)/sqrt(2), |1,-1> = |down down>; singlet j = 0: |0,0> = (|up down> - |down up>)/sqrt(2). Triplet is symmetric under exchange, singlet antisymmetric.",
+        "Clebsch-Gordan coefficients — the unitary change of basis |j,m> = sum_{m1,m2} C^{j m}_{j1 m1 j2 m2} |j1 m1>|j2 m2>, built by starting from the top state and applying J_- = J_1- + J_2-."
+      ],
+      "example": {
+        "q": "Two spin-1/2 particles are in |up down>. What are the probabilities that total spin is j = 1 vs j = 0, and what is <S^2> in units of hbar^2?",
+        "steps": [
+          "Invert the triplet/singlet definitions: |up down> = (|1,0> + |0,0>)/sqrt(2).",
+          "So P(j=1) = 1/2 and P(j=0) = 1/2.",
+          "<S^2> = (1/2)(1*2) + (1/2)(0) = 1 (in units hbar^2). Check directly: S^2 = S_1^2 + S_2^2 + 2 S_1.S_2 = 3/4 + 3/4 + 2(-1/4) = 1, since <S_1.S_2> = -hbar^2/4 for antiparallel z-spins with zero transverse means."
+        ],
+        "a": "P(triplet) = P(singlet) = 1/2 and <S^2> = hbar^2. A product state with m = 0 is an equal mixture, in amplitude, of singlet and triplet."
+      },
+      "practice": [
+        {
+          "q": "Couple l = 1 with s = 1/2 (as in a p-electron). List the allowed j values and check dimensions.",
+          "a": "j = 1/2 and 3/2. Dimensions: (2*1+1)(2*(1/2)+1) = 3*2 = 6, and (2*(1/2)+1) + (2*(3/2)+1) = 2 + 4 = 6. These are the spin-orbit split levels ^2P_{1/2} and ^2P_{3/2}."
+        },
+        {
+          "q": "Starting from |1,1> = |up up>, derive |1,0> by applying J_- = S_1- + S_2-.",
+          "a": "J_-|1,1> = hbar sqrt(2) |1,0>. Also (S_1- + S_2-)|up up> = hbar|down up> + hbar|up down>. Dividing by hbar sqrt(2): |1,0> = (|up down> + |down up>)/sqrt(2)."
+        }
+      ],
+      "takeaway": "Coupling adds m values and allows j from |j_1-j_2| to j_1+j_2; for two spin-1/2 particles the result is the symmetric triplet and antisymmetric singlet.",
+      "module": "Angular Momentum and Spin"
+    },
+    "The Hydrogen Atom": {
+      "intro": "The Coulomb potential V(r) = -e^2/(4 pi epsilon_0 r) is the exactly solvable atom. Separation in spherical coordinates gives energies E_n = -13.6 eV/n^2, with degeneracy n^2 and quantum numbers n, l, m.",
+      "concepts": [
+        "Separation — psi(r,theta,phi) = R(r) Y_l^m(theta,phi). The radial equation sees an effective potential with centrifugal term l(l+1) hbar^2/(2 m r^2); bound states require the radial series to terminate, quantizing n.",
+        "Energies and quantum numbers — E_n = -(m e^4)/(2 (4 pi epsilon_0)^2 hbar^2 n^2) = -13.6 eV/n^2, n = 1,2,...; l = 0,...,n-1; m = -l,...,l. Degeneracy sum_{l=0}^{n-1} (2l+1) = n^2 (times 2 with spin).",
+        "Bohr radius — a_0 = 4 pi epsilon_0 hbar^2/(m e^2) ≈ 0.529 angstrom sets the size scale; ground state psi_100 = (1/sqrt(pi a_0^3)) e^{-r/a_0}.",
+        "Radial probability — P(r) dr = |R|^2 r^2 dr; for the ground state P(r) = (4 r^2/a_0^3) e^{-2r/a_0}, peaking at r = a_0 with mean <r> = 3 a_0/2. The most probable radius equals Bohr's, but the electron is a cloud, not an orbit."
+      ],
+      "example": {
+        "q": "Find the energy and degeneracy (without spin) of the n = 2 level, the wavelength of the n = 2 -> 1 photon, and verify <r> = 3a_0/2 for the ground state. (hc = 1240 eV nm.)",
+        "steps": [
+          "E_2 = -13.6/4 = -3.4 eV. Degeneracy n^2 = 4: (l,m) = (0,0), (1,-1), (1,0), (1,1).",
+          "Photon energy: E_2 - E_1 = -3.4 - (-13.6) = 10.2 eV, so lambda = 1240/10.2 ≈ 121.6 nm (Lyman-alpha, ultraviolet).",
+          "<r> = integral_0^infty r * (4 r^2/a_0^3) e^{-2r/a_0} dr = (4/a_0^3) * 3!/(2/a_0)^4 = (4/a_0^3)(6 a_0^4/16) = 3 a_0/2."
+        ],
+        "a": "E_2 = -3.4 eV with degeneracy 4; the 2->1 photon is 10.2 eV at about 121.6 nm; ground-state <r> = 3a_0/2 while the radial probability peaks at a_0."
+      },
+      "practice": [
+        {
+          "q": "How many radial nodes and angular nodes does the 3d state (n=3, l=2) have?",
+          "a": "Radial nodes = n - l - 1 = 0; angular nodes = l = 2. Total nodes n - 1 = 2, all angular for 3d."
+        },
+        {
+          "q": "Estimate the ground-state energy from uncertainty: minimize E(r) ≈ hbar^2/(2 m r^2) - e^2/(4 pi epsilon_0 r) over r.",
+          "a": "Setting dE/dr = -hbar^2/(m r^3) + e^2/(4 pi epsilon_0 r^2) = 0 gives r = 4 pi epsilon_0 hbar^2/(m e^2) = a_0, and E_min = -m e^4/(2 (4 pi epsilon_0)^2 hbar^2) = -13.6 eV. Uncertainty alone recovers the exact ground-state scale and energy."
+        }
+      ],
+      "takeaway": "Hydrogen: E_n = -13.6 eV/n^2, degeneracy n^2, size set by a_0. The 1/n^2 spectrum is the fingerprint of the Coulomb potential.",
+      "module": "Angular Momentum and Spin"
+    },
+    "Perturbation Theory": {
+      "intro": "When H = H_0 + lambda V with V small, perturbation theory expands energies and states in powers of lambda. First order is an expectation value; second order sums over virtual transitions to other states.",
+      "concepts": [
+        "Nondegenerate formulas — E_n^(1) = <n|V|n>; |n^(1)> = sum_{m != n} |m><m|V|n>/(E_n - E_m); E_n^(2) = sum_{m != n} |<m|V|n>|^2/(E_n - E_m).",
+        "Ground state second order is always negative (all denominators E_0 - E_m < 0): perturbations push the ground state down, the basis of van der Waals attraction.",
+        "Degenerate perturbation theory — if E_n is degenerate, first diagonalize V within the degenerate subspace; its eigenvalues are the first-order splittings and its eigenvectors the correct zeroth-order states (e.g. Stark effect in hydrogen n=2).",
+        "Validity — need |<m|V|n>| << |E_n - E_m| for coupled states; near-degeneracies break the expansion and demand degenerate treatment or exact diagonalization."
+      ],
+      "example": {
+        "q": "H_0 = diag(0, 10) and V = [[0,1],[1,0]] (lambda = 1). Compute the ground-state energy to second order and compare with the exact answer.",
+        "steps": [
+          "E_0^(1) = <0|V|0> = 0: V has no diagonal elements.",
+          "E_0^(2) = |<1|V|0>|^2/(E_0 - E_1) = 1/(0 - 10) = -0.1. So E_0 ≈ -0.1.",
+          "Exact: eigenvalues of [[0,1],[1,10]] are 5 ± sqrt(26), so E_0 = 5 - sqrt(26) ≈ 5 - 5.099 = -0.099. Second-order perturbation theory is accurate to about 1%."
+        ],
+        "a": "E_0 ≈ -0.1 to second order vs exact 5 - sqrt(26) ≈ -0.099. The small parameter is |V|/gap = 1/10."
+      },
+      "practice": [
+        {
+          "q": "An oscillator (hbar = m = omega = 1) is perturbed by V = lambda x^4. Find the ground-state first-order shift.",
+          "a": "E_0^(1) = lambda <0|x^4|0>. For a Gaussian with <x^2> = 1/2, <x^4> = 3<x^2>^2 = 3/4. So E_0 ≈ 1/2 + (3/4) lambda."
+        },
+        {
+          "q": "In the example, find the first-order corrected ground state.",
+          "a": "|0^(1)> = |1><1|V|0>/(E_0 - E_1) = -0.1 |1>, so |psi_0> ≈ (|0> - 0.1|1>)/sqrt(1.01) ≈ 0.995|0> - 0.0995|1>: a small admixture of the excited state."
+        }
+      ],
+      "takeaway": "First order: expectation of V. Second order: sum over virtual states with energy denominators — always lowering the ground state. Degeneracy requires diagonalizing V in the subspace first.",
+      "module": "Approximation and Structure"
+    },
+    "Variational Methods": {
+      "intro": "The variational principle says any trial wavefunction gives an upper bound on the ground-state energy: <psi|H|psi>/<psi|psi> >= E_0. Optimizing parameters in a smart guess often gets within a percent of exact answers for unsolvable problems.",
+      "concepts": [
+        "Variational principle — expanding |psi> in eigenstates, <H> = sum_n |c_n|^2 E_n >= E_0 sum_n |c_n|^2 = E_0. Equality only for the true ground state.",
+        "Trial functions — choose a family with the right symmetry and asymptotics, with parameters to minimize: Gaussians for oscillators, exponentials e^{-alpha r} for atoms.",
+        "Excited states — bounds hold for the lowest state of each symmetry sector (e.g. odd parity), or with trial states constrained orthogonal to lower states.",
+        "Rayleigh-Ritz — with a basis of trial functions, minimizing gives a generalized eigenvalue problem; the k-th Ritz value bounds the k-th exact energy from above. This is the backbone of quantum chemistry."
+      ],
+      "example": {
+        "q": "Estimate the harmonic oscillator ground energy with trial psi_alpha(x) = (2 alpha/pi)^{1/4} e^{-alpha x^2}, for general hbar, m, omega.",
+        "steps": [
+          "For this Gaussian, <x^2> = 1/(4 alpha) and <p^2> = hbar^2 alpha.",
+          "E(alpha) = hbar^2 alpha/(2m) + (1/2) m omega^2/(4 alpha) = hbar^2 alpha/(2m) + m omega^2/(8 alpha).",
+          "Minimize: dE/dalpha = hbar^2/(2m) - m omega^2/(8 alpha^2) = 0 gives alpha = m omega/(2 hbar).",
+          "E_min = hbar omega/4 + hbar omega/4 = hbar omega/2 — the exact answer, because the true ground state is in the trial family."
+        ],
+        "a": "Optimal alpha = m omega/(2 hbar) gives E = hbar omega/2 exactly. With a poorer trial family the result would be a strict upper bound."
+      },
+      "practice": [
+        {
+          "q": "Use trial psi = sqrt(alpha) e^{-alpha |x|} for the same oscillator (hbar = m = omega = 1) and find the best bound. (Given <x^2> = 1/(2 alpha^2), <p^2> = alpha^2.)",
+          "a": "E(alpha) = alpha^2/2 + (1/2)(1/(2 alpha^2)) = alpha^2/2 + 1/(4 alpha^2). Minimizing: alpha - 1/(2 alpha^3) = 0, alpha^4 = 1/2, E_min = (1/(2 sqrt(2))) + (sqrt(2)/4) = 1/sqrt(2) ≈ 0.707, vs exact 0.5. A cusp trial function is a poor match for the smooth Gaussian ground state — still a valid upper bound."
+        },
+        {
+          "q": "Why does the variational estimate never undershoot E_0, even with a bad guess?",
+          "a": "Any normalized trial state expands as sum c_n |n> with sum |c_n|^2 = 1, so <H> = sum |c_n|^2 E_n is a weighted average of eigenvalues, each >= E_0; the average is >= E_0."
+        }
+      ],
+      "takeaway": "Guess, compute <H>, minimize: the result is always an upper bound on E_0, and good guesses (right symmetry, right tails) land close to exact.",
+      "module": "Approximation and Structure"
+    },
+    "Identical Particles and Entanglement (Introduction)": {
+      "intro": "Identical particles cannot be labeled: many-body states must be symmetric (bosons) or antisymmetric (fermions) under exchange, which forces the Pauli exclusion principle. The same symmetrization creates entanglement — states of a composite system that are not products of states of the parts.",
+      "concepts": [
+        "Symmetrization postulate — exchanging two identical particles multiplies the state by +1 (bosons, integer spin) or -1 (fermions, half-integer spin): the spin-statistics connection.",
+        "Pauli exclusion — two fermions cannot occupy the same single-particle state: the antisymmetrized product (a Slater determinant) vanishes if two orbitals coincide. This builds the periodic table and stabilizes matter.",
+        "Entanglement — a pure state of A+B is entangled if it cannot be written as |a>|b>. The singlet (|up down> - |down up>)/sqrt(2) is maximally entangled: each spin alone is completely random, yet outcomes are perfectly anticorrelated.",
+        "Bell inequalities — local hidden-variable theories obey CHSH |S| <= 2; quantum mechanics reaches 2 sqrt(2) for the singlet, and experiments confirm the quantum value. Entanglement correlations are stronger than any local classical model allows, yet no signaling is possible: each side's marginals stay 50/50."
+      ],
+      "example": {
+        "q": "Show the singlet |Psi-> = (|up down> - |down up>)/sqrt(2) is entangled, and compute the probability that both spins are found up along z, and along x.",
+        "steps": [
+          "Suppose |Psi-> = (a|up> + b|down>)(c|up> + d|down>) = ac|up up> + ad|up down> + bc|down up> + bd|down down>. Matching requires ac = 0, bd = 0, ad = 1/sqrt(2), bc = -1/sqrt(2). But ac = 0 forces a = 0 or c = 0, contradicting ad and bc both nonzero. So no product form exists: entangled.",
+          "Along z: there is no |up up> component, so P(up,up) = 0; outcomes are always opposite.",
+          "The singlet has the same form in every basis: |Psi-> = (|+x -x> - |-x +x>)/sqrt(2) up to sign, so P(+x,+x) = 0 as well. Perfect anticorrelation along any common axis."
+        ],
+        "a": "The singlet cannot factorize — it is entangled — and same-axis measurements always give opposite results, along z, x, or any direction."
+      },
+      "practice": [
+        {
+          "q": "Two fermions occupy orbitals a and b. Write the normalized two-particle state and show it vanishes if a = b.",
+          "a": "psi(1,2) = (a(1)b(2) - b(1)a(2))/sqrt(2). If a = b the two terms cancel identically, giving psi = 0: Pauli exclusion."
+        },
+        {
+          "q": "For the singlet, what is the probability Alice gets 'up' along z, regardless of what Bob measures?",
+          "a": "P_A(up) = P(up,down) = 1/2. Bob's choice of axis cannot change Alice's marginal distribution — entanglement enables correlations, not signaling."
+        }
+      ],
+      "takeaway": "Exchange symmetry splits particles into bosons and fermions (Pauli exclusion for the latter), and composite states need not factorize: entanglement is the generic case, with Bell-violating correlations.",
+      "module": "Approximation and Structure"
+    },
+    "Path Integrals (Overview)": {
+      "intro": "Feynman's path integral writes the propagator as a sum over all paths, each weighted by exp(i S[path]/hbar) where S is the classical action. Classical mechanics emerges by stationary phase: as hbar -> 0 only the least-action path survives.",
+      "concepts": [
+        "Propagator — K(x',t';x,t) = <x'|exp(-iH(t'-t)/hbar)|x> = integral over paths x(s) from x to x' of exp(i S[x]/hbar) Dx, with S = integral (m x-dot^2/2 - V(x)) ds.",
+        "Time slicing — divide [t,t'] into N steps; each short step contributes the free-particle kernel times exp(-i V Delta t/hbar). The continuum limit defines the measure Dx; the construction proves equivalence with the Schrodinger equation.",
+        "Free particle — K = sqrt(m/(2 pi i hbar T)) exp(i m (x' - x)^2/(2 hbar T)), T = t' - t: the phase is the classical action of the straight-line path, and the prefactor spreads like 1/sqrt(T).",
+        "Stationary phase and interference — paths near the classical one have nearly equal phases and add constructively; distant paths cancel. With two slits, amplitudes add: |A_1 + A_2|^2, giving interference fringes where the action difference is a multiple of 2 pi hbar."
+      ],
+      "example": {
+        "q": "Two paths reach a screen point with equal amplitude magnitude A and actions differing by Delta S. Find the intensity relative to one path alone, for Delta S = 0, pi hbar, and (pi/2) hbar.",
+        "steps": [
+          "Total amplitude: A(1 + exp(i Delta S/hbar)). Intensity proportional to |A|^2 |1 + e^{i phi}|^2 = 2|A|^2(1 + cos phi), phi = Delta S/hbar.",
+          "Delta S = 0: phi = 0, intensity = 4|A|^2 — full constructive interference, four times one path.",
+          "Delta S = pi hbar: phi = pi, intensity = 0 — complete destructive interference.",
+          "Delta S = (pi/2) hbar: phi = pi/2, intensity = 2|A|^2 — exactly the sum of the two separate intensities."
+        ],
+        "a": "Relative intensities 4, 0, and 2 for Delta S/hbar = 0, pi, pi/2. Interference is controlled entirely by the action difference in units of hbar."
+      },
+      "practice": [
+        {
+          "q": "Why does the classical path dominate for macroscopic objects?",
+          "a": "Typical actions S >> hbar, so exp(iS/hbar) oscillates wildly between neighboring paths and cancels — except near the stationary point delta S = 0, where phases align. That stationary path is exactly the classical trajectory (Hamilton's principle)."
+        },
+        {
+          "q": "For a free particle in units hbar = m = 1, compute the phase of K(x'=2, T=2; x=0) from the classical action, and |K|.",
+          "a": "S_cl = m (x'-x)^2/(2T) = 4/4 = 1, so the phase factor is e^{i}. |K| = sqrt(1/(2 pi T)) = sqrt(1/(4 pi)) = 1/(2 sqrt(pi)) ≈ 0.282."
+        }
+      ],
+      "takeaway": "Amplitude = sum over paths of exp(iS/hbar). Interference between paths is quantum mechanics; stationary phase as hbar -> 0 is classical mechanics.",
+      "module": "Approximation and Structure"
+    }
+  }
+}
