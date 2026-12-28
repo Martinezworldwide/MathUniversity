@@ -1,0 +1,496 @@
+{
+  "course_id": "MATH441",
+  "title": "General Relativity",
+  "lesson_count": 16,
+  "lessons": {
+    "Manifolds and Tensor Fields (Review)": {
+      "intro": "General relativity describes spacetime as a smooth 4-dimensional manifold: a space that locally looks like R^4, with coordinates that are labels, not physical distances. Tensors are the objects whose components transform in a controlled way when those labels change, so equations written with tensors mean the same thing in every coordinate system.",
+      "concepts": [
+        "Manifold and charts — a manifold is covered by coordinate charts (open sets with coordinates), with smooth transition functions on overlaps. No single chart need cover everything: the sphere needs at least two, and the Schwarzschild coordinates fail at the horizon even though spacetime there is regular.",
+        "Tangent vectors and covectors — a tangent vector at a point is a direction (components transform with the Jacobian of the coordinate change, contravariantly); a covector (one-form) eats vectors and returns numbers, e.g. the gradient df, and transforms with the inverse Jacobian (covariantly). The pairing w(V) is coordinate-independent.",
+        "Tensors — a (r,s) tensor has r contravariant (upper) and s covariant (lower) indices, transforming with one Jacobian or inverse-Jacobian factor per index. The metric is a (0,2) tensor; the stress-energy tensor is (0,2) or (2,0) depending on index position.",
+        "Tensor fields and equations — a tensor field assigns a tensor to each point smoothly. Because both sides of a tensor equation transform identically, if it holds in one coordinate system it holds in all: this is the mathematical content of general covariance."
+      ],
+      "example": {
+        "q": "Change coordinates from (x, y) to (x', y') with x' = 2x and y' = x + y. A vector has components V = (3, 1) and a covector has components w = (2, -1) in the old coordinates. Find their new components and check that the pairing w(V) is unchanged.",
+        "steps": [
+          "Vector components transform with the Jacobian: V'^x = (dx'/dx)V^x + (dx'/dy)V^y = 2*3 + 0*1 = 6, and V'^y = (dy'/dx)V^x + (dy'/dy)V^y = 1*3 + 1*1 = 4.",
+          "Invert the change: x = x'/2 and y = y' - x'/2. Covector components transform with derivatives of old coordinates with respect to new: w'_x = w_x(dx/dx') + w_y(dy/dx') = 2*(1/2) + (-1)*(-1/2) = 3/2, and w'_y = w_x(dx/dy') + w_y(dy/dy') = 0 + (-1)(1) = -1.",
+          "Old pairing: w(V) = 2*3 + (-1)*1 = 5. New pairing: w'(V') = (3/2)*6 + (-1)*4 = 9 - 4 = 5. The number is the same, as it must be."
+        ],
+        "a": "V' = (6, 4) and w' = (3/2, -1); the pairing w(V) = 5 in both coordinate systems. Components change, geometric objects and their pairings do not."
+      },
+      "practice": [
+        {
+          "q": "In polar coordinates the sphere of radius R has line element ds^2 = R^2(dtheta^2 + sin^2(theta) dphi^2). Why do these coordinates break down at theta = 0, and does that mean the sphere is singular there?",
+          "a": "At theta = 0 all values of phi label the same point (the north pole), so the chart is not one-to-one and the metric component g_phiphi = R^2 sin^2(theta) degenerates to 0. The sphere itself is perfectly smooth there; a different chart (e.g. polar coordinates around the pole, or stereographic projection) covers it. Coordinate singularities must be distinguished from true geometric singularities — the same issue arises at the Schwarzschild horizon."
+        },
+        {
+          "q": "A (1,1) tensor T has components T^x_y = 5 and all others 0 in coordinates (x, y). Under the rescaling x' = 2x, y' = y, what is T'^x'_y'?",
+          "a": "One Jacobian factor for the upper index, one inverse factor for the lower: T'^x'_y' = (dx'/dx)(dy/dy')T^x_y = 2*1*5 = 10. Each index contributes its own transformation factor."
+        }
+      ],
+      "takeaway": "Spacetime is a manifold and physical quantities are tensors: components depend on coordinates, but tensor equations and pairings do not. That coordinate-independence is what lets relativity be written without a preferred frame.",
+      "module": "Geometry for Relativity"
+    },
+    "The Metric Tensor": {
+      "intro": "The metric tensor g_{mu nu} is the central object of general relativity: it defines distances, times, angles, and causal structure, and it is dynamical — determined by the Einstein equations rather than fixed in advance. In the signature (-,+,+,+) used here, timelike intervals have ds^2 < 0 and proper time is d tau = sqrt(-ds^2)/c.",
+      "concepts": [
+        "Line element — ds^2 = g_{mu nu} dx^mu dx^nu. For flat spacetime in inertial coordinates, ds^2 = -c^2 dt^2 + dx^2 + dy^2 + dz^2 (Minkowski metric eta = diag(-1,1,1,1) with x^0 = ct).",
+        "Raising and lowering indices — the inverse metric g^{mu nu} (matrix inverse of g_{mu nu}) raises indices: V^mu = g^{mu nu} V_nu, and V_mu = g_{mu nu} V^nu. The norm g_{mu nu}V^mu V^nu classifies V as timelike (< 0), null (= 0), or spacelike (> 0).",
+        "Proper time and length — along a timelike worldline, d tau = sqrt(-g_{mu nu}dx^mu dx^nu)/c is the time measured by a clock carried along it. Along a spacelike curve, sqrt(ds^2) is proper length. These are invariants: every observer computes the same value.",
+        "Volume element — sqrt(|det g|) d^4x is the invariant volume element; on a 2-sphere of radius R, sqrt(det g) = R^2 sin(theta), which integrates to the area 4 pi R^2."
+      ],
+      "example": {
+        "q": "A metric has components g = diag(-1, 4, 9, 16) in coordinates (x^0, x^1, x^2, x^3). Find the inverse metric, lower the indices of V = (2, 1, 0, 0), and classify V as timelike, null, or spacelike.",
+        "steps": [
+          "The inverse of a diagonal matrix has reciprocal entries: g^{-1} = diag(-1, 1/4, 1/9, 1/16).",
+          "Lowering: V_mu = g_{mu nu}V^nu gives V_0 = (-1)(2) = -2, V_1 = 4*1 = 4, V_2 = V_3 = 0, so V_mu = (-2, 4, 0, 0).",
+          "The norm is V^mu V_mu = 2*(-2) + 1*4 = 0. Equivalently ds^2 along V is -4 + 4 = 0."
+        ],
+        "a": "g^{-1} = diag(-1, 1/4, 1/9, 1/16), V_mu = (-2, 4, 0, 0), and V is null: the spatial stretching (g_11 = 4) exactly balances the time component, like a light ray in these coordinates."
+      },
+      "practice": [
+        {
+          "q": "In flat spacetime (c = 1) two events differ by Delta t = 5 and Delta x = 3 (Delta y = Delta z = 0). What is the interval, and what proper time elapses on an inertial clock traveling between them?",
+          "a": "Delta s^2 = -25 + 9 = -16 < 0, so the separation is timelike. Proper time Delta tau = sqrt(16) = 4 (in the same time units). The moving clock reads 4 while coordinate time advances 5 — time dilation, already encoded in the metric."
+        },
+        {
+          "q": "For the 2-sphere metric ds^2 = R^2 dtheta^2 + R^2 sin^2(theta) dphi^2, compute det(g) and verify the total area.",
+          "a": "det(g) = R^2 * R^2 sin^2(theta) = R^4 sin^2(theta), so sqrt(det g) = R^2 sin(theta). Integrating theta from 0 to pi and phi from 0 to 2pi: R^2 * 2 * 2pi = 4 pi R^2, the familiar area."
+        }
+      ],
+      "takeaway": "The metric turns coordinate differences into physical times and distances, raises and lowers indices, and sets the causal classification. In general relativity it is not background structure — it is the gravitational field itself.",
+      "module": "Geometry for Relativity"
+    },
+    "Connections and Covariant Derivatives": {
+      "intro": "Partial derivatives of tensor components do not form tensors, because the basis vectors themselves change from point to point. The covariant derivative fixes this with connection coefficients (Christoffel symbols) Gamma^lambda_{mu nu}, chosen so that the metric is covariantly constant: nabla g = 0. This Levi-Civita connection is uniquely determined by the metric.",
+      "concepts": [
+        "Christoffel symbols — Gamma^lambda_{mu nu} = (1/2) g^{lambda sigma}(partial_mu g_{nu sigma} + partial_nu g_{mu sigma} - partial_sigma g_{mu nu}). They are symmetric in mu, nu (torsion-free) but are not tensor components: they can be made to vanish at any single point by choosing locally inertial coordinates.",
+        "Covariant derivative — for a vector, nabla_mu V^lambda = partial_mu V^lambda + Gamma^lambda_{mu sigma} V^sigma; for a covector the correction term has a minus sign. The result is a genuine tensor, unlike the partial derivative.",
+        "Parallel transport — a vector is parallel-transported along a curve if its covariant derivative along the curve vanishes. On a curved space, parallel transport around a closed loop generally rotates the vector (holonomy) — a direct probe of curvature.",
+        "Metric compatibility — nabla_lambda g_{mu nu} = 0, so parallel transport preserves inner products, lengths, and angles; in particular a 4-velocity stays normalized along a worldline."
+      ],
+      "example": {
+        "q": "The Euclidean plane in polar coordinates has ds^2 = dr^2 + r^2 dtheta^2. Compute the nonzero Christoffel symbols and evaluate them at r = 2.",
+        "steps": [
+          "Metric: g_rr = 1, g_theta theta = r^2; inverse: g^rr = 1, g^theta theta = 1/r^2. The only nonzero derivative is partial_r g_theta theta = 2r.",
+          "Gamma^r_{theta theta} = -(1/2) g^rr partial_r g_theta theta = -(1/2)(2r) = -r.",
+          "Gamma^theta_{r theta} = Gamma^theta_{theta r} = (1/2) g^theta theta partial_r g_theta theta = (1/2)(1/r^2)(2r) = 1/r. All other symbols vanish.",
+          "At r = 2: Gamma^r_{theta theta} = -2 and Gamma^theta_{r theta} = 1/2."
+        ],
+        "a": "Gamma^r_{theta theta} = -r and Gamma^theta_{r theta} = 1/r (values -2 and 1/2 at r = 2); the rest vanish. Nonzero Christoffel symbols do not imply curvature — they also appear in flat space in curvilinear coordinates, where they encode the rotating basis vectors e_r, e_theta."
+      },
+      "practice": [
+        {
+          "q": "A 1-dimensional space has metric ds^2 = e^{2x} dx^2. Compute Gamma^x_{xx} and interpret it.",
+          "a": "Gamma^x_{xx} = (1/2) g^{xx} partial_x g_{xx} = (1/2) e^{-2x} * 2 e^{2x} = 1. The coordinate basis vector partial_x has length e^x, growing with x; the connection term accounts for that stretching when differentiating. The space is still flat (it is just R with a relabeled coordinate)."
+        },
+        {
+          "q": "Why can Christoffel symbols be made to vanish at a point, and what does that mean physically?",
+          "a": "Gamma is not a tensor, so its values are coordinate-dependent; in Riemann normal coordinates centered at a point p, g_{mu nu}(p) = eta_{mu nu} and all first derivatives of g vanish at p, hence Gamma(p) = 0. Physically this is the equivalence principle: in a sufficiently small freely falling laboratory, gravity is locally undetectable and special relativity holds. Curvature — second derivatives of the metric — cannot be transformed away."
+        }
+      ],
+      "takeaway": "The Levi-Civita connection, built from first derivatives of the metric, defines differentiation and parallel transport of tensors. It can be set to zero at a point (locally inertial frame), but not over a region when curvature is present.",
+      "module": "Geometry for Relativity"
+    },
+    "Riemann Curvature and Geodesics": {
+      "intro": "Curvature measures the failure of parallel transport to be path-independent, and of covariant derivatives to commute. The Riemann tensor packages this; its contractions give the Ricci tensor and scalar that appear in the Einstein equations. Freely falling particles and light rays follow geodesics — the straightest possible curves in curved spacetime.",
+      "concepts": [
+        "Riemann tensor — defined by [nabla_mu, nabla_nu] V^rho = R^rho_{sigma mu nu} V^sigma (sign conventions vary). In coordinates it is built from derivatives and products of Christoffel symbols. In 4 dimensions it has 20 independent components.",
+        "Contractions — Ricci tensor R_{mu nu} = R^lambda_{mu lambda nu}, Ricci scalar R = g^{mu nu} R_{mu nu}, and Einstein tensor G_{mu nu} = R_{mu nu} - (1/2) R g_{mu nu}, which is divergence-free by the contracted Bianchi identity.",
+        "Geodesic equation — a curve x^mu(lambda) is a geodesic if d^2x^mu/dlambda^2 + Gamma^mu_{alpha beta} (dx^alpha/dlambda)(dx^beta/dlambda) = 0. Timelike geodesics maximize proper time between events (the twin paradox resolution) and are the worldlines of freely falling test particles; null geodesics are light rays.",
+        "Geodesic deviation — nearby geodesics accelerate relative to each other according to D^2 xi^mu/dtau^2 = -R^mu_{nu rho sigma} u^nu xi^rho u^sigma. This tidal acceleration is the locally measurable effect of gravity that no choice of frame removes."
+      ],
+      "example": {
+        "q": "A 2-sphere has radius R = 2. Find its Gaussian curvature K, Ricci scalar, circumference of a great circle, and the distance from a point to its antipode along a geodesic.",
+        "steps": [
+          "For a sphere of radius R, K = 1/R^2 = 1/4. (Equivalently R_{theta phi theta phi} = R^2 sin^2(theta), which equals 4 at the equator theta = pi/2.)",
+          "In 2 dimensions the Ricci scalar is R_scalar = 2K = 1/2.",
+          "Great-circle circumference = 2 pi R = 4 pi ≈ 12.57.",
+          "Antipodal distance is half of that: pi R = 2 pi ≈ 6.28. Geodesics from a point refocus at the antipode — geodesic deviation with positive curvature is focusing, unlike flat space where initially parallel geodesics stay apart."
+        ],
+        "a": "K = 1/4, Ricci scalar = 1/2, great-circle circumference 4 pi ≈ 12.57, antipodal geodesic distance 2 pi ≈ 6.28. Positive curvature makes geodesics converge and refocus."
+      },
+      "practice": [
+        {
+          "q": "The plane in polar coordinates has nonzero Christoffel symbols. What is its Riemann tensor, and why?",
+          "a": "It is identically zero. The plane is flat; polar coordinates are just a relabeling of Cartesian coordinates, and a tensor that vanishes in one coordinate system vanishes in all. Christoffel symbols are not tensors, so they can be nonzero in flat space; the Riemann tensor is the true test of curvature."
+        },
+        {
+          "q": "Two nearby freely falling particles near Earth are separated vertically by 2 m. Estimate their relative (tidal) acceleration, using g = 9.8 m/s^2 and R_earth = 6.37e6 m.",
+          "a": "The tidal acceleration is approximately 2 g (separation)/R_earth = 2*9.8*2/6.37e6 ≈ 6.2e-6 m/s^2, stretching the pair apart (the lower particle is pulled harder). Horizontally separated particles instead converge slightly. This residual relative acceleration is geodesic deviation — real gravity that a freely falling frame cannot remove."
+        }
+      ],
+      "takeaway": "The Riemann tensor is the invariant measure of curvature; its contraction gives the Einstein tensor, and its tidal action governs how nearby geodesics — freely falling particles and light rays — converge or diverge.",
+      "module": "Geometry for Relativity"
+    },
+    "Minkowski Spacetime": {
+      "intro": "Special relativity is geometry: spacetime is flat, with metric ds^2 = -c^2 dt^2 + dx^2 + dy^2 + dz^2. The minus sign creates light cones, an invariant speed, and a causal structure — every event divides spacetime into its future, its past, and the spacelike-separated 'elsewhere' that can neither influence it nor be influenced by it.",
+      "concepts": [
+        "Interval invariance — Delta s^2 = -c^2 Delta t^2 + Delta x^2 + Delta y^2 + Delta z^2 is the same in all inertial frames, even though Delta t and Delta x separately are not. This replaces the Euclidean distance of Newtonian physics.",
+        "Causal classification — timelike (Delta s^2 < 0): connectible by a slower-than-light traveler, with proper time Delta tau = sqrt(-Delta s^2)/c; null (Delta s^2 = 0): connectible by light; spacelike (Delta s^2 > 0): no signal can connect the events, and their time order depends on the frame.",
+        "Light cones — the null surface through an event bounds its causal future (inside the future cone) and past. Causality is geometry: influences propagate inside or on the cone.",
+        "Proper time is path-dependent — between two timelike-separated events, the inertial (straight) worldline maximizes elapsed proper time; any accelerated detour reads less on the traveler's clock. This is the twin effect, with no paradox once worldlines are drawn."
+      ],
+      "example": {
+        "q": "Two events are separated by Delta t = 10 years and Delta x = 6 light-years (Delta y = Delta z = 0). Classify the separation, find the proper time for an inertial traveler between them, and the traveler's speed.",
+        "steps": [
+          "Work in units c = 1 (years and light-years): Delta s^2 = -(10)^2 + 6^2 = -100 + 36 = -64 < 0, so the separation is timelike.",
+          "Proper time Delta tau = sqrt(64) = 8 years: the traveler's clock reads 8 years while 10 years pass in the lab frame.",
+          "Speed v = Delta x / Delta t = 6/10 = 0.6c, consistent with gamma = 1/sqrt(1 - 0.36) = 1.25 and Delta t = gamma Delta tau = 1.25*8 = 10."
+        ],
+        "a": "Timelike separation with proper time 8 years at speed 0.6c (gamma = 1.25). The 6-8-10 triangle is the Minkowski analogue of Pythagoras, with the minus sign making the 'hypotenuse' (coordinate time) the longest side."
+      },
+      "practice": [
+        {
+          "q": "Events differ by Delta t = 3 years and Delta x = 5 light-years. Classify the separation and give the proper distance in a frame where they are simultaneous.",
+          "a": "Delta s^2 = -9 + 25 = +16 > 0: spacelike. No traveler or signal connects them. In the frame where Delta t' = 0, the spatial separation is sqrt(16) = 4 light-years (the proper distance). Different frames disagree on which event happens first."
+        },
+        {
+          "q": "A twin travels out at 0.6c for 5 lab years, turns around instantly, and returns at 0.6c. How much does each twin age?",
+          "a": "Each leg: Delta t = 5 yr, Delta x = 3 ly, so Delta tau = sqrt(25 - 9) = 4 yr per leg, 8 yr total for the traveler. The stay-at-home twin ages 10 yr. The traveler's worldline is bent (two inertial segments), the home twin's is straight, and the straight timelike path maximizes proper time."
+        }
+      ],
+      "takeaway": "Minkowski geometry replaces absolute time with the invariant interval and light-cone causal structure. Proper time along a worldline — what a carried clock reads — is the fundamental, frame-independent quantity.",
+      "module": "Special Relativity"
+    },
+    "Lorentz Transformations": {
+      "intro": "Lorentz transformations are the rotations of Minkowski spacetime: they mix time and space while preserving the interval, just as ordinary rotations mix x and y while preserving Euclidean distance. Time dilation, length contraction, and relativity of simultaneity are all read off from them.",
+      "concepts": [
+        "Boost formulas — for a frame S' moving at speed v along x relative to S: t' = gamma(t - v x/c^2), x' = gamma(x - v t), y' = y, z' = z, with gamma = 1/sqrt(1 - v^2/c^2). In matrix form with x^0 = ct, Lambda preserves eta: Lambda^T eta Lambda = eta.",
+        "Rapidity — writing beta = v/c = tanh(phi), gamma = cosh(phi), gamma beta = sinh(phi), boosts become hyperbolic rotations and rapidities add: phi_total = phi_1 + phi_2. This is why velocities do not simply add.",
+        "Velocity addition — u' = (u - v)/(1 - u v/c^2) for collinear motion. Light speed is a fixed point: u = c gives u' = c for any v.",
+        "Simultaneity — events simultaneous in S (Delta t = 0) at different x have Delta t' = -gamma v Delta x/c^2 ≠ 0 in S'. There is no frame-independent 'now' across space."
+      ],
+      "example": {
+        "q": "A frame S' moves at v = 0.6c along x. An event has coordinates t = 10 years, x = 6 light-years in S (c = 1). Find its coordinates in S', and verify the interval.",
+        "steps": [
+          "beta = 0.6, so gamma = 1/sqrt(1 - 0.36) = 1/0.8 = 1.25.",
+          "t' = gamma(t - beta x) = 1.25*(10 - 0.6*6) = 1.25*(10 - 3.6) = 1.25*6.4 = 8 years.",
+          "x' = gamma(x - beta t) = 1.25*(6 - 0.6*10) = 1.25*0 = 0: the event lies on the origin worldline of S', as expected since x/t = 0.6 = v.",
+          "Interval check: -t^2 + x^2 = -100 + 36 = -64; -t'^2 + x'^2 = -64 + 0 = -64. Preserved."
+        ],
+        "a": "t' = 8 years, x' = 0, with interval -64 in both frames. In S' the event happens at the origin after 8 years — the proper time along that worldline."
+      },
+      "practice": [
+        {
+          "q": "A rod of proper length 10 m moves at 0.8c along its length. What length is measured in the lab? A clock moving with the rod ticks every 3 s of its own time; what is the lab interval between ticks?",
+          "a": "gamma = 1/sqrt(1 - 0.64) = 1/0.6 = 5/3. Length contracts: L = L_0/gamma = 10*3/5 = 6 m. Time dilates: Delta t = gamma * 3 = 5 s. Both effects use the same gamma."
+        },
+        {
+          "q": "A ship moves at 0.5c relative to Earth and launches a probe forward at 0.5c relative to the ship. What is the probe's speed relative to Earth?",
+          "a": "u = (0.5c + 0.5c)/(1 + 0.25) = 1.0c/1.25 = 0.8c, not c. The denominator 1 + u v/c^2 is the correction that keeps all speeds below c; rapidities add, velocities do not."
+        }
+      ],
+      "takeaway": "Lorentz boosts are hyperbolic rotations preserving the Minkowski interval. Time dilation, length contraction, velocity addition, and relativity of simultaneity are four views of the same transformation.",
+      "module": "Special Relativity"
+    },
+    "Four-Vectors and Relativistic Dynamics": {
+      "intro": "Relativistic dynamics is cleanest in four-vector language: position x^mu = (ct, x), four-velocity u^mu = dx^mu/dtau, and four-momentum p^mu = m u^mu = (E/c, p). Their Minkowski norms give the invariants — proper time, rest mass — that all observers agree on.",
+      "concepts": [
+        "Four-velocity — u^mu = gamma(c, v), with norm u^mu u_mu = -c^2 always. The four-acceleration a^mu = du^mu/dtau is orthogonal to u^mu: u·a = 0.",
+        "Four-momentum — p^mu = (E/c, p) with E = gamma m c^2 and p = gamma m v. Its norm gives the energy-momentum relation E^2 = p^2 c^2 + m^2 c^4.",
+        "Invariants and conservation — total four-momentum is conserved in collisions, and the invariant mass of a system, from -(sum p^mu)(sum p_mu)/c^2, is frame-independent. For a single particle it is just m; for a system it includes kinetic and binding energy.",
+        "Massless particles — photons have p^mu with E = p c and null norm; they have no rest frame and no proper time, but carry energy and momentum that gravitate like any other source."
+      ],
+      "example": {
+        "q": "A proton (rest energy m c^2 = 938 MeV) moves at v = 0.6c. Find gamma, its total energy, its momentum (as p c), and its kinetic energy, and verify E^2 = (p c)^2 + (m c^2)^2.",
+        "steps": [
+          "gamma = 1/sqrt(1 - 0.36) = 1.25.",
+          "Total energy E = gamma m c^2 = 1.25*938 = 1172.5 MeV.",
+          "p c = gamma m c^2 beta = 1.25*938*0.6 = 703.5 MeV.",
+          "Kinetic energy = E - m c^2 = 1172.5 - 938 = 234.5 MeV.",
+          "Check: E^2 - (p c)^2 = 1172.5^2 - 703.5^2 = 938^2*(1.5625 - 0.5625) = 938^2. Correct."
+        ],
+        "a": "gamma = 1.25, E = 1172.5 MeV, p c = 703.5 MeV, kinetic energy 234.5 MeV. The invariant E^2 - (pc)^2 = (938 MeV)^2 identifies the particle regardless of frame."
+      },
+      "practice": [
+        {
+          "q": "Two photons, each of energy 5 MeV, move in opposite directions. What is the invariant mass of the two-photon system?",
+          "a": "Total four-momentum (c = 1): p_total = (5 + 5, 5 - 5, 0, 0) = (10, 0, 0, 0), whose norm is -100. Invariant mass M satisfies M^2 = 100 MeV^2, so M = 10 MeV/c^2 — even though each photon is massless. If the photons moved in the same direction, p_total = (10, 10, 0, 0) would be null and M = 0. Invariant mass depends on the system's total energy-momentum, not on summing rest masses."
+        },
+        {
+          "q": "An electron (m c^2 = 0.511 MeV) has kinetic energy 0.511 MeV. Find gamma, beta, and p c.",
+          "a": "E = 0.511 + 0.511 = 1.022 MeV, so gamma = E/(m c^2) = 2. Then beta = sqrt(1 - 1/gamma^2) = sqrt(3)/2 ≈ 0.866, and p c = sqrt(E^2 - (m c^2)^2) = 0.511*sqrt(3) ≈ 0.885 MeV."
+        }
+      ],
+      "takeaway": "Four-momentum unifies energy and momentum into one conserved geometric object; its norm is the invariant mass. This is the source side of gravity: in general relativity, energy-momentum in all forms curves spacetime.",
+      "module": "Special Relativity"
+    },
+    "Equivalence Principle": {
+      "intro": "Einstein's starting point: a uniform gravitational field is locally indistinguishable from acceleration, and free fall is locally indistinguishable from floating in deep space. This equivalence principle says gravity is not a force pulling on objects but the geometry of spacetime guiding them — and it predicts gravitational redshift and light bending before the full theory is built.",
+      "concepts": [
+        "Weak equivalence principle — inertial mass equals gravitational mass, so all test bodies fall with the same acceleration regardless of composition (verified to about 1 part in 10^15 by satellite experiments). Universality of free fall is what allows gravity to be geometry: one spacetime geometry guides all bodies alike.",
+        "Einstein equivalence principle — in a small freely falling laboratory, all local non-gravitational physics is special relativity. Equivalently, a lab accelerating at g in flat spacetime mimics a lab at rest in a uniform gravitational field g.",
+        "Gravitational redshift — light climbing out of a gravitational field loses energy: Delta nu/nu ≈ -g h/c^2 for height h in a uniform field (more generally Delta nu/nu = Delta Phi/c^2 with Phi the Newtonian potential). Clocks deeper in a potential well tick slower.",
+        "Tidal effects mark the limit — equivalence is local. Over an extended region, tidal accelerations (geodesic deviation) reveal true curvature and cannot be transformed away; they are what the Riemann tensor measures."
+      ],
+      "example": {
+        "q": "In the Pound-Rebka experiment, gamma rays climbed h = 22.5 m in Earth's gravity (g = 9.8 m/s^2). Estimate the fractional frequency shift, and explain how the equivalence principle predicts it.",
+        "steps": [
+          "Equivalence: a lab accelerating upward at g is equivalent to the tower at rest in gravity. Light emitted at the bottom takes time h/c to reach the top; in that time the receiver (in the accelerating picture) gains speed Delta v = g h/c away from the emission point.",
+          "The receiver therefore measures a Doppler redshift Delta nu/nu ≈ -Delta v/c = -g h/c^2.",
+          "Numerically: g h/c^2 = 9.8*22.5/(3.0e8)^2 = 220.5/9.0e16 ≈ 2.45e-15."
+        ],
+        "a": "Delta nu/nu ≈ -2.5e-15: the climbing gamma rays are redshifted by about 2.5 parts in 10^15, matching the Pound-Rebka measurement. The same formula, Delta nu/nu = Delta Phi/c^2, says clocks at higher potential tick faster."
+      },
+      "practice": [
+        {
+          "q": "A clock sits 100 m above another clock on Earth. By what fraction does the upper clock run faster, and how much extra time does it accumulate per day?",
+          "a": "Fractional rate difference = g h/c^2 = 9.8*100/9.0e16 ≈ 1.09e-14. Over a day (86400 s) that is 1.09e-14*86400 ≈ 9.4e-10 s, about 0.94 ns per day. Small, but modern atomic clocks measure it easily — and GPS must correct for the much larger version of this effect."
+        },
+        {
+          "q": "Astronauts on the International Space Station float weightlessly, yet Earth's gravity there is about 90% of its surface value. Reconcile this with the equivalence principle, and name the residual effect that reveals gravity.",
+          "a": "The station and astronauts are in continuous free fall around Earth, so locally — inside the small station — physics is that of an inertial frame: weightlessness. Gravity is revealed only tidally: objects separated vertically by 2 m experience relative acceleration of order 2 g (2 m)/R_earth ≈ 6e-6 m/s^2, and horizontally separated objects slowly converge. Those tidal residuals are geodesic deviation, i.e. curvature."
+        }
+      ],
+      "takeaway": "The equivalence principle turns gravity into geometry: free fall is inertial motion in curved spacetime, locally identical to special relativity, with tidal curvature as the irreducible residue. Gravitational redshift follows from it directly.",
+      "module": "Special Relativity"
+    },
+    "Stress-Energy Tensor": {
+      "intro": "The stress-energy tensor T_{mu nu} is the source of gravity: it packages energy density, momentum density, pressure, and stress into one symmetric tensor. Its conservation law nabla_mu T^{mu nu} = 0 replaces the ordinary conservation of energy-momentum in curved spacetime — and is forced by the geometry side of the Einstein equations.",
+      "concepts": [
+        "Components — in a local inertial frame, T^{00} is energy density, T^{0i}/c is momentum density (equivalently energy flux/c), and T^{ij} is the flux of i-momentum across a surface of constant x^j: pressure on the diagonal, shear stress off it. T is symmetric: T^{mu nu} = T^{nu mu}.",
+        "Perfect fluid — T^{mu nu} = (rho + p/c^2) u^mu u^nu + p g^{mu nu}, where rho is mass density (energy density rho c^2), p is pressure, and u^mu is the fluid 4-velocity. In the fluid rest frame (c = 1) it is diag(rho, p, p, p). Dust has p = 0; radiation has p = rho/3 and traceless T.",
+        "Trace — T = g_{mu nu}T^{mu nu} = -rho c^2 + 3p (with rho c^2 the energy density). For electromagnetic fields T = 0 exactly, reflecting the scale invariance of Maxwell theory.",
+        "Conservation — nabla_mu T^{mu nu} = 0. In flat spacetime this reduces to partial_mu T^{mu nu} = 0: energy and momentum conservation. In curved spacetime the covariant version encodes energy-momentum exchange with the gravitational field; there is generally no global conserved energy unless spacetime has a time-translation symmetry."
+      ],
+      "example": {
+        "q": "A radiation fluid (c = 1) has energy density rho = 12 in its rest frame, so T^{mu nu} = diag(12, 4, 4, 4). Verify the trace vanishes, then find the energy density measured by an observer moving at beta = 0.6 relative to the fluid.",
+        "steps": [
+          "Radiation equation of state: p = rho/3 = 4. Trace T = -rho + 3p = -12 + 12 = 0, as required for radiation.",
+          "A moving observer with 4-velocity u_obs = gamma(1, beta, 0, 0) measures energy density T_{mu nu} u^mu u^nu = gamma^2 (rho + beta^2 p).",
+          "gamma = 1.25, gamma^2 = 1.5625, beta^2 = 0.36: measured density = 1.5625*(12 + 0.36*4) = 1.5625*13.44 = 21.0."
+        ],
+        "a": "Trace is zero, and the moving observer measures energy density 21.0 (versus 12 in the rest frame). Motion through a radiation bath raises the measured density both by Lorentz contraction of the bath and by Doppler shifting the photons — pressure contributes to what an observer, and gravity, sees."
+      },
+      "practice": [
+        {
+          "q": "Why does pressure gravitate? Use the trace-reversed Einstein equation or the acceleration equation intuition: for a homogeneous fluid, what combination of rho and p drives cosmic acceleration?",
+          "a": "In the Friedmann acceleration equation, a''/a = -(4 pi G/3)(rho + 3p/c^2) + Lambda c^2/3: the active gravitational mass density is rho + 3p/c^2, not rho alone. Pressure is momentum flux, part of T_{mu nu}, so it sources curvature just as energy density does. For radiation p = rho c^2/3, the source doubles to 2 rho; for vacuum energy p = -rho c^2 it becomes -2 rho, driving accelerated expansion."
+        },
+        {
+          "q": "A dust cloud (p = 0, c = 1) has rest-frame T^{mu nu} = diag(rho, 0, 0, 0). An observer moves at beta = 0.8 through it. What energy density and momentum density magnitude does the observer measure, in terms of rho?",
+          "a": "gamma = 1/sqrt(1 - 0.64) = 5/3. Energy density = gamma^2 rho = 25 rho/9 ≈ 2.78 rho. Momentum density magnitude = gamma^2 beta rho = (25/9)(0.8) rho = 20 rho/9 ≈ 2.22 rho (directed opposite the observer's motion). Both come from transforming the single rest-frame component T^{00}."
+        }
+      ],
+      "takeaway": "T_{mu nu} is the complete relativistic source of gravity — energy, momentum, pressure, and stress — with nabla_mu T^{mu nu} = 0 as its conservation law. Pressure and even negative pressure gravitate, with decisive cosmological consequences.",
+      "module": "Einstein Field Equations"
+    },
+    "The Einstein Equations": {
+      "intro": "The Einstein field equations equate spacetime curvature to energy-momentum: G_{mu nu} + Lambda g_{mu nu} = (8 pi G/c^4) T_{mu nu}. 'Matter tells spacetime how to curve; spacetime tells matter how to move.' They are ten coupled nonlinear partial differential equations for the metric, with the small coupling 8 pi G/c^4 explaining why gravity is weak and spacetime nearly flat in everyday conditions.",
+      "concepts": [
+        "Geometry side — the Einstein tensor G_{mu nu} = R_{mu nu} - (1/2) R g_{mu nu} is built from the metric and its first two derivatives, and satisfies nabla^mu G_{mu nu} = 0 identically (contracted Bianchi identity), matching conservation of T_{mu nu}.",
+        "Cosmological constant — Lambda g_{mu nu} can be read as geometry or as vacuum energy with p = -rho c^2. Observed Lambda ≈ 1.1e-52 m^-2 dominates the universe's energy budget today but is utterly negligible locally.",
+        "Coupling constant — 8 pi G/c^4 ≈ 2.1e-43 in SI units: an enormous energy density is needed to produce order-one curvature over laboratory scales. Conversely, weak fields and slow motions recover Newtonian gravity (the correspondence principle that fixed the constant).",
+        "Structure of the equations — ten equations, but four are constraints and four coordinate freedoms (diffeomorphism gauge) remain, leaving two propagating degrees of freedom: the two polarizations of gravitational waves. The equations are nonlinear — gravity gravitates — so superposition fails."
+      ],
+      "example": {
+        "q": "Compute the coupling 8 pi G/c^4 in SI units, and the vacuum energy density corresponding to Lambda = 1.1e-52 m^-2. (G = 6.674e-11 SI, c = 3.0e8 m/s.)",
+        "steps": [
+          "8 pi G = 25.13*6.674e-11 ≈ 1.677e-9 (SI). c^4 = (3.0e8)^4 = 8.1e33.",
+          "Coupling = 1.677e-9 / 8.1e33 ≈ 2.07e-43 m/(kg) in SI units (curvature per unit energy density).",
+          "Vacuum energy density: rho_vac c^2 = Lambda c^4/(8 pi G) = (1.1e-52 * 8.1e33)/1.677e-9 = 8.91e-19/1.677e-9 ≈ 5.3e-10 J/m^3.",
+          "As a mass density: 5.3e-10/c^2 = 5.3e-10/9.0e16 ≈ 5.9e-27 kg/m^3 — a few proton masses per cubic meter, yet it dominates the cosmos because it fills all of space and does not dilute."
+        ],
+        "a": "8 pi G/c^4 ≈ 2.1e-43 SI, and Lambda corresponds to vacuum energy density ≈ 5.3e-10 J/m^3 (≈ 5.9e-27 kg/m^3). The tiny coupling is why spacetime is stiff: bending it appreciably takes astrophysical masses."
+      },
+      "practice": [
+        {
+          "q": "Take the trace of the Einstein equations (Lambda = 0) to relate the Ricci scalar R to the trace T of the stress-energy tensor. What is R in vacuum, and does vacuum imply flat spacetime?",
+          "a": "Tracing G_{mu nu} = (8 pi G/c^4) T_{mu nu}: R - (1/2)(4)R = -R = (8 pi G/c^4) T, so R = -(8 pi G/c^4) T. In vacuum T = 0 gives R = 0 and R_{mu nu} = 0, but the full Riemann tensor need not vanish: its trace-free (Weyl) part survives, carrying tidal fields and gravitational waves through empty space — e.g. the Schwarzschild exterior and a passing gravitational wave both have R_{mu nu} = 0 but nonzero curvature."
+        },
+        {
+          "q": "Why must the left-hand side of the Einstein equations be divergence-free, and what would go wrong with R_{mu nu} = kappa T_{mu nu} instead?",
+          "a": "Conservation of energy-momentum requires nabla^mu T_{mu nu} = 0, so the geometric side must have identically vanishing divergence. The Einstein tensor does (Bianchi identity), but nabla^mu R_{mu nu} = (1/2) partial_nu R ≠ 0 in general, so R_{mu nu} = kappa T_{mu nu} would force R constant and contradict conservation for generic matter. The -(1/2) R g_{mu nu} term is exactly what fixes this."
+        }
+      ],
+      "takeaway": "G_{mu nu} + Lambda g_{mu nu} = (8 pi G/c^4) T_{mu nu}: curvature on the left, energy-momentum on the right, consistency guaranteed by the Bianchi identity. Everything else in the course — Schwarzschild, waves, cosmology — is a solution or consequence of this equation.",
+      "module": "Einstein Field Equations"
+    },
+    "Weak-Field Limit and Newtonian Gravity": {
+      "intro": "Where gravity is weak and motions are slow, the metric is nearly Minkowski: g_{00} ≈ -(1 + 2 Phi/c^2) with Phi the Newtonian potential. The Einstein equations then reduce to Poisson's equation nabla^2 Phi = 4 pi G rho, and geodesic motion reduces to Newton's second law — general relativity contains Newtonian gravity as its limit, plus small corrections that are precisely measured.",
+      "concepts": [
+        "Weak-field metric — g_{mu nu} = eta_{mu nu} + h_{mu nu} with |h| << 1. For a static weak field, g_{00} = -(1 + 2 Phi/c^2) and g_{ij} ≈ (1 - 2 Phi/c^2) delta_{ij} (in isotropic coordinates): both time and space are perturbed, which matters for light deflection.",
+        "Newtonian limit — the geodesic equation for slow motion gives d^2x/dt^2 = -grad Phi, and the 00 Einstein equation gives nabla^2 Phi = 4 pi G rho. The identification of g_{00} with Phi is forced by matching.",
+        "Gravitational redshift and clock rates — a stationary clock at potential Phi ticks at d tau ≈ (1 + Phi/c^2) dt relative to coordinate time. Deeper in the well (more negative Phi) means slower clocks.",
+        "Post-Newtonian corrections — effects of order Phi/c^2 and v^2/c^2 beyond Newton: perihelion precession, light deflection (half from time curvature, half from space curvature), Shapiro time delay, and frame dragging at higher order."
+      ],
+      "example": {
+        "q": "GPS satellites orbit at altitude about 20200 km, where the gravitational potential is higher than at Earth's surface. The gravitational effect makes satellite clocks run fast by about 45.7 microseconds per day, while their orbital speed (about 3.9 km/s) makes them run slow by about 7.2 microseconds per day by special relativity. Find the net rate offset and the ranging error per day if it were not corrected.",
+        "steps": [
+          "Net offset = +45.7 - 7.2 = +38.5 microseconds per day: satellite clocks gain on ground clocks.",
+          "Ranging uses signal travel time times c, so an uncorrected clock error Delta t maps to position error c Delta t.",
+          "c * 38.5e-6 s = 3.0e8 * 3.85e-5 ≈ 1.16e4 m ≈ 11.6 km per day of accumulated ranging error."
+        ],
+        "a": "Net +38.5 microseconds/day, equivalent to about 11.6 km/day of position error if uncorrected. GPS is an everyday engineering application of both special-relativistic time dilation and gravitational redshift — the weak-field metric at work. (Satellite clocks are pre-offset in frequency to compensate.)"
+      },
+      "practice": [
+        {
+          "q": "Estimate Phi/c^2 at Earth's surface and at the Sun's surface. (For Earth use g = 9.8 m/s^2, R = 6.37e6 m, so |Phi| = g R. For the Sun, G M_sun = 1.327e20 SI, R_sun = 6.96e8 m.)",
+          "a": "Earth: |Phi| = 9.8*6.37e6 ≈ 6.24e7 J/kg, so |Phi|/c^2 ≈ 6.24e7/9.0e16 ≈ 6.9e-10. Sun: |Phi| = 1.327e20/6.96e8 ≈ 1.91e11 J/kg, |Phi|/c^2 ≈ 2.1e-6. Both are far below 1, so the weak-field approximation is excellent throughout the solar system; the solar value gives the Sun's gravitational redshift, equivalent to a Doppler shift of about c*2.1e-6 ≈ 630 m/s."
+        },
+        {
+          "q": "Newtonian gravity (treating light as fast particles) predicts half the observed deflection of light by the Sun. Where does the other half come from in general relativity?",
+          "a": "Slow particles respond almost entirely to g_{00} (time curvature), which reproduces Newtonian gravity. Light moves at c, so it responds equally to the spatial perturbation g_{ij} ≈ (1 - 2 Phi/c^2) delta_{ij}: space itself is curved near the Sun. Time curvature contributes 2 G M/(c^2 b) and space curvature another 2 G M/(c^2 b), totaling 4 G M/(c^2 b) — twice the Newtonian-corpuscular value. The 1919 eclipse measurements confirmed the full relativistic value."
+        }
+      ],
+      "takeaway": "In the weak-field, slow-motion limit, g_{00} = -(1 + 2 Phi/c^2) and Einstein's equations become Poisson's equation plus Newton's laws. The small corrections — clock rates, light bending, precession — are where the new physics shows.",
+      "module": "Einstein Field Equations"
+    },
+    "Gravitational Waves (Overview)": {
+      "intro": "Accelerating masses radiate ripples in spacetime itself: gravitational waves, propagating at c, carrying energy, with two polarizations (plus and cross) that stretch space in one direction while squeezing it in the perpendicular direction. Predicted in 1916, they were directly detected a century later by LIGO in 2015.",
+      "concepts": [
+        "Linearized waves — in vacuum with |h_{mu nu}| << 1, the Einstein equations reduce to the wave equation Box hbar_{mu nu} = 0 (in Lorenz gauge). Plane-wave solutions travel at c; in transverse-traceless gauge only h_+ and h_x survive — two polarizations, as expected from the degree-of-freedom count.",
+        "Strain — a wave of strain amplitude h changes proper distances fractionally by about h/2 in each arm direction: Delta L/L ~ h. Astrophysical signals at Earth have h ~ 1e-21, demanding interferometers with kilometer arms and exquisite noise control.",
+        "Quadrupole radiation — mass-energy conservation forbids monopole radiation and momentum conservation forbids dipole radiation; the leading term is quadrupole, with power P = (G/(5 c^5)) <(d^3 Q/dt^3)^2>. The factor G/c^5 ≈ 2.8e-53 SI makes sources feeble unless masses are huge and motions relativistic — hence compact binary mergers.",
+        "Chirp — an inspiraling binary loses energy to waves, orbits faster, and radiates more strongly: frequency and amplitude sweep upward until merger, then ring down. The waveform encodes the masses, spins, and distance (a 'standard siren')."
+      ],
+      "example": {
+        "q": "The first detected event, GW150914, merged black holes of about 36 and 29 solar masses into one of about 62 solar masses. How much mass-energy was radiated as gravitational waves, in joules? The peak strain at Earth was h ≈ 1e-21; what arm-length change did that produce in LIGO's 4 km arms?",
+        "steps": [
+          "Radiated mass = 36 + 29 - 62 = 3 solar masses. With M_sun = 2.0e30 kg, that is 6.0e30 kg.",
+          "Energy E = m c^2 = 6.0e30 * 9.0e16 = 5.4e47 J — briefly outshining the electromagnetic luminosity of the whole observable universe, in gravitational waves.",
+          "Arm change Delta L ~ h L/2 to h L, order of magnitude: 1e-21 * 4000 m = 4e-18 m, about 1/1000 the diameter of a proton."
+        ],
+        "a": "About 3 solar masses (5.4e47 J) radiated, producing a peak strain near 1e-21 and arm-length changes of order 4e-18 m. Gravitational-wave astronomy measures spacetime ripples far smaller than an atomic nucleus, from mergers billions of light-years away."
+      },
+      "practice": [
+        {
+          "q": "A gravitational wave has frequency 100 Hz. What are its period and wavelength, and why does that wavelength suit ground-based interferometers with 4 km arms?",
+          "a": "Period = 1/100 = 0.01 s; wavelength lambda = c/f = 3.0e8/100 = 3.0e6 m = 3000 km. The arms (4 km) are much shorter than a wavelength, so the wave's tidal field is nearly uniform across the detector and the measured strain is simply Delta L/L; the light storage time in the arms is matched to roughly half the wave period for optimal response. Much lower frequencies (millihertz, from supermassive binaries) need space-based detectors with million-kilometer arms."
+        },
+        {
+          "q": "Why is there no gravitational dipole radiation, unlike electromagnetism?",
+          "a": "Electromagnetic dipole radiation comes from an oscillating charge dipole, possible because positive and negative charges move oppositely. The gravitational 'charge' is mass-energy, which is always positive, and the mass dipole moment is (total mass) x (center of mass position); its second time derivative is proportional to total momentum change, which vanishes for an isolated system. So the dipole term is zero and radiation starts at quadrupole order — one reason gravitational waves are so weak."
+        }
+      ],
+      "takeaway": "Gravitational waves are propagating curvature: two polarizations, speed c, quadrupole-sourced, with strains around 1e-21 from the most violent events in the universe. Their detection opened a new observational window and confirmed the dynamical nature of spacetime.",
+      "module": "Einstein Field Equations"
+    },
+    "Schwarzschild Solution and Black Holes": {
+      "intro": "Schwarzschild's 1916 solution is the exact geometry outside a spherically symmetric mass: ds^2 = -(1 - r_s/r) c^2 dt^2 + dr^2/(1 - r_s/r) + r^2 dOmega^2, with r_s = 2 G M/c^2. It describes everything from the Sun's exterior field to black holes, whose event horizon at r = r_s is a one-way causal boundary.",
+      "concepts": [
+        "Schwarzschild radius — r_s = 2 G M/c^2: about 3 km for the Sun, 9 mm for Earth. If a mass is compressed within its r_s, the surface r = r_s is an event horizon: inside it, all future-directed paths decrease r, so escape is impossible even for light.",
+        "Coordinate vs true singularity — the metric coefficients blow up or vanish at r = r_s, but curvature invariants there are finite (Kretschmann scalar K = 48 G^2 M^2/(c^4 r^6)); better coordinates (Eddington-Finkelstein, Kruskal) extend smoothly across. At r = 0, K diverges: a true singularity where the classical theory breaks down.",
+        "Special radii — photon sphere at r = 3 G M/c^2 = 1.5 r_s (unstable circular light orbits), innermost stable circular orbit (ISCO) for massive particles at r = 6 G M/c^2 = 3 r_s. Accretion disks end near the ISCO, releasing up to about 6% of rest mass as radiation for a non-rotating hole.",
+        "Gravitational time dilation and redshift — a stationary clock at radius r ticks at d tau = sqrt(1 - r_s/r) dt relative to a distant observer; light emitted there is redshifted by 1/sqrt(1 - r_s/r), diverging at the horizon: the distant observer never sees anything cross."
+      ],
+      "example": {
+        "q": "A black hole has mass 10 solar masses. Using r_s ≈ 2.95 km per solar mass, find r_s, the photon sphere radius, the ISCO radius, and the Hawking temperature (T_H ≈ 6.2e-8 K for one solar mass, scaling as 1/M).",
+        "steps": [
+          "r_s = 10 * 2.95 km = 29.5 km.",
+          "Photon sphere r_ph = 1.5 r_s = 44.3 km.",
+          "ISCO r_isco = 3 r_s = 88.5 km.",
+          "T_H = 6.2e-8 K / 10 = 6.2e-9 K, far below the 2.7 K cosmic microwave background: stellar black holes currently absorb more energy than they radiate."
+        ],
+        "a": "r_s ≈ 29.5 km, photon sphere ≈ 44 km, ISCO ≈ 89 km, T_H ≈ 6e-9 K. All characteristic radii scale linearly with mass, so supermassive black holes are proportionally larger and colder, with gentler tidal forces at their horizons."
+      },
+      "practice": [
+        {
+          "q": "A stationary emitter at r = 2 r_s sends light to a distant observer. What is the gravitational redshift z, and how fast does the emitter's clock tick relative to the distant clock?",
+          "a": "sqrt(1 - r_s/r) = sqrt(1 - 1/2) = 0.707. The clock ticks at 0.707 times the distant rate, and frequencies are reduced by the same factor, so 1 + z = 1/0.707 = 1.414, giving z ≈ 0.414. As r approaches r_s the factor goes to 0 and z diverges."
+        },
+        {
+          "q": "Earth's Schwarzschild radius is about 8.9 mm. Does that mean there is a horizon 8.9 mm from Earth's center?",
+          "a": "No. The Schwarzschild solution describes the vacuum exterior of a spherical mass; inside Earth, matter is present and the interior solution applies, with no horizon. A horizon forms only if the entire mass is compressed within r_s. For Earth as it is, r_s is just a length scale characterizing how weak its field is: r_s/R_earth ≈ 1.4e-9."
+        }
+      ],
+      "takeaway": "The Schwarzschild geometry is the universal exterior of a spherical mass, with horizon at r_s = 2GM/c^2, photon sphere at 1.5 r_s, and ISCO at 3 r_s. The horizon is a causal boundary, not a material surface; the singularity at r = 0 is where classical relativity fails.",
+      "module": "Classic Solutions"
+    },
+    "Light Bending, Precession, and Time Delay Tests": {
+      "intro": "General relativity's classic tests all probe the Schwarzschild geometry: deflection of light passing the Sun, the anomalous precession of Mercury's perihelion, gravitational redshift, and the Shapiro time delay of signals passing near the Sun. Each matches observation, now to precisions far beyond the original measurements.",
+      "concepts": [
+        "Light deflection — a light ray with impact parameter b is deflected by Delta theta = 4 G M/(c^2 b) (first order). For a ray grazing the Sun this is 1.75 arcseconds, twice the Newtonian-corpuscular value; modern radio interferometry confirms the coefficient to about 1 part in 10^4.",
+        "Perihelion precession — an elliptical orbit precesses by Delta phi = 6 pi G M/(a(1 - e^2) c^2) per revolution, beyond Newtonian perturbations from other planets. For Mercury this is 43 arcseconds per century, resolving the famous 19th-century anomaly.",
+        "Shapiro delay — radar or spacecraft signals passing near the Sun take longer than the flat-space travel time, because coordinate speed of light is reduced in the curved geometry. Cassini tracking measured the effect to about 1 part in 10^5, among the tightest tests of the theory.",
+        "Parametrized post-Newtonian (PPN) framework — deviations from general relativity are packaged in parameters like gamma (space curvature per unit mass, = 1 in GR) and beta (nonlinearity, = 1). Deflection and delay measure (1 + gamma)/2; all experiments agree with gamma = beta = 1."
+      ],
+      "example": {
+        "q": "Compute the deflection of a light ray grazing the Sun's limb. (G M_sun/c^2 = 1.477 km, R_sun = 6.96e5 km; 1 radian = 206265 arcseconds.)",
+        "steps": [
+          "Impact parameter b = R_sun = 6.96e5 km.",
+          "Delta theta = 4 G M/(c^2 b) = 4*1.477/6.96e5 rad = 5.908/6.96e5 ≈ 8.49e-6 rad.",
+          "Convert: 8.49e-6 * 206265 ≈ 1.75 arcseconds."
+        ],
+        "a": "Delta theta ≈ 1.75 arcseconds at the solar limb, falling as 1/b for rays passing farther away. This is the value Eddington's 1919 eclipse expeditions found, favoring Einstein's 1.75 over the Newtonian 0.87 arcseconds."
+      },
+      "practice": [
+        {
+          "q": "Mercury has semimajor axis a = 5.79e7 km, eccentricity e = 0.206, and orbital period 88 days. Verify the relativistic perihelion precession of about 43 arcseconds per century. (G M_sun/c^2 = 1.477 km.)",
+          "a": "Per orbit: Delta phi = 6 pi * 1.477/(5.79e7*(1 - 0.206^2)) = 27.84/(5.79e7*0.9576) = 27.84/5.545e7 ≈ 5.02e-7 rad ≈ 0.104 arcseconds. Orbits per century: 100*365.25/88 ≈ 415. Total ≈ 415*0.104 ≈ 43 arcseconds per century, matching the residual left after Newtonian planetary perturbations."
+        },
+        {
+          "q": "Estimate the light deflection for a ray grazing Jupiter. (M_jupiter ≈ M_sun/1047, R_jupiter ≈ 7.0e4 km, G M_sun/c^2 = 1.477 km.)",
+          "a": "G M_jupiter/c^2 ≈ 1.477/1047 km ≈ 1.41e-3 km = 1.41 m. Delta theta = 4*1.41 m/7.0e7 m ≈ 8.1e-8 rad ≈ 0.017 arcseconds (17 milliarcseconds). Small but within reach of very-long-baseline radio interferometry, which has indeed measured Jupiter's deflection."
+        }
+      ],
+      "takeaway": "Deflection (4GM/c^2 b), precession (6 pi GM/(a(1-e^2)c^2) per orbit), redshift, and Shapiro delay are quantitative, repeatedly confirmed predictions of the Schwarzschild geometry — general relativity passes its classic tests at high precision.",
+      "module": "Classic Solutions"
+    },
+    "Cosmology: Friedmann Equations": {
+      "intro": "Applied to a homogeneous, isotropic universe, the Einstein equations reduce to the Friedmann equations for the scale factor a(t): the expansion rate is set by the total energy density, spatial curvature, and Lambda. This framework — with matter, radiation, and dark energy components — fits the observed expansion history, cosmic microwave background, and large-scale structure.",
+      "concepts": [
+        "FLRW metric — ds^2 = -c^2 dt^2 + a(t)^2 [dr^2/(1 - k r^2) + r^2 dOmega^2], with k = +1, 0, -1 for closed, flat, open spatial geometry. Galaxies sit at fixed comoving coordinates; physical distances scale with a(t), and redshift satisfies 1 + z = a(today)/a(emission).",
+        "First Friedmann equation — H^2 = (8 pi G/3) rho - k c^2/a^2 + Lambda c^2/3, where H = a'/a is the Hubble parameter and rho the total mass-equivalent density. The critical density rho_c = 3 H^2/(8 pi G) is the density making space flat (k = 0, Lambda included in rho).",
+        "Acceleration equation — a''/a = -(4 pi G/3)(rho + 3p/c^2) + Lambda c^2/3. Ordinary matter and radiation decelerate the expansion; a component with p < -rho c^2/3 (like Lambda, p = -rho c^2) accelerates it — as observed since the late 1990s.",
+        "Component scaling — radiation density falls as a^-4 (volume dilution plus redshift), matter as a^-3, curvature term as a^-2, and Lambda stays constant. Hence the universe passes from radiation domination to matter domination to Lambda domination, with a(t) proportional to t^{1/2}, t^{2/3}, and e^{H t} in the respective eras."
+      ],
+      "example": {
+        "q": "With H_0 = 70 km/s/Mpc, compute the critical density today in kg/m^3 and in proton masses per cubic meter, and the Hubble time 1/H_0 in years. (1 Mpc = 3.086e22 m, G = 6.674e-11 SI, proton mass 1.67e-27 kg.)",
+        "steps": [
+          "H_0 = 70e3 m/s / 3.086e22 m = 2.27e-18 s^-1.",
+          "rho_c = 3 H_0^2/(8 pi G) = 3*(2.27e-18)^2/(1.677e-9) = 3*5.15e-36/1.677e-9 ≈ 9.2e-27 kg/m^3.",
+          "In protons: 9.2e-27/1.67e-27 ≈ 5.5 proton masses per cubic meter — the average density of everything, if space is flat.",
+          "Hubble time 1/H_0 = 4.4e17 s ≈ 4.4e17/3.154e7 ≈ 1.4e10 years, close to the measured age of about 13.8 billion years (the exact age integrates the full expansion history)."
+        ],
+        "a": "rho_c ≈ 9.2e-27 kg/m^3 (≈ 5.5 protons/m^3) and 1/H_0 ≈ 14 billion years. Observations indicate the total density is very close to critical (flat space), with roughly 30% matter and 70% dark energy."
+      },
+      "practice": [
+        {
+          "q": "For a flat universe with Omega_m = 0.30 (matter) and Omega_Lambda = 0.70 today, compute the deceleration parameter q_0 = -(a'' a)/(a')^2 and interpret its sign.",
+          "a": "q_0 = Omega_m/2 - Omega_Lambda = 0.15 - 0.70 = -0.55. Negative q means a'' > 0: the expansion is accelerating, as discovered from distant supernovae. A matter-only universe would have q_0 = +0.5 (decelerating); Lambda's negative pressure flips the sign once it dominates."
+        },
+        {
+          "q": "A galaxy is observed at redshift z = 1. How large was the scale factor when its light was emitted, relative to today, and how did the average matter density then compare to today?",
+          "a": "1 + z = a_0/a_emit = 2, so a_emit = a_0/2: the universe was half its present linear size. Matter density scales as a^-3, so it was 2^3 = 8 times today's average. (Radiation density, scaling as a^-4, was 16 times today's — consistent with the cosmic microwave background being twice as hot then.)"
+        }
+      ],
+      "takeaway": "Homogeneity and isotropy reduce Einstein's equations to the Friedmann equations: H^2 set by density, curvature, and Lambda; acceleration set by rho + 3p/c^2. The observed flat, accelerating universe with about 30% matter and 70% dark energy is their solution.",
+      "module": "Classic Solutions"
+    },
+    "Singularities and the Penrose-Hawking Theorems (Statement)": {
+      "intro": "For decades it was hoped that singularities in solutions like Schwarzschild and Friedmann were artifacts of unrealistic symmetry. The Penrose-Hawking singularity theorems proved otherwise: under general conditions — an energy condition, a causality condition, and a trapped surface or expanding initial state — spacetime must be geodesically incomplete. Singularities are a generic prediction of general relativity, signaling where the classical theory ends.",
+      "concepts": [
+        "Geodesic incompleteness — the theorems' conclusion is that some timelike or null geodesics cannot be extended to arbitrary affine parameter: freely falling observers or light rays simply run out of spacetime after finite proper time. This is the precise notion of singularity used, weaker than (but in examples accompanied by) curvature blow-up.",
+        "Trapped surface — a closed 2-surface where both outgoing and ingoing families of light rays are converging (expansions negative). Inside a black hole horizon every sphere r = const < r_s is trapped. Penrose's 1965 theorem: a spacetime with a trapped surface, satisfying the null energy condition T_{mu nu} k^mu k^nu >= 0 for null k, and globally hyperbolic with a non-compact Cauchy surface, is null geodesically incomplete.",
+        "Hawking's cosmological versions — with the strong energy condition (rho + 3p/c^2 >= 0, gravity attractive) and an initially expanding universe, past-directed geodesics are incomplete: a Big Bang singularity. A positive Lambda or inflationary phase can violate the strong energy condition, which is how inflation evades the simplest form of the conclusion for the very early universe.",
+        "Energy conditions as assumptions — the theorems are conditional. Quantum effects can violate classical energy conditions (Hawking radiation, Casimir energy), so quantum gravity may resolve singularities; the theorems show classical general relativity cannot avoid them on its own."
+      ],
+      "example": {
+        "q": "Show that spheres of constant r inside the Schwarzschild horizon (r < r_s) are trapped surfaces, and state what Penrose's theorem then implies. Also compare the Kretschmann scalar K = 48 G^2 M^2/(c^4 r^6) at r = r_s and as r approaches 0.",
+        "steps": [
+          "Inside the horizon, the coordinate r is timelike: the metric coefficient (1 - r_s/r) is negative, so surfaces of constant r are spacelike and the future direction points toward decreasing r.",
+          "Both families of future-directed null geodesics from a sphere r = const < r_s therefore move to smaller r; the sphere's area 4 pi r^2 decreases along both. Both null expansions are negative: the surface is trapped.",
+          "Penrose's theorem then applies (vacuum satisfies the null energy condition trivially): the spacetime is null geodesically incomplete — the singularity is unavoidable, not an artifact of spherical symmetry.",
+          "K at r = r_s is finite: K = 48 G^2 M^2/(c^4 r_s^6) = 12/r_s^4 (using r_s = 2 G M/c^2), confirming the horizon is regular. As r -> 0, K diverges like r^-6: halving r multiplies K by 64. The true singularity is at r = 0."
+        ],
+        "a": "Constant-r spheres inside the horizon are trapped, so Penrose's theorem guarantees geodesic incompleteness: a singularity must occur. Curvature is finite at the horizon (K = 12/r_s^4) and diverges only at r = 0."
+      },
+      "practice": [
+        {
+          "q": "State the cosmic censorship conjecture and its status. Why does it matter for predictability?",
+          "a": "Weak cosmic censorship conjectures that singularities arising from generic gravitational collapse are always hidden inside event horizons, never naked (visible from infinity). It remains unproven in full generality, though supported by extensive numerical work and no convincing generic counterexample. It matters because a naked singularity would let unpredictable influences — where the classical equations break down — affect the observable universe, undermining determinism of the theory outside black holes."
+        },
+        {
+          "q": "A collapsing star forms a trapped surface. A student argues the matter might bounce before reaching a singularity if pressure grows large enough. How do the singularity theorems and the equation of state bear on this?",
+          "a": "Pressure cannot save it within classical general relativity: pressure itself gravitates (the source is rho + 3p/c^2), and once a trapped surface forms, Penrose's theorem needs only the null energy condition, which ordinary matter and radiation satisfy regardless of pressure magnitude. Avoiding incompleteness requires violating energy conditions — as quantum effects or exotic fields might — not merely large pressure. This is why neutron stars have a maximum mass and heavier cores collapse to black holes."
+        }
+      ],
+      "takeaway": "The Penrose-Hawking theorems prove singularities are generic in classical general relativity: trapped surfaces or cosmic expansion plus energy conditions force geodesic incompleteness. They mark the boundary where a quantum theory of gravity must take over.",
+      "module": "Classic Solutions"
+    }
+  }
+}
