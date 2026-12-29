@@ -1,0 +1,403 @@
+{
+  "course_id": "STAT401",
+  "title": "Regression Analysis",
+  "lesson_count": 13,
+  "lessons": {
+    "Estimation and Inference": {
+      "intro": "Regression models a response Y as a systematic part plus noise: Y = beta_0 + beta_1 x + epsilon, where epsilon has mean 0 and variance sigma^2. Estimation chooses the coefficients that best fit the data, and inference attaches standard errors, confidence intervals, and tests so we know how much trust the estimates deserve.",
+      "concepts": [
+        "Least squares — choose b_0, b_1 to minimize SSE = sum (y_i - b_0 - b_1 x_i)^2. The solution is b_1 = Sxy/Sxx and b_0 = ybar - b_1 xbar, where Sxx = sum (x_i - xbar)^2 and Sxy = sum (x_i - xbar)(y_i - ybar). The fitted line always passes through (xbar, ybar).",
+        "Gauss-Markov theorem — under linearity, independent errors with mean 0 and constant variance, OLS estimators are BLUE: best (minimum variance) among linear unbiased estimators. Normality of errors is not needed for this; it is needed for exact t and F distributions in small samples.",
+        "Standard errors — Var(b_1) = sigma^2/Sxx, estimated by s^2/Sxx with s^2 = SSE/(n-2). A wider spread of x values (larger Sxx) pins the slope down more precisely; doubling Sxx divides SE(b_1) by sqrt(2).",
+        "R^2 — the fraction of variation explained: R^2 = 1 - SSE/SST, where SST = sum (y_i - ybar)^2. It measures fit, not correctness: a high R^2 does not prove the model form is right or the relationship causal."
+      ],
+      "example": {
+        "q": "For x = 1,2,3,4,5 and y = 2,4,5,4,5, fit the least squares line, compute R^2, and give a 95% confidence interval for beta_1 (t critical value with 3 df is 3.182).",
+        "steps": [
+          "xbar = 3, ybar = 4. Sxx = 4+1+0+1+4 = 10 and Sxy = (-2)(-2)+(-1)(0)+(0)(1)+(1)(0)+(2)(1) = 6, so b_1 = 6/10 = 0.6 and b_0 = 4 - 0.6*3 = 2.2. Fitted line: yhat = 2.2 + 0.6x.",
+          "Residuals are -0.8, 0.6, 1.0, -0.6, -0.2, so SSE = 0.64+0.36+1.00+0.36+0.04 = 2.4. SST = 4+0+1+0+1 = 6, giving R^2 = 1 - 2.4/6 = 0.60.",
+          "s^2 = SSE/(n-2) = 2.4/3 = 0.8, so SE(b_1) = sqrt(0.8/10) = sqrt(0.08) approx 0.283.",
+          "95% CI: 0.6 +/- 3.182*0.283 = 0.6 +/- 0.90, i.e. about (-0.30, 1.50)."
+        ],
+        "a": "yhat = 2.2 + 0.6x with R^2 = 0.60, but the 95% CI for beta_1, (-0.30, 1.50), includes 0: with only n = 5 the slope is not statistically distinguishable from zero despite explaining 60% of the variation."
+      },
+      "practice": [
+        {
+          "q": "Using the fitted line yhat = 2.2 + 0.6x, predict y at x = 6 and state one caution.",
+          "a": "yhat = 2.2 + 3.6 = 5.8. Caution: x = 6 lies outside the observed range 1 to 5, so this is extrapolation — it assumes linearity continues where no data check it — and the slope itself was not significant, so the prediction carries wide uncertainty."
+        },
+        {
+          "q": "If Sxx were quadrupled with sigma^2 unchanged, what happens to SE(b_1)?",
+          "a": "SE(b_1) = sigma/sqrt(Sxx), so quadrupling Sxx halves the standard error. Spreading x values wider is often a cheaper route to precision than collecting more points clustered near xbar."
+        }
+      ],
+      "takeaway": "OLS fits the line minimizing squared residuals; Gauss-Markov says it is the best linear unbiased estimator under standard assumptions, and standard errors plus intervals — not R^2 alone — tell you whether an effect is established.",
+      "module": "Simple Linear Regression Review"
+    },
+    "Diagnostics": {
+      "intro": "Diagnostics check whether the model's assumptions hold in the data at hand: linearity, constant error variance, independence, and approximate normality. The main tools are residual plots — residuals versus fitted values, versus each predictor, and in time order — read for patterns that should not be there if the model is right.",
+      "concepts": [
+        "Residuals vs fitted — a curve signals missing nonlinearity (add a term or transform); a funnel signals heteroscedasticity (variance growing with the mean), which invalidates usual standard errors even though coefficients stay unbiased.",
+        "Normality checks — a normal quantile (Q-Q) plot of residuals should be roughly straight for exact t/F inference. Heavy tails suggest outliers or a wrong response scale; with large n the central limit theorem softens this requirement for coefficients.",
+        "Independence and Durbin-Watson — for time-ordered data, DW = sum (e_t - e_{t-1})^2 / sum e_t^2 near 2 indicates no autocorrelation, near 0 strong positive autocorrelation, near 4 strong negative. Positive autocorrelation makes standard errors too small.",
+        "Standardized residuals — dividing by s*sqrt(1 - h_i), where h_i is leverage, puts residuals on a common scale; magnitudes above about 2-3 deserve investigation, not automatic deletion."
+      ],
+      "example": {
+        "q": "Fit a straight line to x = -2,-1,0,1,2 with y = 4,1,0,1,4. Show what the residuals reveal.",
+        "steps": [
+          "xbar = 0, ybar = 2. Sxy = (-2)(2)+(-1)(-1)+(0)(-2)+(1)(-1)+(2)(2) = -4+1+0-1+4 = 0, so b_1 = 0 and b_0 = 2. The fitted line is the constant yhat = 2.",
+          "Residuals are 2, -1, -2, -1, 2: positive at both ends, negative in the middle — a clear U-shape against x.",
+          "SSE = 4+1+4+1+4 = 14 and SST = 4+1+4+1+4 = 14, so R^2 = 0, yet y is a perfect deterministic function of x: y = x^2."
+        ],
+        "a": "The linear fit finds slope 0 and R^2 = 0, but the U-shaped residual pattern diagnoses the truth: the relationship is quadratic, y = x^2, and adding an x^2 term fits exactly. R^2 = 0 means no linear relationship, not no relationship."
+      },
+      "practice": [
+        {
+          "q": "Residuals in time order are 1, -1, 1, -1. Compute the Durbin-Watson statistic and interpret it.",
+          "a": "Successive differences are -2, 2, -2, with squares 4+4+4 = 12; sum of squared residuals is 1+1+1+1 = 4. DW = 12/4 = 3, above 2, indicating negative autocorrelation — residuals alternate sign, as here. Values near 2 mean no autocorrelation; near 0 or 4 are the extremes."
+        },
+        {
+          "q": "A residual plot shows spread doubling as fitted values grow. What assumption fails, what still holds, and what are two remedies?",
+          "a": "Constant variance (homoscedasticity) fails. Coefficients remain unbiased under linearity and exogeneity, but usual standard errors and tests are wrong. Remedies: transform the response (e.g. log, if spread grows proportionally), use weighted least squares, or keep OLS with heteroscedasticity-robust (sandwich) standard errors."
+        }
+      ],
+      "takeaway": "Plot residuals against fitted values, predictors, and time, and read the patterns: curves mean wrong form, funnels mean wrong variance, runs mean dependence. Diagnostics decide whether the inference that follows can be believed.",
+      "module": "Simple Linear Regression Review"
+    },
+    "Model Formulation": {
+      "intro": "Model formulation is choosing which predictors enter, in what form, before any estimation: Y = beta_0 + beta_1 x_1 + ... + beta_p x_p + epsilon. Good formulation balances bias from omitting real effects against variance from including noise variables, guided by subject-matter knowledge rather than data dredging.",
+      "concepts": [
+        "Design matrix — stacking predictors into X (with a column of 1s for the intercept), the model is Y = X beta + epsilon and OLS solves the normal equations X'X b = X'Y. Each row is an observation, each column a term.",
+        "Partial interpretation — beta_j is the change in mean Y per unit increase in x_j holding all other predictors fixed. 'Holding fixed' is what distinguishes multiple regression coefficients from simple-regression slopes, and it is only meaningful for combinations that can occur.",
+        "Omitted variable bias — leaving out a predictor that correlates with both Y and an included x biases that x's coefficient. Including an irrelevant predictor costs only a little variance; omitting a relevant confounder costs correctness.",
+        "Parsimony and hierarchy — prefer the simplest model that captures the structure, keep lower-order terms when interactions or polynomials are present, and let theory nominate candidates before selection procedures rank them."
+      ],
+      "example": {
+        "q": "Four observations have x1 = -1,-1,1,1, x2 = -1,1,-1,1, and y = 3,5,7,9. Fit y = beta_0 + beta_1 x1 + beta_2 x2 by least squares and interpret.",
+        "steps": [
+          "The predictors are orthogonal: sum x1 = sum x2 = sum x1*x2 = 0, so each coefficient is a simple average contrast.",
+          "b_0 = ybar = (3+5+7+9)/4 = 6. b_1 = sum(x1*y)/sum(x1^2) = (-3-5+7+9)/4 = 8/4 = 2. b_2 = sum(x2*y)/sum(x2^2) = (-3+5-7+9)/4 = 4/4 = 1.",
+          "Fitted values: 6-2-1 = 3, 6-2+1 = 5, 6+2-1 = 7, 6+2+1 = 9 — exact fit, SSE = 0."
+        ],
+        "a": "yhat = 6 + 2 x1 + 1 x2. Holding x2 fixed, moving x1 from -1 to 1 (a 2-unit increase) raises mean y by 4; x2's effect is half as large. Orthogonal predictors make each coefficient estimable independently — the ideal that real, correlated predictors depart from."
+      },
+      "practice": [
+        {
+          "q": "In a wage regression, education's coefficient falls from 0.12 to 0.07 when experience and occupation are added. What does formulation theory say happened?",
+          "a": "The simple coefficient absorbed effects of correlated omitted variables (experience, occupation) that also raise wages. The multiple-regression 0.07 is the partial effect holding those fixed — usually the quantity of interest. The change itself is evidence the omitted variables were confounders, not a sign the larger model is 'wrong'."
+        },
+        {
+          "q": "Why include a predictor that theory says matters even if its coefficient is not significant in your sample?",
+          "a": "Because omitting a true confounder biases the other coefficients, while including it costs only degrees of freedom. Non-significance may reflect low power or collinearity, not absence of effect. Formulation follows the causal structure; significance tests do not rewrite it."
+        }
+      ],
+      "takeaway": "Formulate from theory: choose predictors to avoid omitted-variable bias, interpret coefficients as partial effects holding others fixed, and keep the model as simple as the structure allows.",
+      "module": "Multiple Linear Regression"
+    },
+    "Estimation of Coefficients": {
+      "intro": "For multiple regression the OLS estimator is b = (X'X)^{-1} X'Y, the solution of the normal equations X'X b = X'Y, provided X'X is invertible — no predictor an exact linear combination of others. The residual variance s^2 = SSE/(n-p-1) and Var(b) = sigma^2 (X'X)^{-1} complete the estimation picture.",
+      "concepts": [
+        "Normal equations — setting the derivative of SSE to zero gives X'(Y - Xb) = 0: residuals are orthogonal to every column of X, including the intercept column, so residuals sum to zero when an intercept is present.",
+        "Invertibility — (X'X)^{-1} exists iff the columns of X are linearly independent. Exact collinearity (e.g. x3 = x1 + x2, or all category dummies plus an intercept) makes coefficients unidentifiable, not merely imprecise.",
+        "Variance-covariance matrix — Var(b) = sigma^2 (X'X)^{-1}, estimated with s^2. Diagonal entries give coefficient variances; off-diagonals give covariances needed for predictions and linear combinations.",
+        "Fitted values and hat matrix — yhat = Xb = HY with H = X(X'X)^{-1}X'. The diagonal h_i (leverage) measures how much observation i pulls its own fitted value; leverages sum to the number of parameters."
+      ],
+      "example": {
+        "q": "For x = 0,1,2,3,4 and y = 1,3,4,6,7, set up and solve the normal equations for y = beta_0 + beta_1 x.",
+        "steps": [
+          "Sums: n = 5, sum x = 10, sum x^2 = 0+1+4+9+16 = 30, sum y = 21, sum xy = 0+3+8+18+28 = 57. So X'X = [[5, 10], [10, 30]] and X'Y = [21, 57].",
+          "Determinant of X'X is 5*30 - 10*10 = 50, so (X'X)^{-1} = (1/50)[[30, -10], [-10, 5]] = [[0.6, -0.2], [-0.2, 0.1]].",
+          "b_0 = 0.6*21 - 0.2*57 = 12.6 - 11.4 = 1.2; b_1 = -0.2*21 + 0.1*57 = -4.2 + 5.7 = 1.5. Fitted line yhat = 1.2 + 1.5x.",
+          "Residuals -0.2, 0.3, -0.2, 0.3, -0.2 sum to 0 and SSE = 0.04+0.09+0.04+0.09+0.04 = 0.30, so s^2 = 0.30/3 = 0.10."
+        ],
+        "a": "b = (1.2, 1.5) with s^2 = 0.10. The inverse (X'X)^{-1} = [[0.6, -0.2], [-0.2, 0.1]] also gives SE(b_1) = sqrt(s^2 * 0.1) = sqrt(0.01) = 0.1 directly."
+      },
+      "practice": [
+        {
+          "q": "A model includes an intercept and dummies for all 4 seasons. Why does estimation fail, and what is the fix?",
+          "a": "The four season dummies sum to 1 for every observation, exactly equal to the intercept column, so X'X is singular (the dummy variable trap). Fix: drop one season as the reference category (or drop the intercept); coefficients then measure differences from the reference season."
+        },
+        {
+          "q": "Verify that residuals from the example are orthogonal to x, and explain why they must be.",
+          "a": "sum x_i e_i = 0*(-0.2) + 1*(0.3) + 2*(-0.2) + 3*(0.3) + 4*(-0.2) = 0.3 - 0.4 + 0.9 - 0.8 = 0. The normal equations X'e = 0 require orthogonality to every column of X; geometrically the residual vector is perpendicular to the column space, which is what 'least squares projection' means."
+        }
+      ],
+      "takeaway": "b = (X'X)^{-1} X'Y solves the normal equations, residuals are orthogonal to the predictors, and s^2 (X'X)^{-1} supplies all coefficient standard errors. Exact collinearity breaks invertibility; near-collinearity inflates variance.",
+      "module": "Multiple Linear Regression"
+    },
+    "Inference and Hypothesis Testing": {
+      "intro": "Inference asks whether estimated effects could plausibly be zero, or some other value, given sampling noise. Single coefficients get t-tests and confidence intervals; sets of coefficients get F-tests comparing nested models. Both rest on the standard errors from (X'X)^{-1} and, for exact distributions, normal errors.",
+      "concepts": [
+        "t-test for one coefficient — t = (b_j - beta_j0)/SE(b_j) on n-p-1 degrees of freedom. The 95% CI b_j +/- t_{0.975} SE(b_j) contains exactly the null values not rejected at the 5% level.",
+        "F-test for nested models — F = ((SSE_R - SSE_F)/q) / (SSE_F/(n-p_F-1)), where q is the number of restrictions. It tests a set of coefficients jointly, which individual t-tests cannot do when predictors are correlated.",
+        "Overall F and R^2 — testing all slopes zero gives F = (R^2/p)/((1-R^2)/(n-p-1)). In simple regression the overall F equals t^2 for the slope.",
+        "Significance vs importance — a tiny effect can be significant with huge n, and a large effect non-significant with small n. Report the estimate and interval, not just the p-value, and never read 'not significant' as 'no effect'."
+      ],
+      "example": {
+        "q": "From the previous lesson, b_1 = 1.5 with SE(b_1) = 0.1, n = 5, and SST = 22.8, SSE = 0.30. Test H0: beta_1 = 0, give a 95% CI (t critical, 3 df: 3.182), and compute R^2 and the overall F.",
+        "steps": [
+          "t = 1.5/0.1 = 15 on 3 df, far beyond 3.182: reject H0 decisively.",
+          "95% CI: 1.5 +/- 3.182*0.1 = 1.5 +/- 0.318, i.e. (1.182, 1.818).",
+          "R^2 = 1 - 0.30/22.8 = 1 - 0.01316 = 0.9868, about 98.7% of variation explained.",
+          "Overall F = (0.9868/1)/((1-0.9868)/3) = 225, which equals t^2 = 15^2, as it must in simple regression."
+        ],
+        "a": "The slope is overwhelmingly significant (t = 15, CI (1.18, 1.82) excluding 0), R^2 = 0.987, and F = 225 = t^2. Estimate, interval, and fit agree: a strong, precisely measured linear relationship."
+      },
+      "practice": [
+        {
+          "q": "Test H0: beta_1 = 1 for the same estimate b_1 = 1.5, SE = 0.1, at the 5% level (critical value 3.182).",
+          "a": "t = (1.5 - 1)/0.1 = 5, which exceeds 3.182, so reject H0: beta_1 = 1 as well. Consistently, 1 lies outside the 95% CI (1.182, 1.818). Hypothesis tests are not only about zero."
+        },
+        {
+          "q": "A full model (n = 20, 4 predictors plus intercept) has SSE_F = 40; dropping 2 predictors gives SSE_R = 50. Compute the F statistic for the joint test.",
+          "a": "q = 2 restrictions, denominator df = 20 - 5 = 15. F = ((50-40)/2)/(40/15) = 5/2.667 = 1.875. Compared with the 5% critical value for F(2,15) of about 3.68, this does not reject: the two predictors are not jointly significant, whatever their individual t-tests say."
+        }
+      ],
+      "takeaway": "t-tests and intervals handle single coefficients; F-tests handle sets via nested-model SSE comparisons. Always report estimates with intervals — significance alone says nothing about size.",
+      "module": "Multiple Linear Regression"
+    },
+    "Subset Selection": {
+      "intro": "With many candidate predictors, subset selection chooses which to keep, trading fit against complexity. Criteria such as adjusted R^2, AIC, BIC, and Mallows' Cp penalize parameters differently, and cross-validation estimates out-of-sample error directly. All of them can overfit if the search itself is not accounted for.",
+      "concepts": [
+        "Adjusted R^2 — R^2_adj = 1 - (1-R^2)(n-1)/(n-k), where k counts parameters including the intercept. It rises only when a new predictor reduces SSE enough to offset the lost degree of freedom; plain R^2 never decreases when predictors are added.",
+        "AIC and BIC — AIC = n ln(SSE/n) + 2k and BIC = n ln(SSE/n) + k ln(n), up to a common constant; smaller is better. BIC's penalty per parameter (ln n) exceeds AIC's (2) once n > e^2 approx 7.4, so BIC chooses sparser models and is consistent if the true model is among the candidates.",
+        "Mallows' Cp — Cp = SSE_p/s^2_full - n + 2p, where p counts parameters in the candidate model. Models with Cp near p are approximately unbiased; Cp far above p signals bias from omitted predictors.",
+        "Search and validation — all-subsets search is feasible up to about 20 predictors; stepwise methods are greedy shortcuts that can miss the best subset. Cross-validation, or a held-out test set, guards against selection overfitting: the winning model's in-sample fit is optimistically biased."
+      ],
+      "example": {
+        "q": "With n = 20 and SST = 100, three models have (k parameters, SSE): M1 (2, 60), M2 (3, 45), M3 (4, 42). Compute R^2, adjusted R^2, AIC, and BIC for each and choose.",
+        "steps": [
+          "M1: R^2 = 1 - 60/100 = 0.40; R^2_adj = 1 - 0.60*19/18 = 0.367; AIC = 20 ln(3) + 4 = 25.97; BIC = 20 ln(3) + 2 ln(20) = 27.96.",
+          "M2: R^2 = 0.55; R^2_adj = 1 - 0.45*19/17 = 0.497; AIC = 20 ln(2.25) + 6 = 22.22; BIC = 20 ln(2.25) + 3 ln(20) = 25.21.",
+          "M3: R^2 = 0.58; R^2_adj = 1 - 0.42*19/16 = 0.501; AIC = 20 ln(2.1) + 8 = 22.84; BIC = 20 ln(2.1) + 4 ln(20) = 26.82."
+        ],
+        "a": "AIC and BIC both choose M2 (22.22 and 25.21, the minima), while adjusted R^2 marginally prefers M3 (0.501 vs 0.497). The third predictor's SSE gain (45 to 42) is too small to pay BIC's penalty — parsimony wins unless theory demands the variable."
+      },
+      "practice": [
+        {
+          "q": "A candidate model with p = 3 parameters has SSE_p = 45, the full model gives s^2_full = 2.5, and n = 20. Compute Mallows' Cp and interpret.",
+          "a": "Cp = 45/2.5 - 20 + 2*3 = 18 - 20 + 6 = 4. Cp = 4 is close to p = 3, so the model shows little bias from omission; a Cp of, say, 12 would signal important predictors left out. Among adequate models, prefer small Cp with few parameters."
+        },
+        {
+          "q": "Why can the best-AIC model still predict poorly on new data, and what guards against it?",
+          "a": "Selection searches many models and picks the one whose noise happened to fit best, so in-sample criteria are optimistically biased for the winner. Cross-validation — repeatedly fitting on part of the data and scoring on the held-out part — estimates genuine out-of-sample error and penalizes models that only fit noise."
+        }
+      ],
+      "takeaway": "Adjusted R^2, AIC, BIC, and Cp all charge rent for parameters; BIC charges most and picks sparsest. Validate the selected model out of sample, because searching itself overfits.",
+      "module": "Model Selection and Diagnostics"
+    },
+    "Collinearity": {
+      "intro": "Collinearity is strong correlation among predictors. It does not bias OLS coefficients or hurt overall fit and prediction within the observed predictor range, but it inflates coefficient variances, making individual effects hard to separate — the data cannot tell which of two near-duplicate predictors deserves the credit.",
+      "concepts": [
+        "Variance inflation factor — VIF_j = 1/(1 - R_j^2), where R_j^2 is from regressing x_j on the other predictors. SE(b_j) is multiplied by sqrt(VIF_j) relative to an orthogonal design; VIF above about 5-10 is commonly flagged.",
+        "Symptoms — large standard errors, coefficients that swing wildly when a predictor is added or a few points drop, significant overall F with no significant t-tests, and signs opposite to theory. These indicate shared information, not necessarily a wrong model.",
+        "What collinearity does not do — predictions at predictor combinations like those observed remain accurate, because the fitted surface is well determined along the data's direction even when individual coefficients are not. Extrapolation to unusual combinations is where it bites.",
+        "Remedies — collect more data or wider-ranging data, drop or combine redundant predictors (e.g. an index), use principal components, or ridge regression, which trades a little bias for much lower variance. Dropping a true confounder just to reduce VIF reintroduces omitted-variable bias."
+      ],
+      "example": {
+        "q": "Two predictors have correlation r = 0.95. Compute the VIF and the standard-error inflation, and state the effect on a t-statistic that would have been 6.4 with orthogonal predictors.",
+        "steps": [
+          "Regressing one predictor on the other gives R_j^2 = r^2 = 0.9025.",
+          "VIF = 1/(1 - 0.9025) = 1/0.0975 = 10.26.",
+          "SE inflation factor = sqrt(10.26) = 3.20, so standard errors are about 3.2 times their orthogonal-design size.",
+          "A t-statistic scales inversely: 6.4/3.20 = 2.0 — an effect that looked decisive becomes borderline, purely from predictor overlap."
+        ],
+        "a": "VIF = 10.26 with SEs inflated 3.2-fold; t falls from 6.4 to 2.0. The model may predict well while neither predictor is individually significant — the classic collinearity signature."
+      },
+      "practice": [
+        {
+          "q": "Compute the VIF when r = 0.8 between two predictors, and judge it.",
+          "a": "VIF = 1/(1 - 0.64) = 1/0.36 = 2.78, inflating SEs by sqrt(2.78) = 1.67. Moderate: worth noting, rarely a reason by itself to drop a theoretically important predictor."
+        },
+        {
+          "q": "A model has overall F highly significant but every individual t-test non-significant. Explain, and say what test answers 'do these predictors matter together?'",
+          "a": "Collinear predictors share explanatory power: jointly they explain a lot (significant F), but the data cannot assign credit individually (non-significant t's). The joint F-test comparing the model with and without the set answers the together question directly."
+        }
+      ],
+      "takeaway": "Collinearity inflates coefficient variances by VIF = 1/(1-R_j^2) without biasing estimates or ruining in-range prediction. Diagnose with VIF and joint tests; remedy by design, combination, or shrinkage — not by dropping confounders.",
+      "module": "Model Selection and Diagnostics"
+    },
+    "Outliers and Influential Points": {
+      "intro": "An outlier has an unusual response given its predictors; a leverage point has unusual predictor values; an influential point is one whose removal materially changes the fit. The three overlap but are not identical, and influence — leverage combined with a large residual — is what can distort conclusions.",
+      "concepts": [
+        "Leverage — h_i = x_i'(X'X)^{-1}x_i, between 1/n and 1, averaging (p+1)/n. Points with h_i above about 2(p+1)/n are high-leverage: far from the predictor centroid, they can pull the fitted surface toward themselves.",
+        "Studentized residuals — e_i/(s sqrt(1-h_i)) standardizes residuals accounting for leverage; externally studentized versions use s computed without point i. Large values flag response outliers relative to the model.",
+        "Cook's distance — D_i = (e_i^2/((p+1)s^2)) * (h_i/(1-h_i)^2) summarizes how much all fitted values move when point i is deleted. Values above about 4/n merit attention, and above 1 are strongly influential.",
+        "Handling — investigate before acting: data-entry errors get corrected, genuine extremes get reported with and without, and robust methods (e.g. Huber, quantile regression) limit influence. Deleting inconvenient points silently is misconduct, not diagnostics."
+      ],
+      "example": {
+        "q": "For x = 1,2,3,4,5, y = 2,4,5,4,5 (fit yhat = 2.2 + 0.6x, s^2 = 0.8), compute leverage and Cook's distance for point 1 (x=1, residual -0.8) and point 3 (x=3, residual 1.0), and compare their influence.",
+        "steps": [
+          "Leverage in simple regression: h_i = 1/n + (x_i - xbar)^2/Sxx with xbar = 3, Sxx = 10. Point 1: h = 0.2 + 4/10 = 0.6. Point 3: h = 0.2 + 0 = 0.2.",
+          "Cook's D for point 1: (0.64/(2*0.8)) * (0.6/0.4^2) = 0.4 * 3.75 = 1.50.",
+          "Cook's D for point 3: (1.00/1.6) * (0.2/0.8^2) = 0.625 * 0.3125 = 0.195."
+        ],
+        "a": "Point 3 has the largest residual (1.0) but D = 0.20, while point 1, with a smaller residual (-0.8) at high leverage (h = 0.6), has D = 1.50 — strongly influential. Influence is residual size multiplied by leverage position, not residual size alone."
+      },
+      "practice": [
+        {
+          "q": "A point has residual 3, s = 2, and leverage h = 0.36. Compute its internally studentized residual.",
+          "a": "Studentized residual = 3/(2*sqrt(1-0.36)) = 3/(2*0.8) = 3/1.6 = 1.875. Below the rough 2-3 flagging range, so despite a raw residual of 3 it is not extreme once scale and leverage are accounted for."
+        },
+        {
+          "q": "A high-leverage point lies almost exactly on the fitted line. Is it influential, and is it a problem?",
+          "a": "Its residual is near 0, so Cook's D is near 0: not influential on current coefficients. It is still worth noting — it anchors the line at an extreme x, improving precision there if genuine, but if it is a data error the fit beyond the bulk of the data rests on one bad point. Sensitivity analysis (refit without it) settles the question."
+        }
+      ],
+      "takeaway": "Leverage measures unusual x, studentized residuals unusual y given x, and Cook's distance their combined effect on the fit. Investigate influential points, report sensitivity, and never delete silently.",
+      "module": "Model Selection and Diagnostics"
+    },
+    "Transformations": {
+      "intro": "Transforming variables can linearize relationships, stabilize variance, and make coefficients interpretable as elasticities or percentage effects. The choice should follow the data-generating story — multiplicative effects suggest logs, rates suggest reciprocals — and be checked with residual plots after fitting.",
+      "concepts": [
+        "Log-log (elasticity) — ln Y = beta_0 + beta_1 ln x + epsilon makes beta_1 an elasticity: a 1% increase in x is associated with about a beta_1% change in Y. Doubling x multiplies Y by 2^{beta_1}.",
+        "Semi-log — ln Y on x: a one-unit increase in x multiplies Y by exp(beta_1), an exact percentage change of 100*(exp(beta_1)-1)%, approximately 100*beta_1% for small beta_1. The reverse (Y on ln x) gives unit change per proportional x increase.",
+        "Variance stabilization — if residual spread grows proportionally with the mean, logging Y makes spread roughly constant; if spread grows like sqrt(mean) (counts), a square-root transform helps. Box-Cox generalizes: (Y^lambda - 1)/lambda, with lambda = 0 meaning log.",
+        "Back-transformation care — predictions on the transformed scale do not simply invert to mean predictions on the original scale: E[Y] is not exp(E[ln Y]) when errors have variance. Report which scale a prediction lives on, and apply a correction (e.g. exp(s^2/2) under lognormal errors) when the original-scale mean is needed."
+      ],
+      "example": {
+        "q": "A fitted model is ln Y = 1 + 0.5 ln x. Interpret the slope for a 1% increase in x and for a doubling of x, and predict Y at x = 100.",
+        "steps": [
+          "Elasticity: beta_1 = 0.5 means a 1% increase in x is associated with about a 0.5% increase in Y.",
+          "Doubling x multiplies Y by 2^{0.5} = sqrt(2) = 1.414, a 41.4% increase — not 50%, because elasticity compounds proportionally.",
+          "At x = 100: ln Y = 1 + 0.5*ln(100) = 1 + 0.5*4.605 = 3.303, so Y = exp(3.303) = 27.2 (equivalently e * sqrt(100) = 2.718*10 = 27.18)."
+        ],
+        "a": "Slope 0.5 is an elasticity: +1% in x gives about +0.5% in Y, doubling x gives +41.4%, and predicted Y at x = 100 is about 27.2 on the original scale (a median-type prediction under log errors)."
+      },
+      "practice": [
+        {
+          "q": "In ln Y = 2 + 0.03x, what is the exact percentage change in Y per unit increase in x?",
+          "a": "Multiply by exp(0.03) = 1.03045, an exact increase of about 3.05% per unit. The common approximation 100*beta_1 = 3% is close because beta_1 is small; for beta_1 = 0.5 the exact figure is exp(0.5)-1 = 64.9%, far from 50%."
+        },
+        {
+          "q": "Data follow y = 2 + 3 sqrt(x) exactly at x = 1, 4, 9, 16. Give the y values and say how a scatterplot of y vs x would look and what fixes it.",
+          "a": "y = 5, 8, 11, 14. Against x the points curve (rising with decreasing slope), so a straight line leaves patterned residuals. Plotting y against sqrt(x) = 1, 2, 3, 4 gives an exact straight line with intercept 2 and slope 3 — the transformation linearizes the relationship."
+        }
+      ],
+      "takeaway": "Logs turn multiplicative effects into additive ones and slopes into elasticities or percentage changes; other transforms linearize curves or stabilize variance. Always state the scale of predictions and check residuals after transforming.",
+      "module": "Model Selection and Diagnostics"
+    },
+    "Indicator Variables": {
+      "intro": "Indicator (dummy) variables encode categorical predictors as 0/1 columns, letting regression compare groups while adjusting for covariates. With k categories, k-1 indicators plus an intercept represent the factor; the omitted category is the reference against which all coefficients are measured.",
+      "concepts": [
+        "Reference category — for a binary D, the model Y = beta_0 + beta_1 x + beta_2 D gives two parallel lines: intercept beta_0 for D = 0 and beta_0 + beta_2 for D = 1, so beta_2 is the adjusted mean difference between groups at the same x.",
+        "k-1 rule — k categories need k-1 dummies with an intercept; including all k creates exact collinearity with the intercept column (the dummy variable trap). Choice of reference changes coefficient labels, not fitted values or overall fit.",
+        "Adjusted vs raw differences — the dummy coefficient compares groups at equal covariate values, which can differ sharply from the raw mean difference when groups differ on covariates. That adjustment is the point of including the dummy in a multiple regression.",
+        "Testing a factor — whether a multi-category factor matters at all is a joint F-test on its k-1 dummies, not a scan of individual t-tests against an arbitrary reference."
+      ],
+      "example": {
+        "q": "Control group (D=0): (x,y) = (1,3), (2,5), (3,7). Treated group (D=1): (1,6), (2,8), (3,10). Fit Y = beta_0 + beta_1 x + beta_2 D and interpret each coefficient.",
+        "steps": [
+          "Within each group y rises by 2 per unit x, so the common slope is b_1 = 2.",
+          "Control line: y = 1 + 2x (at x=1, y=3). Treated line: y = 4 + 2x (at x=1, y=6). The vertical gap is constant at 3.",
+          "So b_0 = 1, b_1 = 2, b_2 = 3, fitting all six points exactly (SSE = 0)."
+        ],
+        "a": "yhat = 1 + 2x + 3D: at any fixed x, the treated group's mean is 3 units above control, with parallel slopes of 2. The dummy coefficient is the adjusted group difference."
+      },
+      "practice": [
+        {
+          "q": "Refit the example with D' = 1 - D (indicator for control). What are the coefficients, and what stays the same?",
+          "a": "yhat = 4 + 2x - 3D'. Now the intercept 4 is the treated line (D' = 0) and the dummy coefficient -3 says control sits 3 below treated. Fitted values, residuals, and R^2 are unchanged — only the reference category, and hence the labeling, moved."
+        },
+        {
+          "q": "A model has region with 5 categories plus an intercept. How many region dummies, and how do you test whether region matters?",
+          "a": "4 dummies, one region omitted as reference. Test the factor with a joint F-test comparing models with and without all 4 dummies (q = 4 restrictions); individual t-tests only compare each region to the chosen reference."
+        }
+      ],
+      "takeaway": "Indicators turn categories into parallel-line shifts: k-1 dummies, coefficients as adjusted differences from the reference, and joint F-tests for whole factors.",
+      "module": "Categorical Predictors"
+    },
+    "Interaction Terms": {
+      "intro": "An interaction term lets one predictor's effect depend on another's value: Y = beta_0 + beta_1 x1 + beta_2 x2 + beta_3 x1 x2 + epsilon. With interactions, there is no single 'effect of x1' — there is an effect at each value of x2 — and main-effect coefficients must be read at specific reference values.",
+      "concepts": [
+        "Marginal effect — dY/dx1 = beta_1 + beta_3 x2. The coefficient beta_1 alone is the effect of x1 only when x2 = 0, which may be outside the data; centering x2 at its mean makes beta_1 the effect at a typical x2.",
+        "Dummy-by-continuous interaction — Y = beta_0 + beta_1 x + beta_2 D + beta_3 xD gives separate lines per group: slope beta_1 for D = 0 and beta_1 + beta_3 for D = 1, so beta_3 is the slope difference and beta_2 the intercept difference at x = 0.",
+        "Hierarchy principle — keep main effects whenever their interaction is included, even if individually non-significant; dropping them forces the interaction to absorb main-effect structure and makes results depend on arbitrary coding origins.",
+        "Testing and plotting — test beta_3 = 0 (or a set of interaction terms jointly by F-test), and always plot predicted lines at representative values: interaction coefficients are notoriously misread from tables alone."
+      ],
+      "example": {
+        "q": "A fitted model is yhat = 10 + 2 x1 + 3 x2 + 0.5 x1 x2. Find the marginal effect of x1 at x2 = 0 and at x2 = 4, and predict y at x1 = 2, x2 = 4.",
+        "steps": [
+          "Marginal effect: dyhat/dx1 = 2 + 0.5 x2.",
+          "At x2 = 0 the effect is 2 per unit x1; at x2 = 4 it is 2 + 0.5*4 = 4 per unit — the effect of x1 doubles across that range of x2.",
+          "Prediction at (2, 4): 10 + 2*2 + 3*4 + 0.5*2*4 = 10 + 4 + 12 + 4 = 30."
+        ],
+        "a": "The effect of x1 is 2 + 0.5 x2: 2 at x2 = 0 and 4 at x2 = 4, with predicted y = 30 at (2,4). Reporting 'the effect of x1 is 2' without the x2 qualifier would misstate the model."
+      },
+      "practice": [
+        {
+          "q": "Control line: y = 1 + 2x. Treated line: y = 1 + 5x. Write the interaction model with dummy D and interpret beta_3; what is the group difference at x = 4?",
+          "a": "yhat = 1 + 2x + 0*D + 3xD, so beta_3 = 3 is the slope difference (5 - 2). At x = 4 the difference is 3*4 = 12 (treated 21 vs control 9), even though the groups coincide at x = 0 — with interactions, group differences are functions of x, not constants."
+        },
+        {
+          "q": "Why center x2 before forming x1*x2, and what does centering not change?",
+          "a": "Centering makes beta_1 the effect of x1 at the mean of x2 instead of at x2 = 0, which may be impossible or extreme (e.g. age 0 in adult data), and reduces nonessential collinearity between main effects and the product. It does not change fitted values, R^2, or the interaction coefficient beta_3 and its test."
+        }
+      ],
+      "takeaway": "Interactions make effects conditional: report marginal effects at stated values, keep main effects, center for interpretability, and plot predicted lines. A lone main-effect coefficient in an interaction model is an effect at zero, nothing more.",
+      "module": "Categorical Predictors"
+    },
+    "Logistic Regression": {
+      "intro": "Logistic regression models a binary outcome through the log-odds: ln(p/(1-p)) = beta_0 + beta_1 x1 + ... + beta_p xp, where p = P(Y = 1). Coefficients act multiplicatively on odds, estimation is by maximum likelihood, and predictions stay inside (0,1) by construction — unlike a linear probability model.",
+      "concepts": [
+        "Odds and odds ratios — odds = p/(1-p); exp(beta_j) is the odds ratio per unit increase in x_j holding others fixed. An odds ratio is not a risk ratio: when p is large they diverge, and confusing them overstates effects.",
+        "Maximum likelihood — no closed-form estimator; coefficients maximize the likelihood, equivalently minimize deviance. Standard errors come from the observed information, and Wald tests z = b_j/SE(b_j) or likelihood-ratio tests (deviance differences, chi-square) provide inference.",
+        "Separation — if a predictor perfectly separates outcomes, the MLE diverges to infinity and standard errors explode. Detect it from absurd coefficients; remedy with penalized (Firth) logistic regression or by simplifying the model.",
+        "Fit assessment — deviance, AIC, calibration plots, and discrimination (AUC) replace R^2; pseudo-R^2 measures exist but are not fractions of variance explained. Classification accuracy at a 0.5 cutoff depends on prevalence and is a weak summary."
+      ],
+      "example": {
+        "q": "In a study, 30 of 50 exposed subjects and 10 of 50 unexposed subjects have the outcome. Fit the logistic model ln(p/(1-p)) = beta_0 + beta_1 x (x = 1 exposed) and give the odds ratio with a 95% CI.",
+        "steps": [
+          "Unexposed: p = 10/50 = 0.2, odds = 10/40 = 0.25, so b_0 = ln(0.25) = -1.386.",
+          "Exposed: p = 30/50 = 0.6, odds = 30/20 = 1.5. Odds ratio = 1.5/0.25 = 6, so b_1 = ln(6) = 1.792.",
+          "SE(b_1) = sqrt(1/30 + 1/20 + 1/10 + 1/40) = sqrt(0.2083) = 0.456, giving z = 1.792/0.456 = 3.93.",
+          "95% CI for the odds ratio: exp(1.792 +/- 1.96*0.456) = exp(0.897, 2.687) = (2.45, 14.68)."
+        ],
+        "a": "logit(p) = -1.386 + 1.792x, odds ratio 6.0 with 95% CI (2.45, 14.68), z = 3.93. Exposure multiplies the odds by 6 — while the risk ratio is only 0.6/0.2 = 3, a reminder that odds ratios exaggerate relative risk when outcomes are common."
+      },
+      "practice": [
+        {
+          "q": "A logistic coefficient is b = 0.7 for a one-unit increase. State the odds ratio and the correct interpretation.",
+          "a": "exp(0.7) = 2.01: the odds of the outcome roughly double per unit increase, holding other predictors fixed. It does not mean the probability doubles — if p rises from 0.40, doubling odds (0.667 to 1.333) gives p = 1.333/2.333 = 0.571, not 0.80."
+        },
+        {
+          "q": "All 20 treated patients recover and 10 of 20 controls recover. What happens to the logistic MLE for the treatment coefficient, and what do you do?",
+          "a": "Complete separation: the likelihood keeps increasing as b_treatment grows, so the MLE is infinite and Wald standard errors are useless. Use Firth's penalized logistic regression (finite, bias-reduced estimates), exact methods, or report the risk difference with an exact interval instead of an odds ratio."
+        }
+      ],
+      "takeaway": "Logistic regression models log-odds linearly; exp(beta) is an odds ratio, estimated by maximum likelihood with Wald or likelihood-ratio inference. Watch for separation, and never read odds ratios as risk ratios.",
+      "module": "Generalized Linear Models Introduction"
+    },
+    "Poisson Regression": {
+      "intro": "Poisson regression models counts: Y ~ Poisson(mu) with ln(mu) = beta_0 + beta_1 x1 + ... + beta_p xp. The log link keeps predicted means positive, coefficients exponentiate to rate ratios, and an offset term handles differing exposure so the model targets rates rather than raw counts.",
+      "concepts": [
+        "Rate ratios — exp(beta_j) multiplies the expected count (or rate, with an offset) per unit increase in x_j. beta_j = 0.3 means a factor exp(0.3) = 1.35, about 35% higher expected count, holding others fixed.",
+        "Offset for exposure — with exposure t_i (person-time, area, observation window), ln(mu_i) = ln(t_i) + X beta, where ln(t_i) enters with coefficient fixed at 1. Doubling exposure doubles the expected count at the same rate.",
+        "Mean-variance equality — Poisson assumes Var(Y) = E[Y]. Overdispersion (variance exceeding the mean, from unmodeled heterogeneity) leaves coefficients consistent but standard errors too small; check Pearson chi-square/df and use quasi-Poisson (scale SEs by sqrt(dispersion)) or negative binomial regression.",
+        "Zero inflation — far more zeros than Poisson predicts suggests a two-process mechanism (structural zeros plus counts), handled by zero-inflated or hurdle models rather than forcing a single Poisson mean."
+      ],
+      "example": {
+        "q": "Group 0 has 20 events in 100 person-years; group 1 has 45 events in 150 person-years. Fit ln(rate) = beta_0 + beta_1 x with an exposure offset, and give the rate ratio with a 95% CI.",
+        "steps": [
+          "Rates: group 0: 20/100 = 0.20 per person-year; group 1: 45/150 = 0.30. So b_0 = ln(0.20) = -1.609.",
+          "Rate ratio = 0.30/0.20 = 1.5, so b_1 = ln(1.5) = 0.405.",
+          "SE(b_1) = sqrt(1/20 + 1/45) = sqrt(0.0722) = 0.269, giving z = 0.405/0.269 = 1.51.",
+          "95% CI for the rate ratio: exp(0.405 +/- 1.96*0.269) = exp(-0.122, 0.932) = (0.89, 2.54)."
+        ],
+        "a": "The estimated rate is 50% higher in group 1 (rate ratio 1.5), but the 95% CI (0.89, 2.54) includes 1 and z = 1.51, so the difference is not significant at 5% — the offset correctly compares rates, not the raw counts 45 vs 20."
+      },
+      "practice": [
+        {
+          "q": "A Poisson model is ln(mu) = 0.5 + 0.3x. Predict mu at x = 0 and x = 1 and interpret the slope.",
+          "a": "mu(0) = exp(0.5) = 1.65 and mu(1) = exp(0.8) = 2.23. The ratio 2.23/1.65 = 1.35 = exp(0.3): each unit of x multiplies the expected count by about 1.35, a 35% increase, not an addition of 0.3 events."
+        },
+        {
+          "q": "Pearson chi-square is 36 on 18 df. Diagnose and state the quasi-Poisson adjustment to standard errors.",
+          "a": "Dispersion estimate = 36/18 = 2, so variance is about twice the Poisson mean: overdispersion. Quasi-Poisson keeps the same coefficients and multiplies standard errors by sqrt(2) = 1.41, widening intervals and shrinking z-statistics accordingly; negative binomial regression is the full-likelihood alternative."
+        }
+      ],
+      "takeaway": "Poisson regression models log expected counts, with exp(beta) as rate ratios and offsets converting counts to rates. Check overdispersion — Pearson chi-square/df near 1 — before trusting its standard errors.",
+      "module": "Generalized Linear Models Introduction"
+    }
+  }
+}

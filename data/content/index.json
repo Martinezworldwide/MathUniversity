@@ -46,7 +46,9 @@
     "MATH432",
     "MATH433",
     "MATH440",
-    "MATH441"
+    "MATH441",
+    "MATH498",
+    "STAT401"
   ],
   "counts": {
     "MATH101": 24,
@@ -95,7 +97,9 @@
     "MATH432": 16,
     "MATH433": 16,
     "MATH440": 16,
-    "MATH441": 16
+    "MATH441": 16,
+    "MATH498": 12,
+    "STAT401": 13
   },
   "note": "Courses listed here have full written lesson content (intro, concepts, worked example, practice with answers, takeaway) for every lesson in their outline."
 }

@@ -1,0 +1,368 @@
+{
+  "course_id": "MATH498",
+  "title": "Senior Capstone Project in Mathematics",
+  "lesson_count": 12,
+  "lessons": {
+    "Identifying Research Topics": {
+      "intro": "A capstone topic must be narrow enough to finish in one term, mathematical enough to sustain real analysis, and open enough that the answer is not already in the textbook. The practical method is to start from a broad area you enjoy, list the objects, methods, and questions inside it, and score candidate topics against explicit criteria before committing.",
+      "concepts": [
+        "Scope funnel — move from field (graph theory) to subfield (graph coloring) to a specific object and question (colorings of unit-distance graphs in the plane with few colors). Each step should shrink the literature you must read and the cases you must handle.",
+        "Feasibility criteria — data or examples you can actually obtain, methods you already know or can learn in weeks, a result you could state in one sentence, and a fallback if the main conjecture turns out false or too hard.",
+        "Novelty check — search the exact phrases of your candidate question; a topic is viable if you find related work to build on but no paper that already answers your precise question. No related work at all usually means the question is ill-posed or the terms are wrong.",
+        "Scoring matrix — rate candidates on interest, feasibility, and mathematical depth with weights summing to 1, so the choice is argued from criteria rather than mood. The scores do not decide for you; they expose which criterion is doing the work."
+      ],
+      "example": {
+        "q": "Two candidate topics are scored 0-10 on interest (weight 0.4), feasibility (weight 0.3), and depth (weight 0.3). Topic A scores 8, 9, 6; topic B scores 6, 7, 9. Which wins, and what would have to change for B to win?",
+        "steps": [
+          "Topic A weighted score: 0.4*8 + 0.3*9 + 0.3*6 = 3.2 + 2.7 + 1.8 = 7.7.",
+          "Topic B weighted score: 0.4*6 + 0.3*7 + 0.3*9 = 2.4 + 2.1 + 2.7 = 7.2, so A wins by 0.5.",
+          "B's deficit is interest and feasibility, not depth. If a pilot computation raised B's feasibility from 7 to 9, B would gain 0.3*2 = 0.6 and reach 7.8, overtaking A — so the rational next step is a one-week feasibility test on B before deciding."
+        ],
+        "a": "A scores 7.7 against B's 7.2. The matrix shows B loses on feasibility, so a short pilot that raised B's feasibility to 9 would flip the ranking (7.8 vs 7.7); test feasibility before committing."
+      },
+      "practice": [
+        {
+          "q": "Narrow 'I want to study prime numbers' into a capstone-sized topic in two funnel steps.",
+          "a": "Field to subfield: prime gaps. Subfield to specific question: how often is the gap between consecutive primes below 10^6 equal to 2 (twin primes) versus 4 or 6, and does the observed frequency match the Hardy-Littlewood prediction? That names an object, a computable range, and a comparison target."
+        },
+        {
+          "q": "A candidate topic requires a dataset behind a paywall and a theorem from a graduate course you have not taken. Which feasibility criteria fail, and what is the fix?",
+          "a": "Access to data and methods-within-reach both fail. Fixes: find a public substitute dataset or simulate data with known ground truth, and either learn the needed special case of the theorem (often the capstone-sized move) or restate the question so undergraduate methods suffice. If neither works, the topic is not feasible this term however interesting it is."
+        }
+      ],
+      "takeaway": "Choose a topic by funneling from field to a one-sentence question and scoring candidates on interest, feasibility, and depth. A topic you can finish, with a fallback, beats a grand topic you cannot.",
+      "module": "Project Proposal and Literature Review"
+    },
+    "Formulating a Research Question": {
+      "intro": "A research question is the contract for the whole project: it names the objects, the population or range, the quantity to be determined, and what would count as an answer. Vague questions ('explore fractals') cannot be finished because nothing counts as done; precise questions can be answered, refuted, or bounded.",
+      "concepts": [
+        "Testable form — state variables, conditions, and the comparison: 'For graphs on n <= 12 vertices, does property P imply property Q?' can be checked by enumeration; 'study property P' cannot.",
+        "Operational definitions — every term in the question needs a definition you can apply mechanically: what counts as a success, a cluster, a solution. Ambiguity here becomes unresolvable disputes later.",
+        "Hypothesis vs question — a hypothesis is a proposed answer with a direction or value; a question is what you ask. Stating both forces you to say what evidence would change your mind.",
+        "Precision budget — the question should fix the range, tolerance, or sample size in advance: estimating a proportion to within about 0.10 at 95% confidence needs roughly n = 100 in the worst case p = 0.5, since the margin is 1.96*sqrt(0.25/100) = 0.098."
+      ],
+      "example": {
+        "q": "Turn 'Are students good at estimating probabilities?' into a testable capstone question, and size a simple survey for it.",
+        "steps": [
+          "Name the population and task: undergraduate students estimating the probability that a fair coin lands heads at least 7 times in 10 flips (true value about 0.17).",
+          "Define the measurement: absolute error |estimate - true value|, and the comparison: median absolute error versus the 0.10 threshold.",
+          "Testable question: 'Among undergraduates surveyed, is the median absolute error in estimating P(at least 7 heads in 10 flips) greater than 0.10?'",
+          "Sizing: to estimate the proportion of students whose error exceeds 0.10 within about +/-0.10 at 95% confidence, worst case p = 0.5 gives margin 1.96*sqrt(0.25/n); setting n = 100 gives 0.098, so about 100 respondents suffice."
+        ],
+        "a": "The testable version fixes population, task, true value, error metric, and threshold, and the sample size (about 100) follows from the desired margin of error rather than convenience."
+      },
+      "practice": [
+        {
+          "q": "Rewrite 'Investigate the Collatz conjecture' as a question that can be completed in a term.",
+          "a": "For example: 'For starting values up to 10^6, how does the total stopping time in the Collatz map distribute, and which starting values maximize it relative to log2(n)?' It fixes a range, a computable quantity, and an analysis target, without claiming to prove the conjecture."
+        },
+        {
+          "q": "Why is 'Does tutoring help students?' not yet a research question? Name three missing pieces.",
+          "a": "It lacks a population (which students), an operational treatment (how much tutoring, of what kind), and an outcome measure with a comparison (grades versus a matched control group, over what period). Without those, any result can be argued either way and nothing counts as an answer."
+        }
+      ],
+      "takeaway": "A good research question names objects, range, measurement, and what counts as an answer, with precision or sample size fixed in advance. If you cannot say what 'done' looks like, the question is not formulated yet.",
+      "module": "Project Proposal and Literature Review"
+    },
+    "Conducting a Literature Review": {
+      "intro": "A literature review is not a list of summaries; it is a synthesis that maps what is known, where sources agree or conflict, and where the gap your project fills sits. Done well, it also prevents the classic capstone failure of rediscovering a known result or repeating a known dead end.",
+      "concepts": [
+        "Search strategy — record databases, search strings, and date limits so the search is reproducible. Start from one key paper and chase references backward (what it cites) and forward (who cites it).",
+        "Inclusion criteria — decide in advance what counts: peer-reviewed or preprint, date range, population or object class. Screening titles, then abstracts, then full texts, with counts at each stage, makes the review auditable.",
+        "Synthesis over summary — organize by theme, method, or claim, not paper by paper: 'three studies find X, one finds the opposite under condition C' is synthesis; four paragraph summaries are not.",
+        "Quantitative pooling — when studies report comparable effect sizes, a sample-size-weighted average is a first synthesis, though it ignores differing variances and study quality, which a formal meta-analysis would model."
+      ],
+      "example": {
+        "q": "Three studies report effect sizes 0.4 (n = 50), 0.2 (n = 100), and 0.6 (n = 50) for the same intervention. Compute the sample-size-weighted mean effect and state what the synthesis should say beyond the number.",
+        "steps": [
+          "Weight each effect by its sample size: 50*0.4 = 20, 100*0.2 = 20, 50*0.6 = 30.",
+          "Total weight is 50 + 100 + 50 = 200, so the weighted mean is (20 + 20 + 30)/200 = 70/200 = 0.35.",
+          "The unweighted mean would be (0.4 + 0.2 + 0.6)/3 = 0.40, which overstates the typical effect because it gives the small, high-effect study the same voice as the large one."
+        ],
+        "a": "The weighted mean effect is 0.35. The synthesis should add that all three studies agree on direction, the largest study finds the smallest effect (0.2), and the spread (0.2 to 0.6) suggests a moderator worth investigating — that disagreement, not the average alone, motivates the capstone question."
+      },
+      "practice": [
+        {
+          "q": "Your search returns 1,200 hits. Describe a screening funnel with plausible counts and why recording it matters.",
+          "a": "For example: 1,200 titles screened, 180 abstracts read, 42 full texts assessed, 15 included. Recording the funnel shows the review was systematic rather than cherry-picked, and lets a reader see whether exclusions could have biased the conclusions."
+        },
+        {
+          "q": "Two papers prove the same theorem, one for finite graphs and one for infinite graphs with an extra hypothesis. How should the review present them?",
+          "a": "By claim and conditions, not as two summaries: state the shared result, note exactly where the infinite case needs the extra hypothesis, and identify whether your project sits in the gap (e.g. locally finite infinite graphs) — the comparison is what locates your contribution."
+        }
+      ],
+      "takeaway": "Review literature systematically — reproducible search, explicit inclusion criteria, screening counts — and synthesize by theme and disagreement. The review's job is to locate the gap your project fills.",
+      "module": "Project Proposal and Literature Review"
+    },
+    "Writing a Project Proposal": {
+      "intro": "The proposal convinces a reader (usually your advisor) that the question is worth asking, the method can answer it, and the work fits the term. Its core sections are the question, background, method, timeline, and needed resources, each short and concrete.",
+      "concepts": [
+        "Structure — question and significance first, then background from the literature review, then method in enough detail that a competent reader could repeat it, then timeline and resources. Significance means who cares and why, in two or three sentences.",
+        "Method specificity — name algorithms, datasets, proof strategies, and software versions. 'Analyze the data' is not a method; 'fit logistic regression with predictors X and Y, compare by cross-validated AUC' is.",
+        "Timeline with slack — break the term into phases with deliverables, and put buffer before hard deadlines, not after. A plan that needs every week to go perfectly is a plan to be late.",
+        "Budget and resources — list every cost and access need (data, computing, printing, travel) even if the total is zero; an explicit zero is information, a missing section is an oversight. Add contingency, typically 10%, to any nonzero total."
+      ],
+      "example": {
+        "q": "A proposal budget lists data access $120, software $80, printing $45, and travel $55. Compute the total with 10% contingency, and lay out a 12-week timeline whose phases sum correctly.",
+        "steps": [
+          "Subtotal: 120 + 80 + 45 + 55 = $300.",
+          "Contingency at 10% adds $30, giving a requested total of $330.",
+          "Timeline example: literature and setup weeks 1-2 (2 weeks), main analysis weeks 3-7 (5 weeks), writing weeks 8-10 (3 weeks), revision and presentation prep weeks 11-12 (2 weeks). Total 2 + 5 + 3 + 2 = 12 weeks, with the buffer inside the final phase rather than after the deadline."
+        ],
+        "a": "Budget $300 plus 10% contingency is $330. The 12-week plan allocates 2 + 5 + 3 + 2 weeks to setup, analysis, writing, and revision — phases that sum to the term with slack before the end."
+      },
+      "practice": [
+        {
+          "q": "Your method section says 'Use statistical analysis to examine the results.' Rewrite it to proposal standard.",
+          "a": "For example: 'Fit a multiple linear regression of final score on study hours, prior GPA, and tutoring indicator (n approx 100); report coefficients with 95% confidence intervals, check residual plots and VIF, and compare against a model without the tutoring term by adjusted R^2.' It names model, variables, diagnostics, and comparison criterion."
+        },
+        {
+          "q": "Why include a fallback result in a proposal, and give an example.",
+          "a": "Because the main conjecture may be false or too hard, and a proposal that only succeeds one way risks a term with nothing to report. Example: 'If the full characterization resists proof, I will classify all cases up to n = 12 by enumeration and prove the characterization for bipartite graphs.' The fallback is still a result."
+        }
+      ],
+      "takeaway": "A proposal sells a precise question, a repeatable method, a timeline with slack, and an honest budget with contingency — plus a fallback so the project succeeds even if the main hope fails.",
+      "module": "Project Proposal and Literature Review"
+    },
+    "Developing a Research Plan": {
+      "intro": "The research plan turns the proposal into week-by-week work: tasks, dependencies, milestones, and checkpoints where you decide whether to continue, pivot, or fall back. It is a living document — updated when reality disagrees, with the changes recorded rather than silently absorbed.",
+      "concepts": [
+        "Work breakdown — decompose the project into tasks small enough to finish in days, each with a deliverable (a table, a lemma, a figure) rather than an activity ('work on proofs').",
+        "Dependencies and critical path — some tasks block others: data cleaning before modeling, the key lemma before the main theorem. The critical path is the longest dependency chain; delays there delay everything, delays elsewhere may not.",
+        "Milestones and decision points — dated checkpoints with a go/no-go criterion: 'by week 5, either the enumeration runs for n = 12 or the scope drops to n = 10.' Deciding the criterion in advance prevents sunk-cost drift.",
+        "Risk register — list the top risks (data unavailable, proof stuck, code too slow), each with a mitigation and a trigger date. Naming risks early converts surprises into scheduled decisions."
+      ],
+      "example": {
+        "q": "A simulation study crosses 5 values of one parameter, 4 of a second, and 3 of a third, each run taking 2 minutes. How many runs and how much compute time, and how should the plan schedule it?",
+        "steps": [
+          "Full factorial size: 5*4*3 = 60 runs.",
+          "At 2 minutes each, total compute is 120 minutes = 2 hours of serial time.",
+          "Plan implication: schedule a 6-run pilot first (12 minutes) to validate the pipeline and timing, then the full grid as an overnight or background batch with results checkpointed to disk, so a crash loses minutes, not the study."
+        ],
+        "a": "60 runs, 2 hours serial. The plan pilots 10% first, checkpoints outputs, and treats the full grid as a batch job — compute is scheduled like any other dependent task, not discovered at the deadline."
+      },
+      "practice": [
+        {
+          "q": "Tasks: A literature (2 weeks), B data collection (3 weeks, needs A), C analysis (2 weeks, needs B), D writing (3 weeks, needs C), E poster design (1 week, needs D's figures only). What is the critical path length?",
+          "a": "The chain A-B-C-D takes 2 + 3 + 2 + 3 = 10 weeks and everything depends on it, so the critical path is 10 weeks. E adds a week after D's figures exist; if E can overlap D's final week, the project still finishes in about 10-11 weeks, but any slip in A-D moves the finish date day for day."
+        },
+        {
+          "q": "State a milestone with a decision criterion for a proof-based project at week 6 of 12.",
+          "a": "For example: 'By end of week 6, the key lemma is proved for the bipartite case or the project pivots to the enumeration-plus-special-case fallback.' The criterion is checkable on the date, and the pivot is decided now, while it is cheap, not in week 11."
+        }
+      ],
+      "takeaway": "Plan in deliverable-sized tasks, find the critical path, set dated milestones with pivot criteria, and keep a risk register. Update the plan when reality changes — visibly.",
+      "module": "Research and Methodology"
+    },
+    "Data Collection and Analysis Techniques": {
+      "intro": "Whether the data are surveyed, simulated, scraped, or enumerated, the standards are the same: document provenance, clean transparently, explore before modeling, and make the analysis reproducible from raw data to final figure. Most capstone data disasters are undocumented choices, not hard mathematics.",
+      "concepts": [
+        "Provenance and codebook — record where every variable came from, its units, and its coding. A data dictionary written at collection time is worth hours of archaeology later.",
+        "Cleaning with an audit trail — handle missing values, duplicates, and outliers by stated rules, and report how many records each rule touched. Deleting rows silently is how results become unreproducible.",
+        "Exploratory analysis first — distributions, scatterplots, and summary statistics before any model. Exploration catches coding errors (ages of 999, swapped columns) that models would happily fit.",
+        "Reproducibility — scripted pipeline from raw file to tables, fixed random seeds for simulation or resampling, and versioned data. If you cannot rerun it, you do not have a result, you have a memory."
+      ],
+      "example": {
+        "q": "A dataset has values 4, 6, 6, 8, 11. Compute the mean, sample variance, and sample standard deviation, and interpret the spread.",
+        "steps": [
+          "Mean: (4 + 6 + 6 + 8 + 11)/5 = 35/5 = 7.",
+          "Squared deviations: (4-7)^2 = 9, (6-7)^2 = 1, (6-7)^2 = 1, (8-7)^2 = 1, (11-7)^2 = 16; sum = 28.",
+          "Sample variance divides by n - 1 = 4: s^2 = 28/4 = 7, so s = sqrt(7) approx 2.65."
+        ],
+        "a": "Mean 7, sample variance 7, standard deviation about 2.65. The value 11 contributes 16 of the 28 total squared deviation, so it dominates the spread — exactly the kind of point exploration should flag before modeling."
+      },
+      "practice": [
+        {
+          "q": "Of 80 survey responses, 7 have the outcome variable missing. What percentage is missing, and what must the report state?",
+          "a": "7/80 = 0.0875, i.e. 8.75% missing. The report must state the count, the percentage, the handling rule (e.g. complete-case analysis on 73 responses), and whether missingness plausibly relates to the outcome — if nonrespondents differ systematically, complete-case results are biased and that limitation belongs in the paper."
+        },
+        {
+          "q": "Your simulation gives different answers each run and you did not record the seed. What went wrong and what is the fix going forward?",
+          "a": "Without a fixed seed the exact dataset and results cannot be regenerated, so figures cannot be verified or corrected. Fix: set and record the seed in the script, save the generated data or the script-plus-seed pair, and report Monte Carlo error so readers know which digits are meaningful."
+        }
+      ],
+      "takeaway": "Document provenance, clean by stated rules with counts, explore before modeling, and script everything with fixed seeds. Reproducibility is part of the result.",
+      "module": "Research and Methodology"
+    },
+    "Mathematical Modeling": {
+      "intro": "A mathematical model is a deliberate simplification: state variables, rules for how they change, parameters with meaning, and assumptions you can defend. The capstone skill is the full cycle — formulate, solve or simulate, compare against data or limiting cases, and revise — rather than presenting equations as if they were the phenomenon.",
+      "concepts": [
+        "Variables, parameters, assumptions — separate what changes (state variables), what is fixed for a scenario (parameters), and what you are ignoring (assumptions). Every assumption should be listed where a reader can challenge it.",
+        "Dimensional and limiting checks — units must balance, and special cases must behave: zero growth rate should give a constant, carrying capacity should be an equilibrium. These checks catch sign and factor errors before simulation does.",
+        "Equilibria and stability — constant solutions where change is zero, and whether small perturbations grow or decay. Equilibria often answer the research question qualitatively without solving the full system.",
+        "Validation and sensitivity — compare model output to held-out data or known values, and vary parameters to see which ones the conclusions actually depend on. A conclusion that flips when a guessed parameter moves 5% is not a conclusion."
+      ],
+      "example": {
+        "q": "A population follows logistic growth dP/dt = rP(1 - P/K) with r = 0.2 per year, K = 1000, and P(0) = 100. Compute the initial growth rate and one Euler step of size 0.5 year.",
+        "steps": [
+          "Initial rate: dP/dt at P = 100 is 0.2*100*(1 - 100/1000) = 20*0.9 = 18 individuals per year.",
+          "Euler step: P(0.5) approx P(0) + 0.5*18 = 100 + 9 = 109.",
+          "Sanity checks: at P = K = 1000 the rate is 0.2*1000*0 = 0, so K is an equilibrium; at P = 0 the rate is also 0. Growth is fastest near P = K/2 = 500."
+        ],
+        "a": "Initial growth is 18 per year and P(0.5) approx 109 by one Euler step. The equilibria at 0 and K = 1000 and the slowdown factor (1 - P/K) are the qualitative story; the numbers make it concrete."
+      },
+      "practice": [
+        {
+          "q": "Continue the example: from P = 109, compute the growth rate and the next Euler step of 0.5 year.",
+          "a": "Rate = 0.2*109*(1 - 109/1000) = 21.8*0.891 = 19.42 per year, so P(1.0) approx 109 + 0.5*19.42 = 118.71, about 119. The rate rose because P is still far below K/2 = 500, where growth peaks."
+        },
+        {
+          "q": "Your model assumes a closed population (no migration) but the study region has heavy commuting. How do you handle this in the capstone?",
+          "a": "State the assumption explicitly, estimate the size of the violation if possible (e.g. net daily flow as a percentage of population), and run a sensitivity version with a simple constant migration term. If conclusions survive, say so with numbers; if not, the honest result is the range across assumptions, not the single closed-population answer."
+        }
+      ],
+      "takeaway": "Model explicitly: variables, parameters, assumptions, equilibria, and validation against data or limiting cases. Sensitivity analysis tells you which conclusions are real and which are artifacts of guessed parameters.",
+      "module": "Research and Methodology"
+    },
+    "Proof Construction and Validation": {
+      "intro": "Constructing a proof and validating one are different skills: construction finds the path from hypotheses to conclusion, validation tries to break each step. Capstone proofs need both — a proof you have attacked with counterexamples, edge cases, and quantifier checks is one you can defend.",
+      "concepts": [
+        "Proof strategies — direct proof, contrapositive, contradiction, induction, and construction each fit different claim shapes. Choosing the strategy is a decision to state, not a mystery to hide: 'We prove the contrapositive because the negation is easier to use.'",
+        "Quantifier discipline — 'for all' and 'there exists' order matters: for every epsilon there is a delta (delta may depend on epsilon) is continuity; there is a delta for every epsilon is far stronger. Most flawed analysis proofs swap these silently.",
+        "Counterexample search — before proving, test the claim on small cases, extremes, and degenerate inputs (n = 0, empty set, equal variables). A claim that survives deliberate attack is worth proving; one that fails gives you the corrected statement.",
+        "Step validation — each step must cite a hypothesis, a definition, or a previous result. Watch for division by a quantity that could be zero, taking square roots without sign cases, and assuming what is to be proved in disguise."
+      ],
+      "example": {
+        "q": "The polynomial n^2 + n + 41 gives primes for n = 0, 1, 2, ..., 39. Validate or refute the claim that it gives a prime for every nonnegative integer n.",
+        "steps": [
+          "Test strategically: choose n so the expression has an obvious factor. At n = 40: 40^2 + 40 + 41 = 1600 + 40 + 41 = 1681.",
+          "Factor: 1681 = 41^2, since 41*41 = 1681. Indeed n = 40 gives 40*41 + 41 = 41*(40 + 1) = 41^2.",
+          "So the claim is false, with n = 40 an explicit counterexample — after 40 consecutive successes."
+        ],
+        "a": "The claim fails at n = 40, where n^2 + n + 41 = 1681 = 41^2. Forty confirming cases did not prove the pattern; one well-chosen test case refuted it. That asymmetry is why validation precedes proof effort."
+      },
+      "practice": [
+        {
+          "q": "Find the flaw: 'Assume a = b. Then a^2 = ab, so a^2 - b^2 = ab - b^2, so (a-b)(a+b) = b(a-b), so a + b = b, so 2b = b, so 2 = 1.'",
+          "a": "The step from (a-b)(a+b) = b(a-b) to a + b = b divides both sides by (a - b), which equals 0 because a = b. Division by zero is invalid; every step before is fine and every conclusion after is unsupported. Validation rule: whenever you cancel a factor, verify it is nonzero from the hypotheses."
+        },
+        {
+          "q": "State the contrapositive and the converse of 'If n^2 is even, then n is even,' and say which is equivalent to the original.",
+          "a": "Contrapositive: 'If n is odd, then n^2 is odd' — logically equivalent to the original, and the standard proof route. Converse: 'If n is even, then n^2 is even' — true here but not equivalent in general; proving the converse proves nothing about the original. Confusing the two is a classic validation catch."
+        }
+      ],
+      "takeaway": "Attack claims with counterexamples and edge cases before proving, keep quantifiers in order, and audit every step — especially cancellations — against the hypotheses. A validated proof is a defensible proof.",
+      "module": "Research and Methodology"
+    },
+    "Structuring a Research Paper": {
+      "intro": "A research paper is an argument with a standard architecture: title and abstract, introduction, background, methods or proof outline, results, discussion, and references. Readers navigate by that architecture, so following it is not bureaucracy — it is how your result gets found, checked, and cited.",
+      "concepts": [
+        "Abstract and introduction — the abstract states question, method, main result, and significance in about 150-250 words; the introduction motivates the question, previews the answer, and maps the paper. Write both last, when you know what you actually found.",
+        "Methods/results separation — methods say what you did so it can be repeated; results say what you found, without interpretation. Mixing them forces readers to disentangle procedure from findings.",
+        "Discussion and limitations — interpret results against the literature, state limitations plainly, and name the next question. A limitations paragraph you write yourself costs far less credibility than one a referee writes for you.",
+        "Figures, tables, references — every figure is cited in the text, captioned so it can be understood alone, and numbered in order of first mention. References are complete and consistent; a result you rely on but do not cite is a structural defect."
+      ],
+      "example": {
+        "q": "Allocate a 12-page capstone paper across sections and check the allocation sums correctly. Then state what to cut first if the draft runs to 15 pages.",
+        "steps": [
+          "One allocation: introduction 1.5 pages, background 2, methods 2.5, results 3, discussion 2, references and appendix 1. Total: 1.5 + 2 + 2.5 + 3 + 2 + 1 = 12 pages.",
+          "Cutting 15 pages to 12 means removing 3 pages, a 20% reduction ((15-12)/15 = 0.20).",
+          "Cut background summary and repeated result narration first (the tables already say it), move derivations to an appendix, and protect methods detail and limitations — those are what make the result checkable."
+        ],
+        "a": "Sections allocated 1.5 + 2 + 2.5 + 3 + 2 + 1 sum to 12 pages. A 15-to-12 cut is 20%, taken from background and redundancy first, never from the methods and limitations that carry credibility."
+      },
+      "practice": [
+        {
+          "q": "Draft a four-sentence abstract skeleton for a capstone and label each sentence's job.",
+          "a": "Sentence 1, question: 'We ask whether X holds for Y.' Sentence 2, method: 'We enumerate all cases up to n = 12 and prove the bipartite case.' Sentence 3, result: 'X holds in all enumerated cases and for all bipartite Y, with a counterexample at n = 13 in general.' Sentence 4, significance: 'This settles the bipartite case of the conjecture and locates the first failure.' Each sentence earns its place."
+        },
+        {
+          "q": "Your results section contains the sentence 'This surprisingly shows our method is superior.' What is wrong structurally, and where does the content belong?",
+          "a": "It is interpretation (and self-praise) inside results, which should report findings neutrally: 'Method A achieved error 0.03 versus 0.05 for method B.' The comparison's meaning belongs in the discussion, argued against the literature, where 'superior' must be justified rather than asserted."
+        }
+      ],
+      "takeaway": "Follow the standard architecture — abstract, introduction, background, methods, results, discussion, references — with interpretation kept in the discussion and limitations stated plainly. Structure is how readers verify you.",
+      "module": "Writing and Presentation"
+    },
+    "Effective Mathematical Writing": {
+      "intro": "Mathematical writing is precise before it is elegant: define every term and symbol at first use, make each sentence carry one claim, and let notation do work that words do badly. The reader you are writing for is a competent peer who was not in the room when you did the work.",
+      "concepts": [
+        "Define before use — every symbol, abbreviation, and technical term is introduced at first appearance ('Let G be a finite graph with n vertices...'). Undefined notation is the most common reason a correct paper is unreadable.",
+        "Quantify vague claims — replace 'much larger', 'often', and 'significant' with numbers: how much larger, in what fraction of cases, by what test. If a claim cannot be quantified, flag it as qualitative opinion.",
+        "Sentence-level clarity — one claim per sentence, active constructions for actions ('We enumerate...'), and displayed equations for statements the reader must hold in mind. Long sentences with three subordinate clauses hide logical gaps from writer and reader alike.",
+        "Signposting — announce structure as you go: 'We first prove the lemma, then apply it twice.' Roadmap sentences cost little and save the reader from reconstructing your plan."
+      ],
+      "example": {
+        "q": "Rewrite 'The new method performed much better and errors dropped a lot' to mathematical-writing standard, given mean error fell from 0.40 to 0.34 on 200 test cases.",
+        "steps": [
+          "Compute the change: absolute drop 0.40 - 0.34 = 0.06; relative drop 0.06/0.40 = 0.15, i.e. 15%.",
+          "Name the metric, the sample, and the comparison baseline explicitly.",
+          "Rewrite: 'On 200 test cases, mean absolute error fell from 0.40 (baseline) to 0.34 (new method), a 15% relative reduction.'"
+        ],
+        "a": "The rewrite replaces 'much better' and 'a lot' with the metric, both values, the sample size, and the 15% relative change — claims a reader can check instead of adjectives they must trust."
+      },
+      "practice": [
+        {
+          "q": "Fix the notation problem: 'It can be shown that it converges when it is small enough.'",
+          "a": "Name the objects and the condition: 'The iteration x_{k+1} = f(x_k) converges to the fixed point x* whenever |f'(x*)| < 1.' Every pronoun that hides a mathematical object is a place where the argument can silently break; replace pronouns with the objects themselves."
+        },
+        {
+          "q": "Why is 'clearly' a dangerous word in a capstone paper, and what should replace it?",
+          "a": "'Clearly' often marks the step the writer could not justify, and referees read it as a flag to check exactly there. Replace it with the justification ('since both terms are nonnegative...') or, if the step is genuinely routine, with the reason it is routine. If you cannot supply the reason, the step is not clear and may not be true."
+        }
+      ],
+      "takeaway": "Define everything at first use, quantify claims, one claim per sentence, and signpost the argument. Precision is not pedantry — it is what makes the mathematics checkable.",
+      "module": "Writing and Presentation"
+    },
+    "Creating a Presentation": {
+      "intro": "A capstone presentation is a guided tour, not the paper read aloud: one message per slide, figures large enough to read, and a spoken script timed to the limit. Designing for the audience's attention — what they should remember if they remember one thing — decides what earns a slide.",
+      "concepts": [
+        "One message per slide — the slide title states the takeaway ('Error falls 15% with the new method'), and the body shows the evidence. Titles that are topics ('Results') waste the most-read line on the slide.",
+        "Slide budget — at roughly 60-90 seconds per content slide, a 12-minute talk holds about 8-12 content slides plus title and closing. More slides than that means rushing or skipping, both visible to the audience.",
+        "Figures over text — a labeled plot or diagram with three bullet points beats a paragraph. If the audience is reading your slide, they are not listening to you; slide text should be cues, not a script.",
+        "Backup slides — proofs, extra cases, and robustness checks go after the closing slide, ready for questions. Backup material signals preparation without taxing the main talk's clock."
+      ],
+      "example": {
+        "q": "You have a 12-minute slot. At 75 seconds per content slide and a speaking rate of 130 words per minute, how many content slides and roughly how many spoken words should you plan?",
+        "steps": [
+          "Slide budget: 12*60 = 720 seconds; 720/75 = 9.6, so plan about 9-10 content slides plus title and closing.",
+          "Word budget: 130 words per minute * 12 minutes = 1,560 words of spoken script.",
+          "Rehearsal check: if a timed run takes 14.5 minutes, the overrun is (14.5 - 12)/14.5 = 0.172, about 17% too long — cut roughly one slide in six or tighten transitions, rather than planning to speak faster."
+        ],
+        "a": "About 9-10 content slides and roughly 1,560 spoken words fit 12 minutes. A 14.5-minute rehearsal is 17% over and must be cut, not sped up."
+      },
+      "practice": [
+        {
+          "q": "Convert the slide title 'Simulation Results' and a paragraph of numbers into a message title with supporting evidence.",
+          "a": "Title: 'Simulated stopping times match the log2(n) prediction within 8%'. Evidence: one plot of observed versus predicted values with the 8% band marked, plus two bullets naming the range of n and the number of trials. The audience leaves knowing the claim and having seen its support."
+        },
+        {
+          "q": "Your key proof takes four slides of algebra. How do you present it in a 12-minute talk?",
+          "a": "Show the proof's skeleton on one slide — the key lemma, the idea in one line, and where the hard step sits — and put the full algebra in backup slides. The audience needs to believe the result and see why it is true; the defense questions are where detail gets examined, and backup slides answer them."
+        }
+      ],
+      "takeaway": "Budget slides and words to the clock, title slides with messages, show figures instead of paragraphs, and park detail in backup slides. Design for the one thing the audience should remember.",
+      "module": "Writing and Presentation"
+    },
+    "Delivering a Research Presentation and Defense": {
+      "intro": "Delivery is where the work meets its audience: speak to the room rather than the screen, pace to the clock, and treat questions as collaboration rather than attack. The defense specifically tests whether you understand your own choices — assumptions, limitations, and what you would do next.",
+      "concepts": [
+        "Rehearse aloud, timed — silent reading runs faster than speaking. Two full timed rehearsals, one with an audience if possible, find the transitions and slides that eat minutes.",
+        "Answer structure for questions — restate the question briefly, answer directly first, then give the supporting detail or point to the backup slide. Answering the question asked, before the one you wish was asked, builds credibility fast.",
+        "Owning limitations — state what the project does not show before being asked, with the reason and the fix you would apply with more time. A limitation you name is scholarship; one extracted from you looks like concealment.",
+        "Handling the unknown — 'I don't know, but here is how I would check' is a complete defense answer when followed by a concrete method. Bluffing a derivation live is how small gaps become failed defenses."
+      ],
+      "example": {
+        "q": "A mock-defense rubric weights content 0.4, delivery 0.3, and question handling 0.3. You score 9, 8, and 7 out of 10. Compute the weighted score and say where practice time goes.",
+        "steps": [
+          "Weighted score: 0.4*9 + 0.3*8 + 0.3*7 = 3.6 + 2.4 + 2.1 = 8.1 out of 10.",
+          "Content is already strong; question handling is the lowest score and carries 30% of the grade.",
+          "Practice allocation: raising question handling from 7 to 9 would add 0.3*2 = 0.6, reaching 8.7 — more than any plausible content gain, since content at 9 has only 0.4*1 = 0.4 of headroom."
+        ],
+        "a": "Weighted score 8.1/10. Practice goes to question handling: it is the weakest component and improving it 7 to 9 gains 0.6 points, the largest available gain."
+      },
+      "practice": [
+        {
+          "q": "An examiner asks: 'Why did you assume independence here?' Give a model defense answer structure.",
+          "a": "Direct answer first: 'Because the trials are generated by separate random draws, so independence holds by construction.' Then the check: 'We verified it empirically — the lag-1 correlation of residuals was 0.03.' Then the boundary: 'For the observational dataset in Chapter 4 it would not hold, which is why that analysis uses clustered standard errors.' Reason, evidence, and scope, in that order."
+        },
+        {
+          "q": "Mid-talk you realize you are 3 minutes behind with 5 minutes left. What do you do?",
+          "a": "Skip to the results and conclusion slides — the audience must hear the finding and its significance — and compress or drop the remaining background, saying so explicitly ('I'll skip the second example; it is in the paper, Section 3'). Never accelerate through the conclusion; finishing on time with the message intact beats covering every slide badly."
+        }
+      ],
+      "takeaway": "Rehearse aloud against the clock, answer questions directly with reason-evidence-scope, own your limitations, and protect the conclusion when time runs short. The defense tests understanding, not perfection.",
+      "module": "Writing and Presentation"
+    }
+  }
+}
