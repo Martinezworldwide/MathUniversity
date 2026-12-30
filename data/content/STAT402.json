@@ -1,0 +1,348 @@
+{
+  "course_id": "STAT402",
+  "title": "Bayesian Statistics",
+  "lesson_count": 11,
+  "lessons": {
+    "Bayes' Theorem": {
+      "intro": "Bayesian inference treats unknown quantities as random variables described by probability distributions. Bayes' theorem is the updating rule: start with a prior distribution for a hypothesis or parameter, observe data, and revise beliefs in proportion to how well each possibility predicted what was seen. It is the same conditional-probability identity from probability theory, read as learning.",
+      "concepts": [
+        "Bayes' theorem — for hypotheses H and data D: P(H|D) = P(D|H) P(H) / P(D). The prior P(H) is belief before the data, the likelihood P(D|H) measures how probable the data are under H, and the posterior P(H|D) is belief after seeing D. The denominator P(D) is a normalizing constant, the total probability of the data averaged over all hypotheses.",
+        "Odds form — posterior odds = prior odds x likelihood ratio (Bayes factor for simple hypotheses): P(H1|D)/P(H0|D) = [P(H1)/P(H0)] x [P(D|H1)/P(D|H0)]. Evidence multiplies odds, which is why sequential independent observations simply keep multiplying.",
+        "Base rates matter — a test that is 99% sensitive can still produce mostly false positives when the condition is rare, because the large healthy population contributes many false alarms. Ignoring the prior is the base-rate fallacy.",
+        "Parameters as random — for a continuous parameter theta, p(theta|y) is proportional to p(y|theta) p(theta): posterior proportional to likelihood times prior. Everything in this course is an application of this one line."
+      ],
+      "example": {
+        "q": "A disease affects 1% of a population. A test detects it with probability 0.99 if present (sensitivity) and gives a false positive with probability 0.05 if absent. A person tests positive. What is the probability they have the disease?",
+        "steps": [
+          "Prior: P(D) = 0.01, P(no D) = 0.99. Likelihoods: P(+|D) = 0.99 and P(+|no D) = 0.05.",
+          "Joint probabilities: P(D and +) = 0.01 x 0.99 = 0.0099; P(no D and +) = 0.99 x 0.05 = 0.0495.",
+          "Total P(+) = 0.0099 + 0.0495 = 0.0594.",
+          "Posterior: P(D|+) = 0.0099 / 0.0594 = 1/6, about 0.167."
+        ],
+        "a": "Only about 16.7% — five of every six positives are false alarms, despite the test's 99% sensitivity. The 1% base rate dominates: false positives from the 99% healthy population outnumber true positives six to one in joint probability (0.0495 vs 0.0099)."
+      },
+      "practice": [
+        {
+          "q": "A hypothesis has prior probability 0.2. New data have likelihood ratio 4 in its favor. Find the posterior probability using odds.",
+          "a": "Prior odds are 0.2/0.8 = 0.25. Posterior odds = 0.25 x 4 = 1, so posterior probability = 1/(1+1) = 0.5. Evidence with likelihood ratio 4 exactly cancels 4-to-1 prior odds against."
+        },
+        {
+          "q": "In the disease example, a second independent test also comes back positive (same sensitivity and false-positive rate, conditionally independent given disease status). Update the probability.",
+          "a": "Use the first posterior as the new prior: P(D) = 1/6, odds 1/5. The likelihood ratio for a positive is 0.99/0.05 = 19.8. Posterior odds = (1/5) x 19.8 = 3.96, so P(D|two positives) = 3.96/4.96, about 0.798. Two positives move belief from 1% to about 80%."
+        }
+      ],
+      "takeaway": "Posterior is proportional to likelihood times prior; in odds form, evidence multiplies. Rare hypotheses need strong evidence — base rates are not optional.",
+      "module": "Foundations of Bayesian Inference"
+    },
+    "Prior and Posterior Distributions": {
+      "intro": "The prior distribution encodes what is known or assumed about a parameter before the current data; the posterior combines prior and likelihood into updated knowledge. Choosing a prior is part of modeling: it can be weakly informative (regularizing without dominating), strongly informative (genuine prior studies), or flat as a reference.",
+      "concepts": [
+        "Posterior proportional to likelihood x prior — p(theta|y) = p(y|theta) p(theta) / p(y). The denominator (marginal likelihood or evidence) does not depend on theta, so for inference about theta we work with the unnormalized product and normalize at the end.",
+        "Beta-Binomial model — if theta ~ Beta(a, b) and we observe s successes and f failures, the posterior is Beta(a+s, b+f). The prior behaves like a pseudo-observations: a prior successes and b prior failures. Posterior mean is (a+s)/(a+b+s+f).",
+        "Prior strength — a+b is the prior's effective sample size. Beta(2,2) is a gentle pull toward 1/2 worth 4 observations; Beta(200,200) would overwhelm a sample of 10. Always ask how many observations a prior is worth.",
+        "Posterior predictive — the probability the next observation is a success equals the posterior mean of theta: P(y_new = 1 | y) = E[theta|y]. Prediction averages over parameter uncertainty rather than plugging in one estimate."
+      ],
+      "example": {
+        "q": "A coin's bias theta has prior Beta(2,2). In 10 flips we see 7 heads and 3 tails. Find the posterior distribution, its mean and mode, and the probability the next flip is heads.",
+        "steps": [
+          "Beta-Binomial updating: posterior is Beta(2+7, 2+3) = Beta(9,5).",
+          "Posterior mean = 9/(9+5) = 9/14, about 0.643. The sample proportion is 0.7; the prior pulls it toward 0.5.",
+          "Posterior mode = (9-1)/(9+5-2) = 8/12 = 2/3, about 0.667.",
+          "Posterior predictive: P(next head) = posterior mean = 9/14, about 0.643."
+        ],
+        "a": "Posterior Beta(9,5), mean 0.643, mode 0.667, next-flip head probability 0.643. The prior contributed the equivalent of 2 heads and 2 tails, shrinking the raw 0.7 toward 1/2."
+      },
+      "practice": [
+        {
+          "q": "With a uniform Beta(1,1) prior, 0 successes are seen in 10 trials. Give the posterior and its mean. Why is the mean not 0?",
+          "a": "Posterior is Beta(1,11), mean 1/12, about 0.083. The uniform prior adds one pseudo-success and one pseudo-failure, and the posterior still allows small positive theta values; 0/10 rules out large theta, not theta itself. The mode is at 0, but the mean reflects remaining uncertainty."
+        },
+        {
+          "q": "Two analysts use Beta(2,2) and Beta(20,20) priors and both see 7 heads in 10 flips. Compare posterior means and comment.",
+          "a": "Beta(2,2) gives Beta(9,5), mean 9/14 = 0.643. Beta(20,20) gives Beta(27,23), mean 27/50 = 0.54. The second prior is worth 40 flips, four times the data, so it barely moves; prior strength must be justified, not chosen by habit."
+        }
+      ],
+      "takeaway": "Posterior = likelihood x prior, normalized. In Beta-Binomial updating the prior acts as pseudo-data; its effective sample size tells you how hard it will fight the real data.",
+      "module": "Foundations of Bayesian Inference"
+    },
+    "Conjugate Priors": {
+      "intro": "A prior family is conjugate for a likelihood if the posterior stays in the same family, so updating is arithmetic on hyperparameters instead of integration. Conjugacy gives exact, interpretable Bayesian inference for the standard exponential-family models and is the engine inside Gibbs sampling.",
+      "concepts": [
+        "Standard pairs — Beta for Binomial/Bernoulli probabilities; Gamma (rate form) for Poisson rates; Normal for a Normal mean with known variance; Inverse-Gamma for a Normal variance; Dirichlet for multinomial probabilities. Each prior's hyperparameters update by adding sufficient statistics.",
+        "Normal-Normal updating — prior mu ~ N(mu_0, tau^2), data mean xbar from n observations with known variance sigma^2. Posterior precision is the sum of precisions: 1/tau_post^2 = 1/tau^2 + n/sigma^2, and the posterior mean is the precision-weighted average of mu_0 and xbar.",
+        "Gamma-Poisson updating — if lambda ~ Gamma(a, b) with rate b (mean a/b) and we observe total count S over exposure T, the posterior is Gamma(a+S, b+T). The prior is worth b units of exposure with a events.",
+        "Why conjugacy matters beyond convenience — full conditional distributions in hierarchical models are often conjugate, which makes Gibbs sampling exact and fast; and conjugate posteriors provide closed-form benchmarks to check MCMC against."
+      ],
+      "example": {
+        "q": "A measurement mean mu has prior N(0, 4). We observe n = 9 measurements with known variance sigma^2 = 9 and sample mean xbar = 2. Find the posterior distribution of mu.",
+        "steps": [
+          "Prior precision = 1/4 = 0.25. Data precision = n/sigma^2 = 9/9 = 1.",
+          "Posterior precision = 0.25 + 1 = 1.25, so posterior variance = 1/1.25 = 0.8.",
+          "Posterior mean = (0.25 x 0 + 1 x 2)/1.25 = 2/1.25 = 1.6.",
+          "Posterior: mu | data ~ N(1.6, 0.8), standard deviation about 0.894."
+        ],
+        "a": "Posterior N(1.6, 0.8). The data carry four times the prior's precision, so the mean sits 80% of the way from the prior mean 0 to the sample mean 2, and uncertainty shrinks from sd 2 to sd 0.894."
+      },
+      "practice": [
+        {
+          "q": "A Poisson rate lambda has prior Gamma(a=2, rate b=1). We observe 12 events in 3 hours. Find the posterior and its mean.",
+          "a": "Posterior is Gamma(2+12, 1+3) = Gamma(14, 4), mean 14/4 = 3.5 events per hour. The raw rate is 12/3 = 4; the prior (mean 2, worth 1 hour) pulls it down to 3.5."
+        },
+        {
+          "q": "In the Normal-Normal example, what happens to the posterior as n grows with xbar fixed at 2? What does that say about priors generally?",
+          "a": "Data precision n/9 grows without bound, so posterior variance goes to 0 and the mean goes to 2: the likelihood eventually overwhelms any fixed prior with positive density at the truth. Priors matter most exactly when data are scarce — which is when honest prior choice matters most."
+        }
+      ],
+      "takeaway": "Conjugate priors turn Bayes' theorem into hyperparameter arithmetic: precisions add for Normal means, counts add for Beta and Gamma. The posterior is always a weighted compromise between prior and data.",
+      "module": "Foundations of Bayesian Inference"
+    },
+    "Point Estimation (MAP, posterior mean)": {
+      "intro": "A posterior distribution is the full answer, but decisions often need one number. Which summary to report depends on the loss function: squared-error loss gives the posterior mean, absolute-error loss the posterior median, and 0-1 loss (approximately) the posterior mode, the MAP estimate. Choosing an estimator is choosing what mistakes cost.",
+      "concepts": [
+        "Posterior mean minimizes expected squared error E[(theta - d)^2 | y]; it is the Bayes estimator under quadratic loss and the right plug-in for prediction of a new observation's mean.",
+        "Posterior median minimizes expected absolute error and is robust for skewed posteriors, where the mean is dragged into the tail.",
+        "MAP (maximum a posteriori) maximizes the posterior density; it is the limit of 0-1 loss as the tolerance shrinks. MAP depends on parameterization (the mode of theta is not the transform of the mode of log theta) and can sit on a boundary.",
+        "Shrinkage — posterior means pull noisy estimates toward prior or group means, trading a little bias for much less variance; this is the Bayesian face of ridge regression and James-Stein estimation."
+      ],
+      "example": {
+        "q": "For the coin with posterior Beta(9,5), report the posterior mean, median (approximately), and MAP, and say which loss each optimizes.",
+        "steps": [
+          "Mean = 9/14, about 0.643 (squared-error loss).",
+          "Mode/MAP = (9-1)/(9+5-2) = 8/12 = 0.667 (0-1 loss).",
+          "Median is approximately (a - 1/3)/(a + b - 2/3) = (8.667)/(13.333), about 0.65 (absolute-error loss).",
+          "All three lie between the prior mean 0.5 and the sample proportion 0.7, ordered mean < median < mode because the posterior is left-skewed."
+        ],
+        "a": "Mean 0.643, median about 0.65, MAP 0.667. They differ because the posterior is asymmetric; with a symmetric posterior (e.g. Normal) all three coincide. Report the one matching your loss, or better, report the distribution."
+      },
+      "practice": [
+        {
+          "q": "A posterior is Beta(1,11) (0 successes in 10 trials, uniform prior). Compare mean and MAP as point estimates. Which would you report?",
+          "a": "Mean = 1/12, about 0.083; MAP = 0, on the boundary. Reporting 0 claims impossibility the data do not support and would give infinite log-loss if a success ever occurs. The mean (or median, about 0.061) honestly reflects remaining uncertainty; MAP is misleading for boundary-skewed posteriors."
+        },
+        {
+          "q": "A Normal posterior is N(1.6, 0.8). What are the mean, median, and MAP? How does the MAP relate to penalized likelihood?",
+          "a": "All three equal 1.6 by symmetry. The MAP maximizes log-likelihood plus log-prior, exactly a penalized likelihood estimate: a Normal prior is an L2 (ridge) penalty, a Laplace prior an L1 (lasso) penalty. Regularization is MAP estimation in disguise."
+        }
+      ],
+      "takeaway": "Mean for squared loss, median for absolute loss, MAP for 0-1 loss. For skewed or boundary posteriors they disagree, and the mean is usually the safer single number.",
+      "module": "Bayesian Estimation"
+    },
+    "Credible Intervals": {
+      "intro": "A credible interval is a range containing the parameter with stated posterior probability: a 95% credible interval [L, U] satisfies P(L <= theta <= U | data) = 0.95. That is the statement people usually think a confidence interval makes. Equal-tail intervals take the 2.5% and 97.5% posterior quantiles; highest posterior density (HPD) intervals take the shortest such range.",
+      "concepts": [
+        "Direct interpretation — given the model and prior, there is 95% posterior probability the parameter lies in the interval. A frequentist 95% confidence interval instead promises 95% coverage over repeated sampling; the parameter is fixed and the interval random.",
+        "Equal-tail vs HPD — equal-tail intervals are transformation-invariant in coverage of quantiles and easy from MCMC samples (just take sample quantiles). HPD intervals are shortest and contain only values with density above a threshold, but can be disjoint for multimodal posteriors.",
+        "Width and information — credible interval width shrinks like 1/sqrt(n) as data accumulate and the prior washes out; with a flat prior and Normal likelihood, the credible interval numerically matches the usual confidence interval.",
+        "Posterior probability statements — beyond intervals, report quantities like P(theta > 0 | data) directly from the posterior; no p-value translation is needed."
+      ],
+      "example": {
+        "q": "A posterior is mu | data ~ N(1.6, 0.8). Give the 95% equal-tail credible interval and interpret it. Also find P(mu > 0 | data) approximately.",
+        "steps": [
+          "Posterior sd = sqrt(0.8), about 0.894.",
+          "95% interval: 1.6 +/- 1.96 x 0.894 = 1.6 +/- 1.753, i.e. about (-0.15, 3.35).",
+          "For a Normal posterior the equal-tail interval is also the HPD interval, by symmetry.",
+          "P(mu > 0 | data) = P(Z > (0 - 1.6)/0.894) = P(Z > -1.79), about 0.963."
+        ],
+        "a": "95% credible interval about (-0.15, 3.35): given model and prior, mu lies in this range with 95% posterior probability. There is about 96.3% posterior probability mu is positive — a direct probability statement about the parameter."
+      },
+      "practice": [
+        {
+          "q": "A posterior is N(10, 4). Give a 95% credible interval.",
+          "a": "Sd = 2, so 10 +/- 1.96 x 2 = 10 +/- 3.92, i.e. (6.08, 13.92). There is 95% posterior probability the parameter lies between about 6.1 and 13.9."
+        },
+        {
+          "q": "Why can an HPD interval for a Beta(1,11) posterior start at 0 while an equal-tail interval does not? Which is more informative here?",
+          "a": "Beta(1,11) density decreases monotonically from its peak at 0, so the shortest 95% region is [0, q] where q is the 95th percentile (about 0.238). The equal-tail interval cuts 2.5% from each end, excluding the most plausible values near 0. The HPD interval better represents where the parameter plausibly lies for skewed posteriors."
+        }
+      ],
+      "takeaway": "Credible intervals say what you mean: 95% posterior probability inside. Equal-tail from quantiles, HPD for the shortest range — and report direct posterior probabilities when they answer the question.",
+      "module": "Bayesian Estimation"
+    },
+    "Bayes Factors": {
+      "intro": "Bayes factors compare models by how well each predicted the data, averaging over its prior: BF_10 = p(y | M_1) / p(y | M_0), the ratio of marginal likelihoods. Posterior odds equal prior odds times the Bayes factor. Unlike p-values, Bayes factors can quantify evidence for a null model, and they automatically penalize models that spread prior mass over values the data rule out.",
+      "concepts": [
+        "Marginal likelihood — p(y | M) = integral of p(y | theta, M) p(theta | M) d theta: the model's average predictive density for the data. A model that predicts the observed data sharply scores well; a vague model wastes mass and is penalized (the Bayesian Occam's razor).",
+        "Interpretation scale (Jeffreys) — BF between 1 and 3 is anecdotal, 3-10 moderate, 10-30 strong, 30-100 very strong, above 100 decisive evidence for the numerator model; reciprocals favor the denominator.",
+        "Prior sensitivity — Bayes factors for a point null against a diffuse alternative depend strongly on the alternative's prior width: wider priors favor the null more (Lindley's paradox, where a significant p-value can accompany a Bayes factor for the null). Report sensitivity to the prior scale.",
+        "Model probabilities — with prior model probabilities, posterior model probability follows from odds: P(M_1|y) = odds/(1+odds) where odds = prior odds x BF_10."
+      ],
+      "example": {
+        "q": "Compare H0: theta = 0.5 (fair coin) with H1: theta = 0.75 for a coin flipped 10 times giving 7 heads and 3 tails. Compute the Bayes factor and the posterior probability of H1 with equal prior probabilities.",
+        "steps": [
+          "Likelihood under H1: 0.75^7 x 0.25^3. 0.75^7 is about 0.1335 and 0.25^3 = 0.015625, product about 0.002086.",
+          "Likelihood under H0: 0.5^10 = 0.000977.",
+          "BF_10 = 0.002086 / 0.000977, about 2.14.",
+          "Equal priors give posterior odds 2.14, so P(H1 | data) = 2.14/3.14, about 0.68."
+        ],
+        "a": "BF_10 is about 2.14 — only anecdotal evidence for the biased coin — and P(H1|data) is about 68% with equal priors. Seven heads in ten flips is suggestive, not decisive; the Bayes factor says exactly how suggestive."
+      },
+      "practice": [
+        {
+          "q": "A model comparison gives BF_10 = 9, but prior probability of M_1 is only 0.1. Find the posterior probability of M_1.",
+          "a": "Prior odds = 0.1/0.9 = 1/9. Posterior odds = (1/9) x 9 = 1, so P(M_1 | data) = 0.5. Strong-ish evidence (BF 9) exactly offsets 9-to-1 prior skepticism; Bayes factors update beliefs, they do not replace priors."
+        },
+        {
+          "q": "Why does widening the prior under H1 (say theta ~ Normal(0, tau^2) with huge tau for an effect size) tend to favor H0 in a Bayes factor?",
+          "a": "The marginal likelihood averages the likelihood over the prior. A very diffuse prior puts most mass on huge effects the data clearly rule out, so the average predictive density is tiny — the model is penalized for predicting everything and hence nothing. This is Lindley's paradox: with a diffuse enough alternative, even 'significant' data can favor the null."
+        }
+      ],
+      "takeaway": "Bayes factor = ratio of marginal likelihoods; posterior odds = prior odds x BF. It rewards models that predicted the data sharply and penalizes vagueness — check sensitivity to prior width.",
+      "module": "Bayesian Hypothesis Testing"
+    },
+    "Decision Theory": {
+      "intro": "Bayesian decision theory closes the loop from inference to action: choose the action minimizing posterior expected loss, integrating the loss over the posterior distribution. Estimation, testing, and prediction are all special cases with particular loss functions. The posterior tells you what is plausible; the loss function tells you what mistakes cost; together they determine what to do.",
+      "concepts": [
+        "Posterior expected loss — for action a, rho(a) = E[L(theta, a) | y] = integral of L(theta, a) p(theta|y) d theta. The Bayes action minimizes rho(a). With MCMC samples, rho is estimated by averaging loss over posterior draws.",
+        "Classification threshold — with false-positive cost L_FP and false-negative cost L_FN, act (treat/classify positive) when posterior probability p exceeds L_FP/(L_FP + L_FN). Asymmetric costs move the threshold away from 0.5: expensive misses lower it.",
+        "Loss determines estimator — squared loss gives posterior mean, absolute loss the median, 0-1 loss the mode/MAP. There is no loss-free 'best estimate'.",
+        "Bayes risk and admissibility — a Bayes rule minimizes prior-averaged risk; under mild conditions Bayes rules are admissible (no rule beats them everywhere). Minimax rules instead guard the worst case, at the price of average performance."
+      ],
+      "example": {
+        "q": "A patient has posterior disease probability p = 0.3. Treating a healthy patient costs 10 (side effects); failing to treat a sick patient costs 50; correct decisions cost 0. Should we treat? Find the threshold probability at which treatment becomes optimal.",
+        "steps": [
+          "Expected loss of treating: (1 - p) x 10 = 0.7 x 10 = 7 (cost only if healthy).",
+          "Expected loss of not treating: p x 50 = 0.3 x 50 = 15 (cost only if sick).",
+          "Treating has lower expected loss (7 < 15), so treat.",
+          "Threshold: treat when (1-p) x 10 < p x 50, i.e. 10 < 60p, i.e. p > 1/6, about 0.167."
+        ],
+        "a": "Treat: expected loss 7 versus 15. Because missing the disease costs five times a false alarm, treatment is optimal once posterior probability exceeds about 16.7% — well below 50%. The decision threshold encodes the costs, not just the probability."
+      },
+      "practice": [
+        {
+          "q": "Same costs as the example, but p = 0.1. Treat or not? Compute both expected losses.",
+          "a": "Treating: 0.9 x 10 = 9. Not treating: 0.1 x 50 = 5. Do not treat — p = 0.1 is below the 1/6 threshold. The same test result can justify opposite actions at different posterior probabilities or cost ratios."
+        },
+        {
+          "q": "A forecaster must quote one number for tomorrow's demand; overstocking costs 3 per unit, understocking costs 1 per unit. Which posterior quantile should they quote?",
+          "a": "This is newsvendor/quantile loss: quote the quantile at level L_under/(L_under + L_over) = 1/(1+3) = 0.25, the posterior 25th percentile. Expensive overstocking pushes the quote below the median; symmetric costs would give the median. The optimal point forecast is a quantile set by the cost ratio."
+        }
+      ],
+      "takeaway": "Act to minimize posterior expected loss. Thresholds and point estimates come from costs: p > L_FP/(L_FP+L_FN) to act, and the loss function picks mean, median, or mode.",
+      "module": "Bayesian Hypothesis Testing"
+    },
+    "Markov Chain Monte Carlo (MCMC)": {
+      "intro": "Most posteriors have no closed form: the normalizing integral is intractable in high dimensions. Markov chain Monte Carlo constructs a Markov chain whose stationary distribution is the posterior, then averages over its samples. Metropolis-Hastings is the foundational algorithm; Hamiltonian Monte Carlo (as in Stan) is its modern, gradient-using descendant.",
+      "concepts": [
+        "Metropolis-Hastings — from current theta, propose theta' from q(theta'|theta) and accept with probability alpha = min(1, [p(theta'|y) q(theta|theta')] / [p(theta|y) q(theta'|theta)]). Only posterior ratios are needed, so the unknown normalizing constant cancels. Symmetric proposals give the original Metropolis algorithm.",
+        "Detailed balance — the acceptance rule makes the chain reversible with respect to the posterior, guaranteeing the posterior is the stationary distribution; ergodicity then makes sample averages converge to posterior expectations.",
+        "Diagnostics — run multiple chains from dispersed starts; R-hat near 1 (below about 1.01) indicates chains agree. Effective sample size (ESS) discounts for autocorrelation: ESS = n / (1 + 2 sum of autocorrelations). Trace plots should look like stationary noise, not trends or sticking.",
+        "Tuning — proposal scale too small gives slow random-walk exploration; too large gives constant rejection. Random-walk Metropolis targets acceptance around 0.23 in high dimensions; HMC largely removes this tuning by following gradients."
+      ],
+      "example": {
+        "q": "In a Metropolis sampler with symmetric proposals, the current state has unnormalized posterior density 0.50 and a proposed state has density 0.20. What is the acceptance probability? If the uniform draw is u = 0.3, is the proposal accepted? What if u = 0.5?",
+        "steps": [
+          "Symmetric proposal: alpha = min(1, 0.20/0.50) = min(1, 0.4) = 0.4.",
+          "Accept if u < alpha. With u = 0.3 < 0.4, accept the move to the lower-density state.",
+          "With u = 0.5 > 0.4, reject and stay at the current state (counting it again in the sample).",
+          "Accepting downhill moves with probability equal to the density ratio is what makes time spent in each region proportional to posterior mass."
+        ],
+        "a": "Acceptance probability 0.4; u = 0.3 accepts, u = 0.5 rejects. The chain sometimes moves to less probable states — that randomness is exactly what makes its long-run frequencies match the posterior."
+      },
+      "practice": [
+        {
+          "q": "A Metropolis-Hastings proposal is asymmetric: posterior ratio p(theta')/p(theta) = 0.3 and proposal ratio q(theta|theta')/q(theta'|theta) = 2. Find the acceptance probability.",
+          "a": "alpha = min(1, 0.3 x 2) = 0.6. The Hastings correction compensates for proposing theta' more readily than the reverse move; without it the chain would over-visit easily-proposed states and target the wrong distribution."
+        },
+        {
+          "q": "A chain of n = 1000 draws has autocorrelation sum (sum of rho_k over lags) equal to 4.5. Estimate the effective sample size and interpret.",
+          "a": "ESS = 1000 / (1 + 2 x 4.5) = 1000/10 = 100. The 1000 correlated draws carry the information of about 100 independent ones, so Monte Carlo error on posterior means is roughly sd/sqrt(100) = sd/10. Run longer or improve the sampler (e.g. HMC) if that error matters."
+        }
+      ],
+      "takeaway": "MCMC samples the posterior by a Markov chain built from posterior ratios — no normalizing constant needed. Judge it by R-hat, effective sample size, and trace plots, not by raw draw count.",
+      "module": "Computational Methods"
+    },
+    "Gibbs Sampling": {
+      "intro": "Gibbs sampling is Metropolis-Hastings specialized to updating one block of parameters at a time from its full conditional distribution — the distribution of that block given all others and the data. When full conditionals are standard distributions (often by conjugacy), every update is an exact draw and acceptance probability is 1.",
+      "concepts": [
+        "Full conditionals — for parameters (theta_1, ..., theta_k), the full conditional of theta_j is p(theta_j | theta_{-j}, y), proportional to the joint posterior viewed as a function of theta_j alone. Cycling through blocks, each drawn from its full conditional, leaves the joint posterior invariant.",
+        "Conjugacy makes Gibbs easy — in hierarchical models with conjugate priors, full conditionals are Beta, Gamma, Normal, etc. Data augmentation (introducing latent variables) is often used precisely to create conjugate full conditionals.",
+        "Correlation slows Gibbs — when parameters are strongly posteriorly correlated, conditional updates move in small axis-aligned steps and mixing is slow. Reparameterization (e.g. centering hierarchical models) or joint HMC updates fix this.",
+        "Gibbs as MH — a Gibbs update is a Metropolis-Hastings step whose proposal is the full conditional; the acceptance probability works out to exactly 1, which is why no accept/reject step appears."
+      ],
+      "example": {
+        "q": "Let (X, Y) be standard bivariate Normal with correlation rho = 0.8. A Gibbs sampler is at Y = 1.5. What distribution is X drawn from? What changes if rho = 0?",
+        "steps": [
+          "For bivariate Normal, X | Y = y is Normal with mean rho y and variance 1 - rho^2.",
+          "With rho = 0.8 and y = 1.5: mean = 0.8 x 1.5 = 1.2, variance = 1 - 0.64 = 0.36, sd 0.6.",
+          "So X is drawn from N(1.2, 0.36) — pulled toward the regression line, with reduced spread.",
+          "If rho = 0, X | Y is just N(0,1): updates are independent draws and Gibbs mixes perfectly in one sweep."
+        ],
+        "a": "X | Y=1.5 ~ N(1.2, 0.36). As rho approaches 1 the conditional variance 1-rho^2 shrinks toward 0 and the sampler crawls along the diagonal — the classic Gibbs mixing failure under strong correlation."
+      },
+      "practice": [
+        {
+          "q": "In a Beta-Binomial hierarchical model, group probability theta_j has prior Beta(a, b) and group j shows s_j successes in n_j trials. What is the full conditional of theta_j?",
+          "a": "By conjugacy, theta_j | rest ~ Beta(a + s_j, b + n_j - s_j): only group j's data and the hyperparameters enter. This is why hierarchical Beta-Binomial and Normal-Normal models are textbook Gibbs examples — every block updates in closed form."
+        },
+        {
+          "q": "A Gibbs sampler's trace plot for two parameters shows them moving together in tiny steps, R-hat = 1.08. Diagnose and give two remedies.",
+          "a": "Strong posterior correlation is throttling axis-aligned Gibbs updates; chains have not mixed (R-hat well above 1.01). Remedies: reparameterize to decorrelate (e.g. non-centered parameterization in hierarchical models), block-update the pair jointly, or switch to Hamiltonian Monte Carlo, which moves along correlated geometry efficiently."
+        }
+      ],
+      "takeaway": "Gibbs cycles through full conditionals — exact draws, always accepted, ideal under conjugacy. Strong posterior correlation is its weakness; reparameterize or use HMC when mixing crawls.",
+      "module": "Computational Methods"
+    },
+    "Hierarchical Models": {
+      "intro": "Hierarchical (multilevel) models handle grouped data — students in schools, patients in hospitals, measurements in batches — by giving each group its own parameter drawn from a common population distribution whose hyperparameters are also estimated. The result is partial pooling: group estimates borrow strength from each other in proportion to how much information each group carries.",
+      "concepts": [
+        "Three levels — data given group parameters; group parameters given hyperparameters (population mean and variance); hyperpriors on the hyperparameters. Exchangeability of groups justifies the shared population distribution.",
+        "Partial pooling / shrinkage — a group's posterior mean is a weighted average of its own sample mean and the population mean, with weight w = tau^2 / (tau^2 + sigma^2/n) on its own data (tau^2 between-group variance, sigma^2/n sampling variance). No pooling (w=1) ignores other groups; complete pooling (w=0) ignores group differences.",
+        "Shrinkage is adaptive — small groups (large sigma^2/n) shrink most; large groups barely move. Estimated tau^2 from the data decides how much pooling the evidence supports — this is empirical-Bayes logic inside a full Bayesian model.",
+        "Why it beats separate estimates — partial pooling reduces total mean squared error across groups (James-Stein phenomenon) and gives honest intervals for small groups instead of wild, noisy extremes."
+      ],
+      "example": {
+        "q": "School mean scores: population mean mu = 10, between-school variance tau^2 = 4, within-school variance sigma^2 = 25. One school with n = 25 students has sample mean 12. Compute its partially pooled posterior mean (treating hyperparameters as known). What if the school had n = 1 student scoring 12?",
+        "steps": [
+          "Sampling variance of the school mean: sigma^2/n = 25/25 = 1.",
+          "Weight on own data: w = tau^2/(tau^2 + sigma^2/n) = 4/(4+1) = 0.8.",
+          "Posterior mean = 0.8 x 12 + 0.2 x 10 = 9.6 + 2 = 11.6.",
+          "With n = 1: sigma^2/n = 25, w = 4/(4+25) = 4/29, about 0.138; posterior mean = 0.138 x 12 + 0.862 x 10, about 10.28."
+        ],
+        "a": "Pooled estimate 11.6 for n = 25 (mild shrinkage), but only about 10.28 for n = 1 — a single student's 12 is mostly noise, so the estimate stays near the population mean 10. Shrinkage strength adapts to group size automatically."
+      },
+      "practice": [
+        {
+          "q": "In the school example, what happens to shrinkage as tau^2 grows very large, and as tau^2 goes to 0? Interpret each limit.",
+          "a": "tau^2 large: w goes to 1, no pooling — schools genuinely differ a lot, so each stands on its own data. tau^2 to 0: w goes to 0, complete pooling — schools are essentially identical, so the common mean is the best estimate for all. The data estimate tau^2 and choose where between these extremes to sit."
+        },
+        {
+          "q": "Why do the smallest schools dominate both the top and bottom of a league table of raw mean scores, and what does partial pooling do about it?",
+          "a": "Small schools have the largest sampling variance sigma^2/n, so their raw means scatter widest around their true means and fill both extremes by chance. Partial pooling shrinks small schools hardest toward the population mean, so rankings reflect evidence rather than noise — the same effect behind regression to the mean."
+        }
+      ],
+      "takeaway": "Hierarchical models pool partially: each group estimate is w x (own mean) + (1-w) x (population mean) with w set by relative variances. Small groups borrow the most strength.",
+      "module": "Applications"
+    },
+    "Regression with Bayesian Methods": {
+      "intro": "Bayesian regression puts priors on coefficients (and usually the error scale), producing a joint posterior instead of point estimates plus standard errors. With Normal priors and known error variance the posterior is Normal and available in closed form; in general MCMC handles it. Priors regularize, posterior predictive distributions quantify forecast uncertainty, and model comparison uses Bayes factors or cross-validation.",
+      "concepts": [
+        "Normal prior = ridge — coefficients beta ~ N(0, tau^2 I) with error variance sigma^2 give posterior mean (X'X + (sigma^2/tau^2) I)^{-1} X'y: exactly ridge regression with penalty lambda = sigma^2/tau^2. Laplace priors give lasso (MAP); horseshoe priors give adaptive shrinkage for sparse signals.",
+        "Posterior for coefficients — with flat priors and Normal errors, the posterior of beta is Normal centered at OLS with covariance sigma^2 (X'X)^{-1} (or a t version when sigma is estimated): credible intervals then match confidence intervals numerically but keep the direct probability interpretation.",
+        "Posterior predictive — predictions for new x average over coefficient uncertainty: Var(y_new | y) = sigma^2 + x' Var(beta|y) x. The second term is parameter uncertainty, which plug-in prediction intervals from a point estimate omit.",
+        "Regularizing priors in practice — weakly informative priors (e.g. Normal(0, 2.5) on standardized logistic coefficients) prevent infinite estimates under separation and stabilize small samples while letting strong data dominate."
+      ],
+      "example": {
+        "q": "A single regression coefficient has OLS estimate b = 2 with standard error 1 (so likelihood precision 1). Put prior beta ~ N(0, 4). Find the posterior, a 95% credible interval, and the equivalent ridge penalty interpretation.",
+        "steps": [
+          "Prior precision = 1/4 = 0.25; likelihood precision = 1/SE^2 = 1.",
+          "Posterior precision = 1.25, variance 0.8, mean = (0.25 x 0 + 1 x 2)/1.25 = 1.6. Posterior: N(1.6, 0.8).",
+          "95% credible interval: 1.6 +/- 1.96 x sqrt(0.8) = 1.6 +/- 1.75, about (-0.15, 3.35).",
+          "The prior shrinks the estimate from 2 to 1.6, a factor of 0.8 — the same shrinkage ridge regression with the corresponding penalty would produce."
+        ],
+        "a": "Posterior N(1.6, 0.8), 95% credible interval about (-0.15, 3.35). The N(0,4) prior regularizes like ridge: modest shrinkage toward 0 in exchange for stability, vanishing as data precision grows."
+      },
+      "practice": [
+        {
+          "q": "What posterior results from a flat (improper uniform) prior on beta in Normal regression with known sigma^2? Compare with OLS.",
+          "a": "Posterior is Normal with mean equal to the OLS estimate b and covariance sigma^2 (X'X)^{-1}. Point estimates and interval endpoints match classical results; the Bayesian gain is interpretation (direct probability statements) and the framework for priors, prediction, and model averaging when you want them."
+        },
+        {
+          "q": "In logistic regression with complete separation, the MLE of a coefficient is infinite. What does a Normal(0, 2.5^2) prior do, and why is that desirable?",
+          "a": "The prior density decays for large |beta|, so the posterior has a finite mode and mean: the prior supplies the curvature the likelihood lacks along the separating direction. Estimates stay finite and predictions stay away from exactly 0 and 1, which is honest — finite data never prove impossibility. Weakly informative priors are standard practice for this reason."
+        }
+      ],
+      "takeaway": "Bayesian regression = likelihood x prior on coefficients: Normal priors are ridge, flat priors recover OLS with better interpretation, and posterior predictive intervals include parameter uncertainty.",
+      "module": "Applications"
+    }
+  }
+}
