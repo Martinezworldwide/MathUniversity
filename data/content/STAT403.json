@@ -1,0 +1,502 @@
+{
+  "course_id": "STAT403",
+  "title": "Multivariate Statistical Analysis",
+  "lesson_count": 16,
+  "lessons": {
+    "Random Vectors, Mean, and Covariance": {
+      "intro": "Multivariate analysis begins when each observation is a vector of measurements taken together — height and weight, test scores in several subjects, prices of several assets. The mean vector locates the cloud of points and the covariance matrix describes its spread and tilt. Almost every method in this course is a way of reading, rotating, or simplifying that covariance structure.",
+      "concepts": [
+        "Mean vector and covariance matrix — for a random vector X in R^p, mu = E[X] componentwise and Sigma = E[(X-mu)(X-mu)'] with entries Sigma_ij = Cov(X_i, X_j). Sigma is symmetric and positive semidefinite; its diagonal holds the variances.",
+        "Correlation — rho_ij = Sigma_ij / (sigma_i sigma_j) rescales covariance to [-1, 1]. The correlation matrix is the covariance matrix of the standardized variables, which matters when variables have incomparable units.",
+        "Linear combinations — for a fixed vector a, E[a'X] = a'mu and Var(a'X) = a'Sigma a. For a matrix A, Cov(AX) = A Sigma A'. These two formulas drive PCA, discriminant analysis, and portfolio variance alike.",
+        "Sample versions — x-bar estimates mu and S = (1/(n-1)) sum (x_i - x-bar)(x_i - x-bar)' estimates Sigma. The divisor n-1 makes S unbiased, and S is singular whenever n-1 < p, a recurring high-dimensional warning."
+      ],
+      "example": {
+        "q": "Let X = (X1, X2) have covariance matrix Sigma = [[4, 1.2], [1.2, 9]]. Find the correlation between X1 and X2, and the variances of X1 + X2 and X1 - X2.",
+        "steps": [
+          "Standard deviations: sigma1 = sqrt(4) = 2 and sigma2 = sqrt(9) = 3, so rho = 1.2 / (2 x 3) = 0.2.",
+          "Var(X1 + X2) = Var(X1) + Var(X2) + 2 Cov(X1, X2) = 4 + 9 + 2(1.2) = 15.4.",
+          "Var(X1 - X2) = 4 + 9 - 2(1.2) = 10.6.",
+          "In matrix form, with a = (1, 1), a'Sigma a = 15.4, confirming the same calculation."
+        ],
+        "a": "The correlation is a mild 0.2. The sum has variance 15.4 (SD about 3.92) and the difference variance 10.6 (SD about 3.26): positive covariance inflates the sum and deflates the difference, because the variables tend to move together."
+      },
+      "practice": [
+        {
+          "q": "If Sigma = [[1, 0.8], [0.8, 1]], find Var(X1 - X2) and interpret it.",
+          "a": "Var(X1 - X2) = 1 + 1 - 2(0.8) = 0.4. Strong positive correlation (rho = 0.8) makes the difference much steadier than either variable alone — the basis of paired comparisons and hedging."
+        },
+        {
+          "q": "A sample of n = 10 observations is taken on p = 15 variables. Why must the sample covariance matrix S be singular?",
+          "a": "The centered data vectors x_i - x-bar sum to zero, so they span at most n - 1 = 9 dimensions. S is a sum of their outer products, so rank(S) <= 9 < 15 = p, and S has no inverse. Methods needing S^-1 require regularization in this regime."
+        }
+      ],
+      "takeaway": "The mean vector and covariance matrix summarize a multivariate cloud; Var(a'X) = a'Sigma a turns every linear combination question into matrix arithmetic.",
+      "module": "Multivariate Normal Distribution"
+    },
+    "Properties of the Multivariate Normal": {
+      "intro": "The multivariate normal distribution N_p(mu, Sigma) is the workhorse model of this course: it is the distribution where every linear combination is univariate normal, contours of constant density are ellipsoids shaped by Sigma, and conditioning stays inside the family with clean formulas. LDA, QDA, factor analysis, and Hotelling's T2 all lean on it.",
+      "concepts": [
+        "Density and ellipsoids — f(x) = (2pi)^(-p/2) |Sigma|^(-1/2) exp(-(1/2)(x-mu)'Sigma^-1(x-mu)). The quadratic form (x-mu)'Sigma^-1(x-mu) is the squared Mahalanobis distance; its level sets are ellipsoids whose axes point along Sigma's eigenvectors with lengths proportional to sqrt(eigenvalues).",
+        "Linear transformations — if X ~ N_p(mu, Sigma) and Y = AX + b, then Y is normal with mean A mu + b and covariance A Sigma A'. Marginals are the special case where A selects coordinates, so every subset of a multivariate normal is multivariate normal.",
+        "Conditioning — partition X = (X1, X2). Then X1 given X2 = x2 is normal with mean mu1 + Sigma12 Sigma22^-1 (x2 - mu2) and covariance Sigma11 - Sigma12 Sigma22^-1 Sigma21. The conditional mean is linear (the population regression) and the conditional covariance does not depend on x2.",
+        "Independence — for jointly normal variables, zero covariance implies independence, the one setting where uncorrelated and independent coincide. The Schur complement Sigma11 - Sigma12 Sigma22^-1 Sigma21 is the residual covariance after regressing X1 on X2."
+      ],
+      "example": {
+        "q": "Let (X1, X2) be bivariate normal with means 0, variances 1, and correlation 0.8. Given X1 = 1, find the conditional distribution of X2.",
+        "steps": [
+          "Here mu = (0, 0) and Sigma = [[1, 0.8], [0.8, 1]], so Sigma12 = 0.8 and Sigma22 = 1 (conditioning X2 on X1 swaps the roles symmetrically).",
+          "Conditional mean: E[X2 | X1 = 1] = 0 + (0.8/1)(1 - 0) = 0.8.",
+          "Conditional variance: Var(X2 | X1) = 1 - 0.8 x 1^-1 x 0.8 = 1 - 0.64 = 0.36, so the conditional SD is 0.6.",
+          "Thus X2 | X1 = 1 ~ N(0.8, 0.36)."
+        ],
+        "a": "Knowing X1 = 1 shifts the prediction of X2 to 0.8 (regression toward the mean: less than 1 because rho < 1) and shrinks its SD from 1 to 0.6. The fraction of variance explained is rho^2 = 0.64."
+      },
+      "practice": [
+        {
+          "q": "X ~ N_2(mu, Sigma) with Sigma = [[4, 1.2], [1.2, 9]]. What is the distribution of Y = X1 + X2 if mu = (1, 2)?",
+          "a": "Y is univariate normal with mean 1 + 2 = 3 and variance 4 + 9 + 2(1.2) = 15.4, so Y ~ N(3, 15.4). Any linear combination of a multivariate normal is normal."
+        },
+        {
+          "q": "For a bivariate normal with rho = 0, what is E[X2 | X1 = 5] in terms of mu2, and why?",
+          "a": "E[X2 | X1 = 5] = mu2. With rho = 0 the conditional-mean formula gives mu2 + 0, and for jointly normal variables zero correlation means independence, so observing X1 says nothing about X2."
+        }
+      ],
+      "takeaway": "Multivariate normal means linear combinations, marginals, and conditionals are all normal, with conditional means given by linear regression and Mahalanobis distance measuring outlyingness.",
+      "module": "Multivariate Normal Distribution"
+    },
+    "Wishart Distribution and Hotelling's T2": {
+      "intro": "In one dimension, sample variance follows a scaled chi-square and the t-statistic tests a mean. In p dimensions the sample covariance matrix follows a Wishart distribution and Hotelling's T2 is the multivariate t. Together they give exact tests for a mean vector when Sigma is unknown.",
+      "concepts": [
+        "Wishart distribution — if x_1, ..., x_n are iid N_p(mu, Sigma), then (n-1)S ~ W_p(n-1, Sigma), the Wishart distribution with n-1 degrees of freedom. It is the distribution of a sum of outer products of normal vectors, E[(n-1)S] = (n-1)Sigma, and for p = 1 it reduces to Sigma times chi-square.",
+        "Hotelling's T2 — for testing H0: mu = mu0, T2 = n (x-bar - mu0)' S^-1 (x-bar - mu0): the squared Mahalanobis distance from x-bar to mu0, scaled by n. It is the direct analogue of t^2 = n(x-bar - mu0)^2 / s^2.",
+        "Exact F calibration — under H0 with normal data, ((n-p)/(p(n-1))) T2 ~ F_{p, n-p}. For p = 1 this is exactly t^2 ~ F_{1, n-1}. Large T2 rejects; equivalently, mu0 lies outside the confidence ellipsoid centered at x-bar.",
+        "Two-sample version — with pooled covariance S_p from samples of sizes n1 and n2, T2 = (n1 n2/(n1+n2)) (x-bar1 - x-bar2)' S_p^-1 (x-bar1 - x-bar2), calibrated by an F with p and n1+n2-p-1 degrees of freedom. It assumes a common Sigma in both groups."
+      ],
+      "example": {
+        "q": "A sample of n = 16 bivariate observations gives x-bar - mu0 = (0.5, 0) and S = I (the identity). Compute Hotelling's T2, convert to F, and test H0: mu = mu0 at the 5% level (F_{2,14} critical value about 3.74).",
+        "steps": [
+          "T2 = n (x-bar - mu0)' S^-1 (x-bar - mu0) = 16 x (0.5^2 + 0^2) = 16 x 0.25 = 4.",
+          "Convert: F = ((n-p)/(p(n-1))) T2 = (14/(2 x 15)) x 4 = (14/30) x 4, about 1.87.",
+          "Compare with the critical value: 1.87 < 3.74, so do not reject H0 at the 5% level.",
+          "Intuition: the mean is half a standard deviation off in one coordinate, but with only n = 16 the standard error of each coordinate mean is 1/4, and the joint test pays for searching over all directions."
+        ],
+        "a": "T2 = 4, F about 1.87 on (2, 14) degrees of freedom, not significant at 5%. A univariate t-test on the first coordinate alone would give t = 0.5/(1/4) = 2, but the multivariate test correctly charges for the second dimension too."
+      },
+      "practice": [
+        {
+          "q": "Why does T2 require n > p?",
+          "a": "T2 needs S^-1, and S is singular when n - 1 < p. Even at n = p + 1 the estimate is extremely unstable, which is why high-dimensional mean tests use regularized covariance estimates or different statistics."
+        },
+        {
+          "q": "If p = 1, n = 25, x-bar - mu0 = 0.6, and s = 1.5, compute T2 and the corresponding t.",
+          "a": "T2 = n (0.6)^2 / s^2 = 25 x 0.36 / 2.25 = 4. The t-statistic is t = sqrt(25) x 0.6 / 1.5 = 2, and indeed T2 = t^2 = 4."
+        }
+      ],
+      "takeaway": "Wishart is the sampling distribution of S, and Hotelling's T2 = n times squared Mahalanobis distance is the exact multivariate t-test, calibrated through F.",
+      "module": "Multivariate Normal Distribution"
+    },
+    "MANOVA": {
+      "intro": "ANOVA compares group means for one response; MANOVA compares mean vectors for several responses at once. It asks whether groups differ anywhere in the multivariate space, while controlling the overall error rate and exploiting correlations among responses that separate ANOVAs would ignore.",
+      "concepts": [
+        "Hypothesis and error matrices — with g groups, H (hypothesis SSCP) measures between-group variation of group mean vectors around the grand mean, and E (error SSCP) measures within-group variation. MANOVA tests H0: mu_1 = ... = mu_g by comparing H with E, generalizing the ANOVA F ratio of mean squares.",
+        "Wilks' lambda — Lambda = |E| / |E + H|, the ratio of generalized within-group variance to total variance. Lambda near 1 means groups barely differ; Lambda near 0 means strong separation. It transforms to an approximate F (exact in some small cases).",
+        "Other criteria — Pillai's trace (sum of lambda_i/(1+lambda_i) over eigenvalues of E^-1 H) is the most robust to assumption violations; Hotelling-Lawley trace sums the lambda_i; Roy's greatest root uses only the largest and is most powerful when separation is one-dimensional. All four agree when there is effectively one discriminant dimension.",
+        "Assumptions and follow-up — MANOVA assumes multivariate normality within groups and a common covariance matrix (Box's M tests this, sensitively). After a significant MANOVA, discriminant analysis or protected univariate ANOVAs identify which variables and contrasts drive the difference; running many unprotected ANOVAs instead inflates false positives."
+      ],
+      "example": {
+        "q": "A two-group MANOVA on p = 2 responses gives E = diag(10, 20) and H = diag(5, 5). Compute Wilks' lambda and interpret it.",
+        "steps": [
+          "|E| = 10 x 20 = 200.",
+          "E + H = diag(15, 25), so |E + H| = 15 x 25 = 375.",
+          "Lambda = 200 / 375, about 0.533.",
+          "With two groups, MANOVA reduces to Hotelling's two-sample T2, and Lambda converts to an exact F once group sizes are known."
+        ],
+        "a": "Wilks' lambda is about 0.53: within-group generalized variance is only about 53% of the total, indicating substantial group separation relative to noise. Whether it is significant depends on the sample sizes through the F transformation."
+      },
+      "practice": [
+        {
+          "q": "If H = 0 (all group sample means identical), what is Wilks' lambda?",
+          "a": "Lambda = |E| / |E + 0| = 1, the maximum value, correctly indicating no evidence whatsoever against equal mean vectors."
+        },
+        {
+          "q": "Why not just run a separate ANOVA for each response variable?",
+          "a": "Separate ANOVAs inflate the familywise false-positive rate and ignore correlations: two highly correlated responses are nearly one piece of evidence, while a difference along a low-variance combination of responses can be highly significant multivariately yet invisible in every marginal ANOVA."
+        }
+      ],
+      "takeaway": "MANOVA compares between-group (H) and within-group (E) variation of mean vectors; Wilks' lambda = |E|/|E+H| near 0 signals real multivariate separation.",
+      "module": "Multivariate Normal Distribution"
+    },
+    "Principal Component Analysis": {
+      "intro": "Principal component analysis rotates the coordinate system to align with the directions of greatest variance. The first few components often capture most of the variation in far fewer dimensions, which is why PCA is the standard first look at multivariate data — for compression, visualization, and denoising.",
+      "concepts": [
+        "Definition — PC1 is the unit vector a maximizing Var(a'X) = a'Sigma a; PC2 maximizes variance subject to orthogonality to PC1, and so on. The solutions are Sigma's eigenvectors, and the variance of PCk is the k-th eigenvalue lambda_k, ordered lambda_1 >= lambda_2 >= ... >= lambda_p.",
+        "Variance explained — total variance is trace(Sigma) = sum lambda_k, so lambda_k / sum lambda_j is the share captured by PCk. A scree plot of eigenvalues helps choose how many components to keep; there is no universal cutoff, so report cumulative share.",
+        "Scores and loadings — scores are the data projected onto components, z_i = V'(x_i - x-bar); loadings are the eigenvector entries showing which original variables each component mixes. Signs of eigenvectors are arbitrary, so interpret loadings up to an overall flip.",
+        "Scaling matters — PCA on the covariance matrix is dominated by large-variance variables; PCA on the correlation matrix standardizes first. Choose based on whether units are comparable, and say which you used. PCA is unsupervised: directions of large variance need not be directions that predict an outcome or separate classes."
+      ],
+      "example": {
+        "q": "Let Sigma = [[5, 4], [4, 5]]. Find the principal components, their variances, and the share of variance explained by PC1.",
+        "steps": [
+          "Eigenvalues of [[5,4],[4,5]] are 5 + 4 = 9 and 5 - 4 = 1 (for matrices [[a,b],[b,a]], eigenvalues are a+b and a-b).",
+          "For lambda_1 = 9, the eigenvector satisfies -4v1 + 4v2 = 0, so v1 = v2: PC1 = (X1 + X2)/sqrt(2), the average direction.",
+          "For lambda_2 = 1, PC2 = (X1 - X2)/sqrt(2), the difference direction.",
+          "Total variance = 10, so PC1 explains 9/10 = 90% and PC2 the remaining 10%."
+        ],
+        "a": "PC1 = (X1+X2)/sqrt(2) with variance 9 explains 90% of total variance; the data cloud is a thin ellipse stretched along the diagonal because X1 and X2 are strongly positively correlated (rho = 4/5 = 0.8). One component nearly suffices."
+      },
+      "practice": [
+        {
+          "q": "Eigenvalues of a 4-variable covariance matrix are 6, 3, 0.7, 0.3. What cumulative share do the first two PCs explain?",
+          "a": "Total variance = 6 + 3 + 0.7 + 0.3 = 10. The first two capture (6+3)/10 = 90% of total variance."
+        },
+        {
+          "q": "Why can PCA on raw covariances mislead when variables have different units, e.g. income in dollars and age in years?",
+          "a": "Income variance (in squared dollars) dwarfs age variance, so PC1 points almost entirely along income regardless of correlation structure. Standardizing variables (PCA on correlations) puts them on equal footing before rotating."
+        }
+      ],
+      "takeaway": "PCA diagonalizes Sigma: eigenvectors give the rotation, eigenvalues give variances along each axis, and lambda_k/trace(Sigma) is the variance share.",
+      "module": "Dimension Reduction"
+    },
+    "Factor Analysis": {
+      "intro": "Factor analysis models observed variables as noisy reflections of a smaller number of unobserved common factors — test items reflecting ability, survey questions reflecting satisfaction. Unlike PCA, which just rotates the data, factor analysis is a probabilistic model that separates shared variation from variable-specific noise.",
+      "concepts": [
+        "Model — X = mu + L F + epsilon, where F is a vector of m < p common factors with Cov(F) = I, L is the p x m loading matrix, and epsilon is specific noise with diagonal covariance Psi. The implied covariance is Sigma = L L' + Psi.",
+        "Communality and uniqueness — variable i's communality h_i^2 = sum_j L_ij^2 is the variance explained by common factors; its uniqueness psi_i is the leftover specific variance. For standardized variables, h_i^2 + psi_i = 1.",
+        "Rotation indeterminacy — for any orthogonal matrix R, L R gives the same Sigma, so loadings are only identified up to rotation. Varimax and other rotations choose the orientation with simplest structure (each variable loading mainly on one factor) to aid interpretation; the fit is unchanged.",
+        "Factor scores and PCA contrast — scores estimate each observation's factor values (regression/Bartlett methods) but are not uniquely determined by the data, unlike PC scores. PCA explains total variance including noise; factor analysis models only common variance, so it suits measurement problems where specific noise is real."
+      ],
+      "example": {
+        "q": "A one-factor model for two standardized variables has loadings L = (0.8, 0.6). Find each communality, each uniqueness, and the implied correlation between the variables.",
+        "steps": [
+          "Communalities: h_1^2 = 0.8^2 = 0.64 and h_2^2 = 0.6^2 = 0.36.",
+          "Uniquenesses (standardized variables): psi_1 = 1 - 0.64 = 0.36 and psi_2 = 1 - 0.36 = 0.64.",
+          "Implied covariance Sigma = L L' + Psi has off-diagonal 0.8 x 0.6 = 0.48.",
+          "Since both variances are 1, the implied correlation is also 0.48."
+        ],
+        "a": "The factor explains 64% of variable 1's variance but only 36% of variable 2's, and it induces a correlation of 0.48 between them. All correlation in the model flows through the common factor; the specific noises are independent."
+      },
+      "practice": [
+        {
+          "q": "A standardized variable has loadings (0.6, 0.8) on two orthogonal factors. What is its communality and uniqueness?",
+          "a": "Communality h^2 = 0.6^2 + 0.8^2 = 0.36 + 0.64 = 1.0, so uniqueness psi = 0: the two factors explain all of its variance, a boundary case called a Heywood case when estimated."
+        },
+        {
+          "q": "Why does rotating loadings not change model fit?",
+          "a": "Sigma = L L' + Psi and (L R)(L R)' = L R R' L' = L L' for orthogonal R, so every rotation implies the identical covariance matrix. Rotation only changes interpretation, which is why factor labels require judgment."
+        }
+      ],
+      "takeaway": "Factor analysis writes Sigma = L L' + Psi: common factors create all correlation, communalities measure shared variance, and loadings are identified only up to rotation.",
+      "module": "Dimension Reduction"
+    },
+    "Canonical Correlation (Introduction)": {
+      "intro": "Canonical correlation analysis (CCA) studies association between two sets of variables — say, a battery of aptitude tests and a battery of job-performance measures. It finds the linear combination of each set that correlates most strongly with the other, generalizing ordinary correlation and multiple regression.",
+      "concepts": [
+        "Definition — given sets X (p variables) and Y (q variables), CCA finds weight vectors a and b maximizing Corr(a'X, b'Y). The maximum is the first canonical correlation; subsequent pairs maximize correlation subject to being uncorrelated with earlier canonical variates U = a'X and V = b'Y.",
+        "How many pairs — there are min(p, q) canonical correlations, decreasing in size. They are the square roots of eigenvalues of a matrix built from Sigma_xx^-1 Sigma_xy Sigma_yy^-1 Sigma_yx, the multivariate generalization of R^2.",
+        "Special cases — if q = 1, CCA reduces to multiple regression and the canonical correlation is the multiple correlation R. If p = q = 1, it is just |Corr(X, Y)|. CCA is symmetric in the two sets, unlike regression.",
+        "Interpretation cautions — canonical weights can be unstable under collinearity, so loadings (correlations of original variables with canonical variates) are usually interpreted instead. A large canonical correlation can still explain little variance in the original variables; redundancy measures address that. Regularized CCA is used when p or q is large relative to n."
+      ],
+      "example": {
+        "q": "Suppose X and Y are single standardized variables with Corr(X, Y) = 0.8, viewed as two one-variable sets. What is the canonical correlation, and what fraction of variance does each canonical variate share with the other?",
+        "steps": [
+          "With p = q = 1, the only linear combinations (up to scale) are X and Y themselves.",
+          "So the canonical variates are U = X and V = Y, and the canonical correlation is |0.8| = 0.8.",
+          "Shared variance fraction is the squared correlation: 0.8^2 = 0.64."
+        ],
+        "a": "The canonical correlation is 0.8, with 64% shared variance — CCA collapses to ordinary correlation for single variables. With larger sets, CCA searches over combinations to beat any single pair's correlation, which is both its power and its overfitting risk."
+      },
+      "practice": [
+        {
+          "q": "Set X has p = 3 variables and set Y has q = 5. How many canonical correlations are there?",
+          "a": "min(p, q) = 3 canonical correlations, in decreasing order, each with its own pair of canonical variates uncorrelated with the previous pairs."
+        },
+        {
+          "q": "Why can sample canonical correlations overstate true association when p and q are large relative to n?",
+          "a": "CCA maximizes correlation over many free weights, so it fits sample noise: with enough variables it can manufacture near-perfect sample correlations even for independent sets. Cross-validation or regularized CCA guards against this."
+        }
+      ],
+      "takeaway": "CCA finds maximally correlated linear combinations of two variable sets; it generalizes correlation and multiple regression, but its maximization demands care about overfitting.",
+      "module": "Dimension Reduction"
+    },
+    "Multidimensional Scaling": {
+      "intro": "Multidimensional scaling (MDS) turns a table of pairwise dissimilarities — distances between cities, perceived differences between brands, genetic distances — into a map of points whose distances reproduce the table as faithfully as possible. It reveals structure when only distances, not coordinates, are observed.",
+      "concepts": [
+        "Classical MDS — given squared distances, double-center the matrix B = -(1/2) J D^(2) J (J the centering matrix); B is the Gram matrix of centered coordinates, so its eigendecomposition B = V Lambda V' gives coordinates V Lambda^(1/2). Keep the top k positive eigenvalues for a k-dimensional map.",
+        "Metric vs nonmetric — metric MDS matches the dissimilarity values themselves; nonmetric MDS matches only their rank order, using monotone regression, which suits subjective ratings where only 'more different than' is meaningful.",
+        "Stress — Kruskal's stress measures mismatch between map distances d_ij and (transformed) dissimilarities: sqrt( sum (d_ij - delta_ij)^2 / sum d_ij^2 ). Stress near 0 is excellent, around 0.1 fair, above 0.2 poor, as rough guidelines.",
+        "Indeterminacy — MDS maps are determined only up to rotation, reflection, and translation (and scale in nonmetric MDS), so axes have no intrinsic meaning; interpret clusters and relative positions, or rotate toward external variables afterward."
+      ],
+      "example": {
+        "q": "Three points have pairwise distances d_AB = 3, d_AC = 4, d_BC = 5. Show a 2D MDS map can reproduce them exactly, and give coordinates.",
+        "steps": [
+          "Check the triangle inequality and Pythagoras: 3^2 + 4^2 = 9 + 16 = 25 = 5^2, so the points form a right triangle.",
+          "Place A = (0, 0), B = (3, 0), C = (0, 4).",
+          "Then |A-B| = 3, |A-C| = 4, and |B-C| = sqrt(3^2 + 4^2) = 5, matching all three distances.",
+          "Stress is therefore 0: the 2D representation is perfect."
+        ],
+        "a": "Coordinates A = (0,0), B = (3,0), C = (0,4) reproduce the distances exactly with zero stress. Real dissimilarity data rarely embed perfectly in 2D, and stress quantifies the distortion you accept for a readable map."
+      },
+      "practice": [
+        {
+          "q": "Four points are mutually equidistant (all six distances equal). Why does no exact 2D MDS map exist, and what dimension works?",
+          "a": "In the plane at most 3 points can be mutually equidistant (an equilateral triangle). Four equidistant points form a regular tetrahedron, needing 3 dimensions; a 2D map must distort some distances, giving positive stress."
+        },
+        {
+          "q": "A nonmetric MDS has stress 0.02. Is the map trustworthy, and can you interpret its axes directly?",
+          "a": "Stress 0.02 is excellent — map distances nearly preserve the rank order of dissimilarities. But axes are still arbitrary up to rotation/reflection, so interpret relative positions and clusters, not axis directions, unless you rotate using external information."
+        }
+      ],
+      "takeaway": "MDS embeds dissimilarities as distances via eigendecomposition of the double-centered distance matrix; stress measures distortion and the map is meaningful only up to rigid motion.",
+      "module": "Dimension Reduction"
+    },
+    "Linear Discriminant Analysis": {
+      "intro": "Linear discriminant analysis (LDA) classifies an observation into one of several groups using a linear score. Derived under multivariate normality with a common covariance matrix, it is also the projection that maximizes between-class separation relative to within-class scatter — Fisher's idea, and a foundation of modern classification.",
+      "concepts": [
+        "Discriminant functions — for class k with prior pi_k and mean mu_k, delta_k(x) = x' Sigma^-1 mu_k - (1/2) mu_k' Sigma^-1 mu_k + log pi_k. Classify to the class with largest delta_k; the quadratic term x'Sigma^-1 x cancels across classes because Sigma is shared, leaving linear boundaries.",
+        "Posterior probabilities — under the normal model, P(Y = k | x) is proportional to exp(delta_k(x)), a softmax of the discriminant scores. For two classes the log odds are linear in x, the same form as logistic regression but estimated generatively.",
+        "Fisher's projection — for two classes the optimal direction is w proportional to Sigma^-1 (mu_1 - mu_0): the mean difference whitened by within-class covariance. Directions where classes vary a lot internally are downweighted.",
+        "Estimation — plug in sample means, pooled sample covariance S_p, and empirical priors. LDA needs S_p invertible (n comfortably larger than p) and works best when classes are roughly normal with similar covariances; otherwise QDA or regularized versions may win."
+      ],
+      "example": {
+        "q": "Two classes have equal priors, mu_0 = (0, 0), mu_1 = (2, 2), and common Sigma = I. Find the decision boundary, classify x = (2, 1), and give its posterior probability of class 1.",
+        "steps": [
+          "delta_0(x) = 0 - 0 + log(0.5) and delta_1(x) = 2x_1 + 2x_2 - (1/2)(4 + 4) + log(0.5) = 2x_1 + 2x_2 - 4 + log(0.5).",
+          "Boundary where delta_1 = delta_0: 2x_1 + 2x_2 - 4 = 0, i.e. x_1 + x_2 = 2, the perpendicular bisector of the means.",
+          "At x = (2, 1): log odds = delta_1 - delta_0 = 2(2) + 2(1) - 4 = 2 > 0, so classify as class 1.",
+          "Posterior P(class 1 | x) = 1 / (1 + e^(-2)), about 0.881."
+        ],
+        "a": "The boundary is x_1 + x_2 = 2; the point (2, 1) is classified into class 1 with posterior probability about 88%. With Sigma = I the geometry is plain Euclidean distance to the class means; a general Sigma bends the metric via Sigma^-1."
+      },
+      "practice": [
+        {
+          "q": "How does the LDA boundary move if the prior of class 1 rises from 0.5 to 0.9 (other things equal)?",
+          "a": "log pi_1 increases relative to log pi_0, so delta_1 gains a constant boost and the boundary shifts toward mu_0: more of the space is assigned to the now-more-common class 1. Priors should reflect deployment frequencies, not just training proportions."
+        },
+        {
+          "q": "Classes have mu_1 - mu_0 = (1, 0) but within-class Sigma = diag(100, 1). Why is Fisher's direction still (1, 0) yet separation poor?",
+          "a": "w is proportional to Sigma^-1 (1, 0) = (0.01, 0), direction (1, 0). But the class means differ by only 1 unit along a coordinate with SD 10, so overlap is huge and error rates near 46% — direction alone does not guarantee separability."
+        }
+      ],
+      "takeaway": "LDA scores classes by delta_k(x) = x'Sigma^-1 mu_k - (1/2) mu_k'Sigma^-1 mu_k + log pi_k; shared covariance makes boundaries linear and posteriors a softmax.",
+      "module": "Classification"
+    },
+    "Quadratic Discriminants and Logistic Models": {
+      "intro": "When classes have different covariance matrices, the Bayes boundary curves: quadratic discriminant analysis (QDA) keeps each class's own Sigma_k. Logistic regression takes the opposite route — modeling the posterior directly with a linear log-odds — and the contrast between generative and discriminative fitting is a central theme of classification.",
+      "concepts": [
+        "QDA discriminant — delta_k(x) = -(1/2) log|Sigma_k| - (1/2)(x - mu_k)' Sigma_k^-1 (x - mu_k) + log pi_k. The quadratic term no longer cancels, so boundaries are quadrics (ellipses, hyperbolas). QDA estimates a full covariance per class: p(p+1)/2 parameters each, demanding more data than LDA.",
+        "Regularized discriminant analysis — shrink each Sigma_k toward the pooled Sigma (and toward a diagonal) with a tuning parameter chosen by cross-validation. This interpolates between LDA and QDA and is usually the practical winner.",
+        "Logistic regression — model log[P(Y=1|x)/P(Y=0|x)] = beta_0 + beta'x directly and fit by maximum likelihood. It makes no assumption about the distribution of X, so it is robust when normality fails, and extends to multinomial outcomes.",
+        "Generative vs discriminative — LDA/QDA model P(X | Y) and derive P(Y | X); logistic regression models P(Y | X) alone. If the normal model is right, LDA is more statistically efficient; if it is wrong, logistic regression often degrades more gracefully. Both give linear boundaries in the two-class LDA/logistic case, differing in how coefficients are estimated."
+      ],
+      "example": {
+        "q": "In one dimension, class 0 is N(0, 1) and class 1 is N(0, 4), with equal priors. Find the QDA decision regions.",
+        "steps": [
+          "Densities: f_0(x) proportional to exp(-x^2/2) and f_1(x) proportional to (1/2) exp(-x^2/8), since sigma_1 = 2.",
+          "Set them equal and take logs: -x^2/2 = -log 2 - x^2/8.",
+          "Rearrange: x^2 (1/2 - 1/8) = log 2, so (3/8) x^2 = log 2 and x^2 = (8/3) log 2, about 1.848.",
+          "Thus |x| = about 1.36 at the boundary; inside, the narrower class 0 density is higher, outside, the wider class 1 wins."
+        ],
+        "a": "Classify as class 0 when |x| < 1.36 and class 1 when |x| > 1.36 — two boundary points, impossible for any linear rule. QDA captures that the high-variance class owns the tails even though both means coincide."
+      },
+      "practice": [
+        {
+          "q": "With p = 10 variables and 3 classes, how many covariance parameters do LDA and QDA estimate?",
+          "a": "Each covariance matrix has p(p+1)/2 = 55 free entries. LDA estimates one pooled matrix: 55. QDA estimates one per class: 3 x 55 = 165, which is why QDA overfits sooner in high dimensions."
+        },
+        {
+          "q": "A logistic regression gives log odds = -1 + 2x. What is P(Y=1 | x = 1), and what does the coefficient 2 mean?",
+          "a": "Log odds at x = 1 is 1, so P = 1/(1 + e^-1), about 0.731. Each unit increase in x multiplies the odds of class 1 by e^2, about 7.39, holding other variables fixed."
+        }
+      ],
+      "takeaway": "QDA allows class-specific covariances and curved boundaries at a steep parameter cost; logistic regression models the posterior directly and trades model assumptions for robustness.",
+      "module": "Classification"
+    },
+    "Classification Error and Cross-Validation": {
+      "intro": "A classifier's training error is an optimistic liar: flexible methods memorize. Honest assessment needs held-out data, and cross-validation systematizes that idea. This lesson covers error-rate estimation, the confusion matrix, and why model selection itself must be validated.",
+      "concepts": [
+        "Confusion matrix — cross-tabulates true vs predicted classes. From it: accuracy, sensitivity (true positive rate), specificity (true negative rate), and precision. With imbalanced classes, accuracy misleads — predicting all negative can score 99% while catching nothing.",
+        "Training vs test error — training error underestimates true error, increasingly as flexibility grows (QDA vs LDA, deep trees, 1-nearest-neighbor has zero training error). The gap is optimism; expected test error decomposes into bias, variance, and irreducible noise.",
+        "K-fold cross-validation — split data into K folds, train on K-1, test on the held-out fold, rotate, and average. K = 5 or 10 is standard; leave-one-out (K = n) is nearly unbiased but higher variance and costly. Stratify folds to preserve class proportions.",
+        "Selection bias and nesting — if you tune many models by CV and report the best CV score, that score is itself optimistic. Nested CV (inner loop tunes, outer loop evaluates) or a final untouched test set gives an honest estimate of the whole selection procedure."
+      ],
+      "example": {
+        "q": "A classifier on 200 test cases gives TP = 80, FN = 20, FP = 10, TN = 90. Compute accuracy, sensitivity, specificity, and precision.",
+        "steps": [
+          "Accuracy = (TP + TN)/200 = (80 + 90)/200 = 170/200 = 0.85.",
+          "Sensitivity = TP/(TP + FN) = 80/100 = 0.80: it catches 80% of actual positives.",
+          "Specificity = TN/(TN + FP) = 90/100 = 0.90.",
+          "Precision = TP/(TP + FP) = 80/90, about 0.889: about 89% of positive predictions are correct."
+        ],
+        "a": "Accuracy 85%, sensitivity 80%, specificity 90%, precision about 89%. Which number matters depends on costs: a screening test prizes sensitivity, a spam filter prizes precision, and reporting only accuracy hides the trade-off."
+      },
+      "practice": [
+        {
+          "q": "A disease has prevalence 1%. A useless classifier predicts 'healthy' for everyone. What are its accuracy and sensitivity?",
+          "a": "Accuracy is 99% (everyone healthy is correctly labeled) but sensitivity is 0% — it detects no cases at all. This is why imbalanced problems need sensitivity/specificity or precision-recall summaries, not accuracy alone."
+        },
+        {
+          "q": "You try 50 model variants, pick the one with best 10-fold CV error, and report that error. Why is it biased, and what fixes it?",
+          "a": "Selecting the minimum of 50 noisy CV estimates capitalizes on chance, so the reported minimum underestimates the chosen model's true error. Nested cross-validation or a held-out test set, untouched during selection, gives an unbiased assessment."
+        }
+      ],
+      "takeaway": "Judge classifiers on held-out data via cross-validation, summarize with the confusion matrix rather than accuracy alone, and nest the validation when selecting among models.",
+      "module": "Classification"
+    },
+    "Support Vector Machines (Survey)": {
+      "intro": "Support vector machines (SVMs) classify by the widest possible separating margin, and with kernels they bend that boundary into rich nonlinear shapes. They were the dominant classifier of the 1990s-2000s and remain a strong, well-understood baseline, especially in high dimensions.",
+      "concepts": [
+        "Maximum margin — for separable data, the SVM finds the hyperplane w'x + b = 0 maximizing the margin 2/||w||, the distance between the closest points of the two classes. Only the closest points, the support vectors, determine the boundary; other points could move without effect.",
+        "Soft margin — real data overlap, so slack variables allow violations penalized by a cost parameter C: minimize (1/2)||w||^2 + C sum xi_i. Large C insists on fitting training points (narrow margin, more variance); small C tolerates errors for a wider margin. C is chosen by cross-validation.",
+        "Hinge loss — equivalently, SVMs minimize hinge loss max(0, 1 - y_i(w'x_i + b)) plus regularization. Points correctly classified beyond the margin contribute zero loss, unlike logistic loss which always pushes for more confidence.",
+        "Kernels — replacing inner products with a kernel K(x, z) (polynomial, radial basis exp(-gamma||x-z||^2)) fits a linear boundary in a transformed feature space, giving curved boundaries in the original space. SVMs output scores, not probabilities; calibrate separately if probabilities are needed. Scaling features matters greatly."
+      ],
+      "example": {
+        "q": "Training points: (1, 1) and (2, 0) in class +1, (-1, -1) in class -1. Verify that w = (0.5, 0.5), b = 0 is the max-margin separator and find the margin width.",
+        "steps": [
+          "Scores: w'(1,1) = 1, w'(2,0) = 1, w'(-1,-1) = -1. All satisfy y_i (w'x_i + b) >= 1, with equality for (1,1) and (-1,-1): those are support vectors.",
+          "||w|| = sqrt(0.25 + 0.25) = sqrt(0.5), about 0.707.",
+          "Margin width = 2/||w|| = 2/0.707, about 2.83.",
+          "The boundary is x_1 + x_2 = 0, the perpendicular bisector of the two support vectors, which are distance sqrt(8) = 2.83 apart — the margin cannot exceed that gap, so this separator is optimal."
+        ],
+        "a": "The max-margin boundary is x_1 + x_2 = 0 with margin width about 2.83, determined entirely by support vectors (1,1) and (-1,-1). The point (2,0) also sits exactly on the margin edge, so it is a support vector too, though the pair (1,1), (-1,-1) already fixes the boundary."
+      },
+      "practice": [
+        {
+          "q": "What happens as the soft-margin cost C grows very large on nonseparable data?",
+          "a": "The penalty for slack dominates, so the SVM contorts to classify nearly every training point correctly, shrinking the margin and overfitting noise. Very small C does the opposite, underfitting. Cross-validation picks the balance."
+        },
+        {
+          "q": "Why must features be standardized before using an RBF-kernel SVM?",
+          "a": "The RBF kernel uses Euclidean distances; a variable measured in thousands dominates distances over one measured in units, effectively ignoring the small-scale variable. Standardizing puts features on comparable scales so gamma acts sensibly."
+        }
+      ],
+      "takeaway": "SVMs maximize the margin 2/||w|| with hinge-loss slack for overlap, and kernels lift the linear boundary into curved shapes; tune C (and gamma) by cross-validation.",
+      "module": "Classification"
+    },
+    "Hierarchical Clustering": {
+      "intro": "Clustering groups observations without labels. Hierarchical clustering builds a tree (dendrogram) of nested merges from the bottom up, letting the analyst cut the tree at whatever granularity the problem needs. The linkage rule — how distance between clusters is defined — shapes the result profoundly.",
+      "concepts": [
+        "Agglomerative algorithm — start with each point its own cluster; repeatedly merge the two closest clusters, recording the merge distance (height), until one cluster remains. The dendrogram plots merges; cutting at a height yields a partition. Cost is O(n^3) naively, limiting n.",
+        "Linkage rules — single linkage uses the minimum pairwise distance (chains, finds elongated clusters, sensitive to noise); complete linkage uses the maximum (compact clusters); average linkage averages pairwise distances; Ward's method merges to minimize increase in within-cluster sum of squares, favoring equal-sized spherical clusters.",
+        "Distance choice — Euclidean on standardized variables is default; correlation distance suits profiles where shape matters more than level; Manhattan is robust to outliers. Clustering results are meaningless without a defensible distance for the domain.",
+        "Reading the dendrogram — long vertical gaps before a merge suggest natural cluster counts: cut in a large gap. Cophenetic correlation checks how faithfully dendrogram heights reproduce original distances."
+      ],
+      "example": {
+        "q": "Points on a line at 0, 1, 4, 6. Carry out single-linkage hierarchical clustering and give the merge sequence with heights.",
+        "steps": [
+          "Pairwise distances: closest pair is (0, 1) at distance 1. Merge {0,1} at height 1.",
+          "Next closest: (4, 6) at distance 2. Merge {4,6} at height 2.",
+          "Distance between clusters {0,1} and {4,6} under single linkage is the minimum cross distance, |1 - 4| = 3.",
+          "Merge everything at height 3."
+        ],
+        "a": "Merges: {0,1} at height 1, {4,6} at height 2, then the two pairs at height 3. Cutting between heights 2 and 3 gives the natural two clusters {0,1} and {4,6}; under complete linkage the final merge height would be |0 - 6| = 6 instead."
+      },
+      "practice": [
+        {
+          "q": "Single linkage on data with a bridge of intermediate points between two dense groups tends to do what?",
+          "a": "It chains: the bridge points merge the groups at small height even though the dense cores are far apart, producing one elongated cluster. Complete or Ward linkage resist chaining by demanding overall compactness."
+        },
+        {
+          "q": "Why standardize variables before Euclidean hierarchical clustering?",
+          "a": "Euclidean distance is dominated by the variable with the largest scale/variance, so clusters would reflect that variable alone. Standardizing gives each variable comparable influence, unless domain knowledge says some should count more."
+        }
+      ],
+      "takeaway": "Hierarchical clustering merges closest clusters into a dendrogram; linkage (single/complete/average/Ward) and distance choice determine the clusters as much as the data do.",
+      "module": "Clustering"
+    },
+    "K-Means and Mixture Models": {
+      "intro": "K-means partitions data into K clusters around centroids, minimizing within-cluster sum of squares. Gaussian mixture models soften the assignments into probabilities and allow elliptical clusters of different sizes — a probabilistic generalization that also connects clustering back to the multivariate normal.",
+      "concepts": [
+        "K-means objective and algorithm — minimize WCSS = sum_k sum_{i in C_k} ||x_i - c_k||^2. Lloyd's algorithm alternates: assign each point to its nearest centroid, recompute centroids as cluster means. WCSS decreases each step but convergence is to a local optimum, so use multiple random starts (k-means++ seeding helps).",
+        "Choosing K — WCSS always falls as K grows; look for an elbow, or use gap statistic, silhouette, or BIC-style criteria. K-means assumes spherical, similar-sized clusters and is sensitive to outliers and scaling.",
+        "Gaussian mixtures — model the density as sum_k pi_k N(mu_k, Sigma_k) and fit by the EM algorithm: E-step computes responsibilities (soft assignment probabilities), M-step updates pi_k, mu_k, Sigma_k with responsibility weights. Constraining Sigma_k (spherical, diagonal, shared) trades flexibility for stability.",
+        "Soft vs hard — responsibilities quantify assignment uncertainty, valuable when clusters overlap. K-means is the limiting case of a mixture with equal spherical covariances shrunk to zero. Mixtures also give a likelihood, enabling BIC for choosing K and components."
+      ],
+      "example": {
+        "q": "Points on a line: 0, 2, 10, 12. Run K-means with K = 2 from initial centroids 0 and 12, and compute the final WCSS.",
+        "steps": [
+          "Assign to nearest centroid: 0 and 2 go to centroid 0 (distances 0, 2 vs 12, 10); 10 and 12 go to centroid 12.",
+          "Update centroids: mean of {0, 2} is 1; mean of {10, 12} is 11.",
+          "Reassign: 0, 2 still nearest 1; 10, 12 nearest 11. No change, converged.",
+          "WCSS = (0-1)^2 + (2-1)^2 + (10-11)^2 + (12-11)^2 = 1 + 1 + 1 + 1 = 4."
+        ],
+        "a": "Clusters {0, 2} and {10, 12} with centroids 1 and 11 and WCSS = 4. This is clearly the global optimum here; with messier data, different starts can land in worse local optima, hence multiple restarts."
+      },
+      "practice": [
+        {
+          "q": "Why does K-means struggle with two long, parallel, elongated clusters?",
+          "a": "K-means assigns by Euclidean distance to centroids, carving space into Voronoi cells with straight boundaries and implicitly assuming spherical clusters. Elongated clusters get split across their length or merged wrongly; a Gaussian mixture with full covariances models elongation directly."
+        },
+        {
+          "q": "In a two-component mixture, a point has responsibilities (0.7, 0.3). What does that mean, and how is it used in the M-step?",
+          "a": "Given current parameters, the posterior probability the point came from component 1 is 0.7 and from component 2 is 0.3. In the M-step the point contributes to each component's mean/covariance weighted by its responsibility, rather than belonging wholly to one cluster."
+        }
+      ],
+      "takeaway": "K-means minimizes within-cluster sum of squares by alternating assignment and centroid updates; Gaussian mixtures generalize it with soft responsibilities and elliptical components fitted by EM.",
+      "module": "Clustering"
+    },
+    "Cluster Validation": {
+      "intro": "Clustering always returns clusters, even from pure noise. Validation asks whether the structure is real and how many clusters the data support, using internal indices, stability checks, and — when available — external labels. Honest validation is what separates discovery from pattern-matching on randomness.",
+      "concepts": [
+        "Silhouette — for point i, a(i) is its mean distance to its own cluster, b(i) the smallest mean distance to another cluster; s(i) = (b(i) - a(i))/max(a(i), b(i)) in [-1, 1]. Average silhouette near 1 means well-separated clusters, near 0 means overlapping, negative means likely misassigned. It also helps choose K.",
+        "Other internal indices — Davies-Bouldin (lower is better) compares within-cluster scatter to between-centroid distances; Calinski-Harabasz (higher is better) is a variance-ratio F-like statistic; the gap statistic compares log WCSS against reference uniform data to pick K.",
+        "Stability — bootstrap or subsample the data, recluster, and measure agreement (e.g. adjusted Rand index between partitions, or cluster-wise Jaccard). Real clusters reappear; noise clusters dissolve. Prediction strength is a related split-sample check.",
+        "External validation — if true labels exist (withheld during clustering), compare via adjusted Rand index or normalized mutual information, which correct for chance agreement. Beware validating on the same criterion you optimized, and remember different algorithms legitimately find different structure in the same data."
+      ],
+      "example": {
+        "q": "A point has mean distance a = 2 to its own cluster and b = 6 to the nearest other cluster. Compute its silhouette value and interpret it. What if a = 6, b = 2?",
+        "steps": [
+          "s = (b - a)/max(a, b) = (6 - 2)/6 = 4/6, about 0.67.",
+          "A value near 0.67 means the point is much closer to its own cluster than to any rival: well clustered.",
+          "Swapped: s = (2 - 6)/6 = -4/6, about -0.67.",
+          "Negative silhouette means the point is on average closer to another cluster than its own — probably misassigned or in an overlap region."
+        ],
+        "a": "Silhouette about 0.67 (well clustered) versus -0.67 (likely misassigned). Averaging silhouettes over all points, and inspecting per-cluster averages, guides both K selection and detection of weak clusters."
+      },
+      "practice": [
+        {
+          "q": "K-means WCSS for K = 1..5 is 100, 55, 30, 24, 20. Where is the elbow, and why not just take K = 5?",
+          "a": "Drops are 45, 25, 6, 4: the elbow is at K = 3, after which extra clusters buy little. Taking K = 5 always reduces WCSS further — even noise splits — so raw WCSS cannot choose K; the elbow/gap/silhouette trade fit against complexity."
+        },
+        {
+          "q": "A clustering looks clean but bootstrap stability is low (clusters rarely reappear). What should you conclude?",
+          "a": "The structure is likely an artifact of this particular sample or algorithm settings rather than real groups. Report it as exploratory at most, try other K/linkages/distances, and do not build decisions on unstable clusters."
+        }
+      ],
+      "takeaway": "Validate clusters with silhouettes and related indices, stability under resampling, and external labels when available — clustering noise still returns clusters, so evidence must come from validation.",
+      "module": "Clustering"
+    },
+    "Applications to Real Multivariate Data": {
+      "intro": "Real multivariate work is a pipeline: clean and scale, explore with PCA or MDS, model with the tool matching the question (test, classify, cluster), validate honestly, and communicate uncertainty. This capstone lesson assembles the course into that workflow and flags where practice diverges from textbook assumptions.",
+      "concepts": [
+        "Exploration first — check missingness, outliers (Mahalanobis distance against chi-square cutoffs), and distributions; standardize when units differ. PCA scree plots and score plots reveal dimensionality, clusters, and outliers before any supervised model is fit.",
+        "Matching method to question — group mean differences: Hotelling T2/MANOVA. Known labels: LDA/QDA/logistic/SVM with cross-validation. No labels: hierarchical/K-means/mixtures with validation. Two variable sets: CCA. Latent measurement structure: factor analysis. Distances only: MDS.",
+        "High dimensions — when p approaches or exceeds n, sample covariance is singular or unstable: use PCA reduction, regularized/shrinkage covariance, penalized logistic regression, or kernel methods, and validate everything by nested CV. Apparent separation is guaranteed in high dimensions and proves nothing.",
+        "Reporting — state scaling, distance, K or tuning choices and how they were selected, validation design, and stability. Show the map (PCA/MDS scores) with points colored by group/cluster, and give effect sizes (variance explained, error rates with intervals), not just p-values."
+      ],
+      "example": {
+        "q": "A study measures p = 8 standardized biomarkers on n = 120 patients in two groups. PCA eigenvalues are 3.2, 1.8, 1.0, 0.8, 0.5, 0.3, 0.2, 0.2. How much variance do the first two PCs explain, and outline a sound analysis plan.",
+        "steps": [
+          "Total variance of standardized variables is p = 8; check: 3.2+1.8+1.0+0.8+0.5+0.3+0.2+0.2 = 8.0.",
+          "First two PCs explain (3.2 + 1.8)/8 = 5/8 = 62.5% of total variance.",
+          "Plan: screen outliers by Mahalanobis distance; plot PC1-PC2 scores colored by group to see separation and outliers.",
+          "Test mean-vector difference with Hotelling's T2 (n = 120 >> p = 8, so S is stable), then build a classifier (LDA/logistic) evaluated by stratified 10-fold CV, reporting sensitivity/specificity, not just accuracy."
+        ],
+        "a": "Two PCs capture 62.5% of variance — enough for a useful map but not the whole story. The sound pipeline explores (PCA/outliers), tests (T2), and predicts (cross-validated classifier) as separate steps with separate evidence, rather than letting one plot carry every conclusion."
+      },
+      "practice": [
+        {
+          "q": "With p = 500 gene-expression variables and n = 60 samples, a colleague runs LDA and gets 100% training accuracy. Why is this meaningless, and what should they do?",
+          "a": "When p >> n, classes are almost surely linearly separable by chance and S is singular, so perfect training fit is guaranteed noise-fitting. They should reduce dimension (PCA/feature screening inside CV folds), use regularized/penalized methods, and estimate error by nested cross-validation."
+        },
+        {
+          "q": "Why must feature screening (e.g. selecting top biomarkers by t-test) be done inside cross-validation folds?",
+          "a": "Screening on the full data uses the held-out fold's labels to choose features, leaking information and biasing CV error downward — sometimes drastically in high dimensions. Repeating screening within each training fold keeps the estimate honest."
+        }
+      ],
+      "takeaway": "Applied multivariate analysis is a validated pipeline — explore with PCA/MDS, match the method to the question, respect p-versus-n limits, and report choices and uncertainty alongside results.",
+      "module": "Clustering"
+    }
+  }
+}
