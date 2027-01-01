@@ -1,0 +1,503 @@
+{
+  "course_id": "STAT404",
+  "title": "Time Series Analysis",
+  "lesson_count": 16,
+  "lessons": {
+    "Stationarity and Autocorrelation": {
+      "intro": "A time series is a sequence of random variables indexed by time, and unlike an iid sample the order carries information: today's value is usually related to yesterday's. Stationarity is the assumption that makes learning from one realization possible, because the statistical rules do not change as time passes. Autocorrelation then measures how strongly the series remembers its own past at each lag.",
+      "concepts": [
+        "Weak stationarity — a series X_t is weakly (second-order) stationary if E[X_t] = mu is constant, Var(X_t) = gamma_0 is constant, and Cov(X_t, X_{t+k}) = gamma_k depends only on the lag k, not on t. Strict stationarity is stronger: every finite-dimensional distribution is shift-invariant. Most of this course needs only weak stationarity.",
+        "Autocovariance and autocorrelation — gamma_k = Cov(X_t, X_{t+k}) and rho_k = gamma_k / gamma_0, so rho_0 = 1 and rho_{-k} = rho_k. The sequence rho_1, rho_2, ... is the autocorrelation function (ACF), the fingerprint used to identify models later in the course.",
+        "Sample ACF — from data x_1, ..., x_n, r_k = sum_{t=1}^{n-k} (x_t - x-bar)(x_{t+k} - x-bar) / sum_{t=1}^{n} (x_t - x-bar)^2 estimates rho_k. For white noise, r_k is approximately normal with mean 0 and standard error 1/sqrt(n), giving the familiar significance bounds plus-or-minus 1.96/sqrt(n).",
+        "Why it matters — variances of means, forecasts, and tests all depend on the autocorrelations, not just the variance. Positive autocorrelation means consecutive observations partly repeat each other, so the effective sample size is smaller than n and naive standard errors are too optimistic."
+      ],
+      "example": {
+        "q": "A stationary series has autocovariances gamma_0 = 4, gamma_1 = 2, gamma_2 = 1. Find rho_1 and rho_2, and the variance of the one-step change X_t - X_{t-1}.",
+        "steps": [
+          "rho_1 = gamma_1 / gamma_0 = 2 / 4 = 0.5 and rho_2 = gamma_2 / gamma_0 = 1 / 4 = 0.25.",
+          "Var(X_t - X_{t-1}) = Var(X_t) + Var(X_{t-1}) - 2 Cov(X_t, X_{t-1}) = gamma_0 + gamma_0 - 2 gamma_1.",
+          "Substituting: 4 + 4 - 2(2) = 4, so the change has standard deviation 2.",
+          "Equivalently Var(change) = 2 gamma_0 (1 - rho_1) = 2 x 4 x 0.5 = 4: strong positive autocorrelation makes successive values close, so changes are steadier than levels."
+        ],
+        "a": "rho_1 = 0.5 and rho_2 = 0.25, a decaying memory. The one-step change has variance 4 (SD 2), the same SD as the level itself here; with rho_1 closer to 1 the changes would be much smaller than the levels."
+      },
+      "practice": [
+        {
+          "q": "With n = 100 observations, what are the approximate 95% significance bounds for a sample autocorrelation under white noise? Is r_1 = 0.25 significant?",
+          "a": "The bounds are plus-or-minus 1.96/sqrt(100) = plus-or-minus 0.196, about plus-or-minus 0.20. Since 0.25 exceeds 0.196, r_1 is significant at the 5% level: the series is not white noise."
+        },
+        {
+          "q": "A stationary series has gamma_0 = 9 and gamma_3 = 1.8. What is rho_3, and what does its sign and size say?",
+          "a": "rho_3 = 1.8 / 9 = 0.2. Values three periods apart are positively but modestly correlated: knowing X_t explains rho_3^2 = 4% of the variance of X_{t+3} in a linear sense."
+        }
+      ],
+      "takeaway": "Weak stationarity (constant mean, variance, and lag-only covariances) plus the ACF rho_k = gamma_k/gamma_0 is the language every later model is described in.",
+      "module": "Time Series Foundations"
+    },
+    "White Noise and Random Walks": {
+      "intro": "Two benchmark processes frame the whole subject. White noise is pure unpredictability: uncorrelated shocks with constant variance, the raw material every model is built from. The random walk is the opposite extreme, where every shock is permanent and the series wanders without any pull back to a mean.",
+      "concepts": [
+        "White noise — epsilon_t is white noise with variance sigma^2 if E[epsilon_t] = 0, Var(epsilon_t) = sigma^2, and Cov(epsilon_t, epsilon_s) = 0 for t not equal s. Gaussian white noise adds normality, hence independence. It is the ideal residual: a good model's errors should look like white noise.",
+        "Random walk — X_t = X_{t-1} + epsilon_t, so X_t = X_0 + epsilon_1 + ... + epsilon_t. Because shocks accumulate, Var(X_t) = t sigma^2 grows without bound and Cov(X_s, X_t) = min(s, t) sigma^2. The random walk is nonstationary, but its differences are white noise.",
+        "Random walk with drift — X_t = delta + X_{t-1} + epsilon_t gives E[X_t] = X_0 + t delta: a deterministic trend plus wandering. Drift is why log stock prices and many economic series trend upward while remaining unpredictable in their changes.",
+        "Unit roots and differencing — the random walk has characteristic root 1 (a unit root), the boundary of stationarity. Differencing once, nabla X_t = X_t - X_{t-1}, removes a unit root; this is the 'I' in ARIMA and the standard first move for trending economic data. Tests such as Augmented Dickey-Fuller check for unit roots formally."
+      ],
+      "example": {
+        "q": "Let X_t be a random walk with X_0 = 0 and shock variance sigma^2 = 4. Find Var(X_25), its SD, Corr(X_25, X_100), and the variance of the difference X_25 - X_24.",
+        "steps": [
+          "X_25 is a sum of 25 uncorrelated shocks each of variance 4, so Var(X_25) = 25 x 4 = 100 and SD = 10.",
+          "Cov(X_25, X_100) = min(25, 100) sigma^2 = 25 x 4 = 100, because the first 25 shocks are shared.",
+          "Corr(X_25, X_100) = 100 / sqrt(100 x 400) = 100 / 200 = 0.5, which equals sqrt(25/100).",
+          "The difference X_25 - X_24 = epsilon_25 has variance sigma^2 = 4, constant in t: differencing stationarizes the walk."
+        ],
+        "a": "After 25 steps the level has SD 10 and keeps growing like sqrt(t), levels 25 and 100 steps out still correlate 0.5, yet each single step has the constant SD 2. Unbounded level variance with stationary differences is the random-walk signature."
+      },
+      "practice": [
+        {
+          "q": "A random walk has shock SD sigma = 0.5. What are the variance and SD of X_100 - X_0?",
+          "a": "Var = 100 x 0.25 = 25, so SD = 5. Uncertainty grows with the square root of the horizon, not linearly: 100 steps give 10 times the one-step SD, not 100 times."
+        },
+        {
+          "q": "Why is the sample ACF of a random walk typically close to 1 at short lags and decaying very slowly, even though its differences are uncorrelated?",
+          "a": "Adjacent levels share almost all their accumulated shocks: Corr(X_t, X_{t+1}) = sqrt(t/(t+1)), near 1 for large t. The level is dominated by the shared past, so the ACF decays slowly — the classic visual clue of a unit root."
+        }
+      ],
+      "takeaway": "White noise is the unpredictable building block; the random walk accumulates it into a nonstationary level with Var = t sigma^2, stationarized by one difference.",
+      "module": "Time Series Foundations"
+    },
+    "Trend, Seasonality, and Decomposition": {
+      "intro": "Before fitting stochastic models, it pays to describe a series in plain components: a slowly moving trend, a repeating seasonal pattern, and the irregular remainder. Decomposition is how statistical agencies publish seasonally adjusted unemployment or retail sales, and it often reveals structure that a raw plot hides. The additive-versus-multiplicative choice is the first real modeling decision.",
+      "concepts": [
+        "Additive vs multiplicative — additive: Y_t = T_t + S_t + R_t, suited when seasonal swings have roughly constant size. Multiplicative: Y_t = T_t x S_t x R_t, suited when swings grow with the level (retail sales, electricity demand). Taking logs turns a multiplicative decomposition into an additive one, since log Y = log T + log S + log R.",
+        "Estimating trend — a centered moving average over one full seasonal period (12 months, 4 quarters) averages out seasonality and estimates T_t; for even periods the 2x12 moving average weights the endpoints by 1/2. Smoothing choices trade responsiveness against noise.",
+        "Seasonal indices — detrended values Y_t - T_t (additive) are averaged by calendar position to get seasonal components, then normalized to sum to zero over a full period; multiplicative factors are normalized to average 1. Normalization keeps the trend interpretable as the overall level.",
+        "Seasonal adjustment and STL — subtracting (or dividing out) the seasonal component gives the seasonally adjusted series used for month-to-month comparisons. STL (seasonal-trend decomposition via loess) is the modern robust version, allowing slowly evolving seasonality and downweighting outliers."
+      ],
+      "example": {
+        "q": "A monthly series has trend level T = 200 in December. Compare an additive decomposition with seasonal component +30 and remainder -10 against a multiplicative one with seasonal factor 1.15 and remainder factor 0.95. What is Y in each case, and what is the seasonally adjusted value?",
+        "steps": [
+          "Additive: Y = T + S + R = 200 + 30 - 10 = 220. Seasonally adjusted: Y - S = 220 - 30 = 190, which equals T + R.",
+          "Multiplicative: Y = T x S x R = 200 x 1.15 x 0.95 = 200 x 1.0925 = 218.5.",
+          "Multiplicative seasonally adjusted: Y / S = 218.5 / 1.15 = 190, again T x R = 200 x 0.95 = 190.",
+          "Both give an adjusted value of 190, below trend because the remainder was negative; they differ in how the seasonal swing scales if T later doubles."
+        ],
+        "a": "Additive Y = 220, multiplicative Y = 218.5, and both seasonally adjust to 190. The choice matters for the future: at trend 400 the additive December lift stays +30, while the multiplicative lift becomes 400 x 0.15 = +60."
+      },
+      "practice": [
+        {
+          "q": "Quarterly multiplicative seasonal factors are 1.2, 0.9, 0.8, 1.1. Check the normalization and seasonally adjust a Q1 value of 240.",
+          "a": "The factors sum to 4.0, so they average exactly 1 as required. Adjusted Q1 = 240 / 1.2 = 200: the raw figure was inflated 20% by seasonality."
+        },
+        {
+          "q": "Additive seasonal components for four quarters are 10, -5, -15, and 10. Are they normalized, and what is the adjusted value when Q3 raw sales are 85?",
+          "a": "They sum to 10 - 5 - 15 + 10 = 0, so yes, normalized. Adjusted Q3 = 85 - (-15) = 100: Q3 is a seasonally weak quarter, so the underlying level is higher than the raw figure."
+        }
+      ],
+      "takeaway": "Decomposition splits a series into trend, seasonal, and remainder — additive when swings are constant-sized, multiplicative (or logs) when they scale with the level — with seasonal parts normalized to sum to 0 or average 1.",
+      "module": "Time Series Foundations"
+    },
+    "ACF and PACF": {
+      "intro": "The ACF alone cannot tell whether X_t correlates with X_{t-2} directly or only through X_{t-1}. The partial autocorrelation function (PACF) answers that by removing the intermediate lags, and the ACF-PACF pair is the classic identification tool for ARMA orders. Their contrasting cutoff patterns are worth memorizing.",
+      "concepts": [
+        "Partial autocorrelation — phi_{kk} is the correlation between X_t and X_{t-k} after linearly removing X_{t-1}, ..., X_{t-k+1}; equivalently it is the coefficient on X_{t-k} in a regression of X_t on the previous k values. phi_{11} = rho_1.",
+        "AR signature — for an AR(p), the PACF cuts off after lag p (phi_{kk} = 0 for k > p) while the ACF tails off (decays geometrically or as a damped sinusoid). The last significant PACF spike estimates p.",
+        "MA signature — for an MA(q), the ACF cuts off after lag q (rho_k = 0 for k > q) while the PACF tails off. The last significant ACF spike estimates q. ARMA(p, q) tails off in both, which is why mixed models are harder to identify by eye.",
+        "Yule-Walker equations — for AR(p), rho_k = phi_1 rho_{k-1} + ... + phi_p rho_{k-p} for k >= 1, with rho_0 = 1. These recursions generate the whole ACF from the coefficients, and run in reverse they estimate phi from sample autocorrelations."
+      ],
+      "example": {
+        "q": "Consider the AR(2) model X_t = 0.5 X_{t-1} + 0.25 X_{t-2} + epsilon_t. Use Yule-Walker to find rho_1 and rho_2, and state the PACF at lags 1, 2, 3.",
+        "steps": [
+          "Yule-Walker at lag 1: rho_1 = phi_1 + phi_2 rho_1, so rho_1 = phi_1 / (1 - phi_2) = 0.5 / 0.75 = 2/3, about 0.667.",
+          "At lag 2: rho_2 = phi_1 rho_1 + phi_2 = 0.5 x (2/3) + 0.25 = 1/3 + 1/4 = 7/12, about 0.583.",
+          "PACF: phi_{11} = rho_1 = 0.667; phi_{22} = phi_2 = 0.25, the direct lag-2 coefficient; phi_{33} = 0 because an AR(2) PACF cuts off after lag 2.",
+          "Note rho_2 (0.583) is much larger than the direct effect phi_2 (0.25): most of the lag-2 correlation is inherited through lag 1."
+        ],
+        "a": "rho_1 = 2/3 and rho_2 = 7/12, tailing off slowly, while the PACF is 0.667, 0.25, then exactly 0 — the AR(2) cutoff signature."
+      },
+      "practice": [
+        {
+          "q": "For an MA(1) with X_t = epsilon_t + 0.5 epsilon_{t-1}, find rho_1 and rho_2.",
+          "a": "rho_1 = theta / (1 + theta^2) = 0.5 / 1.25 = 0.4, and rho_2 = 0 exactly: the ACF cuts off after lag 1, the MA(1) signature. Its PACF instead tails off with alternating, decaying values."
+        },
+        {
+          "q": "With n = 144 observations, a sample PACF shows spikes 0.6, 0.3, 0.05, -0.02 at lags 1-4. Which AR order does this suggest?",
+          "a": "The 95% bounds are plus-or-minus 1.96/sqrt(144) = plus-or-minus 1.96/12, about plus-or-minus 0.163. Lags 1 and 2 are significant and lag 3 onward are not, so the PACF cuts off after lag 2: AR(2)."
+        }
+      ],
+      "takeaway": "AR(p): PACF cuts off, ACF tails off. MA(q): ACF cuts off, PACF tails off. Yule-Walker links the AR coefficients to the ACF they generate.",
+      "module": "Time Series Foundations"
+    },
+    "Autoregressive and Moving Average Models": {
+      "intro": "AR and MA models are the two basic ways to build a stationary series out of white noise: regress on your own past, or average recent shocks. Each has a stationarity or invertibility condition that keeps the model well behaved, and each implies a distinctive ACF. Everything in ARIMA is a combination of these two ideas.",
+      "concepts": [
+        "AR(1) — X_t = c + phi X_{t-1} + epsilon_t is stationary iff |phi| < 1. Then the mean is mu = c / (1 - phi), the variance is gamma_0 = sigma^2 / (1 - phi^2), and rho_k = phi^k: geometric decay, alternating in sign if phi is negative.",
+        "AR(p) stationarity — X_t = c + phi_1 X_{t-1} + ... + phi_p X_{t-p} + epsilon_t is stationary iff all roots of 1 - phi_1 z - ... - phi_p z^p = 0 lie outside the unit circle. Equivalently, shocks die out: the moving-average (psi-weight) representation X_t = mu + sum psi_j epsilon_{t-j} has psi_j decaying to 0.",
+        "MA(q) — X_t = mu + epsilon_t + theta_1 epsilon_{t-1} + ... + theta_q epsilon_{t-q} is always stationary, with gamma_0 = sigma^2 (1 + theta_1^2 + ... + theta_q^2) and rho_k = 0 for k > q. A shock affects exactly q+1 periods, then is gone — finite memory, unlike the AR's fading infinite memory.",
+        "Invertibility — an MA model is invertible if it can be rewritten as an AR(infinity) with decaying weights, which for MA(1) means |theta| < 1. Invertibility makes residuals recoverable from the data and picks a unique representation, since theta and 1/theta give the same ACF up to scale."
+      ],
+      "example": {
+        "q": "Let X_t = 2 + 0.8 X_{t-1} + epsilon_t with sigma^2 = 0.36. Find the mean, variance, SD, and rho_1, rho_2, rho_3.",
+        "steps": [
+          "Mean: mu = c / (1 - phi) = 2 / 0.2 = 10.",
+          "Variance: gamma_0 = sigma^2 / (1 - phi^2) = 0.36 / (1 - 0.64) = 0.36 / 0.36 = 1, so SD = 1.",
+          "Autocorrelations: rho_k = phi^k, giving rho_1 = 0.8, rho_2 = 0.64, rho_3 = 0.512.",
+          "Sanity check: the one-step shock SD is 0.6, but accumulated persistence inflates the level SD to 1; as phi approaches 1 the variance blows up toward the random walk."
+        ],
+        "a": "Mean 10, variance 1 (SD 1), ACF 0.8, 0.64, 0.512 decaying geometrically. Persistence phi = 0.8 nearly triples the variance relative to the shock variance 0.36."
+      },
+      "practice": [
+        {
+          "q": "For the MA(1) X_t = epsilon_t + 0.5 epsilon_{t-1} with sigma^2 = 4, find the variance and rho_1.",
+          "a": "gamma_0 = sigma^2 (1 + theta^2) = 4 x 1.25 = 5. rho_1 = theta / (1 + theta^2) = 0.5 / 1.25 = 0.4, and rho_k = 0 for k >= 2."
+        },
+        {
+          "q": "An AR(1) has phi = -0.5. Give rho_1, rho_2, rho_3 and describe the series' behavior.",
+          "a": "rho_k = (-0.5)^k: -0.5, 0.25, -0.125. The series oscillates around its mean, overshooting to the opposite side each period with halving amplitude — a damped zigzag."
+        }
+      ],
+      "takeaway": "AR models regress on the past (stationary iff roots lie outside the unit circle; AR(1) variance sigma^2/(1-phi^2), ACF phi^k); MA models average recent shocks (always stationary, ACF cut off at q, invertible iff |theta| < 1 for MA(1)).",
+      "module": "ARMA Models"
+    },
+    "ARMA and ARIMA: Identification": {
+      "intro": "ARMA combines both mechanisms, and ARIMA adds differencing to handle unit roots: ARIMA(p, d, q) means difference d times, then fit ARMA(p, q). Identification is the Box-Jenkins first stage — choosing p, d, q from plots, ACF/PACF, and unit-root tests before any estimation. Getting d right matters most, because over- and under-differencing both distort everything downstream.",
+      "concepts": [
+        "ARMA(p, q) — phi(B) X_t = c + theta(B) epsilon_t, where B is the backshift operator (B X_t = X_{t-1}), phi(B) = 1 - phi_1 B - ... - phi_p B^p, theta(B) = 1 + theta_1 B + ... + theta_q B^q. Stationarity comes from phi, invertibility from theta; both ACF and PACF tail off, often after p or q initial irregular values.",
+        "Choosing d — if the ACF decays very slowly and a unit-root test (ADF, KPSS as a cross-check) does not reject, difference once and re-examine. d = 1 handles most economic series; d = 2 is rare. Overdifferencing induces a near-unit MA root (theta near -1 in the plus convention), a telltale sign.",
+        "Seasonal ARIMA — SARIMA(p,d,q)(P,D,Q)_s adds seasonal lags at multiples of the period s (12 for monthly): seasonal differencing (1 - B^12) removes seasonal unit roots, and a seasonal AR or MA term at lag 12 captures yearly persistence parsimoniously.",
+        "Identification workflow — plot the series (and logs if variance grows with level), difference until the ACF decays reasonably fast, then read p from the PACF cutoff and q from the ACF cutoff, keeping orders small. Candidate models are compared by information criteria and residual diagnostics in the next lessons, not by eye alone."
+      ],
+      "example": {
+        "q": "Log GDP differences W_t = Y_t - Y_{t-1} follow an AR(1) with phi = 0.6 and no intercept, so Y is ARIMA(1,1,0). Given Y_T = 100 and the last difference W_T = 2, forecast Y_{T+1} and Y_{T+2}.",
+        "steps": [
+          "Forecast the difference first: W-hat_{T+1} = phi W_T = 0.6 x 2 = 1.2.",
+          "Cumulate back to levels: Y-hat_{T+1} = Y_T + 1.2 = 101.2.",
+          "Next difference: W-hat_{T+2} = 0.6 x 1.2 = 0.72, so Y-hat_{T+2} = 101.2 + 0.72 = 101.92.",
+          "The increments shrink geometrically (2, 1.2, 0.72, ...) and the level forecast converges to 100 + 2 x 0.6/(1 - 0.6) = 103: shocks to the level are permanent, as befits an integrated series."
+        ],
+        "a": "Y-hat_{T+1} = 101.2 and Y-hat_{T+2} = 101.92, leveling toward 103. Differencing made the model stationary, but forecasts must be cumulated back, and level shocks never fully die out."
+      },
+      "practice": [
+        {
+          "q": "A stationary series' sample ACF is significant at lag 1 only and then cuts off, while its PACF tails off. Which model and order does this suggest, and why?",
+          "a": "MA(1): an ACF cutoff after lag q with a tailing PACF is the MA signature, and the cutoff at lag 1 gives q = 1. An AR model would show the reverse pattern."
+        },
+        {
+          "q": "Monthly data show a strong repeating yearly pattern with slowly decaying ACF spikes at lags 12, 24, 36. What transformation and model terms should you try first?",
+          "a": "Seasonal differencing (1 - B^12) Y_t = Y_t - Y_{t-12}, which removes a seasonal unit root and the fixed yearly pattern, possibly plus a seasonal MA or AR term at lag 12 in a SARIMA model. Check the ACF of the seasonally differenced series before adding nonseasonal terms."
+        }
+      ],
+      "takeaway": "ARIMA(p,d,q): difference d times to stationarity, then ARMA(p,q) identified from ACF/PACF cutoffs — small orders, seasonal terms at lag s for seasonal data.",
+      "module": "ARMA Models"
+    },
+    "Estimation and Diagnostic Checking": {
+      "intro": "Once orders are chosen, parameters are estimated by maximum likelihood (exact, via the Kalman filter) or conditional least squares, and then the model must earn its keep: residuals should be indistinguishable from white noise. Diagnostic checking is where Box-Jenkins modeling succeeds or fails, because a model with autocorrelated residuals has left predictable structure on the table.",
+      "concepts": [
+        "Estimation — maximum likelihood chooses parameters maximizing the Gaussian likelihood of the observed series; conditional least squares minimizes the sum of squared one-step residuals given starting values. For AR models both are close to OLS regression on lagged values; standard errors come from the observed information matrix.",
+        "Residual diagnostics — standardized residuals should have mean 0, constant variance, no significant ACF spikes, and roughly normal shape (QQ plot; Jarque-Bera test). Significant residual autocorrelation means the orders are wrong; variance clustering points to GARCH; outliers suggest interventions or robust methods.",
+        "Ljung-Box test — Q = n(n+2) sum_{k=1}^{m} r_k^2 / (n - k) over residual autocorrelations r_k is approximately chi-square with m - p - q degrees of freedom under white-noise residuals. Rejecting means leftover autocorrelation: increase orders or rethink the model.",
+        "Parameter significance and redundancy — estimates should be several standard errors from zero, and AR and MA roots should not nearly cancel (a common factor means a smaller model fits as well). Near-unit roots in either polynomial warn of overdifferencing or nonstationarity."
+      ],
+      "example": {
+        "q": "An AR(1) fitted to n = 100 observations leaves residual autocorrelations r_1 = 0.10, r_2 = -0.05, r_3 = 0.02. Compute the Ljung-Box Q at m = 3 and test at 5% (chi-square with 2 df critical value 5.99).",
+        "steps": [
+          "Q = n(n+2) [r_1^2/(n-1) + r_2^2/(n-2) + r_3^2/(n-3)] = 100 x 102 x [0.01/99 + 0.0025/98 + 0.0004/97].",
+          "The bracket is about 0.000101 + 0.0000255 + 0.0000041 = 0.0001306.",
+          "Q = 10200 x 0.0001306, about 1.33.",
+          "Degrees of freedom: m - p - q = 3 - 1 - 0 = 2. Since 1.33 < 5.99, do not reject white-noise residuals."
+        ],
+        "a": "Q is about 1.33 on 2 df, well below the 5.99 critical value: no evidence of leftover autocorrelation in the first three lags, so the AR(1) passes this diagnostic."
+      },
+      "practice": [
+        {
+          "q": "An AR(1) estimate is phi-hat = 0.8 with standard error 0.05. Give the t-statistic and an approximate 95% confidence interval.",
+          "a": "t = 0.8 / 0.05 = 16, overwhelmingly significant. The interval is 0.8 plus-or-minus 1.96 x 0.05 = 0.8 plus-or-minus 0.098, about (0.70, 0.90) — safely inside the stationary region."
+        },
+        {
+          "q": "A Ljung-Box test gives Q = 25 with 10 degrees of freedom (5% critical value 18.31). What do you conclude and do next?",
+          "a": "25 > 18.31, so reject white-noise residuals: significant autocorrelation remains. Inspect which residual lags spike, then raise the AR or MA order (or add seasonal terms) and re-estimate; forecasts from the current model are leaving predictable signal unused."
+        }
+      ],
+      "takeaway": "Estimate by ML, then interrogate the residuals: no ACF spikes, Ljung-Box Q not significant on m-p-q df, significant non-cancelling parameters — or the model goes back for revision.",
+      "module": "ARMA Models"
+    },
+    "Forecasting with ARIMA": {
+      "intro": "The payoff of modeling is the forecast: the conditional expectation of future values given the past, which minimizes mean squared forecast error. Just as important is the forecast interval, whose width grows with horizon in a way dictated by the model's psi-weights. Stationary and integrated series differ dramatically here — one forgets, the other accumulates uncertainty forever.",
+      "concepts": [
+        "Point forecasts — iterate the model forward, replacing future shocks by their mean 0 and future values by their forecasts. AR forecasts revert geometrically to the mean; MA forecasts become exactly the mean after q steps; ARIMA forecasts cumulate the differenced forecasts back to levels.",
+        "Forecast error variance — writing the model in psi-weight form, the h-step error is epsilon_{T+h} + psi_1 epsilon_{T+h-1} + ... + psi_{h-1} epsilon_{T+1}, with variance sigma^2 (1 + psi_1^2 + ... + psi_{h-1}^2). For stationary models this converges to gamma_0; for random walks it is h sigma^2, growing without bound.",
+        "Prediction intervals — forecast plus-or-minus 1.96 times the forecast-error SD gives an approximate 95% interval under Gaussian shocks. Intervals widen with h and then level off for stationary models; they should also reflect parameter uncertainty, usually ignored in textbook formulas.",
+        "Forecast updating — when a new observation arrives, the whole forecast path shifts by psi-weights times the surprise. This is why forecast revisions are themselves informative and why rolling re-estimation is standard in practice."
+      ],
+      "example": {
+        "q": "Use the AR(1) X_t = 2 + 0.8 X_{t-1} + epsilon_t, sigma^2 = 0.36, mean 10. Given X_T = 14, forecast horizons h = 1, 2, 3 and give the 95% interval at h = 1.",
+        "steps": [
+          "h = 1: forecast = 10 + 0.8 x (14 - 10) = 13.2. h = 2: 10 + 0.64 x 4 = 12.56. h = 3: 10 + 0.512 x 4 = 12.048.",
+          "The forecasts revert geometrically toward the mean 10, the gap shrinking by factor 0.8 each step: 4, 3.2, 2.56, 2.048.",
+          "One-step error variance is sigma^2 = 0.36, SD 0.6, so the 95% interval is 13.2 plus-or-minus 1.96 x 0.6 = 13.2 plus-or-minus 1.176, about (12.02, 14.38).",
+          "At h = 2 the error variance is sigma^2 (1 + phi^2) = 0.36 x 1.64 = 0.5904 (SD about 0.77), widening toward the stationary variance 1 as h grows."
+        ],
+        "a": "Forecasts 13.2, 12.56, 12.048 glide back to the mean 10; the h = 1 interval is about (12.02, 14.38). Interval SD grows from 0.6 toward the unconditional SD 1 and stops there — stationary memory fades."
+      },
+      "practice": [
+        {
+          "q": "A random walk with sigma = 2 is currently at 50. What is the forecast at every horizon, and the 95% interval at h = 25?",
+          "a": "The forecast is 50 at all horizons (no drift, shocks have mean 0). The h-step SD is sigma sqrt(h) = 2 x 5 = 10, so the interval is 50 plus-or-minus 19.6, about (30.4, 69.6) — widening like sqrt(h) forever."
+        },
+        {
+          "q": "A zero-mean AR(1) with phi = 0.5 currently equals 8. Give forecasts at h = 1, 2, 3.",
+          "a": "Forecasts are phi^h x 8: h = 1 gives 4, h = 2 gives 2, h = 3 gives 1, halving each step toward the mean 0."
+        }
+      ],
+      "takeaway": "Forecasts are conditional expectations iterated forward; interval width follows sigma^2 (1 + psi_1^2 + ...), leveling at gamma_0 for stationary models and growing like h sigma^2 for random walks.",
+      "module": "ARMA Models"
+    },
+    "Periodogram and Spectral Density": {
+      "intro": "The frequency domain re-expresses a stationary series as a sum of sinusoids at different frequencies, each contributing some variance. The spectral density shows where the variance lives — slow cycles, seasonal frequencies, or high-frequency noise — complementing the ACF, to which it is mathematically equivalent. It is the natural language for seasonality, business cycles, and filtering.",
+      "concepts": [
+        "Spectral density — f(omega) = (1/(2pi)) sum_{k=-infinity}^{infinity} gamma_k e^{-i k omega} for omega in [-pi, pi], the Fourier transform of the autocovariance function. Total variance is the integral: gamma_0 = integral_{-pi}^{pi} f(omega) d omega. Peaks in f mark frequencies carrying much variance.",
+        "Benchmark spectra — white noise has flat spectrum f(omega) = sigma^2/(2pi): equal power at all frequencies, hence the name by analogy with white light. An AR(1) with phi > 0 piles power near omega = 0 (slow wandering); phi < 0 piles it near omega = pi (rapid alternation).",
+        "Periodogram — I(omega_j) = (1/(2pi n)) |sum_t x_t e^{-i omega_j t}|^2 at Fourier frequencies omega_j = 2pi j / n estimates f, but it is inconsistent: its variance does not shrink with n, it just gets more wiggly. Smoothing across neighboring frequencies (or tapering) trades resolution for stability.",
+        "Seasonal and cycle peaks — monthly seasonality shows as peaks at omega = 2pi/12 and harmonics; a business cycle of period about 8 years in quarterly data peaks near omega = 2pi/32. Frequency and period are linked by period = 2pi/omega, and omega = pi is the Nyquist frequency, the fastest oscillation (period 2) the sampling can represent."
+      ],
+      "example": {
+        "q": "For the AR(1) with phi = 0.8 and sigma^2 = 0.36, compute the spectral density at omega = 0 and omega = pi, using f(omega) = sigma^2 / (2pi |1 - phi e^{-i omega}|^2). Compare with white noise of the same shock variance.",
+        "steps": [
+          "At omega = 0: |1 - 0.8|^2 = 0.04, so f(0) = 0.36 / (2pi x 0.04) = 0.36 / 0.2513, about 1.43.",
+          "At omega = pi: e^{-i pi} = -1, so |1 + 0.8|^2 = 3.24 and f(pi) = 0.36 / (2pi x 3.24) = 0.36 / 20.36, about 0.0177.",
+          "The ratio f(0)/f(pi) = (1.8/0.2)^2 = 81: eighty-one times more power at the lowest frequency than the highest.",
+          "White noise with sigma^2 = 0.36 would have flat f = 0.36/(2pi), about 0.0573 everywhere — the AR(1) redistributes that power toward low frequencies while keeping total variance gamma_0 = 1."
+        ],
+        "a": "f(0) is about 1.43 and f(pi) about 0.0177, a ratio of 81. Positive AR persistence is low-frequency power: slow swings dominate, rapid alternation is nearly absent."
+      },
+      "practice": [
+        {
+          "q": "White noise has sigma^2 = 2. What is its spectral density at every frequency?",
+          "a": "f(omega) = sigma^2/(2pi) = 2/(2pi) = 1/pi, about 0.318, the same at all frequencies. Integrating over [-pi, pi] gives 0.318 x 2pi = 2 = gamma_0, as it must."
+        },
+        {
+          "q": "A periodogram of monthly data has its largest peak at frequency 1/12 cycles per month. What period does that correspond to, and what is the likely source?",
+          "a": "Period = 1 / (1/12) = 12 months: annual seasonality. Expect smaller harmonic peaks at 2/12, 3/12, ... cycles per month if the seasonal pattern is not a pure sinusoid."
+        }
+      ],
+      "takeaway": "The spectrum f(omega) distributes variance across frequencies — flat for white noise, piled at 0 for persistent AR, peaked at seasonal frequencies for seasonal data — and the raw periodogram must be smoothed to estimate it.",
+      "module": "Spectral and State-Space Methods"
+    },
+    "Frequency-Domain Filtering": {
+      "intro": "A linear filter transforms a series by a weighted moving average of its values, and in the frequency domain that operation is simply multiplication: each frequency's power is scaled by the filter's squared gain. This viewpoint explains exactly what differencing, moving averages, and trend-extraction filters do, and lets you design them deliberately. Seasonal adjustment and business-cycle extraction are filtering problems.",
+      "concepts": [
+        "Transfer function and gain — for Y_t = sum_j a_j X_{t-j}, the transfer function is A(omega) = sum_j a_j e^{-i j omega} and the output spectrum is f_Y(omega) = |A(omega)|^2 f_X(omega). The gain |A(omega)| says how much each frequency's amplitude survives; phase shift says how much it is delayed.",
+        "Moving averages are low-pass — averaging neighboring values keeps slow movement (gain near 1 at omega = 0 if weights sum to 1) and attenuates rapid fluctuation. Symmetric weights give zero phase shift, so features are not displaced in time; one-sided (causal) filters lag.",
+        "Differencing is high-pass — 1 - B has gain |1 - e^{-i omega}| = 2|sin(omega/2)|, zero at omega = 0 and 2 at omega = pi. It annihilates constant/trend components and amplifies the fastest oscillation, which is exactly why it stationarizes a random walk but also why overdifferencing creates artificial negative autocorrelation.",
+        "Trend-cycle extraction — the Hodrick-Prescott filter chooses a smooth trend balancing fit against curvature, with smoothing parameter lambda = 1600 conventional for quarterly data; band-pass filters (Baxter-King, Christiano-Fitzgerald) isolate business-cycle frequencies of roughly 6-32 quarters. Endpoint behavior and phase distortion are the practical caveats."
+      ],
+      "example": {
+        "q": "Consider the centered 3-term moving average Y_t = (X_{t-1} + X_t + X_{t+1})/3. Find its gain at omega = 0, omega = 2pi/3, and omega = pi.",
+        "steps": [
+          "The transfer function is A(omega) = (e^{i omega} + 1 + e^{-i omega})/3 = (1 + 2 cos omega)/3, real because the weights are symmetric (zero phase shift).",
+          "At omega = 0: A = (1 + 2)/3 = 1. Constants and very slow movement pass through unchanged, as weights sum to 1.",
+          "At omega = 2pi/3: cos(2pi/3) = -1/2, so A = (1 - 1)/3 = 0. Oscillations with period 3 are completely removed.",
+          "At omega = pi: cos(pi) = -1, so A = (1 - 2)/3 = -1/3; the gain is 1/3 and power is scaled by 1/9, with a sign flip."
+        ],
+        "a": "Gain 1 at zero frequency, exactly 0 at period 3, and 1/3 at the Nyquist frequency: a low-pass filter that preserves trend, kills period-3 cycles, and damps rapid alternation to one-ninth of its power."
+      },
+      "practice": [
+        {
+          "q": "The two-term average Y_t = (X_t + X_{t-1})/2 is applied to a purely alternating series X_t = (-1)^t. What is Y_t, and what is the gain at omega = pi?",
+          "a": "Consecutive values cancel: Y_t = (1 - 1)/2 = 0 for all t. The gain at omega = pi is 0 — the filter completely removes the fastest possible oscillation, while its gain at omega = 0 is 1."
+        },
+        {
+          "q": "What is the gain of the differencing filter 1 - B at omega = pi, and what does that imply for white noise passed through it?",
+          "a": "Gain = 2|sin(pi/2)| = 2, so power at omega = pi is multiplied by 4. Differenced white noise has spectrum tilted toward high frequencies, matching its lag-1 autocorrelation of -0.5: overdifferencing manufactures zigzag."
+        }
+      ],
+      "takeaway": "Filtering multiplies the spectrum by squared gain: moving averages are low-pass, differencing is high-pass with gain 2|sin(omega/2)|, and trend/seasonal extraction is filter design in disguise.",
+      "module": "Spectral and State-Space Methods"
+    },
+    "State-Space Models and the Kalman Filter": {
+      "intro": "State-space models separate what we observe from the hidden state that generates it — a latent trend, cycle, or factor evolving over time, measured with noise. The Kalman filter is the recursive algorithm that tracks that state optimally as data arrive, updating beliefs observation by observation. It underlies exact ARIMA likelihoods, structural time series models, and much of modern macroeconometrics and engineering.",
+      "concepts": [
+        "State and observation equations — state: alpha_t = T alpha_{t-1} + eta_t (hidden dynamics); observation: y_t = Z alpha_t + epsilon_t (noisy measurement). ARIMA models, local-level/trend structural models, and dynamic factor models all fit this template with different T and Z.",
+        "Kalman recursion — predict: alpha-hat_{t|t-1} = T alpha-hat_{t-1}, P_{t|t-1} = T P_{t-1} T' + Q. Update with the innovation v_t = y_t - Z alpha-hat_{t|t-1}: alpha-hat_t = alpha-hat_{t|t-1} + K_t v_t, where the Kalman gain K_t = P_{t|t-1} Z' / (Z P_{t|t-1} Z' + R) weights surprise by relative uncertainty.",
+        "Gain intuition — K near 1 means trust the observation (state uncertain, measurement precise); K near 0 means trust the model (state well pinned down, measurement noisy). In steady state K settles to a constant, and the local-level model reduces to exponential smoothing with that gain.",
+        "Likelihood and missing data — the innovations v_t with their variances give the exact Gaussian likelihood via the prediction-error decomposition, enabling ML estimation of state-space and ARIMA models. Missing observations are handled by skipping the update step: uncertainty simply grows by Q each missed period, no imputation needed."
+      ],
+      "example": {
+        "q": "A local-level model has prior state mean 10 with variance P = 4 before observing y = 13, with observation noise variance R = 1. Compute the Kalman gain, posterior mean, and posterior variance. Then predict one step ahead if state noise variance Q = 0.2.",
+        "steps": [
+          "Innovation variance: P + R = 4 + 1 = 5. Kalman gain K = P / (P + R) = 4/5 = 0.8.",
+          "Innovation: v = y - prior mean = 13 - 10 = 3. Posterior mean = 10 + K v = 10 + 0.8 x 3 = 12.4.",
+          "Posterior variance: (1 - K) P = 0.2 x 4 = 0.8, down from 4: the precise observation (R = 1) mostly resolves the state.",
+          "One-step prediction: mean stays 12.4 (random-walk state), variance grows to 0.8 + Q = 0.8 + 0.2 = 1.0."
+        ],
+        "a": "K = 0.8, posterior mean 12.4, posterior variance 0.8, next-step predictive variance 1.0. The filter moved 80% of the way toward the observation because prior uncertainty (4) dwarfed measurement noise (1)."
+      },
+      "practice": [
+        {
+          "q": "Prior mean 20, P = 1, R = 3, observation y = 24. Find K, the posterior mean, and posterior variance.",
+          "a": "K = 1 / (1 + 3) = 0.25. Posterior mean = 20 + 0.25 x 4 = 21. Posterior variance = (1 - 0.25) x 1 = 0.75. Here measurement noise dominates, so the filter moves only a quarter of the way to the observation."
+        },
+        {
+          "q": "In a local-level model with Q = 0.5, the filtered state variance is P = 1 and then four observations go missing. What is the state variance before the next observation arrives?",
+          "a": "Each missing period skips the update and adds Q in prediction: P grows by 0.5 per period, so after four misses P = 1 + 4 x 0.5 = 3. Uncertainty accumulates linearly, exactly as in a random walk."
+        }
+      ],
+      "takeaway": "State-space form plus the Kalman predict-update recursion gives optimal state tracking, exact likelihoods, and graceful missing-data handling; the gain K = P/(P+R) balances model against measurement.",
+      "module": "Spectral and State-Space Methods"
+    },
+    "GARCH and Volatility Models (Introduction)": {
+      "intro": "Financial returns are nearly unpredictable in mean but strongly predictable in variance: calm and turbulent periods cluster. ARCH and GARCH models capture this volatility clustering by letting today's conditional variance depend on recent squared shocks and recent variance. They are the standard tool for risk measurement, option pricing inputs, and Value-at-Risk.",
+      "concepts": [
+        "ARCH/GARCH specification — returns r_t = mu + epsilon_t with epsilon_t = sigma_t z_t, z_t iid mean 0 variance 1. GARCH(1,1): sigma_t^2 = omega + alpha epsilon_{t-1}^2 + beta sigma_{t-1}^2, with omega > 0, alpha, beta >= 0. ARCH(q) is the special case with several lagged squared shocks and no beta terms.",
+        "Stationarity and unconditional variance — if alpha + beta < 1, the unconditional variance is omega / (1 - alpha - beta) and variance forecasts mean-revert to it. The sum alpha + beta is persistence: values near 0.95-0.99 are typical for daily equity returns, so volatility shocks decay slowly.",
+        "Stylized facts explained — volatility clustering (large |epsilon| follows large), fat tails (the mixture of normals with varying sigma_t produces excess kurtosis even with Gaussian z), and near-zero autocorrelation in returns alongside strong autocorrelation in squared returns. The leverage effect (bad news raising volatility more) needs asymmetric extensions such as GJR-GARCH or EGARCH.",
+        "Estimation and use — GARCH is estimated by (quasi-)maximum likelihood; standardized residuals z-hat_t = epsilon_t / sigma-hat_t should be iid. One-step volatility forecasts feed VaR: a 1% VaR is roughly mu - 2.33 sigma_{t+1} under normality, so a doubling of sigma_t doubles the risk estimate."
+      ],
+      "example": {
+        "q": "A GARCH(1,1) for daily returns in percent has omega = 0.02, alpha = 0.08, beta = 0.90. Find the unconditional variance and volatility, the persistence half-life, and tomorrow's variance if today's shock was epsilon = -2 (percent) and today's variance was sigma^2 = 1.",
+        "steps": [
+          "Persistence: alpha + beta = 0.98 < 1, so the model is covariance-stationary.",
+          "Unconditional variance = omega / (1 - alpha - beta) = 0.02 / 0.02 = 1 (percent squared), so unconditional volatility is 1% per day.",
+          "Half-life of a variance shock: ln(0.5) / ln(0.98), about 34.3 days: volatility regimes last for weeks.",
+          "Tomorrow: sigma^2 = 0.02 + 0.08 x (-2)^2 + 0.90 x 1 = 0.02 + 0.32 + 0.90 = 1.24, so volatility rises to sqrt(1.24), about 1.11%."
+        ],
+        "a": "Unconditional volatility 1% daily, persistence 0.98 with a half-life of about 34 days, and a -2% shock lifts tomorrow's variance to 1.24 (volatility about 1.11%). Note the sign of the shock does not matter in plain GARCH — only its square."
+      },
+      "practice": [
+        {
+          "q": "A GARCH(1,1) has omega = 0.05, alpha = 0.10, beta = 0.85. Find the unconditional variance and the half-life of variance shocks.",
+          "a": "alpha + beta = 0.95, so unconditional variance = 0.05 / 0.05 = 1. Half-life = ln(0.5)/ln(0.95), about 13.5 periods — noticeably faster mean reversion than persistence 0.98."
+        },
+        {
+          "q": "For the example's model (unconditional variance 1, persistence 0.98), suppose the one-step variance forecast is sigma_{t+1}^2 = 2. What is the expected variance 11 steps ahead, E[sigma_{t+11}^2]?",
+          "a": "Variance forecasts decay geometrically to the unconditional level: E[sigma_{t+h}^2] = 1 + 0.98^{h-1} (sigma_{t+1}^2 - 1). At h = 11: 1 + 0.98^{10} x 1, and 0.98^{10} is about 0.817, so about 1.82 — still well above normal after two trading weeks."
+        }
+      ],
+      "takeaway": "GARCH(1,1) sigma_t^2 = omega + alpha epsilon_{t-1}^2 + beta sigma_{t-1}^2 models volatility clustering; alpha + beta is persistence, omega/(1-alpha-beta) the long-run variance.",
+      "module": "Spectral and State-Space Methods"
+    },
+    "Model Selection in Practice": {
+      "intro": "Identification rarely points to one model, so practitioners fit a small set of candidates and choose by penalized likelihood and out-of-sample performance. Information criteria formalize the bias-variance tradeoff: extra parameters must earn their place by improving fit enough. The choice between AIC and BIC is really a choice about what you believe and what you are optimizing.",
+      "concepts": [
+        "AIC and BIC — AIC = 2k - 2 ln L penalizes each parameter by 2 and targets predictive accuracy (it is asymptotically efficient, sometimes overfitting). BIC = k ln n - 2 ln L penalizes by ln n per parameter — already about 4.6 at n = 100 — and is consistent for the true model if it is among the candidates, favoring parsimony.",
+        "AICc — the small-sample correction AICc = AIC + 2k(k+1)/(n - k - 1) matters when n/k is small. Automated selectors (auto.arima) search orders by AICc by default, stepwise rather than exhaustively.",
+        "Comparability rules — criteria are comparable only across models fitted to the same data on the same scale: comparing an ARIMA on levels with one on logs, or with different differencing d (which changes the effective sample), by raw AIC is invalid. Fix d by unit-root reasoning first, then compare p, q by criteria.",
+        "Validation complements criteria — rolling-origin evaluation (fit up to time t, forecast, advance) measures genuine out-of-sample skill and guards against criteria quirks. In practice: shortlist by AICc/BIC, check residuals, and sanity-check forecasts against simple benchmarks such as naive or seasonal naive."
+      ],
+      "example": {
+        "q": "With n = 100, Model A has k = 3 parameters and -2 ln L = 200; Model B has k = 5 and -2 ln L = 192. Compute AIC and BIC for both and state each criterion's choice.",
+        "steps": [
+          "AIC: A gives 200 + 2 x 3 = 206; B gives 192 + 2 x 5 = 202. AIC prefers B by 4 points.",
+          "BIC penalty per parameter is ln(100), about 4.605. A: 200 + 3 x 4.605 = 213.82. B: 192 + 5 x 4.605 = 215.03.",
+          "BIC prefers A, by about 1.2 points, because B's two extra parameters cost 9.21 under BIC but only 4 under AIC, while the fit gain is 8.",
+          "The disagreement is typical: AIC leans predictive and larger, BIC leans parsimonious. Report both and check residuals and rolling-origin performance."
+        ],
+        "a": "AIC chooses the larger Model B (202 vs 206); BIC chooses the smaller Model A (213.8 vs 215.0). The 8-point fit improvement clears AIC's bar for two parameters but not BIC's."
+      },
+      "practice": [
+        {
+          "q": "Compute the AICc correction term 2k(k+1)/(n-k-1) for n = 25, k = 4. Is it negligible?",
+          "a": "2 x 4 x 5 / (25 - 4 - 1) = 40 / 20 = 2. Not negligible: it adds 2 points, as much as an extra parameter under AIC, and can flip close comparisons in small samples."
+        },
+        {
+          "q": "At n = 1000, how much must -2 ln L improve to justify one extra parameter under AIC and under BIC?",
+          "a": "Under AIC, more than 2. Under BIC, more than ln(1000), about 6.91. BIC's bar grows with n, which is why it eventually rejects spurious parameters while AIC keeps a fixed false-positive rate."
+        }
+      ],
+      "takeaway": "AIC (penalty 2k) targets prediction, BIC (penalty k ln n) targets parsimony and consistency; compare only like-with-like, and confirm with rolling-origin validation.",
+      "module": "Applied Forecasting"
+    },
+    "Forecast Evaluation": {
+      "intro": "A forecast is only as good as its measured out-of-sample accuracy, and the choice of error metric quietly encodes what mistakes cost. Scale-dependent measures like RMSE suit a single series; percentage and scaled measures allow comparison across series. Interval forecasts need their own evaluation: coverage and width together.",
+      "concepts": [
+        "Point-error measures — with errors e_t = y_t - y-hat_t: MAE = mean |e_t| (robust, median-optimal), RMSE = sqrt(mean e_t^2) (penalizes large errors, mean-optimal), bias = mean e_t (systematic over/under-forecasting). RMSE >= MAE always, with equality only when all |e_t| are equal.",
+        "Relative and scaled measures — MAPE = mean |e_t / y_t| x 100% breaks near zero and is asymmetric. MASE divides MAE by the in-sample naive (random walk) MAE, so MASE < 1 beats the naive benchmark and values are comparable across series and scales.",
+        "Interval evaluation — a 95% interval should contain about 95% of outcomes (coverage) while being as narrow as possible; proper scoring rules such as the interval score or CRPS reward both. Coverage far below nominal means intervals are overconfident, the commonest practical failure.",
+        "Comparing two forecasters — the Diebold-Mariano test checks whether the mean loss difference is significant, using a HAC standard error because multi-step forecast errors are autocorrelated. Rolling-origin evaluation with many origins gives the sample of errors these measures need; a single train/test split is noisy evidence."
+      ],
+      "example": {
+        "q": "Actuals are 10, 12, 14 and forecasts are 9, 13, 13. Compute the errors, bias, MAE, RMSE, MAPE, and MASE if the in-sample naive MAE is 2.",
+        "steps": [
+          "Errors e = actual - forecast: 1, -1, 1. Bias = (1 - 1 + 1)/3 = 1/3, about 0.33 (slight under-forecasting on average).",
+          "MAE = (1 + 1 + 1)/3 = 1. RMSE = sqrt((1 + 1 + 1)/3) = 1; equal here because all |e| are equal.",
+          "MAPE: |e/y| values are 1/10 = 10%, 1/12 about 8.33%, 1/14 about 7.14%; mean is about 8.49%.",
+          "MASE = MAE / naive MAE = 1 / 2 = 0.5: half the error of the naive benchmark."
+        ],
+        "a": "Bias about 0.33, MAE = RMSE = 1, MAPE about 8.5%, MASE 0.5. The forecaster beats naive by a factor of two on MAE, with a small systematic under-forecast worth investigating."
+      },
+      "practice": [
+        {
+          "q": "Forecast errors are 0, 0, 3. Compute MAE and RMSE and explain the gap.",
+          "a": "MAE = 3/3 = 1. RMSE = sqrt(9/3) = sqrt(3), about 1.73. Squaring lets the single large error dominate RMSE, which is desirable if large misses are disproportionately costly and misleading if they are rare outliers."
+        },
+        {
+          "q": "Nominal 95% prediction intervals contained the outcome in 88 of 100 cases. What is the coverage and what does it imply?",
+          "a": "Coverage is 88%, well below the 95% nominal level: the intervals are too narrow (overconfident), perhaps because parameter uncertainty or model misspecification is ignored. Widen them or recalibrate using past forecast errors."
+        }
+      ],
+      "takeaway": "Judge forecasts out of sample with MAE/RMSE for magnitude, MASE against the naive benchmark, bias for systematics, and coverage for intervals — RMSE punishes big misses, MAE does not.",
+      "module": "Applied Forecasting"
+    },
+    "Multivariate Time Series (Survey)": {
+      "intro": "Many questions are inherently joint: does money growth predict inflation, how do shocks propagate between markets, do exchange rates share a long-run anchor? Vector autoregressions (VARs) generalize AR models to systems, impulse responses trace shock propagation, and cointegration handles series that wander together. This survey maps the territory and its parameter-count trap.",
+      "concepts": [
+        "VAR(p) — X_t = c + A_1 X_{t-1} + ... + A_p X_{t-p} + epsilon_t for a vector X_t, with correlated innovations Cov(epsilon_t) = Sigma. A VAR(1) is stable (stationary) iff all eigenvalues of A_1 have modulus less than 1; each equation is estimated by OLS, and lag order is chosen by information criteria.",
+        "Granger causality — X Granger-causes Y if lagged X improves forecasts of Y beyond Y's own lags, tested by an F-test on the X-lag coefficients in the Y equation. It is predictive precedence, not structural causation, but it is exactly the right notion for forecasting value.",
+        "Impulse responses and variance decomposition — the moving-average form X_t = mu + sum Psi_j epsilon_{t-j} gives responses to shocks; orthogonalizing via a Cholesky factor of Sigma imposes a recursive ordering assumption that must be defended. Forecast-error variance decomposition attributes h-step uncertainty to each shock.",
+        "Cointegration and VECM — individually I(1) series can share a stationary combination (cointegration): e.g. spot and futures prices. The vector error-correction model then combines differences with an error-correction term pulling the system back toward the long-run relation; ignoring cointegration wastes that information, while differencing everything throws it away."
+      ],
+      "example": {
+        "q": "A bivariate VAR(1) has A = [[0.5, 0.2], [0, 0.3]]. Find its eigenvalues, check stability, and compute A^2 to see two-step shock propagation.",
+        "steps": [
+          "A is upper triangular, so its eigenvalues are the diagonal entries 0.5 and 0.3.",
+          "Both have modulus below 1, so the VAR is stable: shocks die out and a stationary distribution exists.",
+          "A^2 = [[0.25, 0.5 x 0.2 + 0.2 x 0.3], [0, 0.09]] = [[0.25, 0.16], [0, 0.09]].",
+          "A unit shock to variable 2 affects variable 1 by 0.2 after one period and 0.16 after two, while variable 1 never affects variable 2 (the zero in A): variable 2 Granger-causes variable 1, not conversely."
+        ],
+        "a": "Eigenvalues 0.5 and 0.3, so the system is stable; A^2 = [[0.25, 0.16], [0, 0.09]] shows cross-effects persisting but decaying. Triangular structure makes the causal direction one-way."
+      },
+      "practice": [
+        {
+          "q": "How many regression coefficients does a VAR(2) with p = 3 variables have, and why does this matter?",
+          "a": "Each of the 3 equations has an intercept plus 3 variables x 2 lags = 7 coefficients, so 21 in total (plus 6 distinct entries of Sigma). Parameter count grows like p^2 times lag order, so VARs overfit quickly — shrinkage/Bayesian VARs or factor models are the usual remedy."
+        },
+        {
+          "q": "A VAR(1) coefficient matrix has an eigenvalue of 1.02. What goes wrong with forecasts and impulse responses?",
+          "a": "Modulus above 1 means explosive dynamics: shocks amplify by about 2% per period instead of dying out, forecast intervals explode, and no stationary distribution exists. In practice this signals misspecification — perhaps the series are I(1) and need differencing or a VECM."
+        }
+      ],
+      "takeaway": "VARs model systems jointly (stable iff eigenvalues inside the unit circle), Granger tests measure predictive value, impulse responses trace shocks, and cointegration/VECM captures long-run anchors among I(1) series.",
+      "module": "Applied Forecasting"
+    },
+    "Case Studies: Economics, Climate, and Finance Data": {
+      "intro": "The same toolkit wears different clothes in different fields: economists seasonally adjust and difference, climate scientists hunt trends inside huge seasonal cycles, and finance models variance while giving up on the mean. Three miniature case studies, with illustrative numbers, show how the course's pieces combine and where each field's traps lie.",
+      "concepts": [
+        "Economics — quarterly GDP is analyzed in log differences (growth rates), monthly indicators are seasonally adjusted before month-to-month comparison, and most macro series are treated as I(1) with ARIMA or VAR models. Revisions to published data and structural breaks (2008, 2020) are first-order practical concerns.",
+        "Climate — monthly temperature has an enormous deterministic seasonal cycle that must be removed (anomalies relative to calendar-month means) before a small trend is visible; autocorrelation in residuals inflates trend significance if ignored. Long memory and spatial correlation complicate naive tests.",
+        "Finance — daily returns are close to a martingale difference: mean models add little, GARCH volatility models add a lot, and evaluation focuses on VaR coverage and tail behavior rather than point forecasts. Annualizing volatility scales by sqrt(252) for trading days, assuming roughly uncorrelated returns.",
+        "Common workflow — plot, transform (logs for multiplicative growth), decompose or seasonally adjust, check stationarity, identify and fit parsimonious models, diagnose residuals, forecast with intervals, and evaluate honestly out of sample against naive benchmarks. The field changes the emphasis, not the discipline."
+      ],
+      "example": {
+        "q": "Three illustrative calculations. (a) An economy grows 1% per quarter for four quarters: what is the annual growth? (b) Daily return volatility is 1%: annualize it using 252 trading days. (c) A temperature trend is 0.02 degrees C per year: how much warming over 50 years?",
+        "steps": [
+          "(a) Compounding: (1.01)^4 - 1 = 1.040604 - 1, about 4.06% per year — slightly more than 4 x 1% because of compounding.",
+          "(b) Variances add over uncorrelated days: annual SD = 1% x sqrt(252), and sqrt(252) is about 15.87, so about 15.9% per year.",
+          "(c) 0.02 x 50 = 1.0 degree C over the half-century, assuming the linear trend persists.",
+          "Each is a scaling law from earlier lessons: log-difference compounding, sqrt-of-horizon variance growth, and linear trend accumulation."
+        ],
+        "a": "Annual growth about 4.06%, annualized volatility about 15.9%, and 1.0 degree C over 50 years. Small per-period numbers compound into large long-horizon ones — and forecast intervals widen accordingly."
+      },
+      "practice": [
+        {
+          "q": "Monthly inflation runs at 0.3% for a year. What is the annual inflation rate, exactly and approximately?",
+          "a": "Exactly (1.003)^12 - 1, about 3.66%. The approximation 12 x 0.3% = 3.6% is close but understates by about 0.06 percentage points because it ignores compounding; log differences would add exactly."
+        },
+        {
+          "q": "An electricity demand series has a July seasonal factor of 1.3 and trend level 1000 MW. Raw July demand is 1235 MW. What is the seasonally adjusted demand, and was July strong or weak relative to trend?",
+          "a": "Adjusted demand = 1235 / 1.3 = 950 MW, below the trend of 1000 MW. Despite the high raw number, July was actually weak once the normal summer peak is accounted for — the remainder factor is 0.95."
+        }
+      ],
+      "takeaway": "Economics differences and seasonally adjusts, climate removes giant seasonal cycles to find small trends, finance models volatility instead of the mean — one workflow, three emphases, compounding and sqrt-scaling throughout.",
+      "module": "Applied Forecasting"
+    }
+  }
+}

@@ -50,7 +50,8 @@
     "MATH498",
     "STAT401",
     "STAT402",
-    "STAT403"
+    "STAT403",
+    "STAT404"
   ],
   "counts": {
     "MATH101": 24,
@@ -103,7 +104,8 @@
     "MATH498": 12,
     "STAT401": 13,
     "STAT402": 11,
-    "STAT403": 16
+    "STAT403": 16,
+    "STAT404": 16
   },
   "note": "Courses listed here have full written lesson content (intro, concepts, worked example, practice with answers, takeaway) for every lesson in their outline."
 }
